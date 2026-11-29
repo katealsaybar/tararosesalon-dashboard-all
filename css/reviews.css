@@ -242,3 +242,14 @@ mark.rv-m{background:color-mix(in srgb,var(--accent) 25%,transparent);color:inhe
 .rv-yb .rv-sg:only-child{border-radius:6px 6px 0 0}
 .rv-yb .rv-sg::after{left:-3px;right:-3px;top:0;bottom:0}
 @media(max-width:760px){.rv-yrs{height:220px;gap:3px}.rv-yl{gap:3px;font-size:12px}.rv-yl small{font-size:11px}.rv-yn{font-size:11px}}
+
+/* By Branch and Through the years side by side (Kate, 29 Nov 2026: "| 1 | 2 |"); one under the other below 1100px like Where to start. */
+.rv-pair{margin-top:26px}
+.rv-pair .rv-sh{margin-top:0}
+.rv-pair .rv-sty .rv-fb{height:10px}
+.rv-pair #rvYrV{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
+.rv-pair #rvYrV[hidden]{display:none}
+.rv-pair .rv-yrs{flex:1 1 auto;height:auto;min-height:260px;gap:4px}
+.rv-pair .rv-yl{gap:4px}
+.rv-pair .rv-yl,.rv-pair .rv-yl small,.rv-pair .rv-yn{font-size:12px}
+.rv-pair .rv-leg{margin-top:12px}

@@ -387,17 +387,22 @@ function bodyHtml() {
         <p><b>Why it matters.</b> By Branch counts every review, including stars only and reviews that name nobody. Through the years shows whether the reviews are growing and whether the stars hold. Staff named shows what clients notice and thank us for, so the team can teach it on.</p>
         <p class="watch"><b>What to watch.</b> <span id="rvWB" style="display:block"></span><span id="rvWY" style="display:block"></span><span id="rvW4" style="display:block"></span></p></div>
 
+      <div class="rv-two rv-pair">
+      <div class="rv-box">
       <h3 class="rv-sh" data-jn="By Branch" id="rvSec2a">By Branch</h3>
       ${bar(7, `${team('B')}<div class="rv-ty" id="rvTyB" role="group" aria-label="Review type"><label><input type="checkbox" data-rv-ty="B:w"> Written</label><label><input type="checkbox" data-rv-ty="B:s"> Stars only</label><label><input type="checkbox" data-rv-ty="B:p"> With photos</label></div>${more(7)}`)}
       <div id="rvBrV"><div class="rv-fun rv-sty" id="rvBrBars"></div><div class="rv-leg" id="rvBrLeg"></div></div>
       <div id="rvBrT" hidden><div class="rv-card rv-tw"><table id="rvTBr"></table></div></div>
       <p class="rv-hint">A review counts once, whether or not it has words, a photo or a stylist's name. Hair and Beauty count only reviews that name someone in that team, so reviews that name nobody show under All teams. Tick the boxes to choose which reviews are counted.</p>
-
+      </div>
+      <div class="rv-box">
       <h3 class="rv-sh" data-jn="Through the years" id="rvSec2y">Through the years</h3>
       ${bar(9, more(9))}
       <div id="rvYrV"><div class="rv-yrs" id="rvYr"></div><div class="rv-yl" id="rvYrL"></div><div class="rv-leg" id="rvYrLeg"></div></div>
       <div id="rvYrT" hidden><div class="rv-card rv-tw"><table id="rvTYr"></table></div></div>
       <p class="rv-hint">Every review of the salons chosen at the top, by the year it was written, whatever Period is picked. Each bar splits by stars, so the thin top part is the complaints. Tap a number or a colour to open the reviews behind it.</p>
+      </div>
+      </div>
 
       <h3 class="rv-sh" data-jn="Staff named" id="rvSec2b">Staff named</h3>
       ${bar(4, `${team('S')}<div class="rv-ty" id="rvTyS" role="group" aria-label="Review type"><label><input type="checkbox" data-rv-ty="S:w"> Written</label><label><input type="checkbox" data-rv-ty="S:p"> With photos</label></div><button type="button" class="cm-pill" data-rv-res aria-pressed="false">With resigned staff</button>${more(4)}`)}
