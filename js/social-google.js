@@ -108,8 +108,8 @@ function sgoDraw(el) {
   const mode = socMode();
 
   el.innerHTML = `${head}
-    <div class="slv-learn sgo-learn"><p><b>What is this?</b> How often each salon's Google listing was shown, where (Maps or Search), and what people did next: call, ask for directions, open the website.</p>
-      <p><b>Why it matters.</b> This is the shop window. More views and more calls are new clients before they ever message us. Reviews and photos are what make them tap.</p>
+    <div class="slv-learn sgo-learn"><details class="sgo-ld"${window.matchMedia && matchMedia('(max-width:760px)').matches ? '' : ' open'}><summary>What is this, and why it matters</summary><p><b>What is this?</b> How often each salon's Google listing was shown, where (Maps or Search), and what people did next: call, ask for directions, open the website.</p>
+      <p><b>Why it matters.</b> This is the shop window. More views and more calls are new clients before they ever message us. Reviews and photos are what make them tap.</p></details>
       <p class="sgo-watch"><b>What to watch.</b> ${watch}</p></div>
     <div class="w13-tiles sgo-tiles">${['seen', 'calls', 'dirs', 'web'].map(k => tile(k)).join('')}</div>
     <div class="sgo-two">

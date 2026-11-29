@@ -38,3 +38,10 @@
   .sgo-go{width:100%;justify-content:center}
   .sgo-kwsal button{min-height:44px}
 }
+
+/* The explanation folds on a phone (Kate's 16 Oct rulings: visual first, few words); on a bigger screen it is open and the line is not drawn. */
+.sgo-ld > summary{list-style:none;cursor:pointer}
+.sgo-ld > summary::-webkit-details-marker{display:none}
+@media (min-width:761px){.sgo-ld > summary{display:none}}
+@media (max-width:760px){.sgo-ld > summary{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:14px;color:var(--muted);border-bottom:1px dotted var(--border);margin-bottom:6px}
+  .sgo-ld > summary::after{content:"+";font-weight:700}.sgo-ld[open] > summary::after{content:"–"}}

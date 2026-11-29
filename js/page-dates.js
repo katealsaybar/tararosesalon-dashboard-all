@@ -107,7 +107,7 @@ window.TRS_PAGE_VERS = /*VERS*/{
   "marketingspend": "dc09dedd0c",
   "toolspend": "4f00e523c0",
   "website": "9bca0ce79f",
-  "social": "3e10e5ee0d",
+  "social": "0b45c0364b",
   "wvperf": "df3747ecbe",
   "campaignblasts": "e0d3d957df",
   "contentcalendar": "2d16901d5c",
