@@ -3782,7 +3782,7 @@ table.tp-cmp td.bad{color:var(--bad)}
       // The XLSX and CSV buttons on the Organisation Pulse.
       px:  ['js/report-export.js?v=d7b73ae8', 'js/pulse-export.js?v=02084377'],
       // Google Reviews (native since 24 Nov 2026): the page, its tables and downloads, and the table of review ids that turns an older seed row into its own Google link.
-      rv:  ['js/report-export.js?v=d7b73ae8', 'js/sheet-table.js?v=fd3b3acc', 'add%20ons/google-reviews/review-links.js', 'js/reviews.js?v=882e3a53']
+      rv:  ['js/report-export.js?v=d7b73ae8', 'js/sheet-table.js?v=fd3b3acc', 'add%20ons/google-reviews/review-links.js', 'js/reviews.js?v=0d54a988']
     };
     var V = {};   // view -> group, from pages.js (lazy)
     TRS_PAGES.forEach(function(p){ if (p.lazy) V[p.id] = p.lazy; });
@@ -4557,7 +4557,7 @@ table.tp-cmp td.bad{color:var(--bad)}
       frame.onload = () => { if (typeof postReviewsTheme === 'function') postReviewsTheme(); };
       const slug = window.spfWantStaff || new URLSearchParams(location.search).get('staff');
       window.spfWantStaff = null;   // one-shot, set by the staff hover menu (staff-links.js whoGoDash)
-      frame.src = 'performance/index.html?v=a6456f29&admin=' + encodeURIComponent(key) + '&embed=1&dept=' + spfDept() + '&m=' + document.getElementById('spfMonth').value + (slug ? '&staff=' + encodeURIComponent(slug) : '');
+      frame.src = 'performance/index.html?v=d82497e1&admin=' + encodeURIComponent(key) + '&embed=1&dept=' + spfDept() + '&m=' + document.getElementById('spfMonth').value + (slug ? '&staff=' + encodeURIComponent(slug) : '');
       frame.dataset.loaded = '1';
       frame.dataset.key = key;
     }

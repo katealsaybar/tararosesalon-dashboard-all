@@ -54,7 +54,9 @@ const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Dub
 const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 70);
 const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 const stars = n => '<span class="rv-st' + (n >= 4 ? ' good' : '') + '" aria-label="' + n + ' stars">' + '★'.repeat(n) + '<s>' + '★'.repeat(5 - n) + '</s></span>';
-const photoUrl = (u, w) => u + '=w' + w + '-h' + w + '-p';
+// A photo is our own saved copy (Supabase review-photos, 29 Nov 2026: Google's links expire) or, for any not copied yet, Google's link that takes a size.
+const ownPhoto = u => /\/storage\/v1\/object\/public\//.test(u);
+const photoUrl = (u, w) => ownPhoto(u) ? u : u + '=w' + w + '-h' + w + '-p';
 const snip = (t, n) => { t = (t || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : t; };
 const num = (html, spec) => (typeof TRSD !== 'undefined' && spec) ? TRSD.num(html, spec) : html;
 const fig = (n, spec) => n ? num(n0(n), spec) : '<span class="rv-z">' + n0(n) + '</span>';
@@ -820,7 +822,7 @@ function offsets() {   // the table's sticky offsets (under the masthead and the
 
 // ── events ────────────────────────────────────────────────────────────────────────────
 let LB = { i: 0, k: 0 };
-function lbShow() { const r = RV[LB.i]; if (!r) return; $('#rvLbImg').src = r.ph[LB.k] + '=w1600'; $('#rvLb').hidden = false; $$('.rv-lbn').forEach(b => { b.hidden = r.ph.length < 2; }); }
+function lbShow() { const r = RV[LB.i]; if (!r) return; $('#rvLbImg').src = ownPhoto(r.ph[LB.k]) ? r.ph[LB.k] : r.ph[LB.k] + '=w1600'; $('#rvLb').hidden = false; $$('.rv-lbn').forEach(b => { b.hidden = r.ph.length < 2; }); }
 function bind() {
   const root = $('#reviewsContent'); if (!root || root.dataset.bound) return; root.dataset.bound = '1';
   root.addEventListener('click', e => {

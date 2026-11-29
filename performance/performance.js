@@ -58,8 +58,9 @@ const rvLink = (r, i) => {
   const u = reviewUrl(r), later = !window.REVIEW_MAPS_IDS && /^[0-9a-f]{24}$/.test(String(r.id || '').replace(/^seed:/, ''));
   return u || later ? ` · <a class="rv-link" data-ri="${i}" href="${esc(u)}"${u ? '' : ' hidden'} target="_blank" rel="noopener">Read on Google ↗</a>` : '';
 };
+const ownPhoto = u => /\/storage\/v1\/object\/public\//.test(u);   // our saved copy (29 Nov 2026), no Google size suffix
 const reviewPhotos = r => (r.photos || []).length
-  ? `<div class="rphotos">${r.photos.map((u, k) => `<a class="rph" href="${esc(u)}=w1600" target="_blank" rel="noopener" aria-label="Photo ${k + 1} of ${r.photos.length} from ${esc(r.reviewer || 'the client')}"><img src="${esc(u)}=w240-h240-p" alt="" loading="lazy"></a>`).join('')}</div>` : '';
+  ? `<div class="rphotos">${r.photos.map((u, k) => `<a class="rph" href="${esc(u)}${ownPhoto(u) ? '' : '=w1600'}" target="_blank" rel="noopener" aria-label="Photo ${k + 1} of ${r.photos.length} from ${esc(r.reviewer || 'the client')}"><img src="${esc(u)}${ownPhoto(u) ? '' : '=w240-h240-p'}" alt="" loading="lazy"></a>`).join('')}</div>` : '';
 const PUBLIC_PAGE = 'https://trk-salon-os.com/performance/';
 // The "Ask your coach" chat box (perf-coach edge function). Off until the Anthropic
 // account has credit again (it ran dry 24 Sep 2026); flip to true and bump the
