@@ -5999,7 +5999,7 @@ function freshnessPanelHtml(ledgerInfo) {
   const late = [...byBranch].map(([b, dates]) =>
     `<p class="mf-late"><b>Late:</b> ${escapeHtml(BRANCH_INFO[b]?.name || b)} has not sent ${freshnessDays(dates)}. Ask the branch coordinator to send it.</p>`);
   return `<p><b>Branch sheets</b> are the daily sheets each branch types in. Client counts and rebooking come from them.</p>`
-    + `<p><b>Phorest sales</b> come straight from the till. Takings come from here. They are pulled at 9 am, 11 am, 1 pm, 5 pm, 9 pm and 1 am, and the time shown is the last pull. Today’s date shows as soon as one salon has sold something, with how many salons are in so far (1 of 4 in). Until then it still shows yesterday. The pages and reports keep using the last day every salon has.</p>`
+    + `<p><b>Phorest sales</b> come straight from the till. Takings come from here. They are pulled at 1 am, 10 am, 12 nn, 2 pm, 4 pm, 6 pm, 8 pm and 10 pm, and the time shown is the last pull. Today’s date shows as soon as one salon has sold something, with how many salons are in so far (1 of 4 in). Until then it still shows yesterday. The pages and reports keep using the last day every salon has.</p>`
     + (late.length ? late.join('') : '<p class="mf-ok">Everything is up to date.</p>')
     + '<p class="mf-tz">All times are UAE time.</p>';
 }

@@ -2,8 +2,8 @@
 // Built from the local mockup docs/mockups/daily-reports-buttons.html (v3) in the cowork repo, laid out like Marketing Spend and with the Tara Rose learning doctrine
 // (the why first, the answer in one sentence, a place to choose what to run, the steps with this day's numbers, then the board).
 //
-// WHERE THE NUMBERS COME FROM: the GitHub Actions runner in katealsaybar/trs-phorest-sync (github.com, private) pulls the Phorest PDFs at 9 am, 1 pm, 5 pm, 9 pm
-// and 1 am Dubai and writes one "square" per report x salon x day into sync_squares (and the last good sync into sync_latest, the run itself into sync_runs).
+// WHERE THE NUMBERS COME FROM: the GitHub Actions runner in katealsaybar/trs-phorest-sync (github.com, private) pulls the Phorest PDFs at 1 am, 10 am, 12 nn, 2, 4, 6, 8 and 10 pm
+// Dubai (29 Nov 2026; the clock is the Supabase timer, not GitHub's own cron) and writes one "square" per report x salon x day into sync_squares (and the last good sync into sync_latest, the run itself into sync_runs).
 // This page only READS those three tables (read policy for dashboard users, migrations/cloud_sync.sql) and, for the owner, presses the button:
 // supabase/functions/sync-now (migrations/sync_request.sql checks the owner, the function then asks GitHub to run the sync for that row).
 //
@@ -116,9 +116,9 @@ function drCounts() {
 }
 function drNextRun() {
   const now = new Date(Date.now() + 4 * 3600e3), h = now.getUTCHours() + now.getUTCMinutes() / 60;
-  const next = [1, 9, 13, 17, 21].find(x => x > h);
+  const next = [1, 10, 12, 14, 16, 18, 20, 22].find(x => x > h);
   const t = next == null ? 1 : next;
-  return (t === 1 ? '1 am' : t === 9 ? '9 am' : t === 13 ? '1 pm' : t === 17 ? '5 pm' : '9 pm') + (next == null ? ', tomorrow' : '');
+  return (t === 1 ? '1 am' : t === 10 ? '10 am' : t === 12 ? '12 nn' : (t - 12) + ' pm') + (next == null ? ', tomorrow' : '');
 }
 function drSyncedAt(day) {
   let m = ''; DR.latest.forEach(r => { if (r.date === day && r.synced_at > m) m = r.synced_at; });
@@ -208,7 +208,7 @@ function drPaint() {
     <div class="dr-sec"><div class="dr-eyebrow">Report by report</div><h3 class="dr-h">The board</h3><p class="dr-sub">Reports down the side, salons across the top. Press a square to run that one report for that one salon, or Run at the end of a row for the whole report.</p><div class="dr-board">${head}${rows}${legend}</div></div>
     <div class="dr-sec"><div class="dr-eyebrow">Day by day</div><h3 class="dr-h">The last 14 days</h3><p class="dr-sub">Tap a day to open it. A day with a missing square is filled in by the next run.</p><div class="dr-strip">${strip}</div><div class="dr-stripnote">Shaded days are weekends. The runs happen on those days too. A filled dot before 17 Nov means the numbers were saved by hand.</div></div>
     <div class="dr-sec"><div class="dr-eyebrow">What happened</div><h3 class="dr-h">What the cloud did</h3><ul class="dr-log">${log}</ul></div>
-    <details class="dr-more"><summary>It runs without you</summary><div class="dr-more-b"><p>The cloud runs at <b>9 am, 11 am, 1 pm, 5 pm, 9 pm and 1 am</b> Dubai time, every day. The 9 am run also fills in yesterday and checks yesterday's ledger, and the 1 am run saves the day that just closed as its final version. Each run replaces the older copy of the same day.</p><p>The Phorest sign-in lives in the database and renews itself on every run, so it only runs out if no run happens for a whole month. A day where Staff Daily and Financial Totals do not agree by more than the usual gap is held: nothing from that salon is saved for the day, and the older numbers stay until it is looked at.</p><p>The sync can be paused from GitHub (the schedule block in the sync workflow), and its permission to write can be switched off in one line in Supabase. Fratelli is closed and never listed. The ledger of Bahrain is still filled in by hand.</p></div></details>`;
+    <details class="dr-more"><summary>It runs without you</summary><div class="dr-more-b"><p>The cloud runs at <b>1 am, 10 am, 12 nn, 2 pm, 4 pm, 6 pm, 8 pm and 10 pm</b> Dubai time, every day. The 10 am run also fills in yesterday and checks yesterday's ledger, and the 1 am run saves the day that just closed as its final version. Each run replaces the older copy of the same day.</p><p>The Phorest sign-in lives in the database and renews itself on every run, so it only runs out if no run happens for a whole month. A day where Staff Daily and Financial Totals do not agree by more than the usual gap is held: nothing from that salon is saved for the day, and the older numbers stay until it is looked at.</p><p>The sync can be paused in Supabase (the phorest-sync timer jobs), and its permission to write can be switched off in one line in Supabase. Fratelli is closed and never listed. The ledger of Bahrain is still filled in by hand.</p></div></details>`;
   if (keepToast) el.appendChild(keepToast);
   drWire(el, { day, sal, c, m });
 }

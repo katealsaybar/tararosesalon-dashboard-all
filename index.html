@@ -3733,7 +3733,7 @@ table.tp-cmp td.bad{color:var(--bad)}
       // Stripe vs Phorest (9 Nov 2026): one file, reads stripe_vs_phorest(); the header's Branch and Period drive it.
       spv: ['js/stripe-phorest.js?v=a458b008'],
       // Daily reports (17 Nov 2026): one file, reads sync_runs, sync_squares and sync_latest and presses the sync-now button (Level 5 only).
-      drp: ['js/daily-reports.js?v=7724d8e8'],
+      drp: ['js/daily-reports.js?v=3470daae'],
       // Site Traffic (25 Nov 2026): Level 6 only; the page, the shared Sheets table and the report buttons.
       st:  ['js/report-export.js?v=d7b73ae8', 'js/sheet-table.js?v=fd3b3acc', 'js/site-traffic.js?v=cea04767'],
       // Deposit Checking (17 Nov 2026): its own page, one file, reads open_deposits(); the header's Branch and Period drive it.
@@ -3765,7 +3765,7 @@ table.tp-cmp td.bad{color:var(--bad)}
       pr:  ['js/report-export.js?v=d7b73ae8', 'js/sheet-table.js?v=fd3b3acc', 'js/products.js?v=4e27009d', 'js/product-spend.js?v=095cef82', 'js/products-catalog.js?v=6bdd2473'],
       sp:  ['js/report-export.js?v=d7b73ae8', 'js/spend.js?v=c4e7c627'],
       // Out of Stock (23 Nov 2026): what to order this week from the Weekly Product Plan's shelf counts; one file, the Sheets table and the report export (drill.js is already on the page). Reads spend_plan and oos_on_order.
-      oos: ['js/report-export.js?v=d7b73ae8', 'js/sheet-table.js?v=fd3b3acc', 'js/out-of-stock.js?v=056ccb42'],
+      oos: ['js/report-export.js?v=d7b73ae8', 'js/sheet-table.js?v=fd3b3acc', 'js/out-of-stock.js?v=5d3ac020'],
       // Supplier Spend (13 Nov 2026): who we buy from, what Accounts paid beside what Phorest received; reads spend_report.
       ss:  ['js/report-export.js?v=d7b73ae8', 'js/supplier-spend.js?v=aab0d891'],
       // Orders and Receipts (18 Nov 2026): one file, the Google Sheets table (sheet-table.js) and the report export; reads orders_get.
@@ -5170,7 +5170,7 @@ table.tp-cmp td.bad{color:var(--bad)}
 <script src="js/target-links.js?v=72e70df1"></script>
 <script src="js/drill.js?v=e7355c06"></script>
 <script src="js/pulse-drill.js?v=d67ecf2e"></script>
-<script src="js/dashboard.js?v=f4507c60"></script>
+<script src="js/dashboard.js?v=4d7f8e31"></script>
 <!-- After dashboard.js: signs in on its `sb` client, so every query carries the session. -->
 <script src="js/auth.js?v=3823f956"></script>
 <!-- Who is on the site now (29 Oct 2026): joins the Realtime Presence channel and says it is open, for the green dot in the complaint pickers. -->
