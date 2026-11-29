@@ -37,7 +37,7 @@ const SC = { 1: 'var(--bad)', 2: 'color-mix(in srgb,var(--bad) 60%,var(--surface
 let RV = null, STAFF = [], VARIANTS = [], CREDIT = {}, CREDIT_OK = true, SYNC = null, LOADED_AT = 0, ERR = null, SEQ = 0, CAN_EDIT = false, GBP_ERR = '';
 const GBP = {};
 const T = {};   // the tables
-const S = { v2: 'vis', v3: 'vis', v4: 'vis', v5: 'vis', v6: 'vis', v7: 'vis', team: 'A', teamB: 'A', tyB: { w: 1, s: 1, p: 1 }, tyS: { w: 1, p: 1 }, res: false, styN: 12, phN: 12, hk: 'avg', ak: 'what', rows: 10, open: {}, rf: { s: 'all', st: '', q: '', so: 'new', txt: 0, nr: 0, ph: 0, nt: 0, nl: 0 } };
+const S = { v2: 'vis', v3: 'vis', v4: 'vis', v5: 'vis', v6: 'vis', v7: 'vis', v9: 'vis', team: 'A', teamB: 'A', tyB: { w: 1, s: 1, p: 1 }, tyS: { w: 1, p: 1 }, res: false, styN: 12, phN: 12, hk: 'avg', ak: 'what', rows: 10, open: {}, rf: { s: 'all', st: '', q: '', so: 'new', txt: 0, nr: 0, ph: 0, nt: 0, nl: 0 } };
 try { const n = +localStorage.getItem('trs-reviews-rows'); if ([10, 20, 50, 100].includes(n)) S.rows = n; } catch (e) {}
 
 // ── helpers ───────────────────────────────────────────────────────────────────────────
@@ -249,7 +249,7 @@ function listRes(d) {
   const salonSpec = r => spec(mg(d, { t: BR[r.b] + ', ' + d.t, b: r.b, k: 'salon' }));
   const starSpec = r => spec(mg(d, { t: r.s + (r.s === 1 ? ' star, ' : ' stars, ') + d.t, s: r.s, k: 'stars' }));
   return {
-    sub: plural(rows.length, 'review') + ' · ' + (d.all ? 'all time' : (d.from ? 'written ' + fd(d.from > (range()[0] || '') ? d.from : (range()[0] || d.from)) + ' to ' + fd(d.to < range()[1] ? d.to : range()[1]) : 'written ' + periodText())) + '. Tap a salon, a star count, a name or the words to go one level deeper.',
+    sub: plural(rows.length, 'review') + ' · ' + (d.all ? (d.from ? 'written ' + fd(d.from) + ' to ' + fd(d.to) : 'all time') : (d.from ? 'written ' + fd(d.from > (range()[0] || '') ? d.from : (range()[0] || d.from)) + ' to ' + fd(d.to < range()[1] ? d.to : range()[1]) : 'written ' + periodText())) + '. Tap a salon, a star count, a name or the words to go one level deeper.',
     cols: [{ k: 'd', l: 'Date', t: 'date' }, { k: 'b', l: 'Salon', t: 'text' }, { k: 's', l: 'Stars', t: 'num' }, { k: 'n', l: 'Reviewer', t: 'text' }, { k: 'x', l: 'What she said', t: 'html' },
       { k: 'ph', l: 'Photos', t: 'num' }, { k: 'staff', l: 'Staff named', t: 'text' }, { k: 'r', l: 'Reply', t: 'text' }],
     rows: rows.map(r => ({ d: r.d, b: BR[r.b], s: r.s, n: r.n, ph: r.ph.length, staff: r.sf.map(k => (staffBy(k) || {}).label || k).join(', '),
@@ -333,6 +333,13 @@ function styRows() {
   return Object.keys(m).map(k => ({ s: staffBy(k), o: stat(m[k]) })).filter(x => x.s && (S.team === 'A' || x.s.team === S.team) && (S.res || !x.s.resigned))
     .sort((a, b) => b.o.pr - a.o.pr || b.o.n - a.o.n || a.s.label.localeCompare(b.s.label));
 }
+// Through the years (Kate, 29 Nov 2026): every review of the chosen salons by the year it was written, whatever the Period says; oldest year first, so the bars grow to the right.
+function yrRows() {
+  const P = RV.filter(r => inBr(r) && r.d); if (!P.length) return [];
+  const ys = P.map(r => +r.d.slice(0, 4)), y0 = Math.min(...ys), y1 = Math.max(...ys), out = [];
+  for (let y = y0; y <= y1; y++) out.push({ y, a: y + '-01-01', z: y + '-12-31', o: stat(P.filter(r => r.d >= y + '-01-01' && r.d <= y + '-12-31')) });
+  return out;
+}
 function brRows() {
   const ty = tyStr(S.tyB), P = RV.filter(r => inPer(r) && typeMatch(r, ty) && tmMatch(r, S.teamB));
   const list = codes().map(c => ({ c, extra: false }));
@@ -349,7 +356,7 @@ function shell() {
 }
 const rx = fn => typeof rexButtons === 'function' ? rexButtons(fn) : '';
 function bodyHtml() {
-  const bar = (id, extra) => `<div class="rv-bar" id="rvB${id}"><div class="sc-seg" role="group" aria-label="View"><button type="button" data-rv-v="${id}:vis">Visual</button><button type="button" data-rv-v="${id}:tab">Table</button></div>${extra || ''}<span class="rv-sp"></span><button type="button" class="cm-pill rv-phone" data-sxcm="${({ 2: 'rvsal', 3: 'rvmon', 4: 'rvsty', 5: 'rvstar', 6: 'rvgbp', 7: 'rvbr' })[id]}" hidden>Sort and filter</button>${rx(({ 2: 'rvExportSal', 3: 'rvExportMon', 4: 'rvExportSty', 5: 'rvExportStar', 6: 'rvExportGbp', 7: 'rvExportBr' })[id])}</div>`;
+  const bar = (id, extra) => `<div class="rv-bar" id="rvB${id}"><div class="sc-seg" role="group" aria-label="View"><button type="button" data-rv-v="${id}:vis">Visual</button><button type="button" data-rv-v="${id}:tab">Table</button></div>${extra || ''}<span class="rv-sp"></span><button type="button" class="cm-pill rv-phone" data-sxcm="${({ 2: 'rvsal', 3: 'rvmon', 4: 'rvsty', 5: 'rvstar', 6: 'rvgbp', 7: 'rvbr', 9: 'rvyr' })[id]}" hidden>Sort and filter</button>${rx(({ 2: 'rvExportSal', 3: 'rvExportMon', 4: 'rvExportSty', 5: 'rvExportStar', 6: 'rvExportGbp', 7: 'rvExportBr', 9: 'rvExportYr' })[id])}</div>`;
   const more = id => `<button type="button" class="cm-pill" data-rv-more="${id}" aria-pressed="false" hidden>All columns</button>`;
   const team = (k, cur) => `<div class="sc-seg" role="group" aria-label="Team">${[['A', 'All teams'], ['Hair', 'Hair'], ['Beauty', 'Beauty']].map(t => `<button type="button" data-rv-team="${k}:${t[0]}">${t[1]}</button>`).join('')}</div>`;
   const pager = id => `<div class="rv-pager" id="rvPg${id}" hidden><span class="rv-pgt"></span><span class="rv-sp"></span><span class="slv-eyebrow">Rows</span><select data-rv-rows="${id}" aria-label="Rows to show"><option>10</option><option>20</option><option>50</option><option>100</option></select><button type="button" class="cm-pill" data-rv-pg="${id}:-1">‹ Previous</button><span class="rv-pgn"></span><button type="button" class="cm-pill" data-rv-pg="${id}:1">Next ›</button></div>`;
@@ -374,15 +381,21 @@ function bodyHtml() {
 
     <section class="rv-sec" data-jn="Reviews by" id="rvSec2">
       <h3>Reviews by</h3>
-      <div class="rv-learn"><p><b>What is this?</b> Every review, counted two ways: by salon, and by the stylist clients name.</p>
-        <p><b>Why it matters.</b> By Branch counts every review, including stars only and reviews that name nobody. Staff named shows what clients notice and thank us for, so the team can teach it on.</p>
-        <p class="watch"><b>What to watch.</b> <span id="rvWB" style="display:block"></span><span id="rvW4" style="display:block"></span></p></div>
+      <div class="rv-learn"><p><b>What is this?</b> Every review, counted three ways: by salon, through the years, and by the stylist clients name.</p>
+        <p><b>Why it matters.</b> By Branch counts every review, including stars only and reviews that name nobody. Through the years shows whether the reviews are growing and whether the stars hold. Staff named shows what clients notice and thank us for, so the team can teach it on.</p>
+        <p class="watch"><b>What to watch.</b> <span id="rvWB" style="display:block"></span><span id="rvWY" style="display:block"></span><span id="rvW4" style="display:block"></span></p></div>
 
       <h3 class="rv-sh" data-jn="By Branch" id="rvSec2a">By Branch</h3>
       ${bar(7, `${team('B')}<div class="rv-ty" id="rvTyB" role="group" aria-label="Review type"><label><input type="checkbox" data-rv-ty="B:w"> Written</label><label><input type="checkbox" data-rv-ty="B:s"> Stars only</label><label><input type="checkbox" data-rv-ty="B:p"> With photos</label></div>${more(7)}`)}
       <div id="rvBrV"><div class="rv-fun rv-sty" id="rvBrBars"></div><div class="rv-leg" id="rvBrLeg"></div></div>
       <div id="rvBrT" hidden><div class="rv-card rv-tw"><table id="rvTBr"></table></div></div>
       <p class="rv-hint">A review counts once, whether or not it has words, a photo or a stylist's name. Hair and Beauty count only reviews that name someone in that team, so reviews that name nobody show under All teams. Tick the boxes to choose which reviews are counted.</p>
+
+      <h3 class="rv-sh" data-jn="Through the years" id="rvSec2y">Through the years</h3>
+      ${bar(9, more(9))}
+      <div id="rvYrV"><div class="rv-yrs" id="rvYr"></div><div class="rv-yl" id="rvYrL"></div><div class="rv-leg" id="rvYrLeg"></div></div>
+      <div id="rvYrT" hidden><div class="rv-card rv-tw"><table id="rvTYr"></table></div></div>
+      <p class="rv-hint">Every review of the salons chosen at the top, by the year it was written, whatever Period is picked. Each bar splits by stars, so the thin top part is the complaints. Tap a number or a colour to open the reviews behind it.</p>
 
       <h3 class="rv-sh" data-jn="Staff named" id="rvSec2b">Staff named</h3>
       ${bar(4, `${team('S')}<div class="rv-ty" id="rvTyS" role="group" aria-label="Review type"><label><input type="checkbox" data-rv-ty="S:w"> Written</label><label><input type="checkbox" data-rv-ty="S:p"> With photos</label></div><button type="button" class="cm-pill" data-rv-res aria-pressed="false">With resigned staff</button>${more(4)}`)}
@@ -482,8 +495,22 @@ function buildTables() {
       col('p', '4 and 5 stars', r => r.o.pr, r => r.o.pr, r => fp(r.o.pr, r.o.n, spec(bd(r, { pr: 1 }, BR[r.c] + ', 4 and 5 stars')))),
       col('a', 'Average stars', r => +avg(r.o) || 0, r => avg(r.o), r => clk(avg(r.o), spec(bd(r)), r.o.n)),
       col('c', 'Complaints', r => r.o.c, r => r.o.c, r => fp(r.o.c, r.o.n, spec(bd(r, { cp: 1 }, BR[r.c] + ', 1 to 3 stars'))), 1)] });
+  const yd = (x, extra, t) => D('year', t || ('Reviews, ' + x.y), mg({ from: x.a, to: x.z, all: 1 }, extra || {}));
+  T.yr = TRSheet.table({ id: 'rvyr', el: '#rvTYr', rows: () => yrRows().reverse(),
+    cols: [
+      txt('y', 'Year', r => String(r.y), r => '<b>' + r.y + '</b>'),
+      col('n', 'Reviews', r => r.o.n, r => r.o.n, r => fig(r.o.n, spec(yd(r)))),
+      col('p', '4 and 5 stars', r => r.o.pr, r => r.o.pr, r => fp(r.o.pr, r.o.n, spec(yd(r, { pr: 1 }, r.y + ', 4 and 5 stars')))),
+      col('a', 'Average stars', r => +avg(r.o) || 0, r => avg(r.o), r => clk(avg(r.o), spec(yd(r)), r.o.n)),
+      col('c', 'Complaints', r => r.o.c, r => r.o.c, r => fp(r.o.c, r.o.n, spec(yd(r, { cp: 1 }, r.y + ', 1 to 3 stars')))),
+      col('f', '5 stars', r => r.o.cnt[5], r => r.o.cnt[5], r => fp(r.o.cnt[5], r.o.n, spec(yd(r, { s: 5 }, r.y + ', 5 stars'))), 1),
+      col('w', 'Waiting for a reply', r => r.o.w, r => r.o.w, r => fig(r.o.w, spec(yd(r, { w: 1 }, r.y + ', waiting for a reply'))), 1)],
+    total: rows => { const o = salTotal(rows.map(r => ({ o: r.o }))), l = L(), d0 = { all: 1 };
+      return { y: '<b>All years</b>', n: fig(o.n, spec(D('all', 'All reviews, ' + l, d0))), p: fp(o.pr, o.n, spec(D('all', '4 and 5 stars, ' + l, mg(d0, { pr: 1 })))), a: clk(avg(o), spec(D('all', 'All reviews, ' + l, d0)), o.n),
+        c: fp(o.c, o.n, spec(D('comp', 'Complaints, ' + l, mg(d0, { cp: 1 })))), f: fp(o.cnt[5], o.n, spec(D('stars', '5 stars, ' + l, mg(d0, { s: 5 })))), w: fig(o.w, spec(D('wait', 'Waiting for a reply, ' + l, mg(d0, { w: 1 })))) }; },
+    after: () => offsets() });
   const sd = (x, extra, t) => D('sty', t || ('Reviews naming ' + x.s.label), mg({ sf: x.s.key, ty: tyStr(S.tyS), sty: 1 }, extra || {}));
-  T.sty = TRSheet.table({ id: 'rvsty', el: '#rvTSty', rows: styRows, limit: S.rows,
+  T.sty =TRSheet.table({ id: 'rvsty', el: '#rvTSty', rows: styRows, limit: S.rows,
     cols: [
       txt('n', 'Stylist', r => r.s.label, r => `<span class="rv-stf">${phCell(r.s)}<span>${clk('<b>' + esc(r.s.label) + '</b>', spec(sd(r)), r.o.n)}<em>${esc(BR[r.s.branch] || '')}${r.s.resigned ? ' · former' : ''}</em></span></span>`),
       txt('t', 'Team', r => r.s.team, r => r.s.team, 1),
@@ -524,9 +551,9 @@ const gbpRows = () => { const d = GBP[gbpKey()]; const by = {}; ((d && d.branche
 
 function draw() {
   if (!RV) return;
-  drawAnswer(); drawWhy(); drawSum(); drawSal(); drawMon(); drawBr(); drawSty(); drawPhotos(); drawSelects(); drawRefine(); drawStar(); drawGbp(); drawNotes(); drawHow(); drawAbout();
+  drawAnswer(); drawWhy(); drawSum(); drawSal(); drawMon(); drawBr(); drawYr(); drawSty(); drawPhotos(); drawSelects(); drawRefine(); drawStar(); drawGbp(); drawNotes(); drawHow(); drawAbout();
   syncControls();
-  ['sal', 'mon', 'br', 'sty', 'star', 'gbp'].forEach(k => { const w = $('#rv' + ({ sal: 'SalT', mon: 'MonT', br: 'BrT', sty: 'StyT', star: 'StarT', gbp: 'GbpT' })[k]); if (w && !w.hidden) T[k].draw(); });
+  ['sal', 'mon', 'br', 'yr', 'sty', 'star', 'gbp'].forEach(k => { const w = $('#rv' + ({ sal: 'SalT', mon: 'MonT', br: 'BrT', yr: 'YrT', sty: 'StyT', star: 'StarT', gbp: 'GbpT' })[k]); if (w && !w.hidden) T[k].draw(); });
   if (T.rev) T.rev.draw();
   offsets();
 }
@@ -583,7 +610,7 @@ function drawMon() {
   $('#rvW3').innerHTML = top ? 'The tallest bar is ' + esc(top.b.long) + ' with ' + fig(top.c, spec(D('month', 'Complaints, ' + top.b.long + ', ' + L, { from: top.b.a, to: top.b.z, cp: 1 }))) + (top.c === 1 ? ' complaint' : ' complaints') + ' out of ' + fig(top.n, spec(D('month', 'Reviews, ' + top.b.long + ', ' + L, { from: top.b.a, to: top.b.z }))) + ' reviews.' : 'No complaints in this Period.';
 }
 const legend = () => [1, 2, 3, 4, 5].map(k => '<span><i style="background:' + SC[k] + '"></i>' + k + (k === 1 ? ' star' : ' stars') + '</span>').join('');
-function segBtn(o, k, mk) { return o.cnt[k] ? `<button type="button" class="rv-sg" ${dnAttr(mk(k))} style="flex:${o.cnt[k]};background:${SC[k]}" title="${k} star${k === 1 ? '' : 's'}: ${o.cnt[k]}" aria-label="${k} stars, ${o.cnt[k]} reviews"></button>` : ''; }
+function segBtn(o, k, mk, up) { return o.cnt[k] ? `<button type="button" class="rv-sg${up ? ' rv-sgy' : ''}" ${dnAttr(mk(k))} style="flex:${o.cnt[k]};background:${SC[k]}" title="${k} star${k === 1 ? '' : 's'}: ${o.cnt[k]}" aria-label="${k} stars, ${o.cnt[k]} reviews"></button>` : ''; }
 function dnAttr(sp) { const id = typeof TRSD !== 'undefined' && sp ? TRSD.reg(sp) : ''; return id ? 'data-dn="' + id + '" role="button"' : ''; }
 function drawBr() {
   const R = brRows();
@@ -599,6 +626,21 @@ function drawBr() {
   u.forEach(x => { const sh = x.o.pr / x.o.n; if (!best || sh > best.sh) best = { x, sh }; if (!low || sh < low.sh) low = { x, sh }; });
   const bd2 = (x, extra, t) => D('salon', t, mg({ b: x.c, ty: tyStr(S.tyB), tm: S.teamB === 'A' ? '' : S.teamB }, extra));
   $('#rvWB').innerHTML = best && best.x !== low.x ? esc(BR[best.x.c]) + ' has the highest share of 4 and 5 stars: ' + clk(pf(best.x.o.pr, best.x.o.n), spec(bd2(best.x, { pr: 1 }, BR[best.x.c] + ', 4 and 5 stars')), best.x.o.pr) + '. ' + esc(BR[low.x.c]) + ' has the lowest: ' + clk(pf(low.x.o.pr, low.x.o.n), spec(bd2(low.x, { pr: 1 }, BR[low.x.c] + ', 4 and 5 stars')), low.x.o.pr) + '.' : '';
+}
+function drawYr() {
+  const R = yrRows(); let mx = 1; R.forEach(x => { mx = Math.max(mx, x.o.n); });
+  const yd = (x, extra, t) => D('year', t || ('Reviews, ' + x.y), mg({ from: x.a, to: x.z, all: 1 }, extra || {}));
+  $('#rvYr').style.setProperty('--n', R.length || 1); $('#rvYrL').style.setProperty('--n', R.length || 1);
+  $('#rvYr').innerHTML = R.map(x => {
+    const o = x.o, tip = x.y + ': ' + plural(o.n, 'review') + (o.n ? ', average ' + avg(o) + ' stars, ' + o.pr + ' with 4 or 5 stars' + (o.c ? ', ' + o.c + ' with 1 to 3 stars.' : ', no complaints.') : '.');
+    const seg = [1, 2, 3, 4, 5].map(k => segBtn(o, k, k2 => spec(yd(x, { s: k2 }, x.y + ', ' + k2 + (k2 === 1 ? ' star' : ' stars'))), 1)).join('');
+    return `<div class="rv-yc" data-bh data-bh-multi tabindex="0" data-tip="${esc(tip)}"><div class="rv-yn">${fig(o.n, spec(yd(x)))}</div><div class="rv-yb" data-bh-fill style="--p:${(o.n / mx).toFixed(4)}">${seg}</div></div>`;
+  }).join('');
+  $('#rvYrL').innerHTML = R.map(x => `<span>${x.y}<small>${x.o.n ? avg(x.o) + ' ★' : ''}</small></span>`).join('');
+  $('#rvYrLeg').innerHTML = legend();
+  const big = R.reduce((m, x) => !m || x.o.n > m.o.n ? x : m, null), full = R.filter(x => x.o.n >= 10);
+  let low = null; full.forEach(x => { const sh = x.o.pr / x.o.n; if (!low || sh < low.sh) low = { x, sh }; });
+  $('#rvWY').innerHTML = big && big.o.n ? esc(String(big.y)) + ' brought the most reviews: ' + fig(big.o.n, spec(yd(big))) + '.' + (low && low.x !== big && full.length > 1 ? ' ' + esc(String(low.x.y)) + ' had the lowest share of 4 and 5 stars: ' + clk(pf(low.x.o.pr, low.x.o.n), spec(yd(low.x, { pr: 1 }, low.x.y + ', 4 and 5 stars')), low.x.o.pr) + '.' : '') : '';
 }
 function drawSty() {
   const R = styRows();
@@ -745,11 +787,11 @@ function drawAbout() {
 // the controls show what is picked
 function syncControls() {
   const root = $('#reviewsContent'); if (!root) return;
-  [2, 3, 4, 5, 6, 7].forEach(id => { const v = S['v' + id]; $$('[data-rv-v^="' + id + ':"]', root).forEach(b => b.classList.toggle('on', b.dataset.rvV === id + ':' + v)); });
+  [2, 3, 4, 5, 6, 7, 9].forEach(id => { const v = S['v' + id]; $$('[data-rv-v^="' + id + ':"]', root).forEach(b => b.classList.toggle('on', b.dataset.rvV === id + ':' + v)); });
   $$('[data-rv-team]', root).forEach(b => { const [k, t] = b.dataset.rvTeam.split(':'); b.classList.toggle('on', (k === 'B' ? S.teamB : S.team) === t); });
   $$('[data-rv-ty]', root).forEach(b => { const [k, t] = b.dataset.rvTy.split(':'); b.checked = !!(k === 'B' ? S.tyB : S.tyS)[t]; });
   const rs = $('[data-rv-res]', root); if (rs) { rs.classList.toggle('on', S.res); rs.setAttribute('aria-pressed', S.res); }
-  const sec = { 2: ['Sal', T.sal], 3: ['Mon', T.mon], 4: ['Sty', T.sty], 5: ['Star', T.star], 6: ['Gbp', T.gbp], 7: ['Br', T.br] };
+  const sec = { 2: ['Sal', T.sal], 3: ['Mon', T.mon], 4: ['Sty', T.sty], 5: ['Star', T.star], 6: ['Gbp', T.gbp], 7: ['Br', T.br], 9: ['Yr', T.yr] };
   Object.keys(sec).forEach(id => { const v = S['v' + id] === 'vis', [nm, tb] = sec[id], V = $('#rv' + nm + 'V', root), TT = $('#rv' + nm + 'T', root); if (V) V.hidden = !v; if (TT) TT.hidden = v;
     const mb = $('[data-rv-more="' + id + '"]', root); if (mb) { mb.hidden = v; mb.classList.toggle('on', !!(tb && tb.more)); mb.setAttribute('aria-pressed', !!(tb && tb.more)); }
     const ph = $('#rvB' + id + ' .rv-phone', root); if (ph) ph.hidden = v; });
@@ -784,8 +826,8 @@ function bind() {
   root.addEventListener('click', e => {
     const t = e.target, q = s => t.closest(s);
     let b;
-    if ((b = q('[data-rv-v]'))) { const [id, v] = b.dataset.rvV.split(':'); S['v' + id] = v; syncControls(); if (v === 'tab') ({ 2: T.sal, 3: T.mon, 4: T.sty, 5: T.star, 6: T.gbp, 7: T.br })[id].draw(); offsets(); return; }
-    if ((b = q('[data-rv-more]'))) { const id = b.dataset.rvMore; ({ 2: T.sal, 4: T.sty, 5: T.star, 6: T.gbp, 7: T.br, 8: T.rev })[id].toggleMore(); syncControls(); return; }
+    if ((b = q('[data-rv-v]'))) { const [id, v] = b.dataset.rvV.split(':'); S['v' + id] = v; syncControls(); if (v === 'tab') ({ 2: T.sal, 3: T.mon, 4: T.sty, 5: T.star, 6: T.gbp, 7: T.br, 9: T.yr })[id].draw(); offsets(); return; }
+    if ((b = q('[data-rv-more]'))) { const id = b.dataset.rvMore; ({ 2: T.sal, 4: T.sty, 5: T.star, 6: T.gbp, 7: T.br, 8: T.rev, 9: T.yr })[id].toggleMore(); syncControls(); return; }
     if ((b = q('[data-rv-rs]'))) { const v = b.dataset.rvRs; S.rf.s = /^[1-5]$/.test(v) ? +v : v; refineGo(); return; }
     if ((b = q('[data-rv-rf]'))) { const k = b.dataset.rvRf; S.rf[k] = S.rf[k] ? 0 : 1; refineGo(); return; }
     if (q('[data-rv-rfreset]')) { S.rf = rfDefault(); if (T.rev) T.rev.sort = null; drawSelects(); refineGo(); return; }
@@ -882,6 +924,7 @@ function tableModel(tb, title, file) {
 window.rvExportSal = () => tableModel(T.sal, 'Google Reviews by salon', 'google-reviews-by-salon');
 window.rvExportMon = () => tableModel(T.mon, 'Complaints by month', 'google-reviews-by-month');
 window.rvExportBr = () => tableModel(T.br, 'Reviews by branch', 'google-reviews-by-branch');
+window.rvExportYr = () => tableModel(T.yr, 'Reviews through the years', 'google-reviews-through-the-years');
 window.rvExportSty = () => tableModel(T.sty, 'Staff named in reviews', 'google-reviews-staff-named');
 window.rvExportStar = () => tableModel(T.star, 'Every star, all time', 'google-reviews-every-star');
 window.rvExportRev = () => tableModel(T.rev, 'Every review', 'google-reviews-every-review');
@@ -896,7 +939,7 @@ window.rvExportPage = function () {
   const sheets = [{ name: 'Reviews', title: 'Google Reviews', subtitle: sub, blocks: [{ cols, rows: P.map(r => ({ cells: [r.d + (r.approx ? ' (approximate)' : ''), BR[r.b], r.s, r.n, r.t, r.b === 'MRY' ? 'Unknown' : r.rep ? 'Yes' : 'No', r.rp, r.sf.map(k => (staffBy(k) || {}).label || k).join(', '), r.ph.length, googleUrl(r) || r.url || ''] })) }],
     legend: [['Date', 'The day Google shows; an approximate date comes from Google Maps when the exact one was not read.'], ['Replied', 'Marasy’s reviews come from Google’s email notices, which do not show replies, so its reply status is Unknown.'],
       ['Staff named', 'Decided by the staff name variants table, the client credit and hand tags, the same as the page.']] }];
-  [[T.sal, 'By salon'], [T.mon, 'Complaints by month'], [T.sty, 'Staff named']].forEach(([tb, nm]) => { const m = tableModel(tb, nm, 'x'); if (m) sheets.push(m.sheets[0]); });
+  [[T.sal, 'By salon'], [T.mon, 'Complaints by month'], [T.yr, 'Through the years'], [T.sty, 'Staff named']].forEach(([tb, nm]) => { const m = tableModel(tb, nm, 'x'); if (m) sheets.push(m.sheets[0]); });
   return { name: ['google-reviews', slug(label()), range()[0] || 'all-time', 'to', range()[1]].map(slug).join('-'), csv: 0, sheets };
 };
 })();

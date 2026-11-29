@@ -229,3 +229,16 @@ mark.rv-m{background:color-mix(in srgb,var(--accent) 25%,transparent);color:inhe
   .rv-q{min-height:44px;flex-basis:100%}
   #reviewsContent .rv-chips .cm-pill{min-height:44px}
 }
+
+/* Through the years (Kate, 29 Nov 2026): standing bars, one per year, split by stars. */
+.rv-yrs{display:grid;grid-template-columns:repeat(var(--n,11),minmax(0,1fr));gap:8px;align-items:end;height:260px;padding:6px 0 0}
+.rv-yl{display:grid;grid-template-columns:repeat(var(--n,11),minmax(0,1fr));gap:8px;font-size:14px;color:var(--text);text-align:center;margin-top:6px;line-height:1.2;font-variant-numeric:tabular-nums}
+.rv-yl small{display:block;font-size:13px;color:var(--muted2)}
+.rv-yc{display:flex;flex-direction:column;justify-content:flex-end;height:100%;width:100%;max-width:84px;justify-self:center;border-radius:12px;padding:4px 2px 0;min-width:0}
+.rv-yn{font-size:13px;text-align:center;color:var(--muted);margin-bottom:2px;font-variant-numeric:tabular-nums;min-height:18px;white-space:nowrap}
+.rv-yb{display:flex;flex-direction:column;gap:2px;min-height:3px;height:calc(var(--p,0) * (100% - 26px))}
+.rv-yb .rv-sg{width:100%;height:auto;min-height:3px;min-width:0;border-radius:0}
+.rv-yb .rv-sg:first-child{border-radius:6px 6px 0 0}.rv-yb .rv-sg:last-child{border-radius:0}
+.rv-yb .rv-sg:only-child{border-radius:6px 6px 0 0}
+.rv-yb .rv-sg::after{left:-3px;right:-3px;top:0;bottom:0}
+@media(max-width:760px){.rv-yrs{height:220px;gap:3px}.rv-yl{gap:3px;font-size:12px}.rv-yl small{font-size:11px}.rv-yn{font-size:11px}}
