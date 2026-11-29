@@ -292,3 +292,27 @@ mark.rv-m{background:color-mix(in srgb,var(--accent) 25%,transparent);color:inhe
   #reviewsContent #rvTRev td[data-l="Reply"]{grid-area:r;font-size:13px;text-align:right!important;color:var(--muted)}
   #reviewsContent #rvTRev td[data-l="Photos"],#reviewsContent #rvTRev td[data-l="Google link"]{grid-column:1/-1;font-size:13px;color:var(--muted2)}
 }
+
+/* The other sections on a phone (Kate, 29 Nov 2026: "tighten the other sections on phone too"). Explanations fold (tidyPhone in reviews.js), boxes come off with a hairline
+   between sections, the year labels shrink to 2 digits so they stop overlapping, salon rows lose a line, and the two pill switches at the bottom swipe on one row. */
+.rv-yl .y2{display:none}
+@media(max-width:760px){
+  #reviewsContent details.rv-whyd,#reviewsContent details.rv-ld{margin:0 0 8px}
+  #reviewsContent details.rv-whyd > summary,#reviewsContent details.rv-ld > summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:14px;color:var(--muted);border-bottom:1px dotted var(--border)}
+  #reviewsContent details.rv-whyd > summary::-webkit-details-marker,#reviewsContent details.rv-ld > summary::-webkit-details-marker{display:none}
+  #reviewsContent details.rv-whyd > summary::after,#reviewsContent details.rv-ld > summary::after{content:"+";font-weight:700}
+  #reviewsContent details[open].rv-whyd > summary::after,#reviewsContent details[open].rv-ld > summary::after{content:"–"}
+  #reviewsContent .rv-two .rv-box,#reviewsContent .rv-pair .rv-box{background:none;border:0;border-radius:0;padding:14px 0 0;border-top:1px solid var(--border)}
+  #reviewsContent .rv-two{gap:6px}
+  .rv-yl .y4{display:none}.rv-yl .y2{display:block;font-weight:600}
+  .rv-yl small{display:none}
+  .rv-yrs{gap:3px}.rv-yl{gap:3px}
+  .rv-two .rv-fs .nm small{display:inline;margin-left:6px}
+  .rv-two .rv-fs{padding:4px 0;margin:0}
+  .rv-pair .rv-fs{padding:4px 0}
+  .rv-pair .rv-fs .nm small{display:inline;margin-left:6px}
+  #reviewsContent .rv-fn{font-size:13px}
+  #reviewsContent .rv-pick{display:flex;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;margin:8px 0 12px;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent)}
+  #reviewsContent .rv-pick::-webkit-scrollbar{display:none}
+  #reviewsContent .rv-pick button{flex:0 0 auto;white-space:nowrap}
+}

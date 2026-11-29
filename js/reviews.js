@@ -559,10 +559,27 @@ const gbpRows = () => { const d = GBP[gbpKey()]; const by = {}; ((d && d.branche
 function draw() {
   if (!RV) return;
   drawAnswer(); drawWhy(); drawSum(); drawSal(); drawMon(); drawBr(); drawYr(); drawSty(); drawPhotos(); drawSelects(); drawRefine(); drawStar(); drawGbp(); drawNotes(); drawHow(); drawAbout();
-  syncControls();
+  syncControls(); tidyPhone();
   ['sal', 'mon', 'br', 'yr', 'sty', 'star', 'gbp'].forEach(k => { const w = $('#rv' + ({ sal: 'SalT', mon: 'MonT', br: 'BrT', yr: 'YrT', sty: 'StyT', star: 'StarT', gbp: 'GbpT' })[k]); if (w && !w.hidden) T[k].draw(); });
   if (T.rev) T.rev.draw();
   offsets();
+}
+// On a phone (Kate, 29 Nov 2026: "tighten the other sections"): the long explanations fold away. Why this page / Why now / If we do nothing, and each section's
+// What is this / Why it matters, sit behind one line; What to watch stays open because it is the one with numbers. Desktop is left exactly as it was.
+function tidyPhone() {
+  if (!window.matchMedia || !matchMedia('(max-width:760px)').matches) return;
+  const why = $('#rvWhy');
+  if (why && why.firstElementChild && !why.querySelector(':scope > .rv-whyd')) {
+    const d = document.createElement('details'); d.className = 'rv-whyd';
+    d.innerHTML = '<summary>Why this page, why now</summary>' + why.innerHTML;
+    why.innerHTML = ''; why.appendChild(d);
+  }
+  $$('#reviewsContent .rv-learn').forEach(l => {
+    if (l.querySelector(':scope > .rv-ld')) return;
+    const ps = [...l.children].filter(e => e.tagName === 'P' && !e.classList.contains('watch')); if (!ps.length) return;
+    const d = document.createElement('details'); d.className = 'rv-ld'; d.innerHTML = '<summary>What is this, and why it matters</summary>';
+    l.insertBefore(d, ps[0]); ps.forEach(e => d.appendChild(e));
+  });
 }
 function drawAnswer() {
   const P = vis(), o = stat(P), L = label(), dAll = D('all', 'All reviews, ' + L), dC = D('comp', 'Complaints, ' + L, { cp: 1 }), dW = D('wait', 'Waiting for a reply, ' + L, { w: 1 });
@@ -643,7 +660,7 @@ function drawYr() {
     const seg = [1, 2, 3, 4, 5].map(k => segBtn(o, k, k2 => spec(yd(x, { s: k2 }, x.y + ', ' + k2 + (k2 === 1 ? ' star' : ' stars'))), 1)).join('');
     return `<div class="rv-yc" data-bh data-bh-multi tabindex="0" data-tip="${esc(tip)}"><div class="rv-yn">${fig(o.n, spec(yd(x)))}</div><div class="rv-yb" data-bh-fill style="--p:${(o.n / mx).toFixed(4)}">${seg}</div></div>`;
   }).join('');
-  $('#rvYrL').innerHTML = R.map(x => `<span>${x.y}<small>${x.o.n ? avg(x.o) + ' ★' : ''}</small></span>`).join('');
+  $('#rvYrL').innerHTML = R.map(x => `<span><b class="y4">${x.y}</b><b class="y2">’${String(x.y).slice(2)}</b><small>${x.o.n ? avg(x.o) + ' ★' : ''}</small></span>`).join('');
   $('#rvYrLeg').innerHTML = legend();
   const big = R.reduce((m, x) => !m || x.o.n > m.o.n ? x : m, null), full = R.filter(x => x.o.n >= 10);
   let low = null; full.forEach(x => { const sh = x.o.pr / x.o.n; if (!low || sh < low.sh) low = { x, sh }; });
