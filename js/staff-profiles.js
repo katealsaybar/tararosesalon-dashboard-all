@@ -175,8 +175,8 @@ const STAFF_PROFILES = {
   'XAVRINA':   { photoFull: 'stylist/photos/SAA/xavrina traya.png', role: 'Junior Stylist', branch: 'SAA', ig: 'xavrinatraya', blank: true, resigned: true },
 
   // -- Motor City --
-  // Kate, 16 Oct 2026: Alan Joseph Russell resigned. Last day with sales 14 Oct 2026 (Phorest and ledger agree).
-  'ALAN':      { photo: 'alan.png',      role: 'Style Director', branch: 'MC',   ig: 'alan_joseph_hair', resigned: true },
+  // Kate, 29 Nov 2026: Alan Joseph Russell did NOT resign (he was going to, then stayed, back from 13 Nov). The 16 Oct resigned flag is removed; never set it again unless Kate says he left.
+  'ALAN':      { photo: 'alan.png',      role: 'Style Director', branch: 'MC',   ig: 'alan_joseph_hair' },
   'ASHLEIGH':  { photo: 'ashleigh.png',  role: 'Style Director', title: 'Blondes & Extensions Educator', branch: 'MC',   ig: 'ashleighfairgrievehair' },
   'LUCY':      { photo: 'lucy.png',      role: 'Style Director', branch: 'MC',   ig: 'lucy.glow.hair' },
   'ELISE':     { photo: 'elise.png',     role: 'Senior Stylist', branch: 'MC',   ig: 'ehfhair' },
