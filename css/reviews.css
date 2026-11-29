@@ -316,3 +316,9 @@ mark.rv-m{background:color-mix(in srgb,var(--accent) 25%,transparent);color:inhe
   #reviewsContent .rv-pick::-webkit-scrollbar{display:none}
   #reviewsContent .rv-pick button{flex:0 0 auto;white-space:nowrap}
 }
+
+/* How people find each salon on Google moved to Social (Kate, 29 Nov 2026): this card is a link. The old table is kept hidden so nothing that reads it breaks. */
+a.rv-gbplink{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;min-height:48px;text-decoration:none;color:var(--text);font-weight:600}
+a.rv-gbplink small{display:block;font-weight:400;color:var(--muted2);font-size:13px}
+a.rv-gbplink b{color:var(--accent);white-space:nowrap}
+a.rv-gbplink:hover{border-color:var(--accent)}

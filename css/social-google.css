@@ -1,0 +1,40 @@
+/* Social > Overview > Google profile (Kate, 29 Nov 2026). Every class starts with sgo- so nothing here touches another part of Social. Built from docs/mockups/social-google-profile.html. */
+.sgo .sgo-learn p{margin:0 0 6px;max-width:82ch}
+.sgo .sgo-watch{border-left:3px solid var(--bad);padding:4px 0 4px 12px;margin-top:10px}
+.sgo-chg{font-size:13px;white-space:nowrap}
+.sgo-chg.up{color:var(--good)}.sgo-chg.down{color:var(--bad)}
+.sgo-tiles{margin:14px 0}
+.sgo-two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;margin-top:14px}
+.sgo-box{border:1px solid var(--border);border-radius:14px;padding:12px 14px;background:var(--surface,var(--bg));min-width:0}
+.sgo-wide{margin-top:14px}
+.sgo-bt{font-size:12.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted2);margin:0 0 8px}
+.sgo-donutw{display:flex;align-items:center;gap:22px;flex-wrap:wrap;min-height:240px}
+.sgo-donut{width:190px;height:190px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto}
+.sgo-donut span{width:122px;height:122px;border-radius:50%;background:var(--surface,var(--bg));display:grid;place-items:center;align-content:center;text-align:center;font-family:'Playfair Display',Georgia,serif;font-size:26px;line-height:1.1}
+.sgo-donut small{display:block;font:12.5px system-ui,sans-serif;color:var(--muted)}
+.sgo-dleg{display:flex;flex-direction:column;gap:10px;font-size:14.5px;color:var(--muted)}
+.sgo-dleg i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:6px}
+.sgo-dleg b{color:var(--text)}
+.sgo-kwsal{margin:0 0 10px;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.sgo-kwsal::-webkit-scrollbar{display:none}
+.sgo-kwsal button{flex:0 0 auto;white-space:nowrap}
+.sgo-fs{padding:8px 8px;border-bottom:1px solid var(--border);border-radius:12px}
+.sgo-fs:last-child{border-bottom:0}
+.sgo-nm{font-weight:600}.sgo-nm small{color:var(--muted2);margin:0 6px;font-weight:400}
+.sgo-fb{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:5px 0 4px;gap:2px}
+.sgo-fb i{display:block;min-width:2px}
+.sgo-fn{font-size:13.5px;color:var(--muted)}
+.sgo-link{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-top:16px;padding:14px 16px;border:1px solid var(--accent);border-radius:14px;text-decoration:none;color:var(--text);background:var(--surface2,var(--border2))}
+.sgo-link b{font-weight:700}.sgo-ls{color:var(--muted);font-size:14px}
+.sgo-go{background:var(--accent);color:var(--accent-fg);border-radius:999px;padding:10px 18px;font-weight:700;min-height:44px;display:inline-flex;align-items:center}
+.sgo-link:hover{filter:brightness(1.08)}
+@media (max-width:1100px){.sgo-two{grid-template-columns:1fr}}
+@media (max-width:760px){
+  .sgo-two{gap:6px}
+  .sgo-box{background:none;border:0;border-radius:0;padding:12px 0 0;border-top:1px solid var(--border)}
+  .sgo-donut{width:160px;height:160px}.sgo-donut span{width:100px;height:100px;font-size:22px}
+  .sgo-donutw{min-height:0;justify-content:center}
+  .sgo-fs{padding:8px 0}
+  .sgo-go{width:100%;justify-content:center}
+  .sgo-kwsal button{min-height:44px}
+}

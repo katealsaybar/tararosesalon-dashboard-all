@@ -178,7 +178,7 @@ function socSortBy(table, key) {
 // ── ON THIS PAGE rail (Kate, 23 Nov 2026: the mini side nav every page carries; the same shell as Website & Search and Google Ads) ────
 // Overview only: the platform tabs and the Calendar are one report each. Gutter above 1100px, a row of chips below it.
 // A third item is what the entry does instead of jumping down the page: Calendar (Kate, 23 Nov 2026: "calendar is supposed to appear sa mini side bar navi") opens the Calendar tab, so it is always listed.
-const SOC_RAIL = [['sgRoot', 'Overview'], ['soc-glance', 'At a glance'], ['soc-web', 'From social to the website'], ['soc-top', 'Top posts'], ['soc-calendar', 'Calendar', "socSetTab('calendar');return false;"]];
+const SOC_RAIL = [['sgRoot', 'Overview'], ['soc-glance', 'At a glance'], ['soc-google', 'Google profile'], ['soc-web', 'From social to the website'], ['soc-top', 'Top posts'], ['soc-calendar', 'Calendar', "socSetTab('calendar');return false;"]];
 // A platform tab (Instagram, TikTok, Facebook, YouTube) lists its own parts (Kate, 23 Nov 2026: "bakit wala nang sidebar navi pag ig/fb/tk/yt tabs na"):
 // Overview and Calendar open those tabs, the report card and each folded section (Reels, Posts, Audience, Best time, Hashtags...) jump down the page and open it first.
 function socRailList() {
@@ -314,7 +314,7 @@ function socPaint(el) {
     ${stale ? `<p class="slv-muted" style="color:#b42318">Social numbers are paused${s && s.last_error ? ': ' + mkEsc(s.last_error) : ''}. Last good update: ${synced ? mkEsc(synced) : 'never'}.</p>` : ''}
     ${socTab === 'overview' ? socOverviewHtml(T) : socPlatformHtml(socTab, T)}
     <p class="slv-muted">From Metricool, updated nightly${synced ? ', last ' + mkEsc(synced) : ''}. Numbers start when each account was connected to Metricool. Facebook Ads are not here; Google Ads and Meta Ads each have their own page.</p>`;
-  if (socTab === 'overview') { socDrawOverview(T); if (typeof socGlanceMount === 'function') socGlanceMount(); } else socDrawPlatform(socTab, T);
+  if (socTab === 'overview') { socDrawOverview(T); if (typeof socGlanceMount === 'function') socGlanceMount(); if (typeof socGoogleMount === 'function') socGoogleMount(); } else socDrawPlatform(socTab, T);
   socTblMount();
   socRail(true);
 }
@@ -379,6 +379,7 @@ function socOverviewHtml(T) {
       <div style="position:relative;height:280px"><canvas id="socCanvas"></canvas></div>
       <p class="slv-note">Instagram, TikTok and YouTube are the account's views that day. Facebook has no daily page views, so its bars are its posts' and reels' views on the day they went out.</p>
     </section>
+    ${typeof socGoogleHtml === 'function' ? socGoogleHtml() : ''}
     ${socBranch === 'BAH' ? '' : `    <section class="slv-card" id="soc-web" style="margin-top:14px">
       <div class="slv-head">
         <div><div class="slv-eyebrow">Website · from Google Analytics</div><h3>From social to the website</h3></div>

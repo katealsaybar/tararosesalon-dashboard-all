@@ -444,7 +444,8 @@ function bodyHtml() {
       <div class="rv-dets">
         <details class="rv-det" data-rv-det="star"><summary><span>Every star, all time<small>1 to 5 stars for each salon, whatever the Period</small></span></summary>
           <div class="rv-db">${bar(5, more(5))}<div id="rvStarV"><div class="rv-fun" id="rvStarBars"></div><div class="rv-leg" id="rvStarLeg"></div></div><div id="rvStarT" hidden><div class="rv-card rv-tw"><table id="rvTStar"></table></div></div></div></details>
-        <details class="rv-det" data-rv-det="gbp"><summary><span>How people find each salon on Google<small>views, calls, directions, website</small></span></summary>
+        <a class="rv-det rv-gbplink" href="/?view=social" onclick="if(trsPlain(event)){event.preventDefault();showView('social')}"><span>How people find each salon on Google<small>views, calls, directions, website: now on Social, with the daily chart and the search words</small></span><b>Open on Social ›</b></a>
+        <details class="rv-det" data-rv-det="gbp" hidden><summary><span>How people find each salon on Google<small>views, calls, directions, website</small></span></summary>
           <div class="rv-db">${bar(6, more(6))}<div id="rvGbpV"><div class="rv-fun" id="rvGbpBars"></div></div><div id="rvGbpT" hidden><div class="rv-card rv-tw"><table id="rvTGbp"></table></div></div><p class="rv-hint" id="rvGbpNote"></p></div></details>
         <details class="rv-det" data-rv-det="notes"><summary><span>Data notes<small>what this page does and does not hold</small></span></summary>
           <div class="rv-db"><p class="rv-note" id="rvNotes"></p></div></details>
