@@ -48,6 +48,18 @@
 .sc-list .sc-err{color:#9A2A22}
 .sc-pimg{display:block;max-width:100%;max-height:280px;border-radius:10px;margin:0 0 10px}
 .sc-bar{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-top:8px}
+/* Kate, 30 Nov 2026: pick a salon, then the five roles. */
+.sc-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.sc-chips label{display:flex;align-items:center;gap:6px;padding:8px 14px;border:1px solid var(--border);border-radius:999px;font-size:14px;cursor:pointer;min-height:40px;box-sizing:border-box}
+.sc-chips input:checked + span{font-weight:700}
+.sc-chips h3{width:100%;margin:6px 0 0;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted2);font-weight:600}
+.sc-grp li{display:flex;flex-wrap:wrap;align-items:center}
+.sc-link{font:inherit;font-size:12.5px;color:var(--muted2);background:none;border:0;padding:4px 6px;cursor:pointer;text-decoration:underline}
+.sc-ed{display:inline-flex;gap:6px;flex-wrap:wrap;margin-left:6px}
+.sc-ed[hidden]{display:none}
+.sc-ed select,.sc-unp select{font:inherit;font-size:13.5px;padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text)}
+.sc-unp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:4px 0;font-size:14px}
+.sc-else summary{cursor:pointer;font-size:13.5px;color:var(--muted2);margin:14px 0 8px}
 </style>
 </head>
 <body>
@@ -74,7 +86,13 @@
     'Hair Extension Plan': 'https://trk-salon-os.com/campaigns/hair-extension-plan/'
   };
   var TEAMS = ['Hair', 'Beauty', 'Receptionist', 'Assistant', 'Call Centre', 'Office/Admin', 'Management and office'];
+  // Kate, 30 Nov 2026: each salon tells its own coordinators, receptionists, BD specialists and juniors; the call centre has no salon, so it goes with every send.
+  var SALONS = [['SAA', 'Saadiyat'], ['KCA', 'Khalifa City A'], ['MC', 'Motor City'], ['AQ', 'Al Quoz'], ['BAH', 'Bahrain']];
+  var ROLES = [['coordinator', 'Salon coordinators'], ['receptionist', 'Receptionists'], ['bd_spec', 'BD specialists'], ['junior', 'Juniors'], ['call_centre', 'Call centre']];
+  var salon = '', roleOn = { coordinator: true, receptionist: true, bd_spec: true, junior: true, call_centre: true };
   var info = null, tkey = 'heads_up', campaignKey = '', timer = null;
+  function salonName(k) { return (SALONS.filter(function (s) { return s[0] === k; })[0] || ['', ''])[1]; }
+  function roleName(k) { return (ROLES.filter(function (r) { return r[0] === k; })[0] || ['', ''])[1]; }
 
   function notFound() {
     main.innerHTML = '<p class="kb-crumbs"><a href="/hub/">Team Home</a></p><p class="kb-msg">This page isn’t open to your account. <a href="/hub/">Back to Team Home</a></p>';
@@ -103,17 +121,14 @@
   }
   function imgOk() { return /^https:\/\/[^\s"<>]+\.(jpe?g|png)(\?[^\s"<>]*)?$/i.test(val('scImg')); }
   function refreshSend() {
-    var n = checked().length, t = tpl(), ready = info.enabled && t.approved && n > 0 && val('scName') && val('scLink') && (val('scPitch')) && (tkey === 'live' || val('scDay')) && (!t.header_image || imgOk());
+    var n = checked().length, t = tpl(), ready = info.enabled && t.approved && salon && n > 0 && val('scName') && val('scLink') && (val('scPitch')) && (tkey === 'live' || val('scDay')) && (!t.header_image || imgOk());
     var b = document.getElementById('scSend');
-    b.textContent = 'Send to ' + n + ' staff';
+    b.textContent = 'Send to ' + n + ' staff' + (salon ? ' at ' + salonName(salon) : '');
     b.disabled = !ready;
-    document.getElementById('scWhy').textContent = !info.enabled ? 'Sending to staff is switched off.' : !t.approved ? 'This template is not approved in Meta yet.' : (t.header_image && !imgOk()) ? 'Add the memo picture first.' : '';
+    document.getElementById('scWhy').textContent = !info.enabled ? 'Sending to staff is switched off.' : !t.approved ? 'This template is not approved in Meta yet.' : (t.header_image && !imgOk()) ? 'Add the memo picture first.' : !salon ? 'Pick a salon first.' : '';
   }
   function draw() {
     var t = tpl();
-    var groups = {};
-    info.people.forEach(function (p) { (groups[p.team] = groups[p.team] || []).push(p); });
-    var order = TEAMS.filter(function (g) { return groups[g]; }).concat(Object.keys(groups).filter(function (g) { return TEAMS.indexOf(g) < 0; }));
     main.innerHTML =
       '<p class="kb-crumbs"><a href="/hub/">Team Home</a></p>' + KB.titleIcon('marketing', 'Staff Campaign Messages') +
       '<p class="kb-meta">Tell the team about a campaign on WhatsApp before it launches, so they never hear it first from Instagram. Level 5 only.</p>' +
@@ -146,13 +161,8 @@
           '<button type="button" class="sc-btn" id="scTestText">Test as plain text</button></div>' +
         '<p class="sc-sub" style="margin-top:8px">The test goes to your own number only, from the same backup number. “Plain text” only arrives if you have messaged that number in the last 24 hours; use it before the template is approved.</p>' +
         '<p class="sc-msg" id="scTestMsg"></p></section>' +
-      '<section class="sc-card"><h2>Who gets it</h2><p class="sc-sub">Everyone is ticked except people who have left or are not salon staff (crossed out).</p>' +
-        '<div class="sc-row" style="margin:0 0 10px"><button type="button" class="sc-btn" id="scAll">Tick all</button><button type="button" class="sc-btn" id="scNone">Untick all</button></div>' +
-        '<div class="sc-ppl">' + order.map(function (g) {
-          return '<div class="sc-grp"><h3>' + esc(g) + ' (' + groups[g].length + ')</h3><ul>' + groups[g].map(function (p) {
-            return '<li class="' + (p.blocked ? 'sc-blocked' : '') + '"><label><input type="checkbox" value="' + p.id + '"' + (p.blocked ? ' disabled' : ' checked') + '> ' + esc(p.name) + '</label></li>';
-          }).join('') + '</ul></div>';
-        }).join('') + '</div>' +
+      '<section class="sc-card"><h2>Who gets it</h2><p class="sc-sub">Pick the salon. Its coordinators, receptionists, BD specialists and juniors are ticked, and the call centre comes with every salon (each person still gets a campaign message only once). People who have left or are not salon staff are crossed out.</p>' +
+        '<div id="scWhoBody"></div>' +
         '<div class="sc-row"><button type="button" class="sc-btn sc-go" id="scSend">Send</button><span class="sc-sub" id="scWhy" style="margin:0"></span></div>' +
         '<p class="sc-msg" id="scSendMsg"></p><div id="scProg"></div></section>';
 
@@ -162,15 +172,89 @@
     document.getElementById('scName').addEventListener('change', function () {
       var l = CAMPAIGNS[val('scName')]; if (l && !val('scLink')) { document.getElementById('scLink').value = l; preview(); refreshSend(); }
     });
-    document.querySelector('.sc-ppl').addEventListener('change', refreshSend);
-    document.getElementById('scAll').onclick = function () { document.querySelectorAll('.sc-ppl input:not(:disabled)').forEach(function (c) { c.checked = true; }); refreshSend(); };
-    document.getElementById('scNone').onclick = function () { document.querySelectorAll('.sc-ppl input').forEach(function (c) { c.checked = false; }); refreshSend(); };
+    drawWho();
     document.getElementById('scFile').addEventListener('change', upload);
     document.getElementById('scSwitch').onclick = switchIt;
     document.getElementById('scTest').onclick = function () { test('template'); };
     document.getElementById('scTestText').onclick = function () { test('text'); };
     document.getElementById('scSend').onclick = send;
     sync();
+  }
+  function opts(list, cur, blank) {
+    return '<option value="">' + esc(blank) + '</option>' + list.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === cur ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join('');
+  }
+  function personRow(p, ticked) {
+    return '<li class="' + (p.blocked ? 'sc-blocked' : '') + '"><label><input type="checkbox" value="' + p.id + '"' + (p.blocked || !ticked ? '' : ' checked') + (p.blocked ? ' disabled' : '') + '> ' + esc(p.name) + '</label>' +
+      '<button type="button" class="sc-link" data-edit="' + p.id + '">edit</button>' +
+      '<span class="sc-ed" id="scE' + p.id + '" hidden><select data-set="' + p.id + '" data-f="branch">' + opts(SALONS, p.branch || '', 'No salon') + '</select>' +
+      '<select data-set="' + p.id + '" data-f="role">' + opts(ROLES, p.role || '', 'No role') + '</select></span></li>';
+  }
+  // The salon and role of one person, saved by Level 5 (receptionists and head coordinators are on every Phorest branch, so they cannot be worked out).
+  async function setPerson(sel) {
+    var box = document.getElementById('scWhoBody'), id = Number(sel.getAttribute('data-set'));
+    var p = info.people.filter(function (x) { return x.id === id; })[0];
+    if (!p) return;
+    var bs = box.querySelector('select[data-set="' + id + '"][data-f="branch"]'), rs = box.querySelector('select[data-set="' + id + '"][data-f="role"]');
+    sel.disabled = true;
+    try {
+      await rpc('staff_cmp_person_set', { p_id: id, p_branch: bs ? bs.value : (p.branch || ''), p_role: rs ? rs.value : (p.role || '') });
+      info = await rpc('staff_cmp_info');
+    } catch (e) { alert('Not saved: ' + e.message); }
+    drawWho();
+  }
+  function drawWho() {
+    var box = document.getElementById('scWhoBody'), ppl = info.people;
+    var count = function (b) { return ppl.filter(function (p) { return p.branch === b && p.role && p.role !== 'call_centre' && !p.blocked; }).length; };
+    var h = '<div class="sc-chips"><h3>Salon</h3>' + SALONS.map(function (s) {
+        return '<label><input type="radio" name="scSalon" value="' + s[0] + '"' + (salon === s[0] ? ' checked' : '') + '><span>' + esc(s[1]) + ' (' + count(s[0]) + ')</span></label>';
+      }).join('') + '</div>' +
+      '<div class="sc-chips"><h3>Who in the salon</h3>' + ROLES.map(function (r) {
+        return '<label><input type="checkbox" name="scRole" value="' + r[0] + '"' + (roleOn[r[0]] ? ' checked' : '') + '><span>' + esc(r[1]) + '</span></label>';
+      }).join('') + '</div>';
+    if (!salon) {
+      h += '<p class="sc-sub">Pick a salon to see who is in it.</p>';
+    } else {
+      h += '<div class="sc-row" style="margin:0 0 10px"><button type="button" class="sc-btn" id="scAll">Tick all shown</button><button type="button" class="sc-btn" id="scNone">Untick all</button></div>' +
+        '<div class="sc-ppl"><div class="sc-main">';
+      ROLES.forEach(function (r) {
+        if (!roleOn[r[0]]) return;
+        var list = ppl.filter(function (p) { return p.role === r[0] && (r[0] === 'call_centre' || p.branch === salon); });
+        h += '<div class="sc-grp"><h3>' + esc(r[1]) + ' (' + list.length + ')</h3>' +
+          (list.length ? '<ul>' + list.map(function (p) { return personRow(p, true); }).join('') + '</ul>'
+            : '<p class="sc-sub">' + (r[0] === 'call_centre' ? 'Nobody on file.' : 'Nobody on file at ' + esc(salonName(salon)) + ' yet.') + '</p>') + '</div>';
+      });
+      h += '</div></div>';
+    }
+    var unplaced = ppl.filter(function (p) { return p.role && p.role !== 'call_centre' && !p.branch && !p.blocked; });
+    if (unplaced.length) {
+      h += '<div class="sc-grp" style="margin-top:14px"><h3>Not in a salon yet (' + unplaced.length + ')</h3>' +
+        '<p class="sc-sub">Phorest lists receptionists and head coordinators on every branch, so it cannot say where each one works. Pick the salon once for each; it is remembered.</p>' +
+        unplaced.map(function (p) {
+          return '<div class="sc-unp"><b>' + esc(p.name) + '</b><span class="sc-sub" style="margin:0">' + esc(roleName(p.role)) + '</span>' +
+            '<select data-set="' + p.id + '" data-f="branch">' + opts(SALONS, '', 'Pick a salon') + '</select></div>';
+        }).join('') + '</div>';
+    }
+    var rest = ppl.filter(function (p) { return !p.role; }), groups = {};
+    rest.forEach(function (p) { (groups[p.team] = groups[p.team] || []).push(p); });
+    var order = TEAMS.filter(function (g) { return groups[g]; }).concat(Object.keys(groups).filter(function (g) { return TEAMS.indexOf(g) < 0; }));
+    if (rest.length) {
+      h += '<details class="sc-else"><summary>Everyone else (' + rest.length + '), not ticked. Open this to add one or two by hand, or to give someone a role.</summary><div class="sc-ppl">' +
+        order.map(function (g) {
+          return '<div class="sc-grp"><h3>' + esc(g) + ' (' + groups[g].length + ')</h3><ul>' + groups[g].map(function (p) { return personRow(p, false); }).join('') + '</ul></div>';
+        }).join('') + '</div></details>';
+    }
+    box.innerHTML = h;
+    box.querySelectorAll('input[name=scSalon]').forEach(function (c) { c.onchange = function () { salon = c.value; drawWho(); }; });
+    box.querySelectorAll('input[name=scRole]').forEach(function (c) { c.onchange = function () { roleOn[c.value] = c.checked; drawWho(); }; });
+    var all = document.getElementById('scAll'), none = document.getElementById('scNone');
+    if (all) all.onclick = function () { box.querySelectorAll('.sc-main input:not(:disabled)').forEach(function (c) { c.checked = true; }); refreshSend(); };
+    if (none) none.onclick = function () { box.querySelectorAll('.sc-ppl input').forEach(function (c) { c.checked = false; }); refreshSend(); };
+    box.onchange = function (e) { if (e.target.matches && e.target.matches('select[data-set]')) setPerson(e.target); else refreshSend(); };
+    box.onclick = function (e) {
+      var id = e.target.getAttribute && e.target.getAttribute('data-edit');
+      if (id) { var s = document.getElementById('scE' + id); if (s) s.hidden = !s.hidden; }
+    };
+    refreshSend();
   }
   function sync() {
     var live = tkey === 'live';
@@ -224,7 +308,7 @@
   async function send() {
     var ids = checked(), t = tpl(), msg = document.getElementById('scSendMsg');
     if (!ids.length) return;
-    if (!confirm('Send “' + val('scName') + '” (' + (t.key === 'live' ? 'it is live' : 'heads-up') + ') to ' + ids.length + ' people on WhatsApp now? Check the preview and send a test first.')) return;
+    if (!confirm('Send “' + val('scName') + '” (' + (t.key === 'live' ? 'it is live' : 'heads-up') + ') to ' + ids.length + ' people at ' + salonName(salon) + ' on WhatsApp now? Check the preview and send a test first.')) return;
     document.getElementById('scSend').disabled = true;
     try {
       var r = await rpc('staff_cmp_enqueue', { p_campaign: val('scName'), p_tkey: t.key, p_vars: vars(), p_ids: ids });
