@@ -21,6 +21,8 @@ let lrLate = null;
 let lrPaid = null, lrPaidTok = 0;   // lost_paid_split (migrations/lost_paid_split.sql): paid at the till up to 31 Oct, and after (the exempted)
 try { if (localStorage.getItem('lr-dep-view') === 'table') lrDepView = 'table'; } catch (e) {}
 // Did our message arrive? (lost_delivery_report, migrations/lost_delivery_report.sql). Same: null until the function is live, the section stays out.
+let lrBrView = 'visual', lrBrRows = [];   // 6. By branch: Visual | Table (Kate, 30 Nov 2026)
+try { if (localStorage.getItem('lr-br-view') === 'table') lrBrView = 'table'; } catch (e) {}
 let lrDel = null, lrDelView = 'visual';
 try { if (localStorage.getItem('lr-del-view') === 'table') lrDelView = 'table'; } catch (e) {}
 // The money, by the same rule: null until lost_campaign_money is live (or for Level 2), the Spent card and the section stay out.
@@ -642,6 +644,25 @@ function lrDelInner() {
     ${d.total.sent ? (tbl ? lrDelTable(d) : lrDelVisual(d)) : '<p class="slv-muted">Nothing sent yet.</p>'}
     <details class="lr-fold"><summary>How this is counted</summary><p class="slv-note">From respond.io's delivery report for each message, read each night, so a message sent today shows its result tomorrow. A client who replied still counts by what happened to the message.${unk ? ` ${lcNum(unk)} sent message${unk === 1 ? ' has' : 's have'} no report yet and ${unk === 1 ? 'is' : 'are'} left out of the bars.` : ''}</p></details>`;
 }
+// 6. By branch. Visual is one bar a salon: its length is how many clients were messaged there, the coloured part is how many booked or came in since (the same count as the tile and
+// Cost per booking). Table is the report table. Falls back to the table until the bookings count has loaded.
+function lrBranchInner() {
+  const sb = (lrSince && lrSince.by_branch) || [], tbl = lrBrView === 'table' || !sb.length;
+  const rows = LR_BR.map(k => sb.find(x => x.k === k)).filter(Boolean).concat(sb.filter(x => !LR_BR.includes(x.k)));
+  const mx = Math.max(1, ...rows.map(b => b.sent || 0));
+  const bars = rows.map(b => { const n = b.sent || 0, y = b.since || 0, py = n ? 100 * y / n : 0;
+    return `<div class="lr-drow lr-drow2"><span>${lcEsc(LC_BRANCH[b.k] || b.k)}</span><span class="lr-dbar" style="width:${Math.max(4, 100 * n / mx)}%">${lrSegI('d-seen', 'Booked or came in', y, n, py)}${lrSegI('d-sentonly', 'No booking yet', n - y, n, 100 - py)}</span><b>${lrNum(y, 'since', { b: b.k })} of ${lrNum(n, 'sent', { b: b.k })} (${lrPct(y, n)})</b></div>`; }).join('');
+  const key = '<div class="lr-dkey"><span><i class="d-seen"></i>Booked or came in</span><span><i class="d-sentonly"></i>No booking yet</span></div>';
+  return `<div class="lr-dhd"><h3>6. By branch</h3><div class="tp-seg" role="group" aria-label="View"><button type="button" class="${lrBrView === 'table' ? '' : 'on'}" onclick="lrBrSet('visual')">Visual</button><button type="button" class="${lrBrView === 'table' ? 'on' : ''}" onclick="lrBrSet('table')">Table</button></div></div>
+    <p class="slv-note">Which salon got the most out of it?</p>
+    ${tbl ? lrTable('Branch', lrBrRows) : `<div class="lr-dcard">${bars}${key}<p class="slv-note">A longer bar is a salon we messaged more. The coloured part is the clients who booked or came in since our message. A ceiling, not proof the message caused it.</p></div>`}`;
+}
+function lrBrSet(v) {
+  lrBrView = v === 'table' ? 'table' : 'visual';
+  try { localStorage.setItem('lr-br-view', lrBrView); } catch (e) {}
+  const el = document.getElementById('lr-branches');
+  if (el) { el.innerHTML = lrBranchInner(); lrSheets(); }
+}
 function lrDelSet(v) {
   lrDelView = v === 'table' ? 'table' : 'visual';
   try { localStorage.setItem('lr-del-view', lrDelView); } catch (e) {}
@@ -871,7 +892,7 @@ function lrPaint() {
     ${lrDep ? `<section class="lr-sec" id="lr-deposits">${lrDepInner()}</section>` : ''}
     ${lrMoney ? `<section class="lr-sec" id="lr-money">${lrMoneyInner()}</section>` : ''}
     <section class="lr-sec" id="lr-bymsg">${lrByMsgInner()}</section>
-    <section class="lr-sec" id="lr-branches"><h3>6. By branch</h3><p class="slv-note">Which salon got the most out of it?</p>${lrTable('Branch', brRows.concat(lrRow('<b>All</b>', t, {})))}</section>
+    <section class="lr-sec" id="lr-branches">${(lrBrRows = brRows.concat(lrRow('<b>All</b>', t, {})), lrBranchInner())}</section>
     <section class="lr-sec" id="lr-days"><h3>7. By day sent</h3><p class="slv-note">What happened on each send day?</p>${lrTable('Day', dayRows.concat(lrRow('<b>All</b>', t, {})))}</section>
     <section class="lr-sec" id="lr-slots"><h3>8. Send times</h3><p class="slv-note">When the messages went out, in half hours (Dubai time). To change the pace, use Pace on the To message tab.</p>${lrSlots(s.by_slot || [])}</section>
     <section class="lr-sec" id="lr-log"><h3>9. Send log</h3>
