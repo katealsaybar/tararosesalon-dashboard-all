@@ -645,8 +645,9 @@
   // Ids follow the order of the tables on the page, so a filter set by the reader survives the page being read again every minute.
   var RST = {}, rsN = 0;
   function rsText(h) { var d = document.createElement('div'); d.innerHTML = h == null ? '' : h; return (d.textContent || '').replace(/\s+/g, ' ').trim(); }
-  function rsTable(heads, rows) {   // heads: [label, css]; rows: [{ t: total row, c: [html] }]
-    var id = 'nvrs' + (++rsN); RST[id] = { heads: heads, rows: rows };
+  function rsNum(h) { var m = /-?\d[\d,]*\.?\d*/.exec(rsText(h)); return m ? parseFloat(m[0].replace(/,/g, '')) : 0; }
+  function rsTable(heads, rows, opt) {   // heads: [label, css]; rows: [{ t: total row, c: [html] }]; opt.tot(sums) gives the cells of the ratio columns when a filter is on
+    var id = 'nvrs' + (++rsN); RST[id] = { heads: heads, rows: rows, opt: opt || {} };
     return '<div class="nvb-rs-tw2"><table id="' + id + '"></table></div>';
   }
   function rsInit() {
@@ -659,7 +660,15 @@
         return { k: 'c' + i, l: h[0], t: num ? 'num' : 'txt', raw: num ? function (r) { var v = parseFloat(tx(r).replace(/[^0-9.\-]/g, '')); return isNaN(v) ? -1e12 : v; } : tx, disp: tx, cell: function (r) { return r.c[i]; } };
       });
       var old = TRSheet.get(id), T = TRSheet.table({ id: id, el: '#' + id, rows: function () { return data; }, cols: cols,
-        total: tot ? function () { var o = {}; heads.forEach(function (h, i) { o['c' + i] = tot.c[i]; }); return o; } : undefined });
+        total: tot ? function (rs) {
+          // Kate, 30 Nov 2026: "should show me the accurate total if a filter out stuff". No filter: the total row as the page worked it out (clients counted once). A filter on: the sum of the rows left,
+          // with the ratio columns worked out again from those sums.
+          var Tn = TRSheet.get(id), o = {}, on = !!(Tn && Object.keys(Tn.f || {}).length);
+          if (!on) { heads.forEach(function (h, i) { o['c' + i] = tot.c[i]; }); return o; }
+          var S = heads.map(function (h, i) { return h[1] === 'n' ? rs.reduce(function (n, r) { return n + rsNum(r.c[i]); }, 0) : 0; }), extra = cfg.opt.tot ? cfg.opt.tot(S) : {};
+          heads.forEach(function (h, i) { o['c' + i] = i === 0 ? 'Total of the ' + fmtN(rs.length) + (rs.length === 1 ? ' row' : ' rows') + ' shown' : extra[i] != null ? extra[i] : h[1] === 'n' ? (Math.round(S[i]) === S[i] ? fmtN(S[i]) : (Math.round(S[i] * 100) / 100).toString()) : ''; });
+          return o;
+        } : undefined });
       if (old && old.f) { T.f = old.f; T.sort = old.sort; }
       T.draw();
     });
@@ -1126,7 +1135,7 @@
         rows.push({ t: true, c: ['All blasts', '', dmy(AL.first) + ' to ' + dmy(AL.last), nn(AL.sent, 'sent', cxa), nn(fa.reached, 'reached', cxa), nn(AL.stop, 'stop', cxa),
           fa.can ? nn(fa.boc, 'since', cxa) : 'Not yet', fa.can ? (Math.round(fa.per * 10) / 10).toFixed(1) : 'Not yet', fa.cpb ? 'AED ' + money2(fa.cpb) : (fa.can ? 'none yet' : 'Not yet'), fa.m ? money0(fa.m.paid_aed) : 'Not yet'] });
       }
-      body = rsTable(heads, rows) + '<p class="nvb-small nvb-rs-note">The All blasts row counts each client once. A client who booked after the reminder is in her Blast 1 row and her reminder row, so the rows above can add up to more than its Booked or came in.</p>';
+      body = rsTable(heads, rows, { tot: function (S) { return { 7: S[3] ? (Math.round(S[6] * 1000 / S[3]) / 10).toFixed(1) : '–', 8: S[6] > 0 ? 'AED ' + money2(S[4] * r2 / S[6]) : 'none yet' }; } }) + '<p class="nvb-small nvb-rs-note">The All blasts row counts each client once. A client who booked after the reminder is in her Blast 1 row and her reminder row, so the rows above can add up to more than its Booked or came in.</p>';
     }
     return rsSec('5. By blast', 'Which blast did the most? One message per client, so clients and messages are the same number. Failed is shown on its own, never counted as delivered. Left is the first message, then the reminder, then the last note (Blast 3). Every figure with a dotted underline opens the clients behind it.',
       toggle + body,
@@ -1203,7 +1212,7 @@
       return grow(esc(nm), nn(x.sent, 'sent', cx) + ' accepted, ' + nn(x.reached, 'reached', cx) + ' delivered or read' + (slok ? ', ' + nn(x.came_in, 'came_in', cx) + ' came in, ' + nn(x.paid_clients, 'paid', cx) + ' paid' : ''),
         slok ? gline('d', nm + ' paid', x.paid_aed || 0, brMax) : '', nm + ': ' + fmtN(x.sent) + ' accepted, ' + fmtN(x.reached) + ' delivered or read, ' + fmtN(x.failed) + ' failed' + (slok ? ', ' + fmtN(x.came_in || 0) + ' came in and ' + fmtN(x.paid_clients || 0) + ' paid AED ' + money0(x.paid_aed || 0) + ' so far.' : '.'));
     }).join('') || '<p class="slv-muted">Nobody yet.</p>') + '<div class="nvb-rs-leg"><span><b class="d"></b>Paid at the till since our message</span></div></div>';
-    out += '<div class="cbl-card nvb-rs-sec" id="nvr-6"><div class="nvb-hd"><h3>6. By branch</h3>' + brTog + '</div><p class="nvb-rs-lead">Which salon got the most out of it?</p>' + (brTbl ? rsTable(head9, body9) : brVis) +
+    out += '<div class="cbl-card nvb-rs-sec" id="nvr-6"><div class="nvb-hd"><h3>6. By branch</h3>' + brTog + '</div><p class="nvb-rs-lead">Which salon got the most out of it?</p>' + (brTbl ? rsTable(head9, body9, { tot: function (S) { return { 5: pc1(S[4], S[1]) }; } }) : brVis) +
       '<p class="nvb-small nvb-rs-note">Motor City only gets Due, hair. Al Quoz offers end 28 November.</p></div>';
 
     // 9 by day
@@ -1224,7 +1233,7 @@
       var ps = function (k) { return (RES.pace || []).reduce(function (n, x) { return n + (x[k] || 0); }, 0); };
       body10.push({ t: true, c: ['All', nn(ps('sent'), 'sent', {}), nn(ps('checked'), 'checked', {}), ps('checked') ? nn(ps('failed'), 'failed', {}) + ' (' + pc1(ps('failed'), ps('checked')) + ')' : 'not checked yet'] });
     }
-    out += rsSec('8. Send times', 'When the messages went out, in half hours (Dubai time).', rsTable(head10, body10), 'Send windows (Dubai time): ' + wins + '. October ran about 400 messages per half-hour; a failed share that stays level across the half-hours points to the client, not the pace.');
+    out += rsSec('8. Send times', 'When the messages went out, in half hours (Dubai time).', rsTable(head10, body10, { tot: function (S) { return { 3: S[2] ? fmtN(S[3]) + ' (' + pc1(S[3], S[2]) + ')' : 'not checked yet' }; } }), 'Send windows (Dubai time): ' + wins + '. October ran about 400 messages per half-hour; a failed share that stays level across the half-hours points to the client, not the pace.');
 
     // 11 log
     out += logSec(rows);

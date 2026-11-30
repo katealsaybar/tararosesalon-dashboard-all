@@ -454,6 +454,11 @@
 .nvb .nvb-rs-nums .nvb-rs-pair2 .cbl-live:last-child{color:var(--muted)}
 .nvb .nvb-rs-nums .wait{background:repeating-linear-gradient(135deg,var(--surface),var(--surface) 8px,var(--surface2) 8px,var(--surface2) 9px)}
 .nvb .nvb-rs .f{color:var(--nv-bad)}
+/* The Results tables are the shared Sheets table (TRSheet): compact, figures on one line, the first column may wrap, and no scroll box of its own so the heading row can stick to the page. */
+.nvb .nvb-rs-tw2 .sx-t th,.nvb .nvb-rs-tw2 .sx-t td{padding:8px 8px;white-space:nowrap}
+.nvb .nvb-rs-tw2 .sx-t th{letter-spacing:.04em;white-space:normal;vertical-align:bottom}
+.nvb .nvb-rs-tw2 .sx-t td.fc,.nvb .nvb-rs-tw2 .sx-t th.fc{white-space:normal;min-width:120px}
+.nvb .nvb-rs-tw2.sx-wrap.sc{max-height:none;overflow-x:auto;overflow-y:visible}
 .nvb .nvb-rs-tw{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
 .nvb .nvb-rs-t{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
 .nvb .nvb-rs-t th,.nvb .nvb-rs-t td{padding:8px 10px;text-align:right;border-top:1px solid color-mix(in srgb,var(--border) 70%,transparent);white-space:nowrap;font-variant-numeric:tabular-nums;vertical-align:baseline}

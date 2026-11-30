@@ -113,7 +113,7 @@ window.TRS_PAGE_VERS = /*VERS*/{
   "contentcalendar": "2d16901d5c",
   "landingreview": "b7f467e267",
   "recruitment": "a090c2d074",
-  "novblasts": "d26c21b1ae",
+  "novblasts": "9b1bc8c544",
   "stripedeposits": "9b4ed277c7",
   "sitetraffic": "e7e7f97357",
   "dailyreports": "30ae6dd73c",
