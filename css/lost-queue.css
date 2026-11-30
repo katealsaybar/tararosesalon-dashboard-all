@@ -468,6 +468,9 @@ body.lr-modal-open{overflow:hidden}
 #lostListsContent .lr-nums b{font-family:'Playfair Display',serif;font-size:26px;font-weight:500;line-height:1.15;overflow-wrap:anywhere}
 #lostListsContent .lr-nums b .f{color:var(--bad)}
 #lostListsContent .lr-nums .lr-d{font-size:12.5px;color:var(--muted);line-height:1.4}
+#lostListsContent .lr-nums .lr-pair2 b{font-size:20px;margin-left:4px}
+#lostListsContent .lr-nums .lr-pair2 .lr-d{color:var(--text,inherit)}
+#lostListsContent .lr-nums .lr-pair2 .lr-d:last-child{color:var(--muted)}
 #lostListsContent .lr-nums .wait b{font-family:inherit;font-size:15px;font-weight:600;color:var(--muted2)}
 #lostListsContent .lr-nums .wait{background:repeating-linear-gradient(135deg,var(--surface),var(--surface) 8px,var(--surface2) 8px,var(--surface2) 9px)}
 #lostListsContent .lr-nums.lr-late{margin-top:10px;grid-template-columns:repeat(var(--n,3),minmax(0,1fr))}
