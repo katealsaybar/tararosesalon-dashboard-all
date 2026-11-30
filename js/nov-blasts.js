@@ -1619,6 +1619,7 @@
     var sdEl = document.getElementById('nvbSide'), sideY = sdEl ? sdEl.scrollTop : 0;   // the left column scrolls on its own (Blast 2, 13 Nov 2026: it jumped back to the top after every pick)
     var body = tab === 'decide' && decs().length ? decideHtml() : tab === 'before' ? beforeHtml() : messagesHtml();
     var onRes = cur === RESID && tab === 'messages';
+    var wideNav = tab === 'messages' && !onRes;   // a blast page keeps the vertical "On this page" list in the gutter beside the calendar column (Kate, 30 Nov 2026: "i like this part for junior campaign na may mini side bar navi pa rin", "pati nov po"); the rail itself turns into a row of chips on a narrow screen
     el.innerHTML = '<div class="nvb"><header class="nvb-head"><div class="eyebrow">Tools · 2026</div><h1>November 2026 Blasts</h1>' +
       '<div class="nvb-chipsrow">' + stateChip() + '<span class="chip">Every message ends 30 November</span><span class="chip">UAE salons</span></div>' +
       whyWall([
@@ -1627,7 +1628,7 @@
         ['If we do nothing', 'A blast goes out unchecked, or a client replies and the call centre has no words ready, and the offer ends unused.']],
         'Coach Emma approves every message still waiting on this page, before Kate queues the next blast.') +
       (liveErr ? '<p class="nvb-err">The counts could not be read just now, so the numbers show a question mark. Open the page again in a minute.</p>' : '') +
-      (errMsg ? '<p class="nvb-err">' + esc(errMsg) + '</p>' : '') + (onRes ? '' : numsHtml()) + '</header>' + (onRes ? '' : railHtml(true) + tabsHtml()) + body + (big && tab === 'messages' ? bigCalHtml() : '') + (bigflow && tab === 'messages' && cur !== ALLID && cur !== RESID && blast(cur) ? flowBigHtml(blast(cur)) : '') + (termsFor && tab === 'messages' ? termsModalHtml() : '') + (sndM && tab === 'messages' ? sndModalHtml() : '') + '</div>';
+      (errMsg ? '<p class="nvb-err">' + esc(errMsg) + '</p>' : '') + (onRes ? '' : numsHtml()) + '</header>' + (onRes ? '' : (wideNav ? '' : railHtml(true)) + tabsHtml()) + (wideNav ? '<div class="lg-shell nvb-lgs">' + railHtml(false) + '<div class="nvb-lgm">' + body + '</div></div>' : body) + (big && tab === 'messages' ? bigCalHtml() : '') + (bigflow && tab === 'messages' && cur !== ALLID && cur !== RESID && blast(cur) ? flowBigHtml(blast(cur)) : '') + (termsFor && tab === 'messages' ? termsModalHtml() : '') + (sndM && tab === 'messages' ? sndModalHtml() : '') + '</div>';
     sndBindInputs(); buildRail(); if (onRes) { nvOffsets(); rsInit(); }
     var cta = document.getElementById('nvbCmt'); if (cta) { cta.value = draft[cur] || ''; cta.oninput = function () { draft[cur] = cta.value; }; }
     [].forEach.call(document.querySelectorAll('.cbl-thread[data-key]'), function (t) {

@@ -718,3 +718,5 @@
 /* Four across down to a phone, the same as October section 1 (Kate, 20 Nov 2026: "i 4 columns mo naman yan"). */
 @media (min-width:761px) and (max-width:900px){.nvb .nvb-rs-nums{grid-template-columns:repeat(4,minmax(0,1fr))}.nvb .nvb-rs-nums.nvb-rs-late{grid-template-columns:repeat(var(--n,2),minmax(0,1fr))}}
 @media (max-width:760px){.nvb .nvb-rs-nums.nvb-rs-late{grid-template-columns:minmax(0,1fr)}}
+/* a blast page with the vertical "On this page" list beside the calendar column (Kate, 30 Nov 2026): the grid child that holds the calendar column and the blast must be allowed to shrink */
+.nvb-lgm{min-width:0}

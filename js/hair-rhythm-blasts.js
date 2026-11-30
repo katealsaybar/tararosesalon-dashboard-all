@@ -210,11 +210,11 @@
     var el = main(); if (!el || !D) return;
     var y = window.scrollY, sdEl = document.getElementById('hrbSide'), sideY = sdEl ? sdEl.scrollTop : 0, prev = el.querySelector('#hrbMain'), ph = prev ? prev.offsetHeight : 0;
     var thY = {}; [].forEach.call(el.querySelectorAll('.cbl-thread[data-key]'), function (t) { thY[t.getAttribute('data-key')] = t.scrollTop; });
-    var onRes = view === 'results' && tab === 'messages', body;
+    var onRes = view === 'results' && tab === 'messages', wideNav = tab === 'messages' && !onRes, body;
     if (tab === 'before') body = beforeHtml();
     else if (onRes) body = '<div class="cbl"><div class="lg-shell nvb-lgs">' + railHtml(false) + '<div class="cbl-main" id="hrbMain">' + resultsMain() + '</div></div></div>';
     else body = '<div class="cbl"><div class="cbl-shell">' + sideColHtml() + '<div class="cbl-main" id="hrbMain">' + messageMain(tp(cur)) + '</div></div></div>';
-    el.innerHTML = '<div class="nvb hrb">' + headHtml() + (onRes ? '' : nextHtml() + railHtml(true) + tabsHtml()) + body + '</div>';
+    el.innerHTML = '<div class="nvb hrb">' + headHtml() + (onRes ? '' : nextHtml() + (wideNav ? '' : railHtml(true)) + tabsHtml()) + (wideNav ? '<div class="lg-shell nvb-lgs">' + railHtml(false) + '<div class="nvb-lgm">' + body + '</div></div>' : body) + '</div>';
     var nm = el.querySelector('#hrbMain');
     if (nm && tab === 'messages' && !onRes) { hold = Math.max(hold, ph); nm.style.minHeight = hold + 'px'; hold = Math.max(hold, nm.scrollHeight); } else hold = 0;   // the page does not shrink and grow as she moves between messages
     buildRail();

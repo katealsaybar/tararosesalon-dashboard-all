@@ -23,7 +23,7 @@ const PKD_LISTS = [
     { view: 'wvperf', name: 'Wellness Voucher Performance', what: 'Redemptions and credit against the campaign target. Its Message and Email Blasts page, every blast with its wave and results, sits inside it.', ran: '2026, closes 31 Dec 2026', key: '2026-01-01' },
     { view: 'campaignblasts', name: 'Campaign Blasts, November', what: 'Each November WhatsApp blast as it looks on the phone, when it goes, and Coach Emma’s review.', ran: 'November 2026', key: '2026-11-01' },
     { view: 'novblasts', name: 'Database Blasts, November 2026', what: 'The November database blasts to the client list, by segment and send day.', ran: 'November 2026', key: '2026-11-01' },
-    { view: 'hairrhythm', name: 'Blast 1: Hair Rhythm', what: 'The junior campaign’s nine always-on WhatsApp messages as they look on the phone, who gets each one, Coach Emma’s review and Kate’s list before sending.', ran: 'Always on, first send proposed 7 Dec 2026', key: '2026-12-07' }] },
+    { view: 'hairrhythm', name: 'The Hair Rhythm, Blast 1', what: 'The junior campaign’s nine always-on WhatsApp messages as they look on the phone, who gets each one, Coach Emma’s review and Kate’s list before sending.', ran: 'Always on, first send proposed 7 Dec 2026', key: '2026-12-07' }] },
   { id: 'pd-packages', tbl: 'pdtab', title: 'Packages', rail: 'Packages', packages: true },
   { id: 'pd-courses', tbl: 'pdc', title: 'Courses', rail: 'Courses', what: 'Courses are sold once and used over several visits: Glow Club, and every course on the Phorest Courses list.', rows: [
     { view: 'glowclub', name: 'Glow Club Performance', what: 'The membership course: Silver, Gold and Platinum members, renewals and perks used.', ran: '2025', key: '2025-01-01' },
