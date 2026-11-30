@@ -135,7 +135,7 @@
   function tplHtml(i) {
     var d = i.data, m = meta();
     return '<div class="nvb-tplbox nvb-tplnb"><small>Template in respond.io</small><div class="nvb-tp"><code>tr_hair_rhythm_' + esc(i.id) + '</code><span class="nvb-tps approved">Approved by Meta</span></div>' +
-      '<p class="nvb-small">Account: Tara Rose Salon SA, channel Saadiyat 340071. The same template still has to be submitted on Tara Rose Salon - respond.io, channel 572200, the main number.</p></div>' +
+      '<p class="nvb-small">' + esc(m.tpl_note || '') + '</p></div>' +
       '<div class="nvb-kvs"><div><small>Category and language</small><span>Marketing, English (UK)</span></div><div><small>Variables</small><span>{{1}} first name</span></div><div><small>Header image</small><span>Yes, the photo shown above</span></div><div><small>Footer</small><span>' + esc(m.foot || '') + '</span></div><div><small>Buttons</small><span>' + esc((d.qr || []).join(', ')) + '</span></div></div>';
   }
   function flowSteps(i) {
@@ -147,7 +147,7 @@
   }
   function sendCard() {
     return '<div class="cbl-card nvb-sbar"><div class="nvb-sbar-top"><h3>Sending from the site</h3><span class="chip">Sending is off</span></div>' +
-      '<p class="nvb-small">Sending from this page is the next build. For now the messages are read, approved and checked here, and the call centre sends nothing from it. When it is built: one number (to confirm, WhatsApp Brand Account +971 58 155 9679, channel 572200), about 100 every 30 minutes, 11:30 am to 4:00 pm Dubai time, a failed message is never retried and nobody is written to twice inside 24 hours.</p>' +
+      '<p class="nvb-small">Sending from this page is the next build. For now the messages are read, approved and checked here, and the call centre sends nothing from it. ' + esc(meta().send_note || '') + '</p>' +
       '<p class="nvb-small nvb-gate">The gate will pause everything if STOP replies pass 2% or failed messages pass 5% of what has been sent (judged once 50 have gone). So far: <b>0</b> sent, <b>0</b> failed (0%), <b>0</b> STOP (0%).</p></div>';
   }
   function reviewHtml(i) {
@@ -171,7 +171,7 @@
     var terms = String(d.price || '').indexOf('No price') === 0 ? '<p class="nvb-small nvb-noterms">No terms: no offer in this message.</p>' : '<p class="nvb-small nvb-noterms">No terms picture is attached to this message. Prices are set by her hair length, and packages cannot be booked in December or on public holidays.</p>';
     var s5 = rsSec('5. Terms and conditions', 'What are the terms that go with this message?', terms);
     var s6 = rsSec('6. Sending', 'Is sending on, how far did it get, and what can be sent again?', sendCard());
-    var s7 = rsSec('7. When it goes out', 'When does it go out, and how?', '<div class="nvb-kvs"><div><small>Who is due it</small><span>' + esc(d.when) + '</span></div><div><small>First send</small><span>' + esc(m.first_send || 'to be set') + ', 11:30 am (proposed)</span></div><div><small>Who sends</small><span>The call centre, from Tara Rose Salon - respond.io, +971 58 155 9679 (to confirm)</span></div></div>' +
+    var s7 = rsSec('7. When it goes out', 'When does it go out, and how?', '<div class="nvb-kvs"><div><small>Who is due it</small><span>' + esc(d.when) + '</span></div><div><small>First send</small><span>' + esc(m.first_send || 'to be set') + ', 11:30 am (proposed)</span></div><div><small>Who sends</small><span>' + esc(m.sender || 'The call centre, from the main number (to confirm)') + '</span></div></div>' +
       '<div class="nvb-pace"><h4 class="nvb-h4">Pace</h4><p class="nvb-small">About 100 every 30 minutes, 11:30 am to 4:00 pm Dubai time, up to 1,000 a day. It is set when sending is built.</p></div>');
     var facts = '<div class="nvb-facts"><div><b>Cost, at most</b>AED ' + N(Math.round((d.n || 0) * (m.rate || 0.21))) + '</div><div><b>Target</b>3 booked per 100 messaged</div><div><b>Floor</b>1.8 booked per 100 messaged</div><div><b>Valid until</b>No end date, runs all year</div></div>';
     var know = '<div class="nvb-rules"><div><b>She writes STOP.</b> Honour it at once. Do not reply with an offer.</div><div><b>Never resend inside 24 hours.</b> A message Meta held back is not charged and is not to be sent again.</div><div><b>Packages cannot be booked in December or on public holidays.</b> If she asks, say so kindly and offer January.</div></div>';
