@@ -449,6 +449,9 @@
 .nvb .nvb-rs-nums b{font-family:'Playfair Display',serif;font-size:26px;font-weight:500;line-height:1.15;overflow-wrap:anywhere}
 .nvb .nvb-rs-nums .cbl-live{font-size:12.5px;color:var(--muted);line-height:1.4}
 .nvb .nvb-rs-nums .wait b{font-family:inherit;font-size:15px;font-weight:600;color:var(--muted2)}
+.nvb .nvb-rs-nums .nvb-rs-pair2 b{font-size:20px;margin-left:4px}
+.nvb .nvb-rs-nums .nvb-rs-pair2 .cbl-live{color:var(--text,inherit)}
+.nvb .nvb-rs-nums .nvb-rs-pair2 .cbl-live:last-child{color:var(--muted)}
 .nvb .nvb-rs-nums .wait{background:repeating-linear-gradient(135deg,var(--surface),var(--surface) 8px,var(--surface2) 8px,var(--surface2) 9px)}
 .nvb .nvb-rs .f{color:var(--nv-bad)}
 .nvb .nvb-rs-tw{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
