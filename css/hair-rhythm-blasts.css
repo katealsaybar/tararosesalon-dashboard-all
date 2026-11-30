@@ -1,0 +1,23 @@
+/* Hair Rhythm Blasts, Blast 1 (Kate, 30 Nov 2026): the few parts that are its own. Everything else is nov-blasts.css and campaign-blasts.css (the page is built from their markup),
+   and the rail rules in nov-blasts.css that are keyed to #novBlastsContent also name #hrBlastsContent. Mockup: docs/mockups/hair-rhythm-blasts.html in the cowork repo. */
+/* the phone keeps a real phone's proportion (Kate, 30 Nov 2026: "phone size din sa mock up di man proportionate", "phone too long"): 9 to 16, 310 wide, however short the window */
+.hrb .cbl-phone{height:auto;aspect-ratio:9/16;box-sizing:border-box}
+/* the photo shows as it is, not cropped to 4 by 5 */
+.hrb .cbl-bub img.cbl-hdr{aspect-ratio:auto;height:auto;object-fit:cover}
+/* the pills: the number and the arrow line up on every pill, and a long name never pushes the arrow out */
+.hrb .nvb-pill{box-sizing:border-box;max-width:100%}
+.hrb .nvb-pill .pt{flex:1 1 auto;min-width:0;line-height:1.25}
+.hrb .nvb-pill .ps{flex:none;white-space:nowrap;text-align:right;min-width:3ch}
+.hrb .nvb-pill svg{flex:none}
+/* a gap between the phone card and the If she replies row */
+.hrb .nvb-afterrow{margin:16px 0 0;align-items:center}
+.hrb .nvb-afterrow .nvb-btn{justify-self:end;min-width:200px}
+@media(max-width:700px){.hrb .nvb-afterrow .nvb-btn{justify-self:stretch;min-width:0}}
+.hrb .cbl-hint a{color:var(--text);text-decoration:underline;text-underline-offset:2px}
+/* Results: booked per 100 messaged */
+.hr-gauge{display:flex;align-items:baseline;gap:10px;margin:2px 0 4px}
+.hr-rate{font-family:'Playfair Display',serif;font-size:44px;font-weight:500;line-height:1}
+.hr-scale{position:relative;height:14px;border-radius:99px;background:var(--surface2);margin:30px 0 22px}
+.hr-scale i{position:absolute;top:0;left:0;height:100%;border-radius:99px;background:var(--text)}
+.hr-scale .mk{position:absolute;top:-24px;transform:translateX(-50%);font-size:12px;color:var(--muted);white-space:nowrap}
+.hr-scale .mk::after{content:"";position:absolute;left:50%;top:21px;width:2px;height:20px;background:var(--muted2)}

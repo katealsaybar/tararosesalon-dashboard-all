@@ -9,7 +9,7 @@
 (function () {
   'use strict';
   var FILL = /(?:^|;)\s*(width|height)\s*:\s*(-?[\d.]+)%/;
-  var SKIP = '#view-recruitment, #view-novblasts, #view-wvblast, .page-guide, .pg-guide, #verNotice, .upd, .sidebar, #sidebar, dialog, [data-bh-own], .rct-plwrow, .abr, .oty-trackw, .oty-gl, .sm-c, .lt, input, select, textarea, .pill-select, .ps-pop, .tip, svg';
+  var SKIP = '#view-recruitment, #view-novblasts, #view-hairrhythm, #view-wvblast, .page-guide, .pg-guide, #verNotice, .upd, .sidebar, #sidebar, dialog, [data-bh-own], .rct-plwrow, .abr, .oty-trackw, .oty-gl, .sm-c, .lt, input, select, textarea, .pill-select, .ps-pop, .tip, svg';
   // Column bars whose height is set in px, so the % test cannot see them (Over the Years). The parent is the column, which holds its value and label.
   var PX_FILLS = '.oty-bar > .b, .oty-bars .b, .mo-b, .sm-b';
   var card = null, hideT = null, saying = [];

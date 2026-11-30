@@ -1,0 +1,292 @@
+/* Hair Rhythm Blasts, "Blast 1" (Kate, 30 Nov 2026), a dashboard page in Tools (?view=hairrhythm): the junior campaign's nine always-on WhatsApp messages, laid out like the
+   November 2026 Blasts page (js/nov-blasts.js) and drawn from its markup and css (nov-blasts.css, campaign-blasts.css, plus css/hair-rhythm-blasts.css for the few parts that are
+   its own). The mockup it follows is docs/mockups/hair-rhythm-blasts.html in the cowork repo.
+   Phase 1: the messages exactly as the client reads them, Coach Emma's Approve and comments, and Kate's Before sending list. Reads and writes only through hr_blast_*
+   (migrations/hair_rhythm_blasts.sql), which check the level again (old Levels 3 and 5 edit, a person opened for Campaign Blasts reads). All the words and the 20 Nov 2026 counts live
+   in the database (hr_blast_items), none here. Nothing on this page sends a message, and the counts are a stored snapshot, not a live count: the live count, the send and the
+   results (they read 0 until a first send) are the next phase. Needs only sb (the Supabase client), TRS_LEVEL, TRS_EXTRA and whyWall. */
+(function () {
+  function main() { return document.getElementById('hrBlastsContent'); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function N(n) { return Number(n || 0).toLocaleString('en-GB'); }
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+  function fat(iso) { try { return new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dubai', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(iso)); } catch (e) { return iso; } }
+  var CHEV = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+  var ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
+  var MN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var PILL_KEY = 'hrb-pills-v1', pills = { cal: true, bl: true };
+  try { var ps0 = JSON.parse(localStorage.getItem(PILL_KEY) || '{}'); if (ps0.cal === false) pills.cal = false; if (ps0.bl === false) pills.bl = false; } catch (e) {}
+  function savePills() { try { localStorage.setItem(PILL_KEY, JSON.stringify(pills)); } catch (e) {} }
+
+  var D = null, tab = 'messages', view = 'blasts', cur = '', cal = { y: 2026, m: 11 }, sim = {}, opened = {}, more = '', draft = {}, errMsg = '', sideOpen = false, bound = false, firstOpen = true, wantBlast = '', wantTab = '', hold = 0;
+  var TABS = ['messages', 'before'];
+  async function rpc(name, args) { var r = await sb.rpc(name, args || {}); if (r.error) throw new Error(r.error.message); return r.data; }
+  function canEdit() { return !D || D.editor !== false; }
+  function notFound() { var el = main(); if (el) el.innerHTML = '<p class="slv-muted">This page isn’t open to your account yet. Ask Kate to open it for you.</p>'; }
+  function syncUrl() { try { if (typeof trSyncUrl === 'function' && typeof CURRENT_VIEW !== 'undefined' && CURRENT_VIEW === 'hairrhythm') trSyncUrl(null); } catch (e) { /* fine without it */ } }
+  window.hrbUrlParts = function () {
+    var p = [];
+    if (tab && tab !== 'messages') p.push('tab=' + encodeURIComponent(tab));
+    var first = D && msgs()[0], b = D ? cur : wantBlast;
+    if (view === 'results') p.push('blast=RESULTS'); else if (b && (!first || b !== first.id)) p.push('blast=' + encodeURIComponent(b));
+    return p;
+  };
+
+  /* ---------- the data ---------- */
+  function item(id) { return D.items.filter(function (i) { return i.id === id; })[0]; }
+  function msgs() { return D ? D.items.filter(function (i) { return i.id !== 'meta' && i.id !== 'pre'; }) : []; }
+  function meta() { var m = item('meta'); return (m && m.data) || {}; }
+  function pre() { var p = item('pre'); return (p && p.data) || {}; }
+  function tp(id) { return item(id) || msgs()[0]; }
+  function rcls(k) { return k === 'ok' || k === 'changes' ? k : ''; }
+  function lab(k) { return k === 'ok' ? 'Approved' : k === 'changes' ? 'Needs changes' : 'Waiting for review'; }
+  function total() { return msgs().reduce(function (a, i) { return a + (i.data.n || 0); }, 0); }
+  function groups() { return meta().groups || []; }
+  function grpName(g) { var r = groups().filter(function (x) { return x[0] === g; })[0]; return r ? r[1] : g; }
+  function approved() { return msgs().filter(function (i) { return i.review === 'ok'; }).length; }
+  function isDone(id) { return (D.checks || []).some(function (c) { return c.id === id; }); }
+  function tasks() { return pre().tasks || []; }
+  function openTasks() { return tasks().filter(function (t) { return !isDone(t.id); }); }
+  function msgText(i) { return String(i.data.txt || '').replace(/\{1\}/g, 'Layla').replace(/\. /g, '.\n\n'); }
+  function tclock(add, suffix) { var tot = 11 * 60 + 30 + (add || 0), h = Math.floor(tot / 60) % 24, m = tot % 60; return ((h % 12) || 12) + ':' + String(m).padStart(2, '0') + (suffix ? ' ' + (h >= 12 ? 'pm' : 'am') : ''); }
+
+  /* ---------- small parts ---------- */
+  function pillBtn(key, title, sub, open, on) {
+    return '<button type="button" class="nvb-pill' + (open ? ' open' : '') + (on ? ' on' : '') + '" data-hrb="pill:' + key + '" aria-expanded="' + (open ? 'true' : 'false') + '" title="' + (open ? 'Hide ' : 'Show ') + esc(title) + '"><span class="pt">' + esc(title) + '</span>' + (sub ? '<span class="ps' + (/^\d/.test(sub) ? ' num' : '') + '">' + esc(sub) + '</span>' : '') + CHEV + '</button>';
+  }
+  function rsSec(title, lead, inner, note) { var nm = /^(\d)\. /.exec(title); return '<div class="cbl-card nvb-rs-sec"' + (nm ? ' id="nvr-' + nm[1] + '"' : '') + '><h3>' + esc(title) + '</h3>' + (lead ? '<p class="nvb-rs-lead">' + esc(lead) + '</p>' : '') + inner + (note ? '<p class="nvb-small nvb-rs-note">' + note + '</p>' : '') + '</div>'; }
+  function fold(id, head, small, inner) { return '<details class="nvb-fold" data-fold="' + id + '"' + (opened[id] ? ' open' : '') + '><summary><span>' + head + (small ? ' <small>' + small + '</small>' : '') + '</span></summary><div class="in">' + inner + '</div></details>'; }
+
+  /* ---------- the page head ---------- */
+  function headHtml() {
+    var m = meta(), t = total();
+    return '<header class="nvb-head"><div class="eyebrow">Tools · 2026 · Blast 1</div><h1>Blast 1: Hair Rhythm</h1>' +
+      '<div class="nvb-chipsrow"><span class="chip warn">Draft, nothing sent</span><span class="chip">Runs all year, no end date</span><span class="chip">UAE salons</span></div>' +
+      (typeof whyWall === 'function' ? whyWall([
+        ['Why this page', 'This is Blast 1, the Hair Rhythm: nine messages that run all year, so it has no send day and no end date. This is where they are checked, approved, sent and read.'],
+        ['Why now', 'The nine messages are approved in Meta and ' + N(t) + ' clients were due on ' + esc(m.counted || 'the last count') + '. Nothing goes out until the sending number is confirmed.'],
+        ['If we do nothing', 'Colour clients drift past day 28 with no reminder, and the junior team stays quiet between her visits.']],
+        'Confirm the sending number, then the same nine messages on the main number.') : '') +
+      (errMsg ? '<p class="nvb-err">' + esc(errMsg) + '</p>' : '') +
+      '<p class="nvb-small nvb-lines"><b>' + N(t) + '</b> messages in ' + msgs().length + ' messages, one per client, first send proposed ' + esc(m.first_send || 'to be set') + '. At most <b>AED ' + N(Math.round(t * (m.rate || 0.21))) + '</b>: a message that is not delivered is not charged.</p>' +
+      '<p class="nvb-small nvb-counted">Clients counted ' + esc(m.counted || '') + ', Dubai time, from our sales records. A live count comes with sending.</p></header>';
+  }
+  function nextHtml() {
+    var unrev = msgs().filter(function (i) { return i.review === 'none'; }).length, ot = openTasks()[0], h;
+    if (unrev > 0) h = { t: 'Read ' + (unrev === 1 ? 'the last message' : 'the ' + unrev + ' messages') + ' and approve ' + (unrev === 1 ? 'it' : 'each one') + '.', o: 'Coach Emma', by: '', btn: 'Open the messages', go: 'messages' };
+    else if (ot) h = { t: ot.t + '.', o: ot.owner, by: ot.due, btn: 'Open the list', go: 'before' };
+    else h = { t: 'Everything on the list is done.', o: 'Kate', by: '', btn: 'Open the messages', go: 'messages' };
+    return '<div class="nvb-card nvb-next"><div><span class="eyebrow">Next action</span><h2>' + esc(h.t) + '</h2><div class="meta"><span>Owner <b>' + esc(h.o) + '</b></span>' + (h.by ? '<span>By <b>' + esc(h.by) + '</b></span>' : '') + '</div></div><div class="go"><button type="button" class="nvb-btn pri" data-hrb="goto:' + esc(h.go) + '">' + esc(h.btn) + '</button></div></div>';
+  }
+  function railHtml(chips) {
+    var res = view === 'results' && tab === 'messages';
+    return '<aside class="lg-side' + (chips ? ' nvb-chips' : '') + '"><nav class="side-nav" data-tabs="1" id="hrbRail" aria-label="On this page"><div class="side-k">On this page</div>' +
+      '<a href="?view=hairrhythm&blast=RESULTS" data-hrb="view:results" class="' + (res ? 'on' : '') + '">Results</a>' + (res ? '<div class="side-sub" id="hrbSubs"></div>' : '') +
+      '<a href="?view=hairrhythm" data-hrb="view:blasts" class="' + (res ? '' : 'on') + '">Blast pages</a>' + (res ? '' : '<div class="side-sub" id="hrbSubs"></div>') + '</nav></aside>';
+  }
+  function tabsHtml() {
+    var t = [['messages', 'Messages', 'Everyone', 0], ['before', 'Before sending', 'Kate', openTasks().length]];
+    return '<div class="nvb-tabs" role="tablist">' + t.map(function (x) {
+      return '<button type="button" role="tab" class="' + (tab === x[0] ? 'on' : '') + '" data-hrb="tab:' + x[0] + '" aria-selected="' + (tab === x[0]) + '"><b>' + x[1] + '</b><span>' + x[2] + '</span>' + (x[3] ? '<i class="dot" aria-label="' + x[3] + ' open">' + x[3] + '</i>' : '') + '</button>';
+    }).join('') + '</div>';
+  }
+
+  /* ---------- left column: the calendar, Blast 1, Results ---------- */
+  function calCard() {
+    var y = cal.y, mo = cal.m, off = (new Date(y, mo, 1).getDay() + 6) % 7, n = new Date(y, mo + 1, 0).getDate(), fs = meta().first_iso || '2026-12-07', h = '<div class="cbl-cal cbl-card"><div class="cbl-cal-h"><button type="button" data-hrb="cal:prev" aria-label="Previous month">‹</button><b>' + MN[mo] + ' ' + y + '</b><button type="button" data-hrb="cal:next" aria-label="Next month">›</button></div><div class="cbl-cal-g">';
+    ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].forEach(function (d) { h += '<span class="dn' + (d === 'Mon' ? ' m' : '') + '">' + d.slice(0, 2) + '</span>'; });
+    for (var i = 0; i < off; i++) h += '<span></span>';
+    var today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dubai' }).format(new Date());
+    for (var d = 1; d <= n; d++) {
+      var iso = y + '-' + String(mo + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0'), first = iso === fs;
+      h += '<button type="button" class="cbl-d' + (first ? ' has' : '') + (iso === today ? ' today' : '') + (first && view === 'blasts' ? ' sel' : '') + '" ' + (first ? 'data-hrb="msg:' + esc((msgs()[0] || {}).id) + '" aria-label="' + d + ' ' + MN[mo] + ' ' + y + ', first send, planned"' : 'tabindex="-1" disabled') + '>' + d + (first ? '<i><b class="plan"></b></i>' : '') + '</button>';
+    }
+    return h + '</div><div class="cbl-leg"><span><b class="plan"></b>Planned</span></div><p class="cbl-hint">Pick a day with a dot to open its blast. Blast 1 runs all year, so only the first send is marked.</p></div>';
+  }
+  function sideColHtml() {
+    var ms = msgs(), rev = ms.filter(function (i) { return i.review === 'ok' || i.review === 'changes'; }).length, o = pills.bl, oc = pills.cal;
+    var calP = '<div class="nvb-pwrap">' + pillBtn('cal', 'Calendar', MN[cal.m] + ' ' + cal.y, oc, false) + (oc ? calCard() : '') + '</div>';
+    var list = '<div class="cbl-tabs cbl-card">' + (o ? '<p class="cbl-hint nvb-mh"><b>' + N(total()) + ' clients listed.</b> AED 0 spent so far.<br><b>' + rev + ' of ' + ms.length + '</b> reviewed</p><p class="cbl-hint"><a href="?view=hairrhythm&blast=RESULTS" data-hrb="view:results">Open the whole picture</a></p>' : '') + '<div>' + ms.map(function (i) {
+      var d = i.data;
+      return '<div class="cbl-tab' + (cur === i.id && view === 'blasts' ? ' on' : '') + '"><a href="?view=hairrhythm&blast=' + esc(i.id) + '" data-hrb="msg:' + esc(i.id) + '" style="padding-left:12px"><span>' + esc(d.short) + '</span><small>' + N(d.n) + ' clients, ' + esc(String(d.whens || '').toLowerCase()) + '</small></a><span class="cbl-dot ' + rcls(i.review) + '" title="' + lab(i.review) + '"></span></div>';
+    }).join('') + '</div>' + (o ? '<p class="cbl-hint">One message per client. A client sits in one group only, the first she fits. Colour clients get up to three messages, 28, 56 and 84 days after colour day, and only while she has not booked since.</p>' : '') + '</div>';
+    var bl = '<div class="nvb-pwrap">' + pillBtn('bl', 'Blast 1', N(total()) + ' clients listed', o, view === 'blasts' && !o) + (o ? list : '') + '</div>';
+    var rs = '<div class="nvb-pwrap"><button type="button" class="nvb-pill go' + (view === 'results' ? ' on' : '') + '" data-hrb="view:results" title="Open the results of Blast 1"><span class="pt">Results</span><span class="ps num">0% sent</span>' + ARROW + '</button></div>';
+    return '<aside class="cbl-side' + (sideOpen ? ' open' : '') + '" id="hrbSide"><button type="button" class="cbl-side-toggle" data-hrb="side" aria-expanded="' + (sideOpen ? 'true' : 'false') + '"><span>Calendar and messages</span><span>+</span></button><div class="cbl-side-body">' + calP + bl + rs + '</div></aside>';
+  }
+
+  /* ---------- one message page ---------- */
+  function phoneHtml(i) {
+    var d = i.data, btns = (d.qr || []).map(function (q) { return '<button type="button" class="cbl-fb" data-hrb="tap:' + esc(q) + '">' + esc(q) + '</button>'; }).join('');
+    var s = sim[i.id] ? '<div class="cbl-after"><b>She replies</b><span>for example</span></div><div class="cbl-out">Yes please, what times do you have this week?<span>' + tclock(5, true) + '</span></div><div class="cbl-notify">Call centre notified in respond.io</div><p class="nvb-small nvb-simnote">No reply script written yet for this message. The call centre answers in the salon’s own warm words.</p>' : '';
+    return '<div class="cbl-lane"><div class="cbl-phone-wrap"><div class="cbl-phone"><div class="cbl-screen">' +
+      '<div class="cbl-status"><span>' + tclock(2) + '</span><span class="ic">5G <span class="cbl-batt"></span></span></div>' +
+      '<div class="cbl-chat-head"><span class="cbl-back">‹</span><span class="cbl-av"></span><span class="cbl-who">Tara Rose Salons UAE<small>Business account</small></span><span class="cbl-dots">⋮</span></div>' +
+      '<div class="cbl-thread" data-key="' + esc(i.id) + '"><span class="cbl-day">Today</span><div class="cbl-bub">' + (d.img ? '<img class="cbl-hdr" src="' + esc(d.img) + '" alt="' + esc(d.photo || 'Header photo') + '">' : '') +
+      '<div class="cbl-body">' + esc(msgText(i)) + '</div><div class="cbl-ftr">' + esc(meta().foot || '') + '</div><div class="cbl-time">' + tclock(0, true) + '</div></div>' + btns + s + '</div>' +
+      '<div class="cbl-compose"><span class="cbl-input">Message</span><span class="cbl-mic"></span></div></div></div></div></div>';
+  }
+  function leftHtml() {
+    var ex = meta().excl || [], out = ex.reduce(function (a, x) { return a + x[1]; }, 0);
+    return '<div class="nvb-left"><span class="nvb-lefth"><b>Left out: ' + N(out) + '</b> of the ' + N(meta().due) + ' due, across all nine messages</span>' +
+      ex.map(function (x) { return '<div class="nvb-lf"><span>' + esc(x[0]) + '</span><b>' + N(x[1]) + '</b></div>'; }).join('') +
+      '<span class="nvb-small">Counted ' + esc(meta().counted || '') + ', Dubai time.</span></div>';
+  }
+  function tplHtml(i) {
+    var d = i.data, m = meta();
+    return '<div class="nvb-tplbox nvb-tplnb"><small>Template in respond.io</small><div class="nvb-tp"><code>tr_hair_rhythm_' + esc(i.id) + '</code><span class="nvb-tps approved">Approved by Meta</span></div>' +
+      '<p class="nvb-small">Account: Tara Rose Salon SA, channel Saadiyat 340071. The same template still has to be submitted on Tara Rose Salon - respond.io, channel 572200, the main number.</p></div>' +
+      '<div class="nvb-kvs"><div><small>Category and language</small><span>Marketing, English (UK)</span></div><div><small>Variables</small><span>{{1}} first name</span></div><div><small>Header image</small><span>Yes, the photo shown above</span></div><div><small>Footer</small><span>' + esc(m.foot || '') + '</span></div><div><small>Buttons</small><span>' + esc((d.qr || []).join(', ')) + '</span></div></div>';
+  }
+  function flowSteps(i) {
+    var d = i.data, btn = meta().btn || [], steps = [['Template goes out', 'The message and these buttons: ' + (d.qr || []).join(', ') + '.', '']];
+    (d.qr || []).forEach(function (q) { var m = btn.filter(function (b) { return b[0] === q; })[0]; steps.push(['She taps ' + q, '', m ? m[1] : '']); });
+    steps.push(['She types a message instead', 'It goes to the call centre team.', '']);
+    steps.push(['She types STOP', 'She is marked as opted out and left out of every later send.', '']);
+    return '<ol class="nvb-flowsteps">' + steps.map(function (s) { return '<li><b>' + esc(s[0]) + '</b>' + (s[1] ? '<span>' + esc(s[1]) + '</span>' : '') + (s[2] ? '<div class="nvb-say">' + esc(s[2]) + '</div>' : '') + '</li>'; }).join('') + '</ol>';
+  }
+  function sendCard() {
+    return '<div class="cbl-card nvb-sbar"><div class="nvb-sbar-top"><h3>Sending from the site</h3><span class="chip">Sending is off</span></div>' +
+      '<p class="nvb-small">Sending from this page is the next build. For now the messages are read, approved and checked here, and the call centre sends nothing from it. When it is built: one number (to confirm, WhatsApp Brand Account +971 58 155 9679, channel 572200), about 100 every 30 minutes, 11:30 am to 4:00 pm Dubai time, a failed message is never retried and nobody is written to twice inside 24 hours.</p>' +
+      '<p class="nvb-small nvb-gate">The gate will pause everything if STOP replies pass 2% or failed messages pass 5% of what has been sent (judged once 50 have gone). So far: <b>0</b> sent, <b>0</b> failed (0%), <b>0</b> STOP (0%).</p></div>';
+  }
+  function reviewHtml(i) {
+    var rv = i.review || 'none', cm = i.comments || [], ed = canEdit();
+    var thread = cm.length ? cm.map(function (c) { return '<div class="cbl-cm"><div class="cbl-cm-h"><b>' + esc(c.by) + '</b><span>' + esc(fat(c.at)) + (c.mine ? ' <button type="button" class="nvb-link" data-hrb="cdel:' + c.id + '">Delete</button>' : '') + '</span></div><p>' + esc(c.body) + '</p></div>'; }).join('') : '<p class="cbl-none">No comments yet. Say what you noticed.</p>';
+    return '<div class="cbl-card cbl-rev" id="hrbReview"><div class="cbl-rev-top"><h3>Review and comments</h3>' + (ed ? '<div class="cbl-seg" role="group" aria-label="Review"><button type="button" data-hrb="rev:ok" class="ok' + (rv === 'ok' ? ' on' : '') + '">Approve</button><button type="button" data-hrb="rev:changes" class="changes' + (rv === 'changes' ? ' on' : '') + '">Needs changes</button></div>' : '') + '</div>' +
+      (rv !== 'none' ? '<div class="cbl-by">' + (rv === 'ok' ? 'Approved' : 'Marked needs changes') + ' by ' + esc(i.review_by || '') + (i.review_at ? ', ' + esc(fat(i.review_at)) : '') + '.' + (ed ? ' Tap the same button again to undo.' : '') + '</div>' : '') +
+      '<div class="cbl-thr">' + thread + '</div>' +
+      (ed ? '<label class="cbl-q" for="hrbCmt">What did you notice? Would this make you reply? What would you change, and why?</label><textarea id="hrbCmt" maxlength="2000" placeholder="Write what you noticed"></textarea><div class="cbl-row"><button type="button" class="cbl-pill" data-hrb="post">Post comment</button><span class="cbl-chip">Posting as ' + esc((D && D.me) || '') + '</span></div>' : '') + '</div>';
+  }
+  function messageMain(i) {
+    var d = i.data, ms = msgs(), idx = ms.indexOf(i), pv = ms[idx - 1], nx = ms[idx + 1], rv = i.review || 'none', m = meta();
+    var pos = '<div class="cbl-pos"><a href="#" data-hrb="msg:' + esc((pv || i).id) + '"' + (pv ? '' : ' class="off"') + '>‹ Previous</a><span>Message ' + (idx + 1) + ' of ' + ms.length + '</span><a href="#" data-hrb="msg:' + esc((nx || i).id) + '"' + (nx ? '' : ' class="off"') + '>Next ›</a></div>' +
+      '<div class="cbl-head"><div><div class="cbl-eyebrow">Blast 1 · ' + esc(grpName(d.g)) + '. ' + esc(d.when) + '</div><h2>' + esc(d.title) + '</h2></div><span class="cbl-chip ' + rcls(rv) + '">' + lab(rv) + '</span></div>';
+    var s1 = rsSec('1. Who gets it', 'Which clients are in this message, and how many?', '<div class="nvb-bigno">' + N(d.n) + '</div><p class="nvb-small">Not sent yet.</p>' + leftHtml() +
+      '<p>' + esc(d.who) + '</p><p><b>No repeats.</b> A client is placed once, in the first group she fits. Left out: anyone with an appointment booked ahead or a visit since, anyone messaged in the last 14 days, anyone in the blonde or extensions campaigns, Wellness Voucher holders, and every opt-out. UAE salons only, Bahrain comes later.</p>');
+    var s2 = rsSec('2. The message', 'What does she read on her phone, and what happens when she taps?', '<div class="cbl-phones nvb-onephone">' + phoneHtml(i) + '</div>' +
+      '<div class="nvb-after nvb-afterrow"><span class="nvb-small nvb-noterms">' + esc(d.price) + '</span><button type="button" class="nvb-btn' + (sim[i.id] ? ' pri' : '') + '" data-hrb="sim:' + esc(i.id) + '" aria-pressed="' + (sim[i.id] ? 'true' : 'false') + '">If she replies</button></div>');
+    var s3 = rsSec('3. Template in respond.io', 'What exactly is in the template?', tplHtml(i));
+    var s4 = rsSec('4. If she replies', 'What happens in WhatsApp when she taps or types?', flowSteps(i));
+    var terms = String(d.price || '').indexOf('No price') === 0 ? '<p class="nvb-small nvb-noterms">No terms: no offer in this message.</p>' : '<p class="nvb-small nvb-noterms">No terms picture is attached to this message. Prices are set by her hair length, and packages cannot be booked in December or on public holidays.</p>';
+    var s5 = rsSec('5. Terms and conditions', 'What are the terms that go with this message?', terms);
+    var s6 = rsSec('6. Sending', 'Is sending on, how far did it get, and what can be sent again?', sendCard());
+    var s7 = rsSec('7. When it goes out', 'When does it go out, and how?', '<div class="nvb-kvs"><div><small>Who is due it</small><span>' + esc(d.when) + '</span></div><div><small>First send</small><span>' + esc(m.first_send || 'to be set') + ', 11:30 am (proposed)</span></div><div><small>Who sends</small><span>The call centre, from Tara Rose Salon - respond.io, +971 58 155 9679 (to confirm)</span></div></div>' +
+      '<div class="nvb-pace"><h4 class="nvb-h4">Pace</h4><p class="nvb-small">About 100 every 30 minutes, 11:30 am to 4:00 pm Dubai time, up to 1,000 a day. It is set when sending is built.</p></div>');
+    var facts = '<div class="nvb-facts"><div><b>Cost, at most</b>AED ' + N(Math.round((d.n || 0) * (m.rate || 0.21))) + '</div><div><b>Target</b>3 booked per 100 messaged</div><div><b>Floor</b>1.8 booked per 100 messaged</div><div><b>Valid until</b>No end date, runs all year</div></div>';
+    var know = '<div class="nvb-rules"><div><b>She writes STOP.</b> Honour it at once. Do not reply with an offer.</div><div><b>Never resend inside 24 hours.</b> A message Meta held back is not charged and is not to be sent again.</div><div><b>Packages cannot be booked in December or on public holidays.</b> If she asks, say so kindly and offer January.</div></div>';
+    return pos + s1 + s2 + s3 + s4 + s5 + s6 + s7 + reviewHtml(i) + '<div class="nvb-stack">' + fold('facts', 'Cost, target and test', '', facts) + fold('know', 'For the call centre: three things to know', '', know) + '</div>';
+  }
+
+  /* ---------- Results (nothing has been sent, so every figure is 0 and says so) ---------- */
+  function resultsMain() {
+    var cell = function (l, v, n) { return '<div><small>' + esc(l) + '</small><b>' + v + '</b><span class="cbl-live">' + n + '</span></div>'; };
+    var out = '<div class="cbl-head"><div><div class="cbl-eyebrow">Blast 1 · Results</div><h2>How Blast 1, the Hair Rhythm, did</h2></div></div>' +
+      '<div class="nvb-rs-chips"><span class="cbl-chip">Nothing has been sent yet</span><span class="cbl-chip">Counts from ' + esc(meta().counted || '') + '</span></div>' +
+      '<p class="nvb-rs-intro">One message per client, and a client counts once, by her latest message. This page reads 0 until the first send, and fills in as delivery statuses and bookings come in.</p>';
+    out += rsSec('1. The campaign so far', 'How many went out, what came back and what it cost.', '<div class="nvb-rs-nums">' + cell('Accepted by respond.io', '0', 'nothing sent') + cell('Delivered or read', '0', 'nothing to read yet') + cell('Wrote back', '0', 'nothing to read yet') + cell('Booked or came in', '0', 'nothing to read yet') + cell('STOP', '0', 'Limit 2%') + cell('Spent (estimate)', 'AED 0', 'at AED ' + (meta().rate || 0.21) + ' a delivered message') + '</div>');
+    out += rsSec('2. Booked per 100 messaged', 'Is the campaign paying for itself? The target is 3 booked per 100 messaged, the floor is 1.8.', '<div class="hr-gauge"><b class="hr-rate">0</b><span class="nvb-small">booked per 100 messaged</span></div><div class="hr-scale"><i style="width:0"></i><span class="mk" style="left:36%">Floor 1.8</span><span class="mk" style="left:60%">Target 3</span></div>');
+    out += rsSec('3. By message', 'Which of the nine messages gets her to book?', '<p class="nvb-small">The bars appear here after the first send.</p>');
+    out += rsSec('4. The gate', 'When does sending stop on its own?', '<p class="nvb-small">STOP replies <b>0%</b>, undelivered <b>0%</b>. Hold the next send if STOP goes above 2% or failed above 5%. Smoothing is held back first: it is the group most likely to opt out.</p>');
+    return '<div class="nvb-rs">' + out + '</div>';
+  }
+
+  /* ---------- Before sending ---------- */
+  function beforeHtml() {
+    var p = pre(), ts = tasks(), open = ts.filter(function (t) { return !isDone(t.id); }), dn = ts.filter(function (t) { return isDone(t.id); }), rules = p.rules || [], ed = canEdit();
+    var row = function (t) {
+      var done = isDone(t.id), mo = more === t.id, st = done ? '<span class="chip ok">Done</span>' : t.state === 'wait' ? '<span class="chip warn">' + esc(t.wait || 'Waiting') + '</span>' : t.state === 'later' ? '<span class="chip">Later</span>' : '<span class="chip">To do</span>';
+      return '<div class="nvb-row' + (done ? ' done' : '') + '"><div class="nvb-rowtop"><div><b>' + esc(t.t) + '</b><div class="meta"><span>Owner <b>' + esc(t.owner) + '</b></span><span>By <b>' + esc(t.due) + '</b></span></div></div><div class="nvb-rowact">' + st +
+        '<button type="button" class="nvb-btn" data-hrb="more:' + esc(t.id) + '" aria-expanded="' + (mo ? 'true' : 'false') + '">' + (mo ? 'Hide' : 'Detail') + '</button>' + (ed ? '<button type="button" class="nvb-btn' + (done ? '' : ' pri') + '" data-hrb="done:' + esc(t.id) + '">' + (done ? 'Undo' : 'Mark done') + '</button>' : '') + '</div></div>' +
+        (mo ? '<div class="more"><p>' + esc(t.d) + '</p></div>' : '') + '</div>';
+    };
+    return '<div class="nvb-pane"><h2>' + esc(p.title || 'Before sending') + '</h2><p class="lead">Kate’s list before the first message goes out. ' + plural(open.length, 'thing', 'things') + ' still to do.</p>' +
+      '<div class="nvb-list">' + open.map(row).join('') + dn.map(row).join('') + '</div>' +
+      (rules.length ? '<div class="nvb-stack">' + fold('rules', 'Already settled', plural(rules.length, 'rule', 'rules') + ', nothing to do', '<div class="nvb-rules">' + rules.map(function (r) { return '<div><b>' + esc(r[0]) + '.</b> ' + esc(r[1]) + '</div>'; }).join('') + '</div>') + '</div>' : '') + '</div>';
+  }
+
+  /* ---------- render ---------- */
+  function render(keep) {
+    var el = main(); if (!el || !D) return;
+    var y = window.scrollY, sdEl = document.getElementById('hrbSide'), sideY = sdEl ? sdEl.scrollTop : 0, prev = el.querySelector('#hrbMain'), ph = prev ? prev.offsetHeight : 0;
+    var thY = {}; [].forEach.call(el.querySelectorAll('.cbl-thread[data-key]'), function (t) { thY[t.getAttribute('data-key')] = t.scrollTop; });
+    var onRes = view === 'results' && tab === 'messages', body;
+    if (tab === 'before') body = beforeHtml();
+    else if (onRes) body = '<div class="cbl"><div class="lg-shell nvb-lgs">' + railHtml(false) + '<div class="cbl-main" id="hrbMain">' + resultsMain() + '</div></div></div>';
+    else body = '<div class="cbl"><div class="cbl-shell">' + sideColHtml() + '<div class="cbl-main" id="hrbMain">' + messageMain(tp(cur)) + '</div></div></div>';
+    el.innerHTML = '<div class="nvb hrb">' + headHtml() + (onRes ? '' : nextHtml() + railHtml(true) + tabsHtml()) + body + '</div>';
+    var nm = el.querySelector('#hrbMain');
+    if (nm && tab === 'messages' && !onRes) { hold = Math.max(hold, ph); nm.style.minHeight = hold + 'px'; hold = Math.max(hold, nm.scrollHeight); } else hold = 0;   // the page does not shrink and grow as she moves between messages
+    buildRail();
+    var cta = document.getElementById('hrbCmt'); if (cta) { cta.value = draft[cur] || ''; cta.oninput = function () { draft[cur] = cta.value; }; }
+    [].forEach.call(el.querySelectorAll('.cbl-thread[data-key]'), function (t) { t.scrollTop = thY[t.getAttribute('data-key')] || 0; });
+    var sd2 = document.getElementById('hrbSide'); if (sd2 && sideY) sd2.scrollTop = sideY;
+    if (keep) window.scrollTo({ top: y, behavior: 'instant' });   // the dashboard sets smooth scrolling, which would glide the page
+  }
+  function buildRail() {
+    var box = document.getElementById('hrbSubs'), c = main(); if (!box || !c) return;
+    var secs = [].slice.call(c.querySelectorAll('.nvb-rs-sec[id^="nvr-"]'));
+    box.innerHTML = secs.map(function (x) { var h = x.querySelector('h3'); return '<a href="#' + x.id + '" data-s="' + x.id + '">' + esc(h ? h.textContent : '') + '</a>'; }).join('');
+    railSpy();
+  }
+  function railSpy() {
+    var links = [].slice.call(document.querySelectorAll('#hrbSubs a')); if (!links.length) return;
+    var c = links[0].dataset.s;
+    links.forEach(function (a) { var el = document.getElementById(a.dataset.s); if (el && el.getBoundingClientRect().top <= 170) c = a.dataset.s; });
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) c = links[links.length - 1].dataset.s;
+    links.forEach(function (a) { a.classList.toggle('on', a.dataset.s === c); });
+  }
+  window.addEventListener('scroll', function () { if (main() && main().offsetParent !== null) railSpy(); }, { passive: true });
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('#hrbSubs a[data-s]'); if (!a) return;
+    e.preventDefault(); var el = document.getElementById(a.dataset.s); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  function toTop() { window.scrollTo({ top: 0, behavior: 'instant' }); }
+  async function reload() { D = await rpc('hr_blast_get'); }
+  async function act(fn) {
+    errMsg = '';
+    try { await fn(); await reload(); } catch (e) { console.error(e); errMsg = 'That did not save: ' + (e.message || 'try again'); }
+    render(true);
+  }
+  function bind() {
+    var el = main(); if (!el || bound) return; bound = true;
+    el.addEventListener('toggle', function (e) { var t = e.target; if (t && t.getAttribute && t.getAttribute('data-fold')) opened[t.getAttribute('data-fold')] = t.open; }, true);
+    el.addEventListener('click', function (e) {
+      var t = e.target.closest && e.target.closest('[data-hrb]'); if (!t || t.disabled || !D) return;
+      if (t.tagName === 'A') e.preventDefault();
+      var a = t.getAttribute('data-hrb').split(':'), k = a[0], v = a.slice(1).join(':');
+      if (k === 'view') { var was = view; view = v === 'results' ? 'results' : 'blasts'; tab = 'messages'; render(); if (was !== view) toTop(); syncUrl(); }
+      else if (k === 'tab') { tab = v; render(); toTop(); syncUrl(); }
+      else if (k === 'goto') { tab = v; if (v === 'messages') view = 'blasts'; render(); toTop(); syncUrl(); }
+      else if (k === 'msg') { var same = tab === 'messages' && view === 'blasts'; cur = v; tab = 'messages'; view = 'blasts'; pills.bl = true; sideOpen = false; render(same); if (!same) toTop(); syncUrl(); }   // stays exactly where she is when she is already on a message
+      else if (k === 'pill') { if (!(v in pills)) return; pills[v] = !pills[v]; savePills(); render(true); }
+      else if (k === 'cal') { cal.m += v === 'next' ? 1 : -1; if (cal.m > 11) { cal.m = 0; cal.y++; } if (cal.m < 0) { cal.m = 11; cal.y--; } render(true); }
+      else if (k === 'side') { sideOpen = !sideOpen; render(true); }
+      else if (k === 'sim') { sim[v] = !sim[v]; render(true); }
+      else if (k === 'tap') { errMsg = ''; }
+      else if (k === 'rev') { var b = item(cur); if (!b || !canEdit()) return; act(function () { return rpc('hr_blast_review', { p_id: b.id, p_review: b.review === v ? 'none' : v }); }); }
+      else if (k === 'post') { var ta = document.getElementById('hrbCmt'), body = ta ? ta.value : '', bid = cur; if (!String(body).trim()) { errMsg = 'Write a comment first'; render(true); return; } draft[bid] = ''; act(function () { return rpc('hr_blast_comment', { p_id: bid, p_body: body }); }); }
+      else if (k === 'cdel') { act(function () { return rpc('hr_blast_comment_delete', { p_comment_id: +v }); }); }
+      else if (k === 'more') { more = more === v ? '' : v; render(true); }
+      else if (k === 'done') { if (!canEdit()) return; var was2 = isDone(v); act(function () { return rpc('hr_blast_check', { p_id: v, p_done: !was2 }); }); }
+    });
+  }
+  document.addEventListener('visibilitychange', function () {   // come back to the tab and see what others chose
+    if (document.visibilityState !== 'visible' || !D || !main() || main().offsetParent === null) return;
+    reload().then(function () { render(true); }).catch(function () { /* keep what is on screen */ });
+  });
+
+  // Called by showView each time the page opens: read what the database says now, then draw.
+  window.renderHairRhythm = async function () {
+    var el = main(); if (!el) return;
+    if (typeof TRS_LEVEL === 'undefined' || (TRS_LEVEL !== 3 && TRS_LEVEL !== 5) && !(typeof TRS_EXTRA !== 'undefined' && TRS_EXTRA.indexOf('campaignblasts') >= 0)) { notFound(); return; }
+    if (firstOpen) { firstOpen = false; try { var q = new URLSearchParams(location.search); wantBlast = q.get('blast') || ''; wantTab = q.get('tab') || ''; } catch (e) { wantBlast = ''; wantTab = ''; } }
+    errMsg = '';
+    if (!D) el.innerHTML = '<div class="nvb hrb"><header class="nvb-head"><h1>Blast 1: Hair Rhythm</h1></header><p class="slv-muted">Loading…</p></div>';
+    try { await reload(); } catch (e) { console.error(e); notFound(); return; }
+    if (wantBlast) { if (wantBlast === 'RESULTS') view = 'results'; else if (item(wantBlast) && wantBlast !== 'meta' && wantBlast !== 'pre') { cur = wantBlast; view = 'blasts'; } wantBlast = ''; }
+    if (wantTab) { if (TABS.indexOf(wantTab) >= 0) tab = wantTab; wantTab = ''; }
+    if (!cur || !item(cur) || cur === 'meta' || cur === 'pre') cur = (msgs()[0] || {}).id || '';
+    bind(); render(); syncUrl();
+  };
+})();
