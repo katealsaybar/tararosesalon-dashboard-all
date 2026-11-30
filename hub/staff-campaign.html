@@ -91,6 +91,9 @@
   var ROLES = [['coordinator', 'Salon coordinators'], ['receptionist', 'Receptionists'], ['bd_spec', 'BD specialists'], ['junior', 'Juniors'], ['call_centre', 'Call centre']];
   var salon = '', roleOn = { coordinator: true, receptionist: true, bd_spec: true, junior: true, call_centre: true };
   var info = null, tkey = 'heads_up', campaignKey = '', timer = null;
+  // A person can be on several salons (receptionists on the Leave Calendar often cover all four). Older database answers only have 'branch'.
+  function salonsOf(p) { return p.branches && p.branches.length ? p.branches : (p.branch ? [p.branch] : []); }
+  function inSalon(p, s) { return salonsOf(p).indexOf(s) >= 0; }
   function salonName(k) { return (SALONS.filter(function (s) { return s[0] === k; })[0] || ['', ''])[1]; }
   function roleName(k) { return (ROLES.filter(function (r) { return r[0] === k; })[0] || ['', ''])[1]; }
 
@@ -185,9 +188,10 @@
   }
   function personRow(p, ticked) {
     return '<li class="' + (p.blocked ? 'sc-blocked' : '') + '"><label><input type="checkbox" value="' + p.id + '"' + (p.blocked || !ticked ? '' : ' checked') + (p.blocked ? ' disabled' : '') + '> ' + esc(p.name) + '</label>' +
+      (salonsOf(p).length > 1 ? '<span class="sc-sub" style="margin:0 0 0 6px">' + (salonsOf(p).length >= 4 ? 'all salons' : salonsOf(p).map(salonName).join(' and ')) + '</span>' : '') +
       '<button type="button" class="sc-link" data-edit="' + p.id + '">edit</button>' +
-      '<span class="sc-ed" id="scE' + p.id + '" hidden><select data-set="' + p.id + '" data-f="branch">' + opts(SALONS, p.branch || '', 'No salon') + '</select>' +
-      '<select data-set="' + p.id + '" data-f="role">' + opts(ROLES, p.role || '', 'No role') + '</select></span></li>';
+      '<span class="sc-ed" id="scE' + p.id + '" hidden><select data-set="' + p.id + '" data-f="branch" title="One salon only. Automatic uses the Leave Calendar.">' + opts(SALONS, p.manual ? (p.branch || '') : '', 'Automatic salon') + '</select>' +
+      '<select data-set="' + p.id + '" data-f="role">' + opts(ROLES, p.manual ? (p.role || '') : '', 'Automatic role') + '</select></span></li>';
   }
   // The salon and role of one person, saved by Level 5 (receptionists and head coordinators are on every Phorest branch, so they cannot be worked out).
   async function setPerson(sel) {
@@ -204,7 +208,7 @@
   }
   function drawWho() {
     var box = document.getElementById('scWhoBody'), ppl = info.people;
-    var count = function (b) { return ppl.filter(function (p) { return p.branch === b && p.role && p.role !== 'call_centre' && !p.blocked; }).length; };
+    var count = function (b) { return ppl.filter(function (p) { return inSalon(p, b) && p.role && p.role !== 'call_centre' && !p.blocked; }).length; };
     var h = '<div class="sc-chips"><h3>Salon</h3>' + SALONS.map(function (s) {
         return '<label><input type="radio" name="scSalon" value="' + s[0] + '"' + (salon === s[0] ? ' checked' : '') + '><span>' + esc(s[1]) + ' (' + count(s[0]) + ')</span></label>';
       }).join('') + '</div>' +
@@ -218,17 +222,17 @@
         '<div class="sc-ppl"><div class="sc-main">';
       ROLES.forEach(function (r) {
         if (!roleOn[r[0]]) return;
-        var list = ppl.filter(function (p) { return p.role === r[0] && (r[0] === 'call_centre' || p.branch === salon); });
+        var list = ppl.filter(function (p) { return p.role === r[0] && (r[0] === 'call_centre' || inSalon(p, salon)); });
         h += '<div class="sc-grp"><h3>' + esc(r[1]) + ' (' + list.length + ')</h3>' +
           (list.length ? '<ul>' + list.map(function (p) { return personRow(p, true); }).join('') + '</ul>'
             : '<p class="sc-sub">' + (r[0] === 'call_centre' ? 'Nobody on file.' : 'Nobody on file at ' + esc(salonName(salon)) + ' yet.') + '</p>') + '</div>';
       });
       h += '</div></div>';
     }
-    var unplaced = ppl.filter(function (p) { return p.role && p.role !== 'call_centre' && !p.branch && !p.blocked; });
+    var unplaced = ppl.filter(function (p) { return p.role && p.role !== 'call_centre' && !salonsOf(p).length && !p.blocked; });
     if (unplaced.length) {
       h += '<div class="sc-grp" style="margin-top:14px"><h3>Not in a salon yet (' + unplaced.length + ')</h3>' +
-        '<p class="sc-sub">Phorest lists receptionists and head coordinators on every branch, so it cannot say where each one works. Pick the salon once for each; it is remembered.</p>' +
+        '<p class="sc-sub">These have no salon on the Leave Calendar. Pick the salon once for each; it is remembered. People who cover several salons show under each of them, and each person gets a campaign message only once.</p>' +
         unplaced.map(function (p) {
           return '<div class="sc-unp"><b>' + esc(p.name) + '</b><span class="sc-sub" style="margin:0">' + esc(roleName(p.role)) + '</span>' +
             '<select data-set="' + p.id + '" data-f="branch">' + opts(SALONS, '', 'Pick a salon') + '</select></div>';
