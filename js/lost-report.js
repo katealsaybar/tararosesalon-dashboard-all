@@ -797,6 +797,51 @@ function lrNotices() {
   return `<div class="lr-notice"><b>Read these with one caution</b><p>Lost Clients blasts, 15 to 19 Oct. The figures move every day. The October reminder text went to Lost Clients, people already past due, not to clients who were due, so it was the wrong message for that group.</p></div>
     <div class="lr-notice"><b>Exempt from the 31 Oct end date</b><p>The October terms and conditions were not set up before the blast went out, so some clients booked beyond 31 Oct. These are the clients to exempt. Counted as: next appointment after 31 Oct and not in since our first message.</p>${ex}</div>`;
 }
+// Every report table is the shared Google Sheets table (Kate, 30 Nov 2026: "same for Oct 2026 blasts"): sort and filter by condition and by values on every heading, a sticky heading row, and a total row
+// that follows the filter. The report is drawn as plain tables first; lrSheets then turns each one into a TRSheet table in place (the send log and the lists that open from a figure have their own).
+// No filter: the total row as the report worked it out. A filter on: the sum of the rows left, with the Reply rate worked out again; any other ratio shows a dash rather than a wrong figure.
+const lrsText = h => { const d = document.createElement('div'); d.innerHTML = h == null ? '' : h; return (d.textContent || '').replace(/\s+/g, ' ').trim(); };
+const lrsNum = h => { const m = /-?\d[\d,]*\.?\d*/.exec(lrsText(h)); return m ? parseFloat(m[0].replace(/,/g, '')) : 0; };
+const lrsIsNum = t => /^(AED\s*)?-?[\d,]+(\.\d+)?%?$/.test(t) || /^[\d,]+(\.\d+)?\s*\(.*\)$/.test(t);
+function lrOffsets() {
+  const side = document.querySelector('#lostListsContent .lg-side'), mast = document.getElementById('topbar'), root = document.documentElement.style;
+  const edge = mast && getComputedStyle(mast).position === 'fixed' ? Math.max(0, Math.round(mast.getBoundingClientRect().bottom)) : 0;
+  const nav = side && side.querySelector('.side-nav'), row = !!(nav && getComputedStyle(nav).display === 'flex' && getComputedStyle(side).position === 'sticky');
+  const top = row ? (parseFloat(getComputedStyle(side).top) || edge) : edge;
+  root.setProperty('--sx-top', (top + (row ? side.offsetHeight : 0)) + 'px');
+}
+window.addEventListener('resize', () => { if (document.getElementById('lqHost')) lrOffsets(); });
+function lrSheets() {
+  if (!window.TRSheet) return;
+  let n = 0;
+  document.querySelectorAll('#lqHost table.lr-tbl:not(.lr-logt)').forEach(tb => {
+    const heads = [...tb.querySelectorAll('thead th')].map(th => th.textContent.trim()), trs = [...tb.querySelectorAll('tbody tr')];
+    if (!heads.length || !trs.length || trs.some(tr => tr.children.length !== heads.length)) return;   // a table with detail rows keeps its own drawing
+    const all = trs.map(tr => ({ c: [...tr.children].map(td => td.innerHTML), tot: tr.classList.contains('tot') || /^all\b/i.test(lrsText(tr.children[0].innerHTML)) }));
+    const data = all.filter(r => !r.tot), tot = all.filter(r => r.tot)[0], id = 'lrs' + (++n);
+    const isNum = heads.map((h, i) => { const v = data.map(r => lrsText(r.c[i])).filter(x => x && x !== '–'); return v.length > 0 && v.filter(lrsIsNum).length >= v.length * 0.6; });
+    const cols = heads.map((h, i) => {
+      const tx = r => lrsText(r.c[i]);
+      return { k: 'c' + i, l: h, t: isNum[i] ? 'num' : 'txt', raw: isNum[i] ? r => { const v = lrsNum(r.c[i]); return isNaN(v) ? -1e12 : v; } : tx, disp: tx, cell: r => r.c[i] };
+    });
+    const iSent = heads.findIndex(h => /^sent$/i.test(h)), iRep = heads.findIndex(h => /^replied$/i.test(h));
+    tb.id = id; tb.className = ''; tb.parentNode.className = 'lr-tw2';
+    const old = TRSheet.get(id);
+    const T = TRSheet.table({ id, el: '#' + id, rows: () => data, cols, total: tot ? rs => {
+      const Tn = TRSheet.get(id), o = {};
+      if (!(Tn && Object.keys(Tn.f || {}).length)) { heads.forEach((h, i) => { o['c' + i] = tot.c[i]; }); return o; }
+      const S = heads.map((h, i) => isNum[i] ? rs.reduce((a, r) => a + lrsNum(r.c[i]), 0) : 0);
+      heads.forEach((h, i) => {
+        o['c' + i] = i === 0 ? `Total of the ${lcNum(rs.length)} ${rs.length === 1 ? 'row' : 'rows'} shown`
+          : !isNum[i] ? '' : /rate|share|%|per /i.test(h) ? (/^reply rate$/i.test(h) && iSent >= 0 && iRep >= 0 ? lrPct(S[iRep], S[iSent]) : '–')
+          : (Math.round(S[i]) === S[i] ? lcNum(S[i]) : String(Math.round(S[i] * 100) / 100));
+      });
+      return o;
+    } : undefined });
+    if (old && old.f) { T.f = old.f; T.sort = old.sort; }
+    T.draw();
+  });
+}
 function lrPaint() {
   const host = document.getElementById('lqHost');
   if (!host) return;
@@ -826,8 +871,8 @@ function lrPaint() {
     ${lrDep ? `<section class="lr-sec" id="lr-deposits">${lrDepInner()}</section>` : ''}
     ${lrMoney ? `<section class="lr-sec" id="lr-money">${lrMoneyInner()}</section>` : ''}
     <section class="lr-sec" id="lr-bymsg">${lrByMsgInner()}</section>
-    <section class="lr-sec" id="lr-branches"><h3>6. By branch</h3><p class="slv-note">Which salon got the most out of it?</p>${lrTable('Branch', brRows)}</section>
-    <section class="lr-sec" id="lr-days"><h3>7. By day sent</h3><p class="slv-note">What happened on each send day?</p>${lrTable('Day', dayRows)}</section>
+    <section class="lr-sec" id="lr-branches"><h3>6. By branch</h3><p class="slv-note">Which salon got the most out of it?</p>${lrTable('Branch', brRows.concat(lrRow('<b>All</b>', t, {})))}</section>
+    <section class="lr-sec" id="lr-days"><h3>7. By day sent</h3><p class="slv-note">What happened on each send day?</p>${lrTable('Day', dayRows.concat(lrRow('<b>All</b>', t, {})))}</section>
     <section class="lr-sec" id="lr-slots"><h3>8. Send times</h3><p class="slv-note">When the messages went out, in half hours (Dubai time). To change the pace, use Pace on the To message tab.</p>${lrSlots(s.by_slot || [])}</section>
     <section class="lr-sec" id="lr-log"><h3>9. Send log</h3>
       <div class="lc-tools ll-tools">
@@ -848,13 +893,14 @@ function lrPaint() {
     </section>
     <details class="lr-fold lr-more" id="lr-more"><summary>More on October</summary><div id="lr-more-in">
       ${lrWS && lrType === 'all' ? `<section class="lr-sec" id="lr-warm">${lrWSInner()}</section>` : ''}
-      <section class="lr-sec" id="lr-waves"><h3>By wave</h3>${lrTable('Wave', waveRows)}</section>
+      <section class="lr-sec" id="lr-waves"><h3>By wave</h3>${lrTable('Wave', waveRows.concat(lrRow('<b>All</b>', t, {})))}</section>
       <section class="lr-sec" id="lr-messages"><h3>By message version</h3>${lrTable('Message', msgRows)}
         <p class="slv-note">The versions were not split at random: each went out in its own stretch of time (see First sent and Last sent), and the STOP line went only to waves 3 and 4, the colder clients, so the text and the audience move together (Warm or standard above). Reply rate here is replies over messages sent, and a message that was never delivered cannot be answered, so read the gap between versions as a hint, not a result.</p></section>
     </div></details>
 `;
   lrPaintLog();
   lrRailSubs();
+  lrOffsets(); lrSheets();
 }
 
 // The Outcome filter, with how many clients are in each (counted for the other filters in force). Redrawn with every page of the log.
