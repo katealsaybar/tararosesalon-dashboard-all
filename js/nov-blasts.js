@@ -695,9 +695,26 @@
     var o = r.outcome;
     if (!o) return '<span class="slv-muted">–</span>';
     if (o === 'stop') return '<span class="nvb-tag bad">STOP / opt out</span>';
-    if (o === 'booked') return '<span class="nvb-tag good">Booked ahead</span>' + (r.ahead && r.spent > 0 ? ' <span class="nvb-tag good">Also paid</span> <span class="slv-note">AED ' + money0(r.spent) + '</span>' : '');
+    if (o === 'booked') return '<span class="nvb-tag good"' + (r.ahead ? '' : ' title="She booked after our message, and the appointment is not in the list ahead: it has passed, or she has not paid yet."') + '>' + (r.ahead ? 'Booked ahead' : 'Booked since the message') + '</span>' + (r.ahead && r.spent > 0 ? ' <span class="nvb-tag good">Also paid</span> <span class="slv-note">AED ' + money0(r.spent) + '</span>' : '');
     if (o === 'late') return '<span class="nvb-tag">Booked after 30 Nov</span>';
     return '<span class="nvb-tag good">Came in</span>' + (r.spent ? ' <span class="slv-note">AED ' + money0(r.spent) + '</span>' : '');
+  }
+  // Plain text of a cell, for the heading menus (sort and filter by values), same words as the tags above.
+  function nvOutTx(r) { var o = r.outcome; return !o ? '–' : o === 'stop' ? 'STOP / opt out' : o === 'booked' ? (r.ahead ? 'Booked ahead' : 'Booked since the message') : o === 'late' ? 'Booked after 30 Nov' : 'Came in'; }
+  function nvStatusTx(r) { return r.status === 'queued' || r.status === 'sending' ? 'Queued' : r.status !== 'sent' ? String(r.status) : r.delivery === 'read' ? 'Read' : r.delivery === 'delivered' ? 'Delivered' : r.delivery === 'failed' ? 'Failed' : 'Not confirmed'; }
+  var DMT = null;   // the open list's TRSheet table (Google Sheets heading menus, Kate 30 Nov 2026: sticky heading and filters on every list)
+  function nvDmCols() {
+    var br = function (r) { return BR[r.branch] || r.branch || ''; };
+    return [
+      { k: 'br', l: 'Branch', t: 'txt', raw: br, disp: br, cell: function (r) { return esc(br(r)); } },
+      { k: 'cl', l: 'Client', t: 'txt', raw: function (r) { return r.client || ''; }, disp: function (r) { return r.client || ''; }, cell: nvWho },
+      { k: 'bl', l: 'Blast', t: 'txt', raw: function (r) { return blastName(r.blast); }, disp: function (r) { return blastName(r.blast); }, cell: function (r) { return esc(blastName(r.blast)); } },
+      { k: 'st', l: 'Status', t: 'txt', raw: nvStatusTx, disp: nvStatusTx, cell: nvStatus },
+      { k: 'ou', l: 'Outcome', t: 'txt', raw: nvOutTx, disp: nvOutTx, cell: nvOut },
+      { k: 'wb', l: 'Wrote back on WhatsApp', t: 'txt', raw: function (r) { return r.replied ? 'Yes' : '–'; }, disp: function (r) { return r.replied ? 'Yes' : '–'; }, cell: function (r) { return r.replied ? '<span class="nvb-tag good">Yes</span>' : '<span class="slv-muted">–</span>'; } },
+      { k: 'sn', l: 'Sent', t: 'date', raw: function (r) { return r.d || ''; }, disp: function (r) { return r.d ? fdate(r.d) : 'not sent yet'; }, cell: nvSent },
+      { k: 'nx', l: 'Next appointment', t: 'date', raw: function (r) { return r.next ? String(r.next).slice(0, 10) : ''; }, disp: function (r) { return r.next ? fdate(r.next) : '–'; }, cell: nvNext }
+    ];
   }
   function nvNext(r) { return r.next ? esc(fdate(r.next)) + (r.svc ? ' <span class="slv-note">' + esc(r.svc) + '</span>' : '') : '<span class="slv-muted">–</span>'; }
   function nvSent(r) { return r.d ? esc(fdate(r.d)) + ' <span class="nvb-t">' + esc(r.t) + '</span>' : '<span class="slv-note">not sent yet</span>'; }
@@ -727,7 +744,14 @@
     if (bad || !data) { sub.textContent = 'The list did not load. Close this and try again.'; return; }
     var n = data.total || 0, rows = data.rows || [];
     sub.textContent = fmtN(n) + (data.per_client ? ' client' : ' message') + (n === 1 ? '' : 's') + (n > rows.length ? ', the first ' + fmtN(rows.length) + ' shown' : '') + '. Click a name or number to copy it.' + (data.per_client ? ' Wrote back on WhatsApp is only a WhatsApp message from her after ours, so a client can be booked with a dash there: she may have booked by phone, on the website or at the salon.' : '');
-    bd.innerHTML = rows.length ? '<div class="nvb-dw"><table class="nvb-dt"><thead><tr>' + NV_HEAD + '</tr></thead><tbody>' + rows.map(function (r) { return '<tr>' + nvCells(r) + '</tr>'; }).join('') + '</tbody></table></div>' : '<p class="slv-muted">Nobody to show.</p>';
+    DMT = null;
+    if (rows.length && window.TRSheet) {
+      bd.innerHTML = '<div class="nvb-dw nvb-dws"><table id="nvDmTbl"></table></div>';
+      DMT = TRSheet.table({ id: 'nvdm', el: '#nvDmTbl', rows: function () { return rows; }, cols: nvDmCols() });
+      DMT.draw();
+    } else {
+      bd.innerHTML = rows.length ? '<div class="nvb-dw"><table class="nvb-dt"><thead><tr>' + NV_HEAD + '</tr></thead><tbody>' + rows.map(function (r) { return '<tr>' + nvCells(r) + '</tr>'; }).join('') + '</tbody></table></div>' : '<p class="slv-muted">Nobody to show.</p>';
+    }
   }
   async function nvCopy(el) {
     var txt = el.getAttribute('data-copy') || '';
@@ -1017,7 +1041,7 @@
     { name: 'Hair and beauty, occasional', offer: 'Buy one get one beauty, to 30 Nov 2026', b1: 'E3', b2: 'R_E3', b3: 'T_E3' },
     { name: 'Due, hair', offer: 'A reminder, no offer', b1: 'F', b2: 'R_C1', b3: 'T_C1' },
     { name: 'Due, beauty', offer: 'A reminder, no offer', b1: 'F2', b2: 'R_D1', b3: 'T_D1' },
-    { name: 'Newly due, hair', offer: 'A reminder, no offer. Their one message is the reminder (Phorest overdue list, not in Blast 1 or Blast 3)', b1: null, b2: 'R_C2', b3: null }
+    { name: 'Newly due, hair', offer: 'A reminder, no offer. Their one message is the reminder (Phorest overdue list)', b1: 'R_C2', b2: null, b3: null }
   ];
   function dmy(iso) { var d = dubaiDay(iso); return d && d.length === 10 ? d.slice(8, 10) + ' ' + MN[+d.slice(5, 7) - 1] + ' ' + d.slice(0, 4) : ''; }
   function hm(iso) { try { return new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dubai', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(iso)); } catch (e) { return ''; } }
@@ -1026,9 +1050,12 @@
     var reached = (r.read || 0) + (r.delivered || 0), m = r.money || null, boc = m && m.booked_or_in != null ? m.booked_or_in : null, can = ok && boc != null;
     return { reached: reached, boc: boc, can: can, per: can && r.sent ? boc * 100 / r.sent : 0, cpb: can && boc > 0 ? reached * r2 / boc : null, m: m };
   }
-  function bbCol(id, byId, st, ok, r2) {
-    var w = id && id.indexOf('T_') === 0 ? 3 : id && id.indexOf('R_') === 0 ? 2 : 1, r = id ? byId[id] : null, head = '<div class="nvb-bb-wv">' + (id ? (w === 3 ? 'Blast 3, last note' : w === 2 ? 'Blast 2, reminder' : 'Blast 1') : 'Blast 1') + '</div>';
-    if (!id) return '<div class="nvb-bb-col">' + head + '<div class="nvb-bb-when">Not in Blast 1</div><div class="nvb-bb-slot"><b>No first message</b>These clients were not in Blast 1. The reminder is their blast, its numbers are in the middle card.</div></div>';
+  function bbCol(id, byId, st, ok, r2, pos) {
+    // pos = which slot the card sits in (1, 2 or 3). A reminder in slot 1 is the audience's only message (Newly due, Kate 30 Nov 2026: "the reminder = blast, the data should be there"): it shows as Blast 1, reminder.
+    var w = pos === 1 ? 1 : id && id.indexOf('T_') === 0 ? 3 : id && id.indexOf('R_') === 0 ? 2 : 1, r = id ? byId[id] : null,
+        head = '<div class="nvb-bb-wv">' + (pos === 1 ? (id && id.indexOf('R_') === 0 ? 'Blast 1, reminder' : 'Blast 1') : pos === 3 ? 'Blast 3, last note' : id ? (w === 3 ? 'Blast 3, last note' : w === 2 ? 'Blast 2, reminder' : 'Blast 1') : 'Blast 2') + '</div>';
+    if (!id) return pos === 3 ? '<div class="nvb-bb-col nvb-bb-b3">' + head + '<div class="nvb-bb-when">Not in Blast 3</div><div class="nvb-bb-slot"><b>No Blast 3</b>This audience is left out of Blast 3: its one message is the reminder, so there is no first message to follow up.</div></div>'
+      : '<div class="nvb-bb-col">' + head + '<div class="nvb-bb-when">No Blast 2</div><div class="nvb-bb-slot"><b>One message only</b>This audience got the reminder, in the first card, and nothing after it.</div></div>';
     if (!r || !r.sent) return '<div class="nvb-bb-col">' + head + '<div class="nvb-bb-when">Not sent</div><div class="nvb-bb-slot"><b>Nothing sent</b>No message of this audience has gone out.</div></div>';
     var cx = { b: id }, f = bbFig(r, id, ok, r2), pct = r.sent ? Math.round(f.reached * 100 / r.sent) : 0;
     var days = RES && RES.today && r.first ? Math.round((new Date(RES.today) - new Date(dubaiDay(r.first))) / 864e5) : null;
@@ -1049,16 +1076,15 @@
     var toggle = '<div class="tp-seg nvb-seg nvb-bb-tog" role="group" aria-label="View"><button type="button" class="' + (tbl ? '' : 'on') + '" data-nvr="byb:visual">Visual</button><button type="button" class="' + (tbl ? 'on' : '') + '" data-nvr="byb:table">Table</button></div>';
     if (!tbl) {
       body = BB_GROUPS.map(function (g) {
-        return '<div class="nvb-bb-grp"><div class="nvb-bb-gh"><h4>' + esc(g.name) + '</h4><span>' + esc(g.offer) + '</span></div><div class="nvb-bb-pair">' + bbCol(g.b1, byId, st, ok, r2) + bbCol(g.b2, byId, st, ok, r2) +
-          (g.b3 ? bbCol(g.b3, byId, st, ok, r2) : '<div class="nvb-bb-col nvb-bb-b3"><div class="nvb-bb-wv">Blast 3, last note</div><div class="nvb-bb-when">Not in Blast 3</div><div class="nvb-bb-slot"><b>No Blast 3</b>This audience was not part of Blast 3. Blast 3 follows up Blast 1, and these clients had no Blast 1.</div></div>') + '</div></div>';
+        return '<div class="nvb-bb-grp"><div class="nvb-bb-gh"><h4>' + esc(g.name) + '</h4><span>' + esc(g.offer) + '</span></div><div class="nvb-bb-pair">' + bbCol(g.b1, byId, st, ok, r2, 1) + bbCol(g.b2, byId, st, ok, r2, 2) + bbCol(g.b3, byId, st, ok, r2, 3) + '</div></div>';
       }).join('');
     } else {
       var heads = [['Blast', ''], ['Wave', ''], ['Sent', ''], ['Messaged', 'n'], ['Reached', 'n'], ['STOP', 'n'], ['Booked or came in', 'n'], ['Per 100 messaged', 'n'], ['Cost per booking', 'n'], ['Paid since, AED', 'n']], rows = [];
       BB_GROUPS.forEach(function (g) {
         [g.b1, g.b2, g.b3].forEach(function (id) {
           var r = id ? byId[id] : null; if (!r || !r.sent) return;
-          var w = id.indexOf('T_') === 0 ? 3 : id.indexOf('R_') === 0 ? 2 : 1, f = bbFig(r, id, ok, r2), cx = { b: id };
-          rows.push({ c: [esc(g.name + (w === 3 ? ', last note' : w === 2 ? ', reminder' : '')), w === 3 ? 'Blast 3' : w === 2 ? 'Blast 2' : 'Blast 1', dmy(r.first) + ', ' + hm(r.first), nn(r.sent, 'sent', cx), nn(f.reached, 'reached', cx), nn(r.stop, 'stop', cx),
+          var w = id === g.b1 ? 1 : id.indexOf('T_') === 0 ? 3 : id.indexOf('R_') === 0 ? 2 : 1, f = bbFig(r, id, ok, r2), cx = { b: id };
+          rows.push({ c: [esc(g.name + (w === 3 ? ', last note' : w === 2 || id.indexOf('R_') === 0 ? ', reminder' : '')), w === 3 ? 'Blast 3' : w === 2 ? 'Blast 2' : 'Blast 1', dmy(r.first) + ', ' + hm(r.first), nn(r.sent, 'sent', cx), nn(f.reached, 'reached', cx), nn(r.stop, 'stop', cx),
             f.can ? nn(f.boc, 'since', cx) : 'Not yet', f.can ? (Math.round(f.per * 10) / 10).toFixed(1) : 'Not yet', f.cpb ? 'AED ' + money2(f.cpb) : (f.can ? 'none yet' : 'Not yet'), w === 1 && f.m ? money0(f.m.paid_aed) : 'Not yet'] });
         });
       });

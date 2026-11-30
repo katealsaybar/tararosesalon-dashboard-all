@@ -508,6 +508,12 @@
 .nvb-dt thead th{border-top:0;font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted2);white-space:nowrap}
 .nvb-dt td:nth-child(2){min-width:190px}
 .nvb-dt td:nth-child(8){min-width:150px}
+/* The list that opens from a figure (Kate, 30 Nov 2026: sticky heading row and Google Sheets filters): the box itself scrolls, so the heading row pins to its top while the rows go under it. */
+.nvb-md .nvb-dws{max-height:calc(100vh - 200px);overflow:auto;-webkit-overflow-scrolling:touch}
+.nvb-md .nvb-dws .sx-t{width:100%}
+.nvb-md .nvb-dws .sx-t th,.nvb-md .nvb-dws .sx-t td.fc{background:var(--bg)}
+.nvb-md .nvb-dws .sx-t td:nth-child(2){min-width:190px}
+@media(max-width:760px){.nvb-md .nvb-dws{max-height:none;overflow:visible}}
 .nvb-md .nvb-dt th:first-child,.nvb-md .nvb-dt td:first-child{position:sticky;left:0;z-index:2;background:var(--bg);box-shadow:1px 0 0 var(--border);min-width:96px}
 .nvb-lrow{cursor:pointer}
 @media(hover:hover){.nvb-lrow:hover td{background:var(--surface2)}}

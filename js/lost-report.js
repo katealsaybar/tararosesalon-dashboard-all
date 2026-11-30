@@ -978,9 +978,27 @@ function lrDrillTitle(d) {
   if (tn) bits.push(tn);
   return bits.join(' · ');
 }
+// The list's columns for TRSheet (Kate, 30 Nov 2026: sticky heading row and Google Sheets filters, same as the November lists): the same nine columns and cells as the send log.
+const lrStTx = r => r.status === 'sent' ? 'Sent' : r.status === 'queued' || r.status === 'sending' ? 'Queued' : r.status === 'failed' ? 'Failed' : 'Skipped';
+const lrLateTx = r => !r.next || r.next <= LR_DEADLINE ? '–' : r.came ? 'Came in ' + lrDay(r.came).replace(/^\w+ /, '') : 'After 31 Oct';
+const lrDrillCols = () => {
+  const br = r => LC_BRANCH[r.branch] || r.branch || '', ms = r => { const m = lrMsg(r.tkey); return m.nm + ' ' + m.arm; };
+  return [
+    { k: 'br', l: 'Branch', t: 'txt', raw: br, disp: br, cell: r => lcEsc(br(r)) },
+    { k: 'cl', l: 'Client', t: 'txt', raw: r => r.client || '', disp: r => r.client || '', cell: r => lrWho(r) + lrChat(r.cid) },
+    { k: 'st', l: 'Status', t: 'txt', raw: lrStTx, disp: lrStTx, cell: lrStatus },
+    { k: 'ou', l: 'Outcome', t: 'txt', raw: r => (LR_OUT[r.outcome] || ['–'])[0], disp: r => (LR_OUT[r.outcome] || ['–'])[0], cell: lrOutcomeCell },
+    { k: 'af', l: 'After 31 Oct', t: 'txt', raw: lrLateTx, disp: lrLateTx, cell: lrLateCell },
+    { k: 'wv', l: 'Wave', t: 'txt', raw: r => String(r.wave || '–'), disp: r => String(r.wave || '–'), cell: r => String(r.wave || '–') },
+    { k: 'ms', l: 'Message', t: 'txt', raw: ms, disp: ms, cell: r => { const m = lrMsg(r.tkey); return `${lcEsc(m.nm)} <span class="ll-tag">${lcEsc(m.arm)}</span>`; } },
+    { k: 'sn', l: 'Sent', t: 'date', raw: r => r.d || '', disp: r => r.d ? lrDay(r.d) : 'not sent yet', cell: r => r.d ? `${lcEsc(lrDay(r.d))} <span class="lr-t">${lcEsc(r.t)}</span>` : `<span class="slv-note">${r.qd ? 'queued ' + lcEsc(r.qd) : 'not sent yet'}</span>` },
+    { k: 'mg', l: 'Messages to her', t: 'num', raw: r => +r.msgs || 0, disp: r => String(+r.msgs || 0), cell: r => String(r.msgs || '–') }
+  ];
+};
 function lrDrillBody(res) {
   const rows = res.rows || [];
   if (!rows.length) return '<p class="slv-muted">Nobody to show.</p>';
+  if (window.TRSheet) return '<div class="lr-scroll lr-dws"><table id="lrDmTbl"></table></div>';
   return `<div class="lr-scroll"><table class="slv-table lr-tbl lr-logt"><thead><tr>${LR_LOG_HEAD}</tr></thead><tbody>${rows.map(r => `<tr>${lrLogCells(r)}</tr>`).join('')}</tbody></table></div>`;
 }
 async function lrDrillOpen(el) {
@@ -1005,6 +1023,7 @@ async function lrDrillOpen(el) {
   const n = data.total || 0, rows = (data.rows || []).length;
   sub.textContent = `${lcNum(n)} ${data.per_client ? 'client' : 'message'}${n === 1 ? '' : 's'}${n > rows ? `, the first ${lcNum(rows)} shown` : ''}${data.per_client ? '. A client who was sent more than one message is listed once.' : ''}`;
   bd.innerHTML = lrDrillBody(data);
+  if (window.TRSheet && (data.rows || []).length) TRSheet.table({ id: 'lrdm', el: '#lrDmTbl', rows: () => data.rows, cols: lrDrillCols() }).draw();
 }
 document.addEventListener('click', e => { const n = e.target.closest && e.target.closest('.lr-num'); if (n) { e.stopPropagation(); lrDrillOpen(n); } });
 document.addEventListener('keydown', e => {

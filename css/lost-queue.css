@@ -283,6 +283,11 @@ body.lr-modal-open{overflow:hidden}
 .lr-modal-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 18px 10px;border-bottom:1px solid var(--border)}
 .lr-modal-hd h3{font-family:'Playfair Display',serif;font-size:20px;font-weight:600;margin:0 0 2px}
 .lr-modal-hd p{margin:0}
+/* The list opened from a figure: the box scrolls, so the TRSheet heading row pins to its top (Kate, 30 Nov 2026). */
+.lr-dws{max-height:calc(100vh - 200px);overflow:auto;-webkit-overflow-scrolling:touch}
+.lr-dws .sx-t{width:100%}
+.lr-dws .sx-t th,.lr-dws .sx-t td.fc{background:var(--bg)}
+@media(max-width:760px){.lr-dws{max-height:none;overflow:visible}}
 .lr-modal-body{overflow:auto;-webkit-overflow-scrolling:touch;padding:6px 18px 16px}
 .lr-modal .lr-logt th,.lr-modal .lr-logt td{text-align:left;white-space:normal;vertical-align:top}
 .lr-modal .lr-dsvc{min-width:180px;color:var(--muted)}
