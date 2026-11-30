@@ -88,7 +88,7 @@ let w13Win = 28, w13Off = 0;
 // Which measure is the bars. Sales, always: a Sales / Clients swap toggle was tried and
 // taken off the same evening (Kate, 29 Sep 2026, too chunky beside the other controls).
 const w13Bars = 'sales';
-const w13ChartTitleText = () => (w13Mode === 'day' ? 'Day by day' : 'Week by week') + ' · ' +
+const w13ChartTitleText = () => (w13Mode === 'day' ? 'Day by day' : w13Mode === 'month' ? 'Month by month' : 'Week by week') + ' · ' +
   (w13Bars === 'clients' ? 'clients (bars) and sales (line)' : 'sales (bars) and clients (line)');
 const W13_WINS = [[14, '2 weeks'], [28, '1 month'], [91, '3 months'], [0, 'All']];
 try { w13Dept = localStorage.getItem('w13-dept') || 'all'; } catch (e) {}
@@ -403,6 +403,7 @@ async function renderStaffWeeks() {
                 ${(d.days || []).length ? `<div class="sc-seg" role="group" aria-label="Chart" style="display:inline-flex">
           <button type="button" data-m="day" class="${w13Mode === 'day' ? 'on' : ''}" onclick="w13SetMode('day')">Daily</button>
           <button type="button" data-m="week" class="${w13Mode === 'week' ? 'on' : ''}" onclick="w13SetMode('week')">Weekly</button>
+          <button type="button" data-m="month" class="${w13Mode === 'month' ? 'on' : ''}" onclick="w13SetMode('month')">Monthly</button>
         </div>` : ''}
         </div>
       </div>
@@ -507,18 +508,48 @@ function w13SetDept(k) {
   renderStaffWeeks();
 }
 
+// Her level's monthly take aim in AED (the Stylist Levels figure itself), or null (beauty, or no level set).
+const w13MonthAim = (levels, level) => (levels && level && levels[level] && levels[level].take) ? levels[level].take : null;
+// One row a calendar month of `year` from the daily rows. The month that is running today (`today`, yyyy-mm-dd) is month to date, MTD, whatever
+// its last day with data is; its tip says which days it covers.
+function w13MonthRows(days, year, today) {
+  const by = {};
+  days.forEach(x => {
+    const d = String(x.date).slice(0, 10), y = +d.slice(0, 4), m = +d.slice(5, 7);
+    if (y !== year) return;
+    const b = by[m] ||= { m, sales: 0, clients: 0, first: d, last: d };
+    b.sales += Number(x.total_revenue) || 0; b.clients += Number(x.clients) || 0;
+    if (d < b.first) b.first = d;
+    if (d > b.last) b.last = d;
+  });
+  return Object.values(by).sort((a, b) => a.m - b.m).map(b => {
+    const dt = new Date(year, b.m - 1, 1), name = dt.toLocaleDateString('en-GB', { month: 'long' });
+    const mtd = today.slice(0, 7) === `${year}-${String(b.m).padStart(2, '0')}`;
+    const short = dt.toLocaleDateString('en-GB', { month: 'short' });
+    return { label: mtd ? [short, 'MTD'] : short, cur: mtd, sales: Math.round(b.sales * 100) / 100, clients: b.clients,
+      tip: name + ' ' + year + (mtd ? ' · month to date' : ''),
+      note: mtd ? w13Day(b.first) + ' – ' + w13Day(b.last) + ' so far, the month is still running' : null };
+  });
+}
+
 function w13Draw() {
   const cv = document.getElementById('w13Canvas');
   if (!cv || !w13Data || !window.Chart) return;
   const css = getComputedStyle(document.documentElement);
   const muted = css.getPropertyValue('--muted'), border = css.getPropertyValue('--border');
   const daily = w13Mode === 'day' && (w13Data.days || []).length;
+  const monthly = w13Mode === 'month' && (w13Data.days || []).length;
   const all = w13Data.days || [];
   const win = daily && w13Win && w13Win < all.length ? w13Win : all.length;
   w13Off = Math.max(0, Math.min(w13Off, all.length - win));
   const shown = daily ? all.slice(all.length - w13Off - win, all.length - w13Off) : [];
   w13PaintZoom(daily, all.length, win, shown);
-  const rows = daily
+  // Kate, 30 Nov 2026: Monthly beside Daily and Weekly. Calendar months built from the same days the Daily chart draws, so a month is the sum of
+  // its days. The month still running is the paler bar, "MTD" (month to date), as the week in progress is "so far". The few days of 29 to 31 Dec
+  // that sit in Week 1 belong to last year's December, so they are left out here (the table's Week 1 and the year's total still count them).
+  const months = monthly ? w13MonthRows(all, w13Data.year, new Date().toLocaleDateString('en-CA')) : [];
+  const rows = monthly ? months
+    : daily
     ? shown.map(x => ({ label: win <= 31 ? [new Date(x.date + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short' }), w13Day(x.date)] : w13Day(x.date),
         tip: new Date(x.date + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }), sales: x.total_revenue, clients: x.clients }))
     : w13Data.weeks.map((w, i) => ({ label: w.current ? [w13Wk(w.week_no), 'so far'] : [w13Wk(w.week_no), w13Range(w.week_start)], cur: !!w.current, no: w.week_no, ws: w.week_start, sales: w.numbers.total_revenue, clients: w.numbers.clients }));
@@ -529,9 +560,9 @@ function w13Draw() {
   const barKey = w13Bars === 'clients' ? 'clients' : 'sales', lineKey = barKey === 'sales' ? 'clients' : 'sales';
   // 13W4: her level's weekly aim on the bars' axis (weekly grain only; a daily
   // aim would be a seventh of a week she does not work evenly).
-  const wAim = (!daily && barKey === 'sales' && w13Data.staff) ? w13WeekAim(w13Aims, w13Data.staff.level) : null;
+  const wAim = (!daily && barKey === 'sales' && w13Data.staff) ? (monthly ? w13MonthAim(w13Aims, w13Data.staff.level) : w13WeekAim(w13Aims, w13Data.staff.level)) : null;
   const home = w13Data.staff && w13Data.staff.branch;
-  const whyEmpty = r => (r.sales > 0 || r.clients > 0 || r.cur || daily) ? null
+  const whyEmpty = r => (r.sales > 0 || r.clients > 0 || r.cur || daily || monthly) ? null
     : w13NoData(home, String(r.ws || '').slice(0, 10)) ? 'Not uploaded yet' : (w13Cov ? 'No sales: leave or days off' : null);
   const LBL = { sales: 'Service sales (AED)', clients: 'Clients' }, barLbl = LBL[barKey], lineLbl = LBL[lineKey];
   if (w13Chart) w13Chart.destroy();
@@ -543,7 +574,7 @@ function w13Draw() {
         { type: 'bar', order: 2, label: barLbl, data: rows.map(r => r[barKey]), backgroundColor: rows.map(r => r.cur ? pal.bar + '73' : pal.bar), yAxisID: 'y', borderRadius: daily ? (win <= 31 ? 4 : 2) : 6, maxBarThickness: 60 },
         { type: 'line', order: 1, label: lineLbl, data: rows.map(r => r[lineKey]), borderColor: pal.line, borderWidth: daily ? 1.5 : 2.5, backgroundColor: pal.line,
           pointRadius: daily ? (win <= 31 ? 3 : win <= 91 ? 2 : 0) : 4, pointHoverRadius: daily ? 4 : 6, pointBackgroundColor: '#fff', pointBorderColor: pal.line, pointBorderWidth: 2, yAxisID: 'y1', tension: 0.4, cubicInterpolationMode: 'monotone' },   // smooth, never overshoots (Kate, 29 Sep 2026)
-        ...(wAim ? [{ type: 'line', order: 0, label: 'Weekly aim', data: rows.map(() => Math.round(wAim)), borderColor: muted || '#888',
+        ...(wAim ? [{ type: 'line', order: 0, label: monthly ? 'Monthly aim' : 'Weekly aim', data: rows.map(() => Math.round(wAim)), borderColor: muted || '#888',
           borderWidth: 1.5, borderDash: [4, 4], pointRadius: 0, pointHoverRadius: 0, yAxisID: 'y', fill: false }] : []),
       ],
     },
@@ -553,7 +584,7 @@ function w13Draw() {
       // The Sales / Clients key lives in the controls row (w13SeriesKey).
       plugins: { legend: { display: false },
                  tooltip: { callbacks: { title: items => { const r = rows[items[0].dataIndex]; if (r && r.tip) return r.tip; const l = items[0].chart.data.labels[items[0].dataIndex]; return Array.isArray(l) ? l.join(' · ') : l; },
-                                         afterBody: items => { const r = rows[items[0].dataIndex]; const w = r && whyEmpty(r); return w ? [w] : []; } } } },
+                                         afterBody: items => { const r = rows[items[0].dataIndex]; const w = r && (r.note || whyEmpty(r)); return w ? [w] : []; } } } },
       scales: {
         // Left axis is always the bars, right axis the line, whichever measure each is.
         y: { beginAtZero: true, grace: '10%', ticks: { color: muted, precision: barKey === 'clients' ? 0 : undefined }, grid: { color: border } },
