@@ -648,10 +648,10 @@ async function renderServiceCal() {
     var cells = '';
     for (var d = g0; d <= g1; d = addDays(d, 1)) {
       if (d < m0 || d > m1) { cells += '<div class="mc out" aria-hidden="true"></div>'; continue; }
-      var rs = by[d] || [], n = rs.length, tint = n ? Math.round(6 + 24 * n / max) : 0;
-      var tip = n ? dfull(d) + ': ' + n + ' service' + (n === 1 ? '' : 's') + ', ' + nStaff(rs) + ' staff, ' + dur(chairOf(rs)) + ' in the chair.' : dfull(d) + ': nothing booked.';
+      var rs = by[d] || [], n = rs.length, ncl = clientRows(rs).length, tint = n ? Math.round(6 + 24 * n / max) : 0;
+      var tip = n ? dfull(d) + ': ' + n + ' service' + (n === 1 ? '' : 's') + ', ' + nStaff(rs) + ' staff, ' + dur(chairOf(rs)) + ' in the chair, ' + ncl + ' client' + (ncl === 1 ? '' : 's') + '.' : dfull(d) + ': nothing booked.';
       var fig = n ? (typeof TRSD !== 'undefined' ? TRSD.num(n + '<span class="mu"> services</span>', winServices(dfull(d), sub, rs)) : n + '<span class="mu"> services</span>') : '<span class="mz">-</span>';
-      cells += '<div class="mc' + (d === TODAY ? ' today' : '') + '" style="--t:' + tint + '%" title="' + esc(tip) + '"><button type="button" class="md" data-day="' + d + '" aria-label="Open ' + dfull(d) + '">' + (+d.slice(8)) + '</button><div class="mf">' + fig + '</div>' + (n ? '<div class="ms">' + nStaff(rs) + ' staff · ' + dur(chairOf(rs)) + '</div>' : '') + '</div>';
+      cells += '<div class="mc' + (d === TODAY ? ' today' : '') + '" style="--t:' + tint + '%" title="' + esc(tip) + '"><button type="button" class="md" data-day="' + d + '" aria-label="Open ' + dfull(d) + '">' + (+d.slice(8)) + '</button><div class="mf">' + fig + '</div>' + (n ? '<div class="ms">' + nStaff(rs) + ' staff · ' + dur(chairOf(rs)) + '</div>' + (ncl ? '<div class="ms">' + (typeof TRSD !== 'undefined' ? TRSD.num(ncl + ' client' + (ncl === 1 ? '' : 's'), clientsWin('Clients, ' + dfull(d), sub, rs)) : ncl + ' client' + (ncl === 1 ? '' : 's')) + '</div>' : '') : '') + '</div>';
     }
     el.innerHTML = '<div class="mgrid">' + head + cells + '</div><p class="ov-note">Darker days are busier. Click a date to open that day, or the figure to see its services.' + (S.view === 'month' && m1 > TODAY ? ' Days still to come show what is booked so far.' : '') + '</p>';
   }
