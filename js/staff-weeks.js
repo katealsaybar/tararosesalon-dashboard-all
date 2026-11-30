@@ -356,12 +356,13 @@ async function renderStaffWeeks() {
   // A month is dressed as a week (week_start, week_no, numbers, current) so every sum and cell below reads the same either way.
   const mk = byMonth ? w13Months.months.map(m => ({ week_no: m.month_no, week_start: m.month_start, month_end: m.month_end, to: m.to, current: m.current, numbers: m.numbers })) : d.weeks;
   const lbl = w => byMonth ? w13MonthName(w.week_start) : w13Wk(w.week_no);
-  const rng = w => byMonth ? w13Span(w.week_start, w.current ? w.to : w.month_end) : w13Range(w.week_start);
+  const rng = w => byMonth ? (w.current ? 'MTD · ' + w13Span(w.week_start, w.to) : w13Span(w.week_start, w.month_end)) : w13Range(w.week_start);
 
   // Thirteen complete Mon-Sun weeks carry every total; the week still being traded
   // (current) is shown after them so its growth is visible, never added in.
-  const weeks = mk.filter(w => !w.current);
-  const curWk = mk.find(w => w.current);
+  // Monthly (Kate, 30 Nov 2026): the month still running counts in the total, MTD, so it is a row of the list; Weekly keeps the week in progress out.
+  const weeks = byMonth ? mk : mk.filter(w => !w.current);
+  const curWk = byMonth ? null : mk.find(w => w.current);
   // Her photo, as on her Staff Benchmarks page (Kate, 29 Sep 2026). The roster carries
   // her ledger names, which is what STAFF_PROFILES is keyed on.
   const me = (d.roster || []).find(r => r.id === s.id);
@@ -395,12 +396,12 @@ async function renderStaffWeeks() {
     const why = (!off || byMonth) ? '' : w13NoData(d.staff.branch, String(w.week_start).slice(0, 10)) ? 'not uploaded yet' : (w13Cov ? 'leave or days off' : '');
     return `<tr class="w13-wk${off ? ' w13-off' : ''}" data-i="${wi}"><td><b>${w13Esc(lbl(w))}</b><div class="slv-note">${w13Esc(rng(w))}${why ? ' · ' + why : ''}</div></td>${cells(n, window.MyDrill && wkWin(w), w.phorest_days)}</tr>`;
   }).join('');
-  const totRow = `<tr class="w13-tot"><td>${w13Esc(byMonth ? `${d.year} · ${weeks.length ? w13MonthName(weeks[0].week_start).slice(0, 3) + '–' + w13MonthName(weeks[weeks.length - 1].week_start).slice(0, 3) : ''}` : `${d.year} · Weeks 1–${weeks.length ? weeks[weeks.length - 1].week_no : 0}`)}</td>${cells(yr, yrWin)}</tr>`;
+  const totRow = `<tr class="w13-tot"><td>${w13Esc(byMonth ? `${d.year} · ${weeks.length ? w13MonthName(weeks[0].week_start).slice(0, 3) + '–' + w13MonthName(weeks[weeks.length - 1].week_start).slice(0, 3) + (weeks[weeks.length - 1].current ? ' (MTD)' : '') : ''}` : `${d.year} · Weeks 1–${weeks.length ? weeks[weeks.length - 1].week_no : 0}`)}</td>${cells(yr, yrWin)}</tr>`;
   const curRow = curWk ? `<tr class="w13-cur"><td><b>${w13Esc(lbl(curWk))}</b><div class="slv-note">${byMonth ? 'MTD · ' + w13Esc(w13Span(curWk.week_start, curWk.to)) : `so far · ${curWk.week_start === d.data_through ? w13Esc(w13Day(d.data_through)) : `${w13Esc(w13Day(curWk.week_start))} – ${w13Esc(w13Day(d.data_through))}`}`}</div></td>${cells(curWk.numbers, window.MyDrill && wkWin(curWk), curWk.phorest_days)}</tr>` : '';
   el.innerHTML = `
     <section class="slv-intro">
       <h2>Staff&rsquo;s 13 Week</h2>
-      <p>${byMonth ? `January to December, one row a calendar month, with the year's total under the last month. The columns run sales, clients, rebooking and column fill. Only complete months count in the total; the month still running shows on the end as "MTD" (month to date).` : `Weeks 1 to 52, Monday to Sunday from the first week of January, one row a week, with the year's total under the last week. The columns run sales, clients, rebooking and column fill. Only complete weeks count in the total; the week still being traded shows on the end as "so far".`} Service sales are before VAT, retail not included.</p>
+      <p>${byMonth ? `January to December, one row a calendar month, with the year's total under the last month. The columns run sales, clients, rebooking and column fill. The total counts the month still running too, as "MTD" (month to date), up to the last day with data.` : `Weeks 1 to 52, Monday to Sunday from the first week of January, one row a week, with the year's total under the last week. The columns run sales, clients, rebooking and column fill. Only complete weeks count in the total; the week still being traded shows on the end as "so far".`} Service sales are before VAT, retail not included.</p>
     </section>
     <div class="sc-bar w13-bar" style="margin-bottom:14px">
       <button type="button" class="sc-btn" onclick="w13Set(null)">← ${w13Dept === 'Hair' ? 'Hair team' : w13Dept === 'Beauty' ? 'Beauty team' : 'All staff'}</button>
@@ -410,14 +411,14 @@ async function renderStaffWeeks() {
     <section class="slv-card">
       <div class="slv-head">
         <div class="w13-who">${ph ? `<img class="w13-hero" src="${ph}" alt="" onerror="this.remove()">` : ''}<div><div class="slv-eyebrow">${w13Esc(s.level || s.dept)} · ${w13Esc(W13_BRANCH[s.branch] || s.branch)}</div><h3>${w13Esc(s.name)}</h3></div></div>
-        <p>${d.year}${byMonth ? (weeks.length ? `, ${w13Esc(w13MonthName(weeks[0].week_start))} to ${w13Esc(w13MonthName(weeks[weeks.length - 1].week_start))}, ${w13Esc(w13Day(weeks[0].week_start))} to ${w13Esc(w13Day(weeks[weeks.length - 1].month_end))}` : '') : `${weeks.length ? `, weeks 1 to ${weeks[weeks.length - 1].week_no}` : ''}, ${w13Esc(w13Day(d.from))} to ${w13Esc(w13Day(d.to))}`}. ${worked} of ${weeks.length} ${unitWord}s with clients.</p>
+        <p>${d.year}${byMonth ? (weeks.length ? `, ${w13Esc(w13MonthName(weeks[0].week_start))} to ${w13Esc(w13MonthName(weeks[weeks.length - 1].week_start))}, ${w13Esc(w13Day(weeks[0].week_start))} to ${w13Esc(w13Day(weeks[weeks.length - 1].current ? weeks[weeks.length - 1].to : weeks[weeks.length - 1].month_end))}` : '') : `${weeks.length ? `, weeks 1 to ${weeks[weeks.length - 1].week_no}` : ''}, ${w13Esc(w13Day(d.from))} to ${w13Esc(w13Day(d.to))}`}. ${worked} of ${weeks.length} ${unitWord}s with clients.</p>
       </div>
       ${(d.branches || []).length > 1 ? `<div class="w13-branches"><span class="slv-eyebrow">Worked at</span> ${d.branches.map(x =>
         `<span class="w13-br"><b>${w13Esc(W13_BRANCH[x.branch] || x.branch)}</b> ${w13Aed(x.sales)} · ${w13Num(x.clients)} clients</span>`).join('')}<div class="slv-note">Every branch is counted in the totals below, including cover days away from ${w13Esc(W13_BRANCH[s.branch] || s.branch)}.</div></div>` : ''}
       <div class="w13-tiles">
         <div class="w13-tile"><div class="slv-eyebrow">Service sales (ex retail)</div><div class="w13-val">${w13Fig(w13Aed(tot.sales), 'Service sales (AED)', yrWin, s)}</div><div class="slv-note">${worked ? w13Aed(tot.sales / worked) + ' a ' + unitWord + ' worked' : ''}</div></div>
         <div class="w13-tile"><div class="slv-eyebrow">Clients (ledger)</div><div class="w13-val">${w13Fig(w13Num(tot.clients), 'Clients (ledger)', yrWin, s)}</div><div class="slv-note">${tot.clients ? 'Average bill ' + w13Fig(w13Aed(tot.sales / tot.clients), 'Average bill (AED, Phorest sales per ledger client)', yrWin, s) + ', Phorest sales per ledger client' : ''}</div></div>
-        <div class="w13-tile"><div class="slv-eyebrow">Rebooking</div><div class="w13-val">${yr.phorest.rebook_visits > 0 ? w13Fig(Math.round(100 * yr.phorest.rebooked / yr.phorest.rebook_visits) + '%', 'Phorest rebooking %', yrWin, s) : (tot.clients ? w13Fig(Math.round(100 * tot.rebooked / tot.clients) + '%', 'Rebooking % (ledger)', yrWin, s) : '–')}</div><div class="slv-note">Phorest ${yr.phorest.rebook_visits > 0 ? `${w13Fig(`${w13Num(yr.phorest.rebooked)} of ${w13Num(yr.phorest.rebook_visits)}`, 'Phorest rebooked', yrWin, s)} visits, the weeks it has` : 'n/a'}<br>Ledger ${tot.clients ? `${w13Fig(Math.round(100 * tot.rebooked / tot.clients) + '%, ' + w13Num(tot.rebooked) + ' of ' + w13Num(tot.clients), 'Rebooked (ledger)', yrWin, s)} clients` : 'n/a'}</div></div>
+        <div class="w13-tile"><div class="slv-eyebrow">Rebooking</div><div class="w13-val">${yr.phorest.rebook_visits > 0 ? w13Fig(Math.round(100 * yr.phorest.rebooked / yr.phorest.rebook_visits) + '%', 'Phorest rebooking %', yrWin, s) : (tot.clients ? w13Fig(Math.round(100 * tot.rebooked / tot.clients) + '%', 'Rebooking % (ledger)', yrWin, s) : '–')}</div><div class="slv-note">Phorest ${yr.phorest.rebook_visits > 0 ? `${w13Fig(`${w13Num(yr.phorest.rebooked)} of ${w13Num(yr.phorest.rebook_visits)}`, 'Phorest rebooked', yrWin, s)} visits, the ${unitWord}s it has` : 'n/a'}<br>Ledger ${tot.clients ? `${w13Fig(Math.round(100 * tot.rebooked / tot.clients) + '%, ' + w13Num(tot.rebooked) + ' of ' + w13Num(tot.clients), 'Rebooked (ledger)', yrWin, s)} clients` : 'n/a'}</div></div>
         <div class="w13-tile"><div class="slv-eyebrow">Column fill</div><div class="w13-val">${w13Fig(totFill, 'Column fill %', yrWin, s)}</div><div class="slv-note">${tot.ah ? `${w13Fig(`${w13Num(tot.uh)} of ${w13Num(tot.ah)}`, 'Hours booked', yrWin, s)} hours booked` : ''}</div></div>
       </div>
       <div class="w13-chart-head">
@@ -445,7 +446,7 @@ async function renderStaffWeeks() {
         <tbody>${rows}${totRow}${curRow}</tbody>
       </table></div>
       <div class="slv-note w13-fnote" id="w13FNote" hidden></div>
-      <p class="slv-muted">Sales to ${w13Esc(w13Day(d.data_through))}. ${byMonth ? 'The totals are the complete months only; the month still running (MTD) joins them once it closes. A month is the sum of its own days, so it will not equal the Monday to Sunday weeks that touch it.' : 'The totals are the complete weeks only; the week still being traded joins them once Sunday closes. Weeks with no clients stay in as zeros so the gaps show (leave, days off, or a week not uploaded yet).'}</p>
+      <p class="slv-muted">Sales to ${w13Esc(w13Day(d.data_through))}. ${byMonth ? 'The totals include the month still running (MTD), counted to the last day with data, so an average a month worked is pulled down by it until it closes. A month is the sum of its own days, so it will not equal the Monday to Sunday weeks that touch it.' : 'The totals are the complete weeks only; the week still being traded joins them once Sunday closes. Weeks with no clients stay in as zeros so the gaps show (leave, days off, or a week not uploaded yet).'}</p>
     </section>
     ${whyFoot()}`;
   if (typeof spfDD === 'function') spfDD(document.getElementById('w13Year'));
@@ -735,7 +736,7 @@ function w13FltApply(sid) {
   if (note) {
     const active = !!so || Object.keys(w13Flt.f).some(c => w13FltOn(+c));
     note.hidden = !active;
-    note.innerHTML = active ? `Showing ${shown} of ${rows.length} ${w13Unit}s${shown < rows.length ? ', filtered' : ''}${so ? ', sorted' : ''}. The total row and the ${w13Unit} in progress stay as they are. <button type="button" class="w13-flink" onclick="w13FltClear()">Clear all</button>` : '';
+    note.innerHTML = active ? `Showing ${shown} of ${rows.length} ${w13Unit}s${shown < rows.length ? ', filtered' : ''}${so ? ', sorted' : ''}. ${w13Unit === 'month' ? 'The total row stays as it is.' : 'The total row and the week in progress stay as they are.'} <button type="button" class="w13-flink" onclick="w13FltClear()">Clear all</button>` : '';
   }
   w13Pin();
 }
@@ -881,8 +882,8 @@ function w13ExportOne(d) {
   if (!s) return null;
   const byMonth = w13Unit === 'month' && !!w13Months && w13Months.staffId === s.id;
   const mk = byMonth ? w13Months.months.map(m => ({ week_no: m.month_no, week_start: m.month_start, month_end: m.month_end, to: m.to, current: m.current, numbers: m.numbers })) : d.weeks;
-  const weeks = mk.filter(w => !w.current), curWk = mk.find(w => w.current);
-  const lblOf = w => byMonth ? w13MonthName(w.week_start) : w13Wk(w.week_no);
+  const weeks = byMonth ? mk : mk.filter(w => !w.current), curWk = byMonth ? null : mk.find(w => w.current);
+  const lblOf = w => byMonth ? w13MonthName(w.week_start) + (w.current ? ' (MTD)' : '') : w13Wk(w.week_no);
   const endOf = w => byMonth ? String(w.current ? w.to : w.month_end).slice(0, 10) : w13AddDays(String(w.week_start).slice(0, 10), 6);
   const num = (n, k) => w13Q(n[k]);
   const ph = (n, k) => w13Q(n.phorest && n.phorest[k]);
@@ -931,14 +932,14 @@ function w13ExportOne(d) {
     const why = (!off || byMonth) ? '' : w13NoData(s.branch, iso) ? 'Not uploaded yet' : (w13Cov ? 'Leave or days off' : '');
     return { key: 'w' + i, cells: rowCells(valsOf(n), [lblOf(w), iso, endOf(w), why]) };
   });
-  if (weeks.length) rows.push({ key: 'tot', total: true, cells: rowCells(totalsN, [byMonth ? `${d.year} · ${w13MonthName(weeks[0].week_start).slice(0, 3)}–${w13MonthName(weeks[weeks.length - 1].week_start).slice(0, 3)}` : `${d.year} · Weeks 1–${lastNo}`, byMonth ? String(weeks[0].week_start).slice(0, 10) : String(d.from).slice(0, 10), endOf(weeks[weeks.length - 1]), byMonth ? 'Complete months only' : 'Complete weeks only'], ['w0', 'w' + (weeks.length - 1)]) });
+  if (weeks.length) rows.push({ key: 'tot', total: true, cells: rowCells(totalsN, [byMonth ? `${d.year} · ${w13MonthName(weeks[0].week_start).slice(0, 3)}–${w13MonthName(weeks[weeks.length - 1].week_start).slice(0, 3)}${weeks[weeks.length - 1].current ? ' (MTD)' : ''}` : `${d.year} · Weeks 1–${lastNo}`, byMonth ? String(weeks[0].week_start).slice(0, 10) : String(d.from).slice(0, 10), endOf(weeks[weeks.length - 1]), byMonth ? 'Includes the month running (MTD)' : 'Complete weeks only'], ['w0', 'w' + (weeks.length - 1)]) });
   if (curWk) { const iso = String(curWk.week_start).slice(0, 10);
     rows.push({ key: 'cur', cells: rowCells(valsOf(curWk.numbers), [lblOf(curWk), iso, String(byMonth ? curWk.to : d.data_through || '').slice(0, 10), byMonth ? 'MTD, not in the total' : 'So far, not in the total']) }); }
   const cols = [{ key: 'wk', label: byMonth ? 'Month' : 'Week', fmt: 'text' }, { key: 'from', label: 'Starts', fmt: 'text' }, { key: 'to', label: 'Ends', fmt: 'text' }, { key: 'note', label: 'Note', fmt: 'text' }]
     .concat(C.map(c => ({ key: c[0], label: c[1], fmt: c[2] })));
   const legend = [];
   C.forEach(c => { const m = w13Mean(c[4]); if (m && !legend.some(l => l[0] === c[1])) legend.push([c[1], m]); });
-  legend.push(['Service sales', 'Before VAT, retail not included.'], ['Year total', byMonth ? 'Complete months only; the month still running (MTD) is shown after it and is not added in.' : 'Complete weeks only; the week still being traded is shown after it and is not added in.']);
+  legend.push(['Service sales', 'Before VAT, retail not included.'], ['Year total', byMonth ? 'Includes the month still running (MTD), counted to the last day with data.' : 'Complete weeks only; the week still being traded is shown after it and is not added in.']);
   return { name: 'staff-13-week-' + w13Slug(s.name) + '-' + d.year + (byMonth ? '-monthly' : ''),
     sheets: [{ name: s.name || 'Staff 13 Week', title: `Staff’s 13 Week · ${s.name}`,
       subtitle: `${s.level || s.dept} · ${W13_BRANCH[s.branch] || s.branch} · ${byMonth && weeks.length ? w13DayY(weeks[0].week_start) + ' to ' + w13DayY(endOf(weeks[weeks.length - 1])) : w13DayY(d.from) + ' to ' + w13DayY(d.to)}. Sales to ${w13DayY(d.data_through)}.`,

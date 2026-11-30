@@ -77,7 +77,7 @@ window.TRS_PAGE_VERS = /*VERS*/{
   "team": "8239399563",
   "teamquad": "cac0736a95",
   "staffperf": "4b3fe9bf4c",
-  "staffweeks": "32d4c5f3e9",
+  "staffweeks": "9cab8af1fe",
   "stafflevels": "b85c653cf9",
   "one2ones": "f9b20c3066",
   "attrition": "cab909d5d8",
