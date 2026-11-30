@@ -90,7 +90,7 @@ window.TRS_PAGE_VERS = /*VERS*/{
   "complaintsdetail": "6918ad9f45",
   "complaintlog": "7aba24dac2",
   "lostclients": "e4b0afd6fc",
-  "lostlists": "d1ab56f3a9",
+  "lostlists": "4efbe86f85",
   "reviews": "301faeeb90",
   "services": "7eb70f9865",
   "products": "36fe4896a7",

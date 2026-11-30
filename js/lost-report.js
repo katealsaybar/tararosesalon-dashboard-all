@@ -249,7 +249,7 @@ function lrTiles(t) {
   const cells = [
     lrPaid ? cell('Paid at the till since the blast (October only)', lrAed(lrPaid.oct.aed), `${lcNum(lrPaid.oct.clients)} clients, sales up to 31 Oct. A ceiling, not proof the message caused it.`)
       : cell('Paid at the till since the blast (October only)', 'Not worked out yet', 'Waiting on a database function. It is written and not applied.', 'wait'),
-    lrPaid ? cell('Paid at the till since the blast (special ruled)', lrAed(lrPaid.special.aed), `${lcNum(lrPaid.special.clients)} clients, sales after 31 Oct from the clients we messaged. Counted only because the end date was exempted.`)
+    lrPaid ? cell('Paid at the till since the blast (special ruled)', lrAed(lrPaid.special.aed), (lrPaid.special.listed != null ? `${lcNum(lrPaid.special.clients)} of the ${lcNum(lrPaid.special.listed)} clients Coach Emma agreed to honour (booked before 31 Oct, appointment after it) have paid so far. Only their sales after 31 Oct are counted, nobody else's.` : `${lcNum(lrPaid.special.clients)} clients, sales after 31 Oct from the clients we messaged. Counted only because the end date was exempted.`))
       : cell('Paid at the till since the blast (special ruled)', 'Not worked out yet', 'Waiting on a database function. It is written and not applied.', 'wait'),
     // Kate, 30 Nov 2026: "gayahin mo" the November box. Came in already = clients who came in since her first message (done); Booked, not come in yet = a booking up to 31 Oct and not in yet (ahead).
     // Together they are Came in or booked (done and ahead never overlap in lost_booked_since). Once October is over nobody is booked ahead any more, so that line reads 0.
