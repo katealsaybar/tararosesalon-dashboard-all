@@ -579,10 +579,15 @@ async function renderServiceCal() {
     var many = Object.keys(brs).length > 1, cols = [{ k: 'st', l: 'Stylist', t: 'text' }];
     if (MODELS) cols.push({ k: 'mdl', l: 'Model', t: 'text' });
     if (many) cols.push({ k: 'b', l: 'Salon', t: 'text' });
-    cols.push({ k: 'n', l: 'Services', t: 'num' }, { k: 'chair', l: 'Chair time (min)', t: 'num' });
-    var out = keys.map(function (k) { var rs = by[k], sp = winServices(stName(k) + ', ' + title.toLowerCase(), sub, rs); return { st: stName(k), mdl: MODELS ? 'Model ' + modelNo(k) : '', b: rs[0].b, n: rs.length, chair: chairOf(rs), _dn: { n: sp, chair: sp } }; });
+    cols.push({ k: 'n', l: 'Services', t: 'num' }, { k: 'cl', l: 'No. of clients', t: 'num' }, { k: 'chair', l: 'Chair time (min)', t: 'num' });
+    /* clients handled per stylist, per day (Kate's rule, 27 Oct 2026): a client counts once for each stylist who handled her each day; a Staff booking and a line with no client are left out */
+    function clientRows(rs){ var seen = {}, own = []; rs.forEach(function (r) { var c = String(r.ck || r.cn || '').trim(); if (!c || /\bstaff\b/i.test(r.cn || '')) return; if (!seen[r.gk]) { seen[r.gk] = 1; own.push(r); } }); return own; }
+    var out = keys.map(function (k) {
+      var rs = by[k], sp = winServices(stName(k) + ', ' + title.toLowerCase(), sub, rs), cr = clientRows(rs);
+      return { st: stName(k), mdl: MODELS ? 'Model ' + modelNo(k) : '', b: rs[0].b, n: rs.length, cl: cr.length, chair: chairOf(rs), _dn: { n: sp, chair: sp, cl: cr.length ? winServices('Clients, ' + stName(k) + ', ' + title.toLowerCase(), sub, rs.filter(function (r) { return cr.some(function (c) { return c.gk === r.gk; }); })) : null } };
+    });
     if (byChair) out.sort(function (a, b) { return b.chair - a.chair || a.st.localeCompare(b.st); });
-    var foot = { st: /beautician/i.test(title) ? 'All beauticians shown' : 'All stylists shown', b: '', n: rows.length, chair: out.reduce(function (t, x) { return t + x.chair; }, 0) };
+    var foot = { st: /beautician/i.test(title) ? 'All beauticians shown' : 'All stylists shown', b: '', n: rows.length, cl: out.reduce(function (t, x) { return t + x.cl; }, 0), chair: out.reduce(function (t, x) { return t + x.chair; }, 0) };
     return { title: title, sub: sub, sk: 'svc-' + slug(title + ' ' + sub), views: [{ id: 'stylists', label: 'Stylists (' + keys.length + ')', load: async function () { return { cols: cols, rows: out, foot: foot }; } }] };
   }
   function winDays(title, sub, rows){
