@@ -1000,7 +1000,7 @@ const lrDrillCols = () => {
 function lrDrillBody(res) {
   const rows = res.rows || [];
   if (!rows.length) return '<p class="slv-muted">Nobody to show.</p>';
-  if (window.TRSheet) return '<div class="lr-scroll lr-dws"><table id="lrDmTbl"></table></div>';
+  if (window.TRSheet) return '<div class="lr-scroll lr-dws"><table id="lrDmTbl"></table></div><div class="sx-pg" id="lrDmPg"></div>';
   return `<div class="lr-scroll"><table class="slv-table lr-tbl lr-logt"><thead><tr>${LR_LOG_HEAD}</tr></thead><tbody>${rows.map(r => `<tr>${lrLogCells(r)}</tr>`).join('')}</tbody></table></div>`;
 }
 async function lrDrillOpen(el) {
@@ -1025,7 +1025,7 @@ async function lrDrillOpen(el) {
   const n = data.total || 0, rows = (data.rows || []).length;
   sub.textContent = `${lcNum(n)} ${data.per_client ? 'client' : 'message'}${n === 1 ? '' : 's'}${n > rows ? `, the first ${lcNum(rows)} shown` : ''}${data.per_client ? '. A client who was sent more than one message is listed once.' : ''}`;
   bd.innerHTML = lrDrillBody(data);
-  if (window.TRSheet && (data.rows || []).length) TRSheet.table({ id: 'lrdm', el: '#lrDmTbl', rows: () => data.rows, cols: lrDrillCols() }).draw();
+  if (window.TRSheet && (data.rows || []).length) TRSheet.table({ id: 'lrdm', el: '#lrDmTbl', limit: 10, rows: () => data.rows, cols: lrDrillCols(), after: (T, rs) => TRSheet.pager('#lrDmPg', T, rs, data.per_client ? 'clients' : 'messages') }).draw();   // 10 rows at first, Rows 10, 20, 50, 100 (Kate, 30 Nov 2026)
 }
 document.addEventListener('click', e => { const n = e.target.closest && e.target.closest('.lr-num'); if (n) { e.stopPropagation(); lrDrillOpen(n); } });
 document.addEventListener('keydown', e => {

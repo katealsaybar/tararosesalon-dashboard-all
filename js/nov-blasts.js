@@ -746,8 +746,9 @@
     sub.textContent = fmtN(n) + (data.per_client ? ' client' : ' message') + (n === 1 ? '' : 's') + (n > rows.length ? ', the first ' + fmtN(rows.length) + ' shown' : '') + '. Click a name or number to copy it.' + (data.per_client ? ' Wrote back on WhatsApp is only a WhatsApp message from her after ours, so a client can be booked with a dash there: she may have booked by phone, on the website or at the salon.' : '');
     DMT = null;
     if (rows.length && window.TRSheet) {
-      bd.innerHTML = '<div class="nvb-dw nvb-dws"><table id="nvDmTbl"></table></div>';
-      DMT = TRSheet.table({ id: 'nvdm', el: '#nvDmTbl', rows: function () { return rows; }, cols: nvDmCols() });
+      bd.innerHTML = '<div class="nvb-dw nvb-dws"><table id="nvDmTbl"></table></div><div class="sx-pg" id="nvDmPg"></div>';
+      DMT = TRSheet.table({ id: 'nvdm', el: '#nvDmTbl', limit: 10, rows: function () { return rows; }, cols: nvDmCols(),
+        after: function (T, rs) { TRSheet.pager('#nvDmPg', T, rs, data.per_client ? 'clients' : 'messages'); } });   // 10 rows at first, Rows 10, 20, 50, 100 (Kate, 30 Nov 2026)
       DMT.draw();
     } else {
       bd.innerHTML = rows.length ? '<div class="nvb-dw"><table class="nvb-dt"><thead><tr>' + NV_HEAD + '</tr></thead><tbody>' + rows.map(function (r) { return '<tr>' + nvCells(r) + '</tr>'; }).join('') + '</tbody></table></div>' : '<p class="slv-muted">Nobody to show.</p>';

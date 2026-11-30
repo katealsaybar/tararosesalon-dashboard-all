@@ -54,3 +54,9 @@
 .sx-t tr.sx-grp td{background:var(--surface2);padding:0;border-top:1px solid var(--border)}
 .sx-grpin{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;padding:10px 14px;font-size:14.5px}
 .sx-t tr.sx-grp td::before{content:none!important}
+/* The pager under a table (TRSheet.pager): 10 rows at first, Rows 10, 20, 50, 100. */
+.sx-pg{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:10px;font-size:13px;color:var(--muted)}
+.sx-pgr{display:inline-flex;align-items:center;gap:6px}
+.sx-pgb{border:1px solid var(--border);background:transparent;color:var(--text);border-radius:999px;padding:6px 14px;font:inherit;cursor:pointer;min-height:34px}
+.sx-pgb:disabled{opacity:.4;cursor:default}
+@media(max-width:760px){.sx-pgb{min-height:44px}.sx-pg{font-size:13px}}

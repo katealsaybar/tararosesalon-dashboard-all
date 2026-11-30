@@ -170,5 +170,18 @@
   function onColMenuClick(e) { const b = cl(e, '[data-sxcm]'); if (!b) return; const T = REG[b.dataset.sxcm]; if (T) colMenu(T, b); }
   document.addEventListener('click', onColMenuClick);
 
-  window.TRSheet = { table, closePop, get: id => REG[id] };
+  // The pager under a table (Kate, 30 Nov 2026: lists open on 10 rows, Rows 10, 20, 50, 100): "1 to 10 of 27", the Rows choice, Previous, "Page 1 of 3", Next.
+  // Call it from the table's after(): after: (T, rows) => TRSheet.pager('#pg', T, rows, 'clients'). A filter, a sort or a new Rows choice goes back to page 1.
+  function pager(el, T, rows, noun) {
+    el = typeof el === 'string' ? $(el) : el; if (!el) return;
+    const n = rows.length, per = T.shown, pages = T.pages(n), pg = Math.max(0, Math.min(T.page, pages - 1));
+    el.innerHTML = `<span class="sx-pgn">${n ? pg * per + 1 : 0} to ${Math.min(n, (pg + 1) * per)} of ${n}${noun ? ' ' + esc(noun) : ''}</span>`
+      + `<label class="sx-pgr">Rows <select aria-label="Rows">${[10, 20, 50, 100].map(v => `<option value="${v}"${v === per ? ' selected' : ''}>${v}</option>`).join('')}</select></label>`
+      + `<button type="button" class="sx-pgb" data-pgp="-1"${pg <= 0 ? ' disabled' : ''}>‹ Previous</button><span class="sx-pgn">Page ${pg + 1} of ${pages}</span>`
+      + `<button type="button" class="sx-pgb" data-pgp="1"${pg >= pages - 1 ? ' disabled' : ''}>Next ›</button>`;
+    el.onchange = e => { const s = e.target.closest && e.target.closest('select'); if (s) { T.shown = +s.value || 10; T.page = 0; T.draw(); } };
+    el.onclick = e => { const b = e.target.closest && e.target.closest('[data-pgp]'); if (b && !b.disabled) { T.page = Math.max(0, T.page + (+b.dataset.pgp)); T.draw(); } };
+  }
+
+  window.TRSheet = { table, closePop, pager, get: id => REG[id] };
 })();
