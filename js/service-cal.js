@@ -573,6 +573,9 @@ async function renderServiceCal() {
     var out = list.map(function (r) { return { d: r.d, t: hhmm(r.s) + ' to ' + hhmm(r.e), b: r.b, st: r.st, sv: r.sv, cn: r.cn, status: stDisp(r), len: r.e - r.s, _dn: { cn: clientSpec(r) } }; });
     return { title: title, sub: sub, sk: 'svc-' + slug(title + ' ' + sub), views: [{ id: 'services', label: 'Services (' + list.length + ')', load: async function () { return { cols: cols, rows: out, note: 'This is the last step: a single service has nothing behind it.' }; } }] };
   }
+  /* clients handled per stylist, per day (Kate, 27 Oct 2026): a client counts once for each stylist who handled her each day; a Staff booking and a line with no client are left out */
+  function clientRows(rs){ var seen = {}, own = []; rs.forEach(function (r) { var c = String(r.ck || r.cn || '').trim(); if (!c || /\bstaff\b/i.test(r.cn || '')) return; if (!seen[r.gk]) { seen[r.gk] = 1; own.push(r); } }); return own; }
+  function clientsWin(title, sub, rs){ var cr = clientRows(rs), own = {}; cr.forEach(function (c) { own[c.gk] = 1; }); return cr.length ? winServices(title, sub, rs.filter(function (r) { return own[r.gk]; })) : null; }
   function winStylists(title, sub, rows, byChair){
     var by = {}; rows.forEach(function (r) { (by[r.sk] = by[r.sk] || []).push(r); });
     var keys = Object.keys(by).sort(byName), brs = {}; rows.forEach(function (r) { brs[r.b] = 1; });
@@ -581,10 +584,9 @@ async function renderServiceCal() {
     if (many) cols.push({ k: 'b', l: 'Salon', t: 'text' });
     cols.push({ k: 'n', l: 'Services', t: 'num' }, { k: 'cl', l: 'No. of clients', t: 'num' }, { k: 'chair', l: 'Chair time (min)', t: 'num' });
     /* clients handled per stylist, per day (Kate's rule, 27 Oct 2026): a client counts once for each stylist who handled her each day; a Staff booking and a line with no client are left out */
-    function clientRows(rs){ var seen = {}, own = []; rs.forEach(function (r) { var c = String(r.ck || r.cn || '').trim(); if (!c || /\bstaff\b/i.test(r.cn || '')) return; if (!seen[r.gk]) { seen[r.gk] = 1; own.push(r); } }); return own; }
     var out = keys.map(function (k) {
       var rs = by[k], sp = winServices(stName(k) + ', ' + title.toLowerCase(), sub, rs), cr = clientRows(rs);
-      return { st: stName(k), mdl: MODELS ? 'Model ' + modelNo(k) : '', b: rs[0].b, n: rs.length, cl: cr.length, chair: chairOf(rs), _dn: { n: sp, chair: sp, cl: cr.length ? winServices('Clients, ' + stName(k) + ', ' + title.toLowerCase(), sub, rs.filter(function (r) { return cr.some(function (c) { return c.gk === r.gk; }); })) : null } };
+      return { st: stName(k), mdl: MODELS ? 'Model ' + modelNo(k) : '', b: rs[0].b, n: rs.length, cl: cr.length, chair: chairOf(rs), _dn: { n: sp, chair: sp, cl: clientsWin('Clients, ' + stName(k) + ', ' + title.toLowerCase(), sub, rs) } };
     });
     if (byChair) out.sort(function (a, b) { return b.chair - a.chair || a.st.localeCompare(b.st); });
     var foot = { st: /beautician/i.test(title) ? 'All beauticians shown' : 'All stylists shown', b: '', n: rows.length, cl: out.reduce(function (t, x) { return t + x.cl; }, 0), chair: out.reduce(function (t, x) { return t + x.chair; }, 0) };
@@ -593,9 +595,9 @@ async function renderServiceCal() {
   function winDays(title, sub, rows){
     var by = {}; rows.forEach(function (r) { (by[r.d] = by[r.d] || []).push(r); });
     var keys = Object.keys(by).sort();
-    var out = keys.map(function (d) { var rs = by[d], sp = winServices(dfull(d), sub, rs); return { d: d, n: rs.length, chair: chairOf(rs), _dn: { n: sp, chair: sp } }; });
-    var foot = { d: '', n: rows.length, chair: out.reduce(function (t, x) { return t + x.chair; }, 0) };
-    return { title: title, sub: sub, sk: 'svc-' + slug(title + ' ' + sub), views: [{ id: 'days', label: 'Days (' + keys.length + ')', load: async function () { return { cols: [{ k: 'd', l: 'Day', t: 'date' }, { k: 'n', l: 'Services', t: 'num' }, { k: 'chair', l: 'Chair time (min)', t: 'num' }], rows: out, foot: foot }; } }] };
+    var out = keys.map(function (d) { var rs = by[d], sp = winServices(dfull(d), sub, rs); return { d: d, n: rs.length, cl: clientRows(rs).length, chair: chairOf(rs), _dn: { n: sp, chair: sp, cl: clientsWin('Clients, ' + dfull(d), sub, rs) } }; });
+    var foot = { d: '', n: rows.length, cl: out.reduce(function (t, x) { return t + x.cl; }, 0), chair: out.reduce(function (t, x) { return t + x.chair; }, 0) };
+    return { title: title, sub: sub, sk: 'svc-' + slug(title + ' ' + sub), views: [{ id: 'days', label: 'Days (' + keys.length + ')', load: async function () { return { cols: [{ k: 'd', l: 'Day', t: 'date' }, { k: 'n', l: 'Services', t: 'num' }, { k: 'cl', l: 'No. of clients', t: 'num' }, { k: 'chair', l: 'Chair time (min)', t: 'num' }], rows: out, foot: foot }; } }] };
   }
   function winOT(title, sub, lines){
     var late = lines.filter(function (l) { return l.o.late > 0; });
