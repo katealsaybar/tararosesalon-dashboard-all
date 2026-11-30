@@ -1017,7 +1017,7 @@
     { name: 'Hair and beauty, occasional', offer: 'Buy one get one beauty, to 30 Nov 2026', b1: 'E3', b2: 'R_E3', b3: 'T_E3' },
     { name: 'Due, hair', offer: 'A reminder, no offer', b1: 'F', b2: 'R_C1', b3: 'T_C1' },
     { name: 'Due, beauty', offer: 'A reminder, no offer', b1: 'F2', b2: 'R_D1', b3: 'T_D1' },
-    { name: 'Newly due, hair', offer: 'A reminder, no offer. Phorest overdue list, not in Blast 1', b1: null, b2: 'R_C2', b3: 'T_C2' }
+    { name: 'Newly due, hair', offer: 'A reminder, no offer. Their one message is the reminder (Phorest overdue list, not in Blast 1 or Blast 3)', b1: null, b2: 'R_C2', b3: null }
   ];
   function dmy(iso) { var d = dubaiDay(iso); return d && d.length === 10 ? d.slice(8, 10) + ' ' + MN[+d.slice(5, 7) - 1] + ' ' + d.slice(0, 4) : ''; }
   function hm(iso) { try { return new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dubai', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(iso)); } catch (e) { return ''; } }
@@ -1028,7 +1028,7 @@
   }
   function bbCol(id, byId, st, ok, r2) {
     var w = id && id.indexOf('T_') === 0 ? 3 : id && id.indexOf('R_') === 0 ? 2 : 1, r = id ? byId[id] : null, head = '<div class="nvb-bb-wv">' + (id ? (w === 3 ? 'Blast 3, last note' : w === 2 ? 'Blast 2, reminder' : 'Blast 1') : 'Blast 1') + '</div>';
-    if (!id) return '<div class="nvb-bb-col">' + head + '<div class="nvb-bb-when">Not in Blast 1</div><div class="nvb-bb-slot"><b>No first message</b>These clients had no Blast 1. Their first text was the reminder.</div></div>';
+    if (!id) return '<div class="nvb-bb-col">' + head + '<div class="nvb-bb-when">Not in Blast 1</div><div class="nvb-bb-slot"><b>No first message</b>These clients were not in Blast 1. The reminder is their blast, its numbers are in the middle card.</div></div>';
     if (!r || !r.sent) return '<div class="nvb-bb-col">' + head + '<div class="nvb-bb-when">Not sent</div><div class="nvb-bb-slot"><b>Nothing sent</b>No message of this audience has gone out.</div></div>';
     var cx = { b: id }, f = bbFig(r, id, ok, r2), pct = r.sent ? Math.round(f.reached * 100 / r.sent) : 0;
     var days = RES && RES.today && r.first ? Math.round((new Date(RES.today) - new Date(dubaiDay(r.first))) / 864e5) : null;
@@ -1050,7 +1050,7 @@
     if (!tbl) {
       body = BB_GROUPS.map(function (g) {
         return '<div class="nvb-bb-grp"><div class="nvb-bb-gh"><h4>' + esc(g.name) + '</h4><span>' + esc(g.offer) + '</span></div><div class="nvb-bb-pair">' + bbCol(g.b1, byId, st, ok, r2) + bbCol(g.b2, byId, st, ok, r2) +
-          (g.b3 ? bbCol(g.b3, byId, st, ok, r2) : '<div class="nvb-bb-col nvb-bb-b3"><div class="nvb-bb-wv">Blast 3, last note</div><div class="nvb-bb-when">Not in Blast 3</div><div class="nvb-bb-slot"><b>No Blast 3</b>This audience was not part of Blast 3.</div></div>') + '</div></div>';
+          (g.b3 ? bbCol(g.b3, byId, st, ok, r2) : '<div class="nvb-bb-col nvb-bb-b3"><div class="nvb-bb-wv">Blast 3, last note</div><div class="nvb-bb-when">Not in Blast 3</div><div class="nvb-bb-slot"><b>No Blast 3</b>This audience was not part of Blast 3. Blast 3 follows up Blast 1, and these clients had no Blast 1.</div></div>') + '</div></div>';
       }).join('');
     } else {
       var heads = [['Blast', ''], ['Wave', ''], ['Sent', ''], ['Messaged', 'n'], ['Reached', 'n'], ['STOP', 'n'], ['Booked or came in', 'n'], ['Per 100 messaged', 'n'], ['Cost per booking', 'n'], ['Paid since, AED', 'n']], rows = [];
@@ -1086,10 +1086,10 @@
     var repl = st.replies === 'ok' ? rsCell('Wrote back', nn(a.replied, 'replied'), pc1(a.replied, reached) + ' of the ' + fmtN(reached) + ' reached') : st.replies === 'part' ? rsCell('Wrote back', nn(a.replied, 'replied'), 'so far, the check has covered ' + fmtN(a.wa_after) + ' of ' + fmtN(a.sent) + ' accepted') : rsWait('Wrote back', whyReplies());
     var m = a.money || {}, bkok = st.bookings, slok = st.sales, al = MON && MON.all ? MON.all : null;
     var ahead = bkok ? rsCell('Booked ahead', nn(m.ahead, 'ahead'), nn(m.appts, 'appts') + ' appointments, from today to 30 Nov. A snapshot: it drops a booking once its date passes. A booking after 30 Nov is counted in its own box below') : rsWait('Booked ahead', whyBookings(st));
-    var bsince = bkok ? rsCell('Booked since the message', nn(m.booked_since, 'bsince'), 'a booking first seen on or after her first message day, kept after the date passes. Counted from 4 Nov') : rsWait('Booked since the message', whyBookings(st));
+    var bsince = bkok ? rsCell('Booked since the message', nn(m.booked_since, 'bsince'), 'bookings only: a booking first seen on or after her first message day, kept after the date passes. Counted from 4 Nov') : rsWait('Booked since the message', whyBookings(st));
     var paid = slok ? rsCell('Paid at the till since the message', 'AED ' + money0(m.paid_aed), nn(m.paid_clients, 'paid') + ' clients. A ceiling, not proof the message caused it') : rsWait('Paid at the till since the message', whySales(st));
     var cpb = (bkok && slok && m.booked_or_in > 0) ? rsCell('Cost per booking', 'AED ' + money2(reached * r2 / m.booked_or_in), 'delivered messages at ' + r2 + ' divided by ' + nn(m.booked_or_in, 'since') + ' booked since the message or came in') : rsWait('Cost per booking', (bkok && slok) ? 'Nobody has booked or come in yet.' : 'Needs bookings and sales after the message, see Booked ahead and Paid.');
-    var bci = bkok && slok ? rsCell('Booked or came in', nn(m.booked_or_in, 'since'), 'a booking up to 30 Nov, a booking first seen after her first message, or a till sale since. Counted from launch, 4 Nov. Not the ones booked after 30 Nov') : rsWait('Booked or came in', !bkok ? whyBookings(st) : whySales(st));
+    var bci = bkok && slok ? rsCell('Booked or came in', nn(m.booked_or_in, 'since'), 'bookings plus clients who came in and paid at the till without a booking we saw, so always the same or more than Booked since the message. Counted from launch, 4 Nov. Not the ones booked after 30 Nov') : rsWait('Booked or came in', !bkok ? whyBookings(st) : whySales(st));
     // Booked after the offer ended (Kate, 11 Nov 2026): a client whose next appointment is after 30 Nov is counted here and nowhere else (nov_client_facts.late, migrations/nov_after_deadline.sql).
     var mpb = (bkok && slok && m.booked_or_in > 0) ? rsCell('Messages per booking', (a.sent / m.booked_or_in).toFixed(1), fmtN(a.sent) + ' messages accepted for ' + nn(m.booked_or_in, 'since') + ' clients who booked or came in since our message') : rsWait('Messages per booking', (bkok && slok) ? 'Nobody has booked or come in yet.' : 'Needs bookings and sales after the message.');   // moved up from What it took to get a booking (Kate, 11 Nov 2026: redundant, move to the top)
     var cosSp = a.sent * r2, cosPd = m.paid_aed || 0;
