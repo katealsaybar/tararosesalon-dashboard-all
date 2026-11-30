@@ -640,19 +640,48 @@
   function whyBookings(st) { if (st.staleB) return 'The bookings list was last pulled ' + fdate(RES.bookings_pulled) + ', ' + fmtN(RES.bookings_age_days) + ' days ago (it normally refreshes six times a day). Booked ahead, Cost per booking and Projected hold until it is fresh, so they do not show a number that is too low.'; return 'The bookings list is the one pulled ' + fdate(RES.bookings_pulled) + ', the day the first message went out, and it has no booked-on date, so it cannot tell a new booking from an old one. A list pulled the next day is readable.'; }
   function rsCell(label, val, note) { return '<div><small>' + esc(label) + '</small><b>' + val + '</b><span class="cbl-live">' + note + '</span></div>'; }
   function rsWait(label, why) { return '<div class="wait"><small>' + esc(label) + '</small><b>Not readable yet</b><span class="cbl-live">' + esc(why) + '</span></div>'; }
+  // Every Results table is the shared Google Sheets table (Kate, 30 Nov 2026: "google sheets filter logic", sticky heading when scrolling): sort and filter by condition and by values on every
+  // heading, a sticky heading row, the total row kept as it is. rsTable only leaves a placeholder; rsInit (called after the page is drawn) builds the TRSheet table from RST.
+  // Ids follow the order of the tables on the page, so a filter set by the reader survives the page being read again every minute.
+  var RST = {}, rsN = 0;
+  function rsText(h) { var d = document.createElement('div'); d.innerHTML = h == null ? '' : h; return (d.textContent || '').replace(/\s+/g, ' ').trim(); }
   function rsTable(heads, rows) {   // heads: [label, css]; rows: [{ t: total row, c: [html] }]
-    return '<div class="nvb-rs-tw"><table class="nvb-rs-t"><thead><tr>' + heads.map(function (h) { return '<th' + (h[1] ? ' class="' + h[1] + '"' : '') + '>' + esc(h[0]) + '</th>'; }).join('') + '</tr></thead><tbody>' +
-      rows.map(function (r) { return '<tr' + (r.t ? ' class="tot"' : '') + '>' + r.c.map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
+    var id = 'nvrs' + (++rsN); RST[id] = { heads: heads, rows: rows };
+    return '<div class="nvb-rs-tw2"><table id="' + id + '"></table></div>';
   }
+  function rsInit() {
+    if (!window.TRSheet) return;
+    Object.keys(RST).forEach(function (id) {
+      var el = document.getElementById(id); if (!el) return;
+      var cfg = RST[id], heads = cfg.heads, data = cfg.rows.filter(function (r) { return !r.t; }), tot = cfg.rows.filter(function (r) { return r.t; })[0];
+      var cols = heads.map(function (h, i) {
+        var num = h[1] === 'n', tx = function (r) { return rsText(r.c[i]); };
+        return { k: 'c' + i, l: h[0], t: num ? 'num' : 'txt', raw: num ? function (r) { var v = parseFloat(tx(r).replace(/[^0-9.\-]/g, '')); return isNaN(v) ? -1e12 : v; } : tx, disp: tx, cell: function (r) { return r.c[i]; } };
+      });
+      var old = TRSheet.get(id), T = TRSheet.table({ id: id, el: '#' + id, rows: function () { return data; }, cols: cols,
+        total: tot ? function () { var o = {}; heads.forEach(function (h, i) { o['c' + i] = tot.c[i]; }); return o; } : undefined });
+      if (old && old.f) { T.f = old.f; T.sort = old.sort; }
+      T.draw();
+    });
+  }
+  // Where the heading row sticks: under the masthead, and under the row of chips when the page shows one (read from the page, as the other reports do).
+  function nvOffsets() {
+    var mast = document.getElementById('topbar'), side = document.querySelector('.nvb-lgs .lg-side'), root = document.documentElement.style;
+    var edge = mast && getComputedStyle(mast).position === 'fixed' ? Math.max(0, Math.round(mast.getBoundingClientRect().bottom)) : 0;
+    var nav = side && side.querySelector('.side-nav'), row = !!(nav && getComputedStyle(nav).display === 'flex' && getComputedStyle(side).position === 'sticky');
+    var top = row ? (parseFloat(getComputedStyle(side).top) || edge) : edge;
+    root.setProperty('--sx-top', (top + (row ? side.offsetHeight : 0)) + 'px');
+  }
+  window.addEventListener('resize', function () { if (cur === RESID) nvOffsets(); });
   function rsSec(title, lead, inner, note) { var nm = /^(\d)\. /.exec(title); return '<div class="cbl-card nvb-rs-sec"' + (nm ? ' id="nvr-' + nm[1] + '"' : '') + '><h3>' + esc(title) + '</h3>' + (lead ? '<p class="nvb-rs-lead">' + esc(lead) + '</p>' : '') + inner + (note ? '<p class="nvb-small nvb-rs-note">' + note + '</p>' : '') + '</div>'; }
   /* 5 Nov 2026 (Kate: "saan clickable values? lalo na tong 7 clients booked ahead", "walang projected spend vs actual spend", "kung anong meron sa oct blasts na info dapat meron din dito sa nov blasts", "except warm vs standard"):
      the Results view carries what October's Lost Client Blasts Performance page has. Every count opens the clients behind it (nov_drill, migrations/nov_results_parity.sql, the same shape as
      October's lost_drill: name and number copy on click, a Chat link to respond.io), Money from the bookings is projected vs actual spend (nov_campaign_money), delivery by blast, branch and
      day, by day, and a send log with filters and XLSX / CSV (nov_send_log_get). Results count a client's LATEST message only (a resent message replaces the first). No deposit section: none of
      the November offers asks for a deposit (buy one get one beauty, 25% off a first hair visit, two reminders). */
-  var MON = null, monBusy = false, monErr = false, rsV = { money: 'visual', del: 'visual', byb: 'visual' };
+  var MON = null, monBusy = false, monErr = false, rsV = { money: 'visual', del: 'visual', byb: 'visual', brv: 'visual' };
   var LOG = { rows: [], total: 0, loaded: false, busy: false, err: false, sel: { blast: '', branch: 'all', status: 'all', outcome: 'all', q: '', page: 1, per: 10 }, open: {} };
-  try { if (localStorage.getItem('nvb-money-view') === 'table') rsV.money = 'table'; if (localStorage.getItem('nvb-del-view') === 'table') rsV.del = 'table'; if (localStorage.getItem('nvb-byb-view') === 'table') rsV.byb = 'table'; } catch (e) { /* fine without storage */ }
+  try { if (localStorage.getItem('nvb-money-view') === 'table') rsV.money = 'table'; if (localStorage.getItem('nvb-del-view') === 'table') rsV.del = 'table'; if (localStorage.getItem('nvb-byb-view') === 'table') rsV.byb = 'table'; if (localStorage.getItem('nvb-brv-view') === 'table') rsV.brv = 'table'; } catch (e) { /* fine without storage */ }
   var NV_DRILL = { sent: 'Accepted by respond.io', reached: 'Delivered or read', read: 'Read', delivered: 'Delivered, not read yet', unconfirmed: 'Not confirmed yet', failed: 'Failed', checked: 'Status-checked',
     never_checked: 'Not status-checked yet', stop: 'STOP', replied: 'Wrote back', queued: 'Still queued', ahead: 'Booked ahead, to 30 November', late: 'Booked after 30 November, outside the offer', appts: 'Booked ahead, with their appointments', came_in: 'Already came in, nothing booked',
     paid: 'Paid at the till since the message', people: 'Booked ahead or paid, each person once', both: 'In both numbers: booked ahead and also already paid', since: 'Booked since the message or came in', notyet: 'Booked, not come in yet', bsince: 'Booked since the message', dep_paid: 'Booked ahead, deposit paid', dep_today: 'Booked for today, no deposit needed', dep_need: 'Booked ahead, deposit likely needed, not paid', dep_none: 'Booked ahead, short service, no deposit needed', dep_nodep: 'Booked ahead, no deposit needed', dep_need_1: 'Deposit likely needed, today or tomorrow', dep_need_2: 'Deposit likely needed, in 2 to 3 days', dep_need_3: 'Deposit likely needed, in 4 to 7 days', dep_need_4: 'Deposit likely needed, in 8 to 14 days', dep_need_5: 'Deposit likely needed, later',
@@ -840,6 +869,7 @@
     else if (k === 'mpick') { rsV.mpick = x === 'branch' || x === 'bought' ? x : 'blast'; render(true); }
     else if (k === 'money') { rsV.money = x === 'table' ? 'table' : 'visual'; try { localStorage.setItem('nvb-money-view', rsV.money); } catch (e) { /* fine */ } render(true); }
     else if (k === 'del') { rsV.del = x === 'table' ? 'table' : 'visual'; try { localStorage.setItem('nvb-del-view', rsV.del); } catch (e) { /* fine */ } render(true); }
+    else if (k === 'brv') { rsV.brv = x === 'table' ? 'table' : 'visual'; try { localStorage.setItem('nvb-brv-view', rsV.brv); } catch (e) { /* fine */ } render(true); }
     else if (k === 'byb') { rsV.byb = x === 'table' ? 'table' : 'visual'; try { localStorage.setItem('nvb-byb-view', rsV.byb); } catch (e) { /* fine */ } render(true); }
     else if (k === 'logrow') { LOG.open[x] = !LOG.open[x]; paintLog(); }
     else if (k === 'logpage') { LOG.sel.page = Math.max(1, +x || 1); LOG.open = {}; loadLog(); }
@@ -915,11 +945,12 @@
     if (!rows.length || !(bkok || slok)) return '';
     var head = [['Day', ''], ['Clients', 'n']].concat(bkok ? [['Booked ahead', 'n'], ['Booked since', 'n']] : [], slok ? [['Came in', 'n']] : [], bkok && slok ? [['Booked or came in', 'n']] : []);
     var line = function (x, cx, tot, label) {
-      return { t: tot, c: [esc(label), tot ? fmtN(x.clients) : nn(x.clients, 'sent', cx)].concat(bkok ? [nn(x.ahead, 'ahead', cx), nn(x.booked_since, 'bsince', cx)] : [], slok ? [nn(x.came_in, 'came_in', cx)] : [], bkok && slok ? [nn(x.booked_or_in, 'since', cx)] : []) };
+      return { t: tot, c: [esc(label), tot ? fmtN(x.clients) : nn(x.clients, 'msgday', cx)].concat(bkok ? [nn(x.ahead, 'ahead', cx), nn(x.booked_since, 'bsince', cx)] : [], slok ? [nn(x.came_in, 'came_in', cx)] : [], bkok && slok ? [nn(x.booked_or_in, 'since', cx)] : []) };
     };
-    var body = rows.map(function (x) { return line(x, { d: x.d }, false, fdate(x.d)); });
+    var body = rows.map(function (x) { return line(x, { d: x.d }, false, fdate(x.d) + (x.queued ? ' (queued)' : '')); });
     body.push(line({ clients: m.clients, ahead: m.ahead, booked_since: m.booked_since, came_in: m.came_in, booked_or_in: m.booked_or_in }, {}, true, 'All'));
-    return rsSec('By first send day', 'One row for each day a client was first messaged (Dubai time). Booked since is the running count, so it does not fall when an appointment date passes.', rsTable(head, body));
+    // Kate, 30 Nov 2026: "kulang, wala yung queued today 30 Nov and 27 Nov": one row for EVERY day messages went out or were queued (first messages, reminders, Blast 3, today's queue).
+    return rsSec('By day messaged', 'One row for each day messages went out or were queued (Dubai time). A client messaged on more than one day is in each of those rows, so the rows add up to more than All, which counts each client once. Booked since is the running count, so it does not fall when an appointment date passes.', rsTable(head, body));
   }
   // Bars answer on hover (Kate, 20 Nov 2026, dashboard-report-builder component 42): the row lifts and glows and a card says what the bar means, in one plain sentence built from the same
   // numbers as the row. A phone gets the same card on a tap (5 seconds); the keyboard gets it on focus. A tap on a figure still opens its list, never the card.
@@ -1089,7 +1120,13 @@
             f.can ? nn(f.boc, 'since', cx) : 'Not yet', f.can ? (Math.round(f.per * 10) / 10).toFixed(1) : 'Not yet', f.cpb ? 'AED ' + money2(f.cpb) : (f.can ? 'none yet' : 'Not yet'), w === 1 && f.m ? money0(f.m.paid_aed) : 'Not yet'] });
         });
       });
-      body = rsTable(heads, rows) + '<p class="nvb-small nvb-rs-note">There is no grand total on purpose. A client who booked after the reminder is counted in her Blast 1 row and in her reminder row, so adding the two would count her twice.</p>';
+      var AL = byId['ALL'];
+      if (AL) {   // Kate, 30 Nov 2026: "there should be a total". Counted once per client: Booked or came in is the page's own total, not the sum of the rows.
+        var fa = bbFig(AL, 'ALL', ok, r2), cxa = { b: 'ALL' };
+        rows.push({ t: true, c: ['All blasts', '', dmy(AL.first) + ' to ' + dmy(AL.last), nn(AL.sent, 'sent', cxa), nn(fa.reached, 'reached', cxa), nn(AL.stop, 'stop', cxa),
+          fa.can ? nn(fa.boc, 'since', cxa) : 'Not yet', fa.can ? (Math.round(fa.per * 10) / 10).toFixed(1) : 'Not yet', fa.cpb ? 'AED ' + money2(fa.cpb) : (fa.can ? 'none yet' : 'Not yet'), fa.m ? money0(fa.m.paid_aed) : 'Not yet'] });
+      }
+      body = rsTable(heads, rows) + '<p class="nvb-small nvb-rs-note">The All blasts row counts each client once. A client who booked after the reminder is in her Blast 1 row and her reminder row, so the rows above can add up to more than its Booked or came in.</p>';
     }
     return rsSec('5. By blast', 'Which blast did the most? One message per client, so clients and messages are the same number. Failed is shown on its own, never counted as delivered. Left is the first message, then the reminder, then the last note (Blast 3). Every figure with a dotted underline opens the clients behind it.',
       toggle + body,
@@ -1158,11 +1195,24 @@
     };
     var body9 = (RES.branches || []).map(function (x) { return brRow(x, x.branch); });
     body9.push(brRow(a, ''));
-    out += rsSec('6. By branch', 'Which salon got the most out of it?', rsTable(head9, body9), 'Motor City only gets Due, hair. Al Quoz offers end 28 November.');
+    // Visual | Table (Kate, 30 Nov 2026): the same switch as the other sections. Visual is one line a salon, AED paid so far on a shared scale; Table is the Sheets table.
+    var brTbl = rsV.brv === 'table', brMax = Math.max(1, Math.max.apply(null, (RES.branches || []).map(function (x) { return x.paid_aed || 0; }).concat([0])));
+    var brTog = '<div class="tp-seg nvb-seg nvb-bb-tog" role="group" aria-label="View"><button type="button" class="' + (brTbl ? '' : 'on') + '" data-nvr="brv:visual">Visual</button><button type="button" class="' + (brTbl ? 'on' : '') + '" data-nvr="brv:table">Table</button></div>';
+    var brVis = '<div class="nvb-gp">' + ((RES.branches || []).map(function (x) {
+      var cx = { br: x.branch }, nm = BR[x.branch] || x.branch || 'Unknown';
+      return grow(esc(nm), nn(x.sent, 'sent', cx) + ' accepted, ' + nn(x.reached, 'reached', cx) + ' delivered or read' + (slok ? ', ' + nn(x.came_in, 'came_in', cx) + ' came in, ' + nn(x.paid_clients, 'paid', cx) + ' paid' : ''),
+        slok ? gline('d', nm + ' paid', x.paid_aed || 0, brMax) : '', nm + ': ' + fmtN(x.sent) + ' accepted, ' + fmtN(x.reached) + ' delivered or read, ' + fmtN(x.failed) + ' failed' + (slok ? ', ' + fmtN(x.came_in || 0) + ' came in and ' + fmtN(x.paid_clients || 0) + ' paid AED ' + money0(x.paid_aed || 0) + ' so far.' : '.'));
+    }).join('') || '<p class="slv-muted">Nobody yet.</p>') + '<div class="nvb-rs-leg"><span><b class="d"></b>Paid at the till since our message</span></div></div>';
+    out += '<div class="cbl-card nvb-rs-sec" id="nvr-6"><div class="nvb-hd"><h3>6. By branch</h3>' + brTog + '</div><p class="nvb-rs-lead">Which salon got the most out of it?</p>' + (brTbl ? rsTable(head9, body9) : brVis) +
+      '<p class="nvb-small nvb-rs-note">Motor City only gets Due, hair. Al Quoz offers end 28 November.</p></div>';
 
     // 9 by day
     var head12 = [['Day sent', ''], ['Accepted by respond.io', 'n'], ['Delivered or read', 'n'], ['Not confirmed', 'n'], ['Failed', 'n'], ['STOP', 'n'], ['Wrote back', 'n'], ['First', 'n'], ['Last', 'n']];
     var body12 = (RES.days || []).map(function (x) { var cx = { d: x.d }; return { c: [esc(fdate(x.d)), nn(x.sent, 'sent', cx), nn(x.reached, 'reached', cx), nn(x.unconfirmed, 'unconfirmed', cx), '<span class="f">' + nn(x.failed, 'failed', cx) + '</span>', nn(x.stop, 'stop', cx), st.replies === 'no' ? 'Not yet' : nn(x.replied, 'replied', cx), esc(dubaiHm(x.first_at)), esc(dubaiHm(x.last_at))] }; });
+    if (RES.days && RES.days.length) {   // Kate, 30 Nov 2026: a total on every table
+      var sum = function (k) { return (RES.days || []).reduce(function (n, x) { return n + (x[k] || 0); }, 0); };
+      body12.push({ t: true, c: ['All', nn(sum('sent'), 'sent', {}), nn(sum('reached'), 'reached', {}), nn(sum('unconfirmed'), 'unconfirmed', {}), '<span class="f">' + nn(sum('failed'), 'failed', {}) + '</span>', nn(sum('stop'), 'stop', {}), st.replies === 'no' ? 'Not yet' : nn(sum('replied'), 'replied', {}), '', ''] });
+    }
     out += rsSec('7. By day sent', 'One row for each day messages went out (Dubai time). A blast moved to another day shows up here as a new row.', rsTable(head12, body12));
     out += bookDaysSec(st, a, bkok, slok);
 
@@ -1170,6 +1220,10 @@
     var head10 = [['Half-hour (Dubai)', ''], ['Accepted by respond.io', 'n'], ['Status-checked', 'n'], ['Failed of checked', 'n']];
     var body10 = (RES.pace || []).map(function (x) { var d0 = x.slot.slice(0, 10), t0 = x.slot.slice(11); return { c: [esc(fdate(d0) + ' ' + t0), nn(x.sent, 'sent', { d: x.slot }), nn(x.checked, 'checked', { d: x.slot }), x.checked ? nn(x.failed, 'failed', { d: x.slot }) + ' (' + pc1(x.failed, x.checked) + ')' : 'not checked yet'] }; });
     var wins = rows.map(function (x) { return esc(x.name) + ' ' + esc(dubaiHm(x.first)) + (x.last && dubaiHm(x.last) !== dubaiHm(x.first) ? ' to ' + esc(dubaiHm(x.last)) : ''); }).join(', ');
+    if (RES.pace && RES.pace.length) {
+      var ps = function (k) { return (RES.pace || []).reduce(function (n, x) { return n + (x[k] || 0); }, 0); };
+      body10.push({ t: true, c: ['All', nn(ps('sent'), 'sent', {}), nn(ps('checked'), 'checked', {}), ps('checked') ? nn(ps('failed'), 'failed', {}) + ' (' + pc1(ps('failed'), ps('checked')) + ')' : 'not checked yet'] });
+    }
     out += rsSec('8. Send times', 'When the messages went out, in half hours (Dubai time).', rsTable(head10, body10), 'Send windows (Dubai time): ' + wins + '. October ran about 400 messages per half-hour; a failed share that stays level across the half-hours points to the client, not the pace.');
 
     // 11 log
@@ -1190,7 +1244,7 @@
   }
   function messagesHtml() {
     var b = blast(cur); if (!b) return '<div class="nvb-pane"><h2>Messages</h2><p class="lead">No blasts are set up.</p></div>';
-    if (cur === RESID) return '<div class="cbl"><div class="lg-shell nvb-lgs">' + railHtml(false) + '<div class="cbl-main" id="nvbMain">' + resultsMain() + '</div></div></div>';
+    if (cur === RESID) { rsN = 0; RST = {}; return '<div class="cbl"><div class="lg-shell nvb-lgs">' + railHtml(false) + '<div class="cbl-main" id="nvbMain">' + resultsMain() + '</div></div></div>'; }
     return '<div class="cbl"><div class="cbl-shell"><aside class="cbl-side' + (sideOpen ? ' open' : '') + '" id="nvbSide"><button type="button" class="cbl-side-toggle" data-nvb="side" aria-expanded="' + (sideOpen ? 'true' : 'false') + '"><span>Calendar and blasts</span><span>+</span></button>' +
       '<div class="cbl-side-body">' + calSide() + progSum() + listSide() + wave2Side() + wave3Side() + '</div></aside><div class="cbl-main" id="nvbMain">' + (cur === ALLID ? sendBarHtml() : '') + (cur === ALLID ? allMain() : blastMain(b)) + '</div></div></div>';
   }
@@ -1565,7 +1619,7 @@
         'Coach Emma approves every message still waiting on this page, before Kate queues the next blast.') +
       (liveErr ? '<p class="nvb-err">The counts could not be read just now, so the numbers show a question mark. Open the page again in a minute.</p>' : '') +
       (errMsg ? '<p class="nvb-err">' + esc(errMsg) + '</p>' : '') + (onRes ? '' : numsHtml()) + '</header>' + (onRes ? '' : railHtml(true) + tabsHtml()) + body + (big && tab === 'messages' ? bigCalHtml() : '') + (bigflow && tab === 'messages' && cur !== ALLID && cur !== RESID && blast(cur) ? flowBigHtml(blast(cur)) : '') + (termsFor && tab === 'messages' ? termsModalHtml() : '') + (sndM && tab === 'messages' ? sndModalHtml() : '') + '</div>';
-    sndBindInputs(); buildRail();
+    sndBindInputs(); buildRail(); if (onRes) { nvOffsets(); rsInit(); }
     var cta = document.getElementById('nvbCmt'); if (cta) { cta.value = draft[cur] || ''; cta.oninput = function () { draft[cur] = cta.value; }; }
     [].forEach.call(document.querySelectorAll('.cbl-thread[data-key]'), function (t) {
       var k = t.getAttribute('data-key'); t.scrollTop = thY[k] || 0;

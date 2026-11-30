@@ -1,0 +1,9 @@
+-- Kate, 30 Nov 2026: Nov Results, "By first send day" was missing 27 Nov (Blast 3) and the messages queued today (30 Nov) ("kulang"). APPLIED live 30 Nov 2026.
+-- Cause: nov_results_core grouped nov_client_facts by each client's FIRST send day, so only 4, 5, 11 and 16 Nov showed (1,475, 63, 71, 4 clients).
+-- Fix: 'bookdays' now has one row for EVERY day a client was messaged or had a message queued (Dubai date of sent_at, or requested_at for a queued one):
+--   4 Nov 1,475 | 5 Nov 63 | 11 Nov 71 | 16 Nov 1,169 | 27 Nov 851 | 30 Nov 67. A client messaged on several days is in each row; the page's All row still counts each client once (1,613).
+--   Each row also carries 'queued' (clients with a message still queued or sending that day), so the page can mark it "(queued)". The flags (ahead, late, booked_since, came_in) are the client's own.
+-- nov_drill gets metric 'msgday' (per client, status sent, queued or sending) so the Clients figure of a day opens exactly those clients (the day filter is the Dubai date of sent_at or requested_at).
+-- nov_results_core still reads the cached facts (nov_facts_cache.sql): 0.21 s.
+-- Rollback: nov_results_core_pre_msgday_30nov() and nov_drill_pre_msgday_30nov(text, text, text, text, text, text) are the old functions (service_role only); rename them back.
+-- The patch itself is the DO block that was run (replace on pg_get_functiondef: j gets x.requested_at, the bookdays subquery is rewritten, nov_drill gets 'msgday' in per_client and in the case).
