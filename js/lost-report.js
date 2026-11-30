@@ -216,12 +216,12 @@ function lrNote(t) { const n = document.getElementById('lrNote'); if (n) n.textC
 const LR_COLS = [['sent', 'Sent'], ['replied', 'Replied'], ['rate', 'Reply rate'], ['booked', 'Booked'], ['stop', 'STOP'], ['failed', 'Failed'], ['queued', 'Queued'], ['first', 'First sent'], ['last', 'Last sent']];
 // A number that opens the names behind it (Kate, 26 Oct 2026: "dapat pag ni click yung number mag ppop up yung details kung sinu sino sila"). The span carries what the
 // number is (data-dm) and the row it sits in (wave, branch, message, day, type); lrDrillOpen asks lost_drill for the clients. Zero is plain text.
-// ctx keys: w wave, b branch, t message (template key), d day, y message type.
+// ctx keys: w wave, b branch, t message (template key), d day, y message type, k a line of what they bought (hair_services, hair_treat, ...).
 function lrNum(n, metric, ctx, fmt) {
   const v = (fmt || lcNum)(n);
   if (!metric || !(+n > 0)) return v;
   const c = ctx || {};
-  return `<span class="lr-num" role="button" tabindex="0" data-dm="${metric}"${['w', 'b', 't', 'd', 'y', 'g'].map(k => c[k] != null ? ` data-d${k}="${lcEsc(String(c[k]))}"` : '').join('')} title="See who">${v}</span>`;
+  return `<span class="lr-num" role="button" tabindex="0" data-dm="${metric}"${['w', 'b', 't', 'd', 'y', 'g', 'k'].map(k => c[k] != null ? ` data-d${k}="${lcEsc(String(c[k]))}"` : '').join('')} title="See who">${v}</span>`;
 }
 function lrRow(label, m, ctx) {
   return `<tr><td>${label}</td><td>${lrNum(m.sent, 'sent', ctx)}</td><td>${lrNum(m.replied, 'replied', ctx)}</td><td>${lrPct(m.replied, m.sent)}</td><td>${lrNum(m.booked, 'booked', ctx)}</td>
@@ -421,8 +421,8 @@ const lrSplitRows = a => LR_SPLIT.filter(([k]) => k === 'other' ? a.other : k ==
 // Graph view (Kate, 29 Oct 2026, mockup approved): bars instead of cards. Spent, projected and actual on ONE scale; branches side by side (projected
 // above actual); what they bought as a share bar plus a bar a line. Every bar keeps the tap/hover tip lrSegI gives.
 const LR_GCOL = { hair_services: 'lr-c0', hair_treat: 'lr-c1', beauty_services: 'lr-c2', retail_hair: 'lr-c3', retail_beauty: 'lr-c4', retail: 'lr-c3', other: 'lr-c4' };
-function lrGLine(cls, label, v, max) {
-  return `<div class="lr-gline"><div class="lr-gtrack">${v > 0 ? lrSegI(cls, label, v, 0, Math.max(1, 100 * v / max), lrAed) : ''}</div><b>${lrAed(v)}</b></div>`;
+function lrGLine(cls, label, v, max, metric, ctx) {
+  return `<div class="lr-gline"><div class="lr-gtrack">${v > 0 ? lrSegI(cls, label, v, 0, Math.max(1, 100 * v / max), lrAed) : ''}</div><b>${metric ? lrNum(v, metric, ctx, lrAed) : lrAed(v)}</b></div>`;
 }
 const lrGRow = (label, sub, lines) => `<div class="lr-grow"><div class="lr-glab">${label}${sub ? `<small>${sub}</small>` : ''}</div><div class="lr-glines">${lines}</div></div>`;
 function lrMoneyVisual(m) {
@@ -434,33 +434,33 @@ function lrMoneyVisual(m) {
   const key = '<div class="lr-dkey"><span><i class="d-unpaid"></i>Projected (booked from today on)</span><span><i class="d-paid"></i>Actual (spent since our message)</span></div>';
   return `<div class="lr-dcard lr-gpanel"><h4>What we spent, and what it is worth</h4>
       <p class="slv-note">All on one scale. AED, VAT included.</p>
-      ${lrGRow('Spent on messages', `${lrNum(m.cost.sent, 'sent')} sent at AED ${(+m.rate).toFixed(2)} (estimate)`, lrGLine('d-spent', 'Spent on messages (estimate)', spent, mx))}
+      ${lrGRow('Spent on messages', `${lrNum(m.cost.sent, 'sent')} sent at AED ${(+m.rate).toFixed(2)} (estimate)`, lrGLine('d-spent', 'Spent on messages (estimate)', spent, mx, 'sent'))}
       ${bill != null ? lrGRow('If only delivered are charged', `${lcNum(bill)} were delivered or seen, at AED ${(+m.rate).toFixed(2)}`, lrGLine('d-spent', 'Spent if only delivered messages are charged (estimate)', billAed, mx)) : ''}
-      ${lrGRow('Projected', `${lrNum(b.clients, 'booked')} clients booked, ${lrNum(b.appts, 'appts')} appointments from today on`, lrGLine('d-unpaid', 'Projected spend', b.proj, mx))}
-      ${lrGRow('Actual so far', `${lcNum(a.visited)} of the ${lcNum(a.messaged)} we messaged have paid`, lrGLine('d-paid', 'Actual spend so far', a.total, mx))}
+      ${lrGRow('Projected', `${lrNum(b.clients, 'booked')} clients booked, ${lrNum(b.appts, 'appts')} appointments from today on`, lrGLine('d-unpaid', 'Projected spend', b.proj, mx, 'proj'))}
+      ${lrGRow('Actual so far', `${lrNum(a.visited, 'came')} of the ${lcNum(a.messaged)} we messaged have paid`, lrGLine('d-paid', 'Actual spend so far', a.total, mx, 'actual'))}
       <p class="lr-gcall">${ratio ? `For every <b>AED 1</b> the messages cost, the clients we messaged have spent <b>AED ${lcNum(Math.round(ratio))}</b> since${billRatio ? ` (<b>AED ${lcNum(Math.round(billRatio))}</b> if only the delivered messages are charged)` : ''}. ` : ''}Average projected per client <b>${lrAed(b.clients ? b.proj / b.clients : 0)}</b> (${lrAed(b.appts ? b.proj / b.appts : 0)} per appointment).<span class="lr-gnote">Some of them may have come in anyway, so read it as a ceiling, not proof the message did it.</span></p>
     </div>
     <div class="lr-dcard lr-gpanel"><h4>By branch: projected and actual</h4>
       <p class="slv-note">Biggest actual first.</p>
-      ${by.map(x => lrGRow(lcEsc(LC_BRANCH[x.k] || x.k), `${lrNum(x.booked, 'booked', { b: x.k })} booked, ${lcNum(x.visited)} came in`, lrGLine('d-unpaid', 'Projected', x.proj, bmx) + lrGLine('d-paid', 'Actual', x.actual, bmx))).join('') || '<p class="slv-muted">Nobody yet.</p>'}
+      ${by.map(x => lrGRow(lcEsc(LC_BRANCH[x.k] || x.k), `${lrNum(x.booked, 'booked', { b: x.k })} booked, ${lrNum(x.visited, 'came', { b: x.k })} came in`, lrGLine('d-unpaid', 'Projected', x.proj, bmx, 'proj', { b: x.k }) + lrGLine('d-paid', 'Actual', x.actual, bmx, 'actual', { b: x.k }))).join('') || '<p class="slv-muted">Nobody yet.</p>'}
       ${key}
     </div>
     <div class="lr-dcard lr-gpanel"><h4>Actual spend, by what they bought</h4>
-      <p class="slv-note">${lrAed(a.total)} in all.</p>
+      <p class="slv-note">${lrNum(a.total, 'actual', null, lrAed)} in all.</p>
       <div class="lr-gstack">${split.filter(([k]) => a[k] > 0).map(([k, l]) => lrSegI(LR_GCOL[k] || 'lr-c4', l, a[k], a.total, 100 * a[k] / Math.max(1, a.total), lrAed)).join('')}</div>
-      ${split.map(([k, l, d]) => lrGRow(l, d, `<div class="lr-gline"><div class="lr-gtrack">${a[k] > 0 ? lrSegI(LR_GCOL[k] || 'lr-c4', l, a[k], a.total, Math.max(1, 100 * a[k] / Math.max(1, a.total)), lrAed) : ''}</div><b>${lrAed(a[k])}<em>${a.total ? lrPct(a[k], a.total) : ''}</em></b></div>`)).join('')}
+      ${split.map(([k, l, d]) => lrGRow(l, d, `<div class="lr-gline"><div class="lr-gtrack">${a[k] > 0 ? lrSegI(LR_GCOL[k] || 'lr-c4', l, a[k], a.total, Math.max(1, 100 * a[k] / Math.max(1, a.total)), lrAed) : ''}</div><b>${lrNum(a[k], 'actual', { k }, lrAed)}<em>${a.total ? lrPct(a[k], a.total) : ''}</em></b></div>`)).join('')}
     </div>`;
 }
 function lrMoneyTable(m) {
   const b = m.booked, a = m.actual, by = m.by_branch || [];
-  const row = (label, x, bold, c) => { const f = v => bold ? `<b>${v}</b>` : v; return `<tr><td>${f(label)}</td><td>${f(lrNum(x.sent, 'sent', c))}</td><td>${f(lrAed(x.cost))}</td><td>${f(lrNum(x.booked, 'booked', c))}</td><td>${f(lrNum(x.appts, 'appts', c))}</td><td>${f(lrAed(x.proj))}</td><td>${f(x.booked ? lrAed(x.proj / x.booked) : '–')}</td><td>${f(lcNum(x.visited))}</td><td>${f(lrAed(x.actual))}</td></tr>`; };
+  const row = (label, x, bold, c) => { const f = v => bold ? `<b>${v}</b>` : v; return `<tr><td>${f(label)}</td><td>${f(lrNum(x.sent, 'sent', c))}</td><td>${f(lrNum(x.cost, 'sent', c, lrAed))}</td><td>${f(lrNum(x.booked, 'booked', c))}</td><td>${f(lrNum(x.appts, 'appts', c))}</td><td>${f(lrNum(x.proj, 'proj', c, lrAed))}</td><td>${f(x.booked ? lrAed(x.proj / x.booked) : '–')}</td><td>${f(lrNum(x.visited, 'came', c))}</td><td>${f(lrNum(x.actual, 'actual', c, lrAed))}</td></tr>`; };
   const all = { sent: m.cost.sent, cost: m.cost.aed, booked: b.clients, appts: b.appts, proj: b.proj, visited: a.visited, actual: a.total };
   return `<div class="lr-scroll"><table class="slv-table lr-tbl"><thead><tr><th>Branch</th><th>Sent</th><th>Spent (estimate)</th><th>Clients booked</th><th>Appointments</th><th>Projected spend</th><th>Projected per client</th><th>Came in</th><th>Actual spend</th></tr></thead><tbody>
       ${by.map(x => row(lcEsc(LC_BRANCH[x.k] || x.k), x, false, { b: x.k })).join('')}${row('All', all, true)}</tbody></table></div>
     <h4 class="lr-dh">Actual spend, by what they bought</h4>
     <div class="lr-scroll"><table class="slv-table lr-tbl"><thead><tr><th>What</th><th>Actual spend</th><th>Share</th></tr></thead><tbody>
-      ${lrSplitRows(a).map(([k, l]) => `<tr><td>${l}</td><td>${lrAed(a[k])}</td><td>${lrPct(a[k], a.total)}</td></tr>`).join('')}
-      <tr><td><b>All</b></td><td><b>${lrAed(a.total)}</b></td><td><b>${a.total ? '100.0%' : '–'}</b></td></tr></tbody></table></div>`;
+      ${lrSplitRows(a).map(([k, l]) => `<tr><td>${l}</td><td>${lrNum(a[k], 'actual', { k }, lrAed)}</td><td>${lrPct(a[k], a.total)}</td></tr>`).join('')}
+      <tr><td><b>All</b></td><td><b>${lrNum(a.total, 'actual', null, lrAed)}</b></td><td><b>${a.total ? '100.0%' : '–'}</b></td></tr></tbody></table></div>`;
 }
 // The money one message at a time (Kate, 2 Nov 2026): the same columns as the table above, a row each for Colour, Due and Smoothing, and what each AED 1 spent on
 // that message brought back. Only on All, and only once lrLoadMoneyBy has the three answers. Sent, booked and appointments open their clients, narrowed to that message.
@@ -470,8 +470,8 @@ function lrMoneyByInner() {
   if (!rows.length) return '';
   const line = ({ k, l, m }) => {
     const sp = m.cost.aed, ac = m.actual.total;
-    return `<tr><td><b>${lcEsc(l)}</b></td><td>${lrNum(m.cost.sent, 'sent', { y: k })}</td><td>${lrAed(sp)}</td><td>${lrNum(m.booked.clients, 'booked', { y: k })}</td><td>${lrNum(m.booked.appts, 'appts', { y: k })}</td>
-      <td>${lrAed(m.booked.proj)}</td><td>${lcNum(m.actual.visited)}</td><td>${lrAed(ac)}</td><td>${sp > 0 && ac > 0 ? 'AED ' + lcNum(Math.round(ac / sp)) : '–'}</td></tr>`;
+    return `<tr><td><b>${lcEsc(l)}</b></td><td>${lrNum(m.cost.sent, 'sent', { y: k })}</td><td>${lrNum(sp, 'sent', { y: k }, lrAed)}</td><td>${lrNum(m.booked.clients, 'booked', { y: k })}</td><td>${lrNum(m.booked.appts, 'appts', { y: k })}</td>
+      <td>${lrNum(m.booked.proj, 'proj', { y: k }, lrAed)}</td><td>${lrNum(m.actual.visited, 'came', { y: k })}</td><td>${lrNum(ac, 'actual', { y: k }, lrAed)}</td><td>${sp > 0 && ac > 0 ? 'AED ' + lcNum(Math.round(ac / sp)) : '–'}</td></tr>`;
   };
   return `<h4 class="lr-dh">One message at a time</h4>
     <div class="lr-scroll"><table class="slv-table lr-tbl"><thead><tr><th>Message</th><th>Sent</th><th>Spent (estimate)</th><th>Clients booked</th><th>Appointments</th><th>Projected spend</th><th>Came in</th><th>Actual spend</th><th title="Actual spend for every AED 1 the messages cost">AED back per AED 1</th></tr></thead><tbody>${rows.map(line).join('')}</tbody></table></div>
@@ -489,7 +489,7 @@ function lrMoneyInner() {
     <p class="slv-note">What the bookings are worth, and what the messages cost.</p>
     <p class="slv-note"><b>Projected</b> is what the booked appointments should bring in. <b>Actual</b> is what the clients we messaged have paid so far. <b>Spent</b> is what the messages cost, an estimate at AED ${(+m.rate).toFixed(2)} each.</p>
     <p class="slv-note">A booking or a visit may not be because of our message: she may have booked before it, or been coming anyway.</p>
-    <p class="slv-note">Clients booked, appointments and sent open their clients. Came in and the AED figures have no list behind them: they add up paid visits and what was bought. For the clients who came in with nothing booked ahead, open Already came in under Bookings and deposits.</p>
+    <p class="slv-note">Every figure here opens the clients behind it, and the list adds up to the figure. Spent opens the messages sent. Came in and Actual spend are the clients who paid since our message, and Projected is the clients booked from today on.</p>
     <details class="lr-fold"><summary>How these are worked out</summary>
       <p class="slv-note"><b>Projected</b> prices each service on the booked appointments from today on at the median of what that service charged in the last 120 days, VAT included. ${unp ? `${lcNum(unp)} of the ${lcNum(b.svcs)} booked services have no price yet (a package or a free item) and count as 0, so it runs low.` : ''}</p>
       <p class="slv-note"><b>Actual</b> is everything the clients we messaged have paid since their first message, VAT included, refunds taken off, without deposits, vouchers and courses sold. It also counts clients who came in and have no booking left. Sales arrive with the nightly upload, so today shows tomorrow.</p>
@@ -1026,7 +1026,7 @@ async function lrSaveLog(kind) {
 const LR_DRILL = { sent: 'Sent', replied: 'Replied', booked: 'Clients booked', appts: 'Clients with an appointment booked', stop: 'STOP', failed: 'Failed', queued: 'Still queued',
   skipped: 'Skipped', blocked: 'Blocked', seen: 'Seen', delivered: 'Delivered, not read yet', sent_only: 'Not delivered yet', paid: 'Deposit paid',
   need: 'Deposit likely needed, not paid', none: 'No deposit needed, short service', today: 'Booked for today', nodep: 'No deposit needed', unpaid: 'Not paid yet',
-  since: 'Booked since the message', ahead: 'Booked ahead, to 31 Oct', late: 'Booked after 31 Oct, outside the offer', done: 'Already came in',
+  since: 'Booked since the message', ahead: 'Booked ahead, to 31 Oct', late: 'Booked after 31 Oct, outside the offer', done: 'Already came in', actual: 'Paid at the till since the message', came: 'Came in and paid', proj: 'Projected spend, booked from today on',
   late_offer: 'Booked after 31 Oct, offer not used (Colour / Smoothing)', late_due: 'Booked after 31 Oct (Due only)',
   ws_clients: 'Clients messaged', ws_reached: 'Delivered or seen', ws_replied: 'Wrote back', ws_stop: 'STOP', ws_since: 'Booked or came in since the message', ws_ahead: 'Booked ahead', ws_done: 'Already came in' };
 let lrDrillEl = null, lrDrillFrom = null;
@@ -1043,6 +1043,7 @@ function lrDrillTitle(d) {
   if (d.db) bits.push(LC_BRANCH[d.db] || d.db);
   if (d.dt) { const x = lrMsg(d.dt); bits.push(x.nm + ', ' + x.arm); }
   if (d.dd) bits.push(lrDay(d.dd));
+  if (d.dk) { const sp = LR_SPLIT.find(x => x[0] === d.dk); bits.push(sp ? sp[1] : d.dk); }
   const ty = d.dy || (lrType !== 'all' ? lrType : ''), tn = (LR_TYPES.find(t => t[0] === ty) || [, ''])[1];
   if (tn) bits.push(tn);
   return bits.join(' · ');
@@ -1064,6 +1065,28 @@ const lrDrillCols = () => {
     { k: 'mg', l: 'Messages to her', t: 'num', raw: r => +r.msgs || 0, disp: r => String(+r.msgs || 0), cell: r => String(r.msgs || '–') }
   ];
 };
+const LR_MONEY_LISTS = ['actual', 'came', 'proj'];
+// The columns of a money list (lost_money_drill): who, where, which message, and the AED that adds up to the figure she opened.
+function lrMoneyCols(metric) {
+  const br = r => LC_BRANCH[r.branch] || r.branch || '', ms = r => (LR_TYPES.find(t => t[0] === r.qtype) || [, r.qtype || ''])[1];
+  const base = [
+    { k: 'br', l: 'Branch', t: 'txt', raw: br, disp: br, cell: r => lcEsc(br(r)) },
+    { k: 'cl', l: 'Client', t: 'txt', raw: r => r.client || '', disp: r => r.client || '', cell: r => `<b>${lcEsc(r.client || '')}</b>` },
+    { k: 'ms', l: 'Message', t: 'txt', raw: ms, disp: ms, cell: r => lcEsc(ms(r)) }
+  ];
+  if (metric === 'proj') return base.concat([
+    { k: 'nx', l: 'Next visit', t: 'date', raw: r => r.next_d || '', disp: r => r.next_d ? lrDay(r.next_d) : '', cell: r => r.next_d ? lcEsc(lrDay(r.next_d)) : '–' },
+    { k: 'ap', l: 'Appointments', t: 'num', raw: r => +r.appts || 0, disp: r => String(+r.appts || 0), cell: r => String(r.appts || 0) },
+    { k: 'un', l: 'Unpriced services', t: 'num', raw: r => +r.unpriced || 0, disp: r => String(+r.unpriced || 0), cell: r => String(r.unpriced || 0) },
+    { k: 'pj', l: 'Projected', t: 'num', raw: r => +r.proj || 0, disp: r => lrAed(r.proj), cell: r => lrAed(r.proj) }
+  ]);
+  return base.concat([
+    { k: 'sn', l: 'First message', t: 'date', raw: r => r.d || '', disp: r => r.d ? lrDay(r.d) : '', cell: r => r.d ? lcEsc(lrDay(r.d)) : '–' },
+    { k: 'dy', l: 'Visit days', t: 'num', raw: r => +r.days || 0, disp: r => String(+r.days || 0), cell: r => String(r.days || 0) },
+    { k: 'ld', l: 'Last visit', t: 'date', raw: r => r.last_d || '', disp: r => r.last_d ? lrDay(r.last_d) : '', cell: r => r.last_d ? lcEsc(lrDay(r.last_d)) : '–' },
+    { k: 'sp', l: 'Spent', t: 'num', raw: r => +r.spent || 0, disp: r => lrAed(r.spent), cell: r => lrAed(r.spent) }
+  ]);
+}
 function lrDrillBody(res) {
   const rows = res.rows || [];
   if (!rows.length) return '<p class="slv-muted">Nobody to show.</p>';
@@ -1084,15 +1107,17 @@ async function lrDrillOpen(el) {
   const closeBtn = box.querySelector('[data-lr-close]'); if (closeBtn) closeBtn.focus();
   const ty = d.dy || (lrType !== 'all' ? lrType : null);
   // A figure on the Warm or standard? table carries its side (data-dg): lost_ws_drill answers with the same row shape (migrations/lost_warm_standard.sql).
-  const { data, error } = d.dg ? await sb.rpc('lost_ws_drill', { p_metric: String(d.dm).replace(/^ws_/, ''), p_grp: d.dg, p_type: d.dy || null })
+  const money = LR_MONEY_LISTS.includes(d.dm);   // Actual, Came in and Projected spend: lost_money_drill (migrations/lost_money_drill.sql), the same rules as lost_campaign_money
+  const { data, error } = money ? await sb.rpc('lost_money_drill', { p_metric: d.dm, p_branch: d.db || 'all', p_type: ty, p_bucket: d.dk || null })
+    : d.dg ? await sb.rpc('lost_ws_drill', { p_metric: String(d.dm).replace(/^ws_/, ''), p_grp: d.dg, p_type: d.dy || null })
     : await sb.rpc('lost_drill', { p_metric: d.dm, p_wave: d.dw != null ? +d.dw : null, p_branch: d.db || 'all', p_tkey: d.dt || null, p_day: d.dd || null, p_type: ty });
   if (lrDrillEl !== box) return;   // closed, or another one opened, while it loaded
   const sub = box.querySelector('#lrDrillSub'), bd = box.querySelector('#lrDrillBody');
   if (error || !data) { console.error(error); sub.textContent = 'The list did not load. Close this and try again.'; return; }
   const n = data.total || 0, rows = (data.rows || []).length;
-  sub.textContent = `${lcNum(n)} ${data.per_client ? 'client' : 'message'}${n === 1 ? '' : 's'}${n > rows ? `, the first ${lcNum(rows)} shown` : ''}${data.per_client ? '. A client who was sent more than one message is listed once.' : ''}`;
+  sub.textContent = `${lcNum(n)} ${data.per_client ? 'client' : 'message'}${n === 1 ? '' : 's'}${n > rows ? `, the first ${lcNum(rows)} shown` : ''}${data.money ? `, ${lrAed(data.sum)} in all. VAT included, refunds taken off.` : data.per_client ? '. A client who was sent more than one message is listed once.' : ''}`;
   bd.innerHTML = lrDrillBody(data);
-  if (window.TRSheet && (data.rows || []).length) TRSheet.table({ id: 'lrdm', el: '#lrDmTbl', limit: 10, rows: () => data.rows, cols: lrDrillCols(), after: (T, rs) => TRSheet.pager('#lrDmPg', T, rs, data.per_client ? 'clients' : 'messages') }).draw();   // 10 rows at first, Rows 10, 20, 50, 100 (Kate, 30 Nov 2026)
+  if (window.TRSheet && (data.rows || []).length) TRSheet.table({ id: 'lrdm', el: '#lrDmTbl', limit: 10, rows: () => data.rows, cols: data.money ? lrMoneyCols(d.dm) : lrDrillCols(), after: (T, rs) => TRSheet.pager('#lrDmPg', T, rs, data.per_client ? 'clients' : 'messages') }).draw();   // 10 rows at first, Rows 10, 20, 50, 100 (Kate, 30 Nov 2026)
 }
 document.addEventListener('click', e => { const n = e.target.closest && e.target.closest('.lr-num'); if (n) { e.stopPropagation(); lrDrillOpen(n); } });
 document.addEventListener('keydown', e => {
