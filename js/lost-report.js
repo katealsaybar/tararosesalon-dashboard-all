@@ -237,41 +237,36 @@ function lrTable(first, rows) {
 const lrCostLive = () => lrSince && lrSince.total && lrSince.total.since > 0 && lrBillable() != null && lrMoney && lrMoney.cost ? { n: lrSince.total.since, sent: lrMoney.cost.sent, del: lrBillable(), rate: +lrMoney.rate } : null;
 const lrBillable = () => lrDel && lrDel.total && lrDel.total.sent ? (lrDel.total.seen || 0) + (lrDel.total.delivered || 0) : null;
 // Section 1 in the same joined grid as the November Results (Kate, 20 Nov 2026: "i need them to look uniform"): one block, hairlines between boxes, a small label, one big figure,
-// one short line, and a "Not readable yet" box that says why. Same order as November: sent, delivered, failed, queued, wrote back, STOP, booked ahead, booked since the message,
-// booked or came in, paid at the till (October only, then special ruled), cost per booking, spent; then messages per booking and booked after 31 Oct on their own row.
-// Booked or came in = a booking up to 31 Oct, or she came in since her first message (lost_booked_since 'since'). Booked since the message = that plus the clients booked after 31 Oct.
+// one short line, and a "Not readable yet" box that says why. Order since 30 Nov 2026 is set in lrTiles below and matches November.
+// Came in or booked = a booking up to 31 Oct, or she came in since her first message (lost_booked_since 'since'); the ones booked after 31 Oct sit in their own count.
 function lrTiles(t) {
   const cell = (ti, v, d, cls) => `<div${cls ? ' class="' + cls + '"' : ''}><small>${ti}</small><b>${v}</b><span class="lr-d">${d}</span></div>`;
   const wait = (ti, why) => cell(ti, 'Not readable yet', why, 'wait');
   const m = lrMoney, sn = lrSince && lrSince.total ? lrSince.total : null, dl = lrDel && lrDel.total && lrDel.total.sent ? lrDel.total : null;
   const reached = lrBillable(), lv = lrCostLive(), rate = m && +m.rate ? +m.rate : LR_RATE;
-  const rowA = [
-    cell('Sent', lrNum(t.sent, 'sent'), t.first ? `${lcEsc(lrTime(t.first))} to ${lcEsc(lrTime(t.last))}` : 'nothing sent yet'),
-    dl ? cell('Delivered or read', lcNum(reached), `${lrPct(reached, dl.sent)} of sent. ${lrNum(dl.seen || 0, 'seen')} read`) : wait('Delivered or read', 'The delivery report has not loaded.'),
-    cell('Failed', `<span class="${t.failed ? 'f' : ''}">${lrNum(t.failed, 'failed')}</span>`, `${lrPct(t.failed, t.n - t.queued)} of the messages we tried to send. Aim to stay under 5%.`),
-    cell('Still queued', lrNum(t.queued, 'queued'), t.queued ? 'waiting for the next send window' : 'nothing waiting'),
-    cell('Wrote back', lrNum(t.replied, 'replied'), `${lrPct(t.replied, t.sent)} of those sent. A STOP is counted under STOP, not here.`),
-    cell('STOP', `<span class="${t.sent && t.stop / t.sent > 0.02 ? 'f' : ''}">${lrNum(t.stop, 'stop')}</span>`, `${lrPct(t.stop, t.sent)} of sent. Aim to stay under 2%.`),
-    lrDep ? cell('Booked ahead', lrNum(lrDep.total.booked, 'booked'), `${lrDep.total.appts != null ? lrNum(lrDep.total.appts, 'appts') + ' appointments, ' : ''}from today to 31 Oct. A booking after 31 Oct has its own box below.`)
-      : cell('Booked ahead', lrNum(t.booked, 'booked'), `${lrPct(t.booked, t.sent)} have a booking from today on`),
-    sn ? cell('Booked since the message', lcNum((sn.since || 0) + (sn.late || 0)), `${lrNum(sn.since || 0, 'since')} booked or came in, plus ${lrNum(sn.late || 0, 'late')} booked after 31 Oct. Kept after the date passes.`) : wait('Booked since the message', 'The bookings count has not loaded.'),
-    sn ? cell('Booked or came in', lrNum(sn.since || 0, 'since'), 'A booking up to 31 Oct, or she came in since her first message. Not the ones booked after 31 Oct.') : wait('Booked or came in', 'The bookings count has not loaded.'),
+  // Kate, 30 Nov 2026: the same order as the November Results, one block: paid at the till (October only, then special ruled), came in or booked, cost per booking,
+  // messages per booking, spent, spent vs paid, booked after 31 Oct, still queued, wrote back, STOP, sent, delivered, failed. Booked ahead and Booked since the message are gone (redundant).
+  const cells = [
     lrPaid ? cell('Paid at the till since the blast (October only)', lrAed(lrPaid.oct.aed), `${lcNum(lrPaid.oct.clients)} clients, sales up to 31 Oct. A ceiling, not proof the message caused it.`)
       : cell('Paid at the till since the blast (October only)', 'Not worked out yet', 'Waiting on a database function. It is written and not applied.', 'wait'),
     lrPaid ? cell('Paid at the till since the blast (special ruled)', lrAed(lrPaid.special.aed), `${lcNum(lrPaid.special.clients)} clients, sales after 31 Oct from the clients we messaged. Counted only because the end date was exempted.`)
       : cell('Paid at the till since the blast (special ruled)', 'Not worked out yet', 'Waiting on a database function. It is written and not applied.', 'wait'),
-    m ? cell('Spent (estimate)', lrAed(m.cost.aed), `${lrNum(m.cost.sent, 'sent')} messages at AED ${rate.toFixed(2)} each.${reached != null ? ` ${lrAed(reached * rate)} if only the ${lcNum(reached)} delivered are charged.` : ''} Meta's invoice has the exact figure.`)
-      : wait('Spent (estimate)', 'The money figures have not loaded.')
-  ];
-  const rowB = [
+    sn ? cell('Came in or booked', lrNum(sn.since || 0, 'since'), 'A booking up to 31 Oct, or she came in since her first message. Not the ones booked after 31 Oct.') : wait('Came in or booked', 'The bookings count has not loaded.'),
     lv ? cell('Cost per booking', 'AED ' + (lv.del * lv.rate / lv.n).toFixed(2), `${lrAed(lv.del * lv.rate)} for the ${lcNum(lv.del)} delivered over ${lrNum(lv.n, 'since')} booked or came in. AED ${(lv.sent * lv.rate / lv.n).toFixed(2)} if every accepted message is charged.`)
       : wait('Cost per booking', 'Needs the bookings, delivery and money figures.'),
-
     lv ? cell('Messages per booking', (lv.sent / lv.n).toFixed(1), `${lcNum(lv.sent)} messages accepted for ${lrNum(lv.n, 'since')} clients who booked or came in since our message.`) : wait('Messages per booking', 'Needs the bookings and money figures.'),
+    m ? cell('Spent (estimate)', lrAed(m.cost.aed), `${lrNum(m.cost.sent, 'sent')} messages at AED ${rate.toFixed(2)} each.${reached != null ? ` ${lrAed(reached * rate)} if only the ${lcNum(reached)} delivered are charged.` : ''} Meta's invoice has the exact figure.`)
+      : wait('Spent (estimate)', 'The money figures have not loaded.'),
     m && m.actual && +m.actual.total > 0 && m.cost ? cell('Spent vs paid (cost of sales)', '1 : ' + (m.actual.total / m.cost.aed >= 10 ? lcNum(Math.round(m.actual.total / m.cost.aed)) : (m.actual.total / m.cost.aed).toFixed(2)), `Every AED 1 spent on messages has had AED ${m.actual.total / m.cost.aed >= 10 ? lcNum(Math.round(m.actual.total / m.cost.aed)) : (m.actual.total / m.cost.aed).toFixed(2)} paid at the till since the blast. ${lrAed(m.cost.aed)} spent, ${lrAed(m.actual.total)} paid. Spent is an estimate.`) : wait('Spent vs paid (cost of sales)', 'Needs the money figures.'),
-    sn && sn.late != null ? cell('Booked after 31 Oct', lrNum(sn.late, 'late'), 'Her next appointment is after the end date and she has not come in. Counted here and not in Booked or came in, Cost per booking or the money.') : ''
+    sn && sn.late != null ? cell('Booked after 31 Oct', lrNum(sn.late, 'late'), 'Her next appointment is after the end date and she has not come in. Counted here and not in Came in or booked, Cost per booking or the money.') : '',
+    cell('Still queued', lrNum(t.queued, 'queued'), t.queued ? 'waiting for the next send window' : 'nothing waiting'),
+    cell('Wrote back', lrNum(t.replied, 'replied'), `${lrPct(t.replied, t.sent)} of those sent. A STOP is counted under STOP, not here.`),
+    cell('STOP', `<span class="${t.sent && t.stop / t.sent > 0.02 ? 'f' : ''}">${lrNum(t.stop, 'stop')}</span>`, `${lrPct(t.stop, t.sent)} of sent. Aim to stay under 2%.`),
+    cell('Sent', lrNum(t.sent, 'sent'), t.first ? `${lcEsc(lrTime(t.first))} to ${lcEsc(lrTime(t.last))}` : 'nothing sent yet'),
+    dl ? cell('Delivered or read', lcNum(reached), `${lrPct(reached, dl.sent)} of sent. ${lrNum(dl.seen || 0, 'seen')} read`) : wait('Delivered or read', 'The delivery report has not loaded.'),
+    cell('Failed', `<span class="${t.failed ? 'f' : ''}">${lrNum(t.failed, 'failed')}</span>`, `${lrPct(t.failed, t.n - t.queued)} of the messages we tried to send. Aim to stay under 5%.`)
   ].filter(Boolean);
-  return `<div class="lr-nums">${rowA.join('')}</div><div class="lr-nums lr-late" style="--n:${rowB.length}">${rowB.join('')}</div>${lrDep ? '<p class="slv-note">She may have booked before our message or at the chair; Phorest does not record that.</p>' : ''}`;
+  return `<div class="lr-nums">${cells.join('')}</div>${lrDep ? '<p class="slv-note">She may have booked before our message or at the chair; Phorest does not record that.</p>' : ''}`;
 }
 // Booked, by deposit (Kate, 18 Oct 2026): of the clients who booked after our message, who has paid a deposit, who has not, and who
 // comes today (no deposit needed). Visual by default, Table beside it like Comparison. Colours are the page's own: paid = --good,

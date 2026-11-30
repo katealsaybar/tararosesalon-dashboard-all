@@ -1091,22 +1091,24 @@
     var bsince = (bkok && slok) ? '<div class="nvb-rs-pair2"><small>Came in or booked</small><span class="cbl-live">Came in already: <b>' + nn(cameIn, 'paid') + '</b></span><span class="cbl-live">Booked, not come in yet: <b>' + nn(notYet, 'notyet') + '</b></span><span class="cbl-live">Counted from launch, 4 Nov. Not the ones booked after 30 Nov</span></div>' : rsWait('Came in or booked', !bkok ? whyBookings(st) : whySales(st));
     var paid = slok ? rsCell('Paid at the till since the message', 'AED ' + money0(m.paid_aed), nn(m.paid_clients, 'paid') + ' clients. A ceiling, not proof the message caused it') : rsWait('Paid at the till since the message', whySales(st));
     var cpb = (bkok && slok && m.booked_or_in > 0) ? rsCell('Cost per booking', 'AED ' + money2(reached * r2 / m.booked_or_in), 'delivered messages at ' + r2 + ' divided by ' + nn(m.booked_or_in, 'since') + ' booked since the message or came in') : rsWait('Cost per booking', (bkok && slok) ? 'Nobody has booked or come in yet.' : 'Needs bookings and sales after the message, see Booked ahead and Paid.');
-    var bci = bkok && slok ? rsCell('Booked or came in', nn(m.booked_or_in, 'since'), 'bookings plus clients who came in and paid at the till without a booking we saw, so always the same or more than Booked since the message. Counted from launch, 4 Nov. Not the ones booked after 30 Nov') : rsWait('Booked or came in', !bkok ? whyBookings(st) : whySales(st));
     // Booked after the offer ended (Kate, 11 Nov 2026): a client whose next appointment is after 30 Nov is counted here and nowhere else (nov_client_facts.late, migrations/nov_after_deadline.sql).
     var mpb = (bkok && slok && m.booked_or_in > 0) ? rsCell('Messages per booking', (a.sent / m.booked_or_in).toFixed(1), fmtN(a.sent) + ' messages accepted for ' + nn(m.booked_or_in, 'since') + ' clients who booked or came in since our message') : rsWait('Messages per booking', (bkok && slok) ? 'Nobody has booked or come in yet.' : 'Needs bookings and sales after the message.');   // moved up from What it took to get a booking (Kate, 11 Nov 2026: redundant, move to the top)
     var cosSp = a.sent * r2, cosPd = m.paid_aed || 0;
     var cos = slok ? (cosPd > 0 ? rsCell('Spent vs paid (cost of sales)', '1 : ' + rt(cosPd / cosSp), 'Every AED 1 spent on messages has had AED ' + rt(cosPd / cosSp) + ' paid at the till since the message. AED ' + money0(cosSp) + ' spent, AED ' + money0(cosPd) + ' paid. Spent is an estimate') : rsWait('Spent vs paid (cost of sales)', 'Nobody we messaged has paid at the till since the message yet.')) : rsWait('Spent vs paid (cost of sales)', whySales(st));
-    var lateBox = bkok ? '<div class="nvb-rs-nums nvb-rs-late" style="--n:3">' + mpb + cos + rsCell('Booked after 30 November', nn(m.late, 'late'), 'Her next appointment is after the offers end, so she is counted here and not in Came in or booked or Cost per booking. A snapshot of bookings from today on') + '</div>' : '';
+    // Kate, 30 Nov 2026: one box, in this order: paid at the till, came in or booked, cost per booking, messages per booking, spent, spent vs paid, booked after 30 Nov,
+    // still queued, wrote back, STOP, accepted, delivered, failed. The October report (lost-report.js lrTiles) follows the same order.
+    var lateTile = bkok ? rsCell('Booked after 30 November', nn(m.late, 'late'), 'Her next appointment is after the offers end, so she is counted here and not in Came in or booked or Cost per booking. A snapshot of bookings from today on') : rsWait('Booked after 30 November', whyBookings(st));
     out += rsSec('1. The campaign so far', 'How many went out, what came back and what it cost. What cannot be read yet says why.',
       '<div class="nvb-rs-nums">' +
-      rsCell('Accepted by respond.io', nn(a.sent, 'sent'), esc(fat(RES.first_send) + ' to ' + fat(RES.last_send))) +
-      rsCell('Delivered or read', nn(reached, 'reached'), pc1(reached, a.sent) + ' of accepted. ' + nn(a.read, 'read') + ' read') +
-      rsCell('Failed, Meta did not deliver', '<span class="f">' + nn(a.failed, 'failed') + '</span>', pc1(a.failed, a.sent) + ' of accepted, ' + pc1(a.failed, checked) + ' of the ' + nn(checked, 'checked') + ' checked') +
+      paid + bsince + cpb + mpb +
+      rsCell('Spent (estimate)', 'AED ' + money0(a.sent * r2), fmtN(a.sent) + ' accepted at AED ' + r2 + ' each. AED ' + money0(reached * r2) + ' if only the ' + fmtN(reached) + ' delivered are charged') +
+      cos + lateTile +
       rsCell('Still queued', qd ? nn(qd, 'queued') : '0', qd ? 'waiting for the next send window' : 'nothing waiting') +
       repl +
       rsCell('STOP', nn(a.stop, 'stop'), pc1(a.stop, a.sent) + ' of accepted. Limit ' + (RES.gate ? RES.gate.stop_pct : 2) + '%' + (a.never_checked ? '. Partial, not every message is checked yet' : '')) +
-      bsince + paid + cpb +
-      rsCell('Spent (estimate)', 'AED ' + money0(a.sent * r2), fmtN(a.sent) + ' accepted at AED ' + r2 + ' each. AED ' + money0(reached * r2) + ' if only the ' + fmtN(reached) + ' delivered are charged') + '</div>' + lateBox,
+      rsCell('Accepted by respond.io', nn(a.sent, 'sent'), esc(fat(RES.first_send) + ' to ' + fat(RES.last_send))) +
+      rsCell('Delivered or read', nn(reached, 'reached'), pc1(reached, a.sent) + ' of accepted. ' + nn(a.read, 'read') + ' read') +
+      rsCell('Failed, Meta did not deliver', '<span class="f">' + nn(a.failed, 'failed') + '</span>', pc1(a.failed, a.sent) + ' of accepted, ' + pc1(a.failed, checked) + ' of the ' + nn(checked, 'checked') + ' checked') + '</div>',
       'Rate: AED ' + r2 + ' a delivered message (about USD ' + RATE_USD + '), worked out from Meta\'s count of delivered messages and the respond.io invoices, the same for October and November. The invoice has no line for one blast, so it is an estimate. WhatsApp does not charge failed messages, so delivered only is the likelier bill, and Cost per booking uses it.<br>October for comparison: 6,283 sent, 57.9% delivered or seen, about 30% of first sends never delivered, 92 booked or came in, AED 42,918 paid, about AED 625 to 700 spent on the delivered messages (AED 1,068 if every message accepted were charged).');
 
     // 3 did the message arrive
