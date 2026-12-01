@@ -83,6 +83,10 @@
   // takes its month from that email (payslip_sends.month), so there is no month box for it. Only the test to Kate needs a month, and uses this one.
   function dubaiMonth() { return new Date().toLocaleString('en-GB', { month: 'long', year: 'numeric', timeZone: 'Asia/Dubai' }); }
   function isAuto(t) { return !!t && t.key === 'payslip_ready'; }
+  // Kate, 1 Dec 2026: the team (mirror) survey messages. Each person gets their OWN link in the text (template variable survey_link, filled per person by the
+  // database from staff_survey_codes), so there is no box for it, and they have their own "who gets it" list so the payslip list above is never changed.
+  function isSurvey(t) { return !!t && t.vars.indexOf('survey_link') >= 0; }
+  var SV_SAMPLE = 'https://research.tararosesalon.com/r/xVM2DE?staff=sample-name', sv = { people: null, tick: {}, err: '' };
   function varsNow() {
     var v = {}; main.querySelectorAll('[data-var]').forEach(function (i) { v[i.dataset.var] = i.value.trim(); });
     if (isAuto(curT()) && !v.month) v.month = dubaiMonth();
@@ -95,17 +99,26 @@
     if (!t) return;
     document.getElementById('smFields').innerHTML = isAuto(t)
       ? '<p class="sm-note" style="margin:0">Goes out by itself with each payslip email. The month comes from that email, so there is nothing to type here. The preview shows this month as an example.</p>'
-      : t.vars.filter(function (v) { return v !== 'first_name'; }).map(function (v) {
+      : t.vars.filter(function (v) { return v !== 'first_name' && v !== 'survey_link'; }).map(function (v) {
         return '<label>' + esc(labelOf(v)) + '<input data-var="' + esc(v) + '" autocomplete="off" maxlength="120"></label>';
-      }).join('');
+      }).join('') + (isSurvey(t) ? '<p class="sm-note" style="margin:0">Each person gets their own survey link in the message. The preview shows a sample link.</p>' : '');
     main.querySelectorAll('[data-var]').forEach(function (i) { i.addEventListener('input', drawPrev); });
+    var pc = document.getElementById('smPayCard'), vc = document.getElementById('smSvCard'), bi = document.getElementById('smBatch');
+    if (pc) pc.style.display = isSurvey(t) ? 'none' : '';
+    if (vc) vc.style.display = isSurvey(t) ? '' : 'none';
+    if (isSurvey(t)) loadSv();
+    if (bi) {
+      var mo2 = new Date().toLocaleString('en-GB', { month: 'long', year: 'numeric', timeZone: 'Asia/Dubai' }).toLowerCase();
+      if (isSurvey(t) && /^payroll /.test(bi.value)) bi.value = 'team survey ' + mo2;
+      else if (!isSurvey(t) && /^team survey /.test(bi.value)) bi.value = 'payroll ' + mo2;
+    }
     document.getElementById('smAppr').innerHTML = t.approved ? '' : '<p class="sm-warn">This message is waiting for Meta’s approval (template <b>' + esc(t.respond_name) + '</b> in respond.io, Backup number). Nothing can be sent with it until it is approved and switched on here.</p>';
     drawPrev(); drawCount();
   }
   function drawPrev() {
     var t = curT(); if (!t) return;
     var v = varsNow(), first = 'Sample';
-    var params = t.vars.map(function (n) { return n === 'first_name' ? first : (v[n] || '[' + n + ']'); });
+    var params = t.vars.map(function (n) { return n === 'first_name' ? first : n === 'survey_link' ? SV_SAMPLE : (v[n] || '[' + n + ']'); });
     document.getElementById('smPrev').textContent = render(t.body, params);
   }
   // Kate, 30 Oct 2026: Bahrain is paid separately, so Bahrain staff (a +973 number) are not on this page at all and are never counted.
@@ -158,7 +171,42 @@
         }).join('') + '</div></details>';
     }).join('');
   }
+  function svTicked() { return (sv.people || []).filter(function (p) { return sv.tick[p.id]; }).length; }
+  async function loadSv() {
+    if (sv.people) { drawSv(); return; }
+    drawSv();
+    var r = await KB.client.rpc('staff_wa_survey_info');
+    if (r.error) { sv.err = r.error.message; drawSv(); return; }
+    sv.people = r.data || []; sv.err = ''; drawSv(); drawCount();
+  }
+  function svGroups() {
+    var g = {};
+    (sv.people || []).forEach(function (p) { var t = grp[p.id] || p.team; (g[t] = g[t] || []).push(p); });
+    return Object.keys(g).sort(function (a, b) { var x = TEAM_ORDER.indexOf(a), y = TEAM_ORDER.indexOf(b); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); }).map(function (k) { return [k, g[k]]; });
+  }
+  function drawSv() {
+    var el = document.getElementById('smSvPeople'); if (!el) return;
+    if (sv.err) { el.innerHTML = '<p class="sm-note" style="color:#B3261E">' + esc(sv.err) + '</p>'; return; }
+    if (!sv.people) { el.innerHTML = '<p class="sm-note">Loading…</p>'; return; }
+    el.innerHTML = svGroups().map(function (g) {
+      return '<details class="sm-grp" open><summary>' + esc(g[0]) + ' <span class="sm-n">' + g[1].filter(function (p) { return sv.tick[p.id]; }).length + ' of ' + g[1].length + ' ticked</span></summary><div class="sm-ppl">' +
+        g[1].map(function (p) {
+          return '<label class="' + (sv.tick[p.id] ? '' : 'off') + '"><input type="checkbox" data-svid="' + p.id + '"' + (sv.tick[p.id] ? ' checked' : '') + '>' +
+            '<span>' + esc(p.name) + (p.branch ? ' <span class="sm-n">' + esc(p.branch) + '</span>' : '') + (p.payslip ? ' <span class="sm-n">payslip email</span>' : '') + '</span></label>';
+        }).join('') + '</div></details>';
+    }).join('');
+    document.getElementById('smSvNote').textContent = svTicked() + ' of ' + sv.people.length + ' ticked';
+  }
+  function svSet(fn) { (sv.people || []).forEach(function (p) { sv.tick[p.id] = !!fn(p); }); drawSv(); drawCount(); }
   function drawCount() {
+    var tt = curT();
+    if (isSurvey(tt)) {
+      var k = svTicked(), sb = document.getElementById('smSend'), sh = document.getElementById('smSendHint');
+      sb.textContent = 'Queue for ' + k + (k === 1 ? ' person' : ' people') + ' ticked';
+      sb.disabled = !k || !tt.approved || !info.enabled;
+      sh.textContent = !info.enabled ? 'Sending is switched off. Switch it on above first.' : !tt.approved ? 'This message is not approved in Meta yet.' : !k ? 'Tick who gets it first.' : '';
+      return;
+    }
     var n = savedN(), t = curT(), dirty = dirtyN();
     var b = document.getElementById('smSend');
     b.textContent = 'Queue for ' + n + (n === 1 ? ' person' : ' people') + ' on the list';
@@ -206,14 +254,17 @@
     main.innerHTML = '<p class="kb-crumbs"><a href="/hub/">Team Home</a> › Staff Payroll WhatsApp</p>' +
       '<p style="margin:0 0 8px"><a class="sm-btn sm" href="/upload/payslips" style="text-decoration:none;display:inline-flex;align-items:center">← Back to Payslips</a></p>' +
       '<h1 style="font-family:\'Playfair Display\',serif;font-weight:500;margin:6px 0 4px">Staff Payroll WhatsApp</h1>' +
-      '<p class="sm-note" style="margin:0 0 6px">Payroll messages to the team on WhatsApp, from the Backup number. Only approved messages can go. No amounts are ever in the message.</p>' +
+      '<p class="sm-note" style="margin:0 0 6px">Payroll messages and the team survey to the team on WhatsApp, from the Backup number. Only approved messages can go. No amounts are ever in the message.</p>' +
       '<div class="sm-card" id="smStatus"></div>' +
       '<div class="sm-card"><h2>1 · The message</h2><label style="font-size:12px;color:var(--muted2);display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px">Which message<select id="smT" class="sm-txt" aria-label="Which message"></select></label>' +
         '<div class="sm-fields" id="smFields"></div><div id="smAppr"></div><div class="sm-prev" id="smPrev"></div></div>' +
-      '<div class="sm-card"><h2>2 · Who gets it</h2><p class="sm-note" style="margin:0 0 10px">The ticked people get the payslip WhatsApp that goes with each payslip email, and anything you queue below. Press Save list to keep your changes.</p>' +
+      '<div class="sm-card" id="smPayCard"><h2>2 · Who gets it</h2><p class="sm-note" style="margin:0 0 10px">The ticked people get the payslip WhatsApp that goes with each payslip email, and anything you queue below. Press Save list to keep your changes.</p>' +
         '<div class="sm-row"><button type="button" class="sm-btn sm" id="smAll">Tick everyone</button><button type="button" class="sm-btn sm" id="smNone">Clear</button><span class="sm-n sm-savenote"></span><button type="button" class="sm-btn go sm-savebtn" style="margin-left:auto">Save list</button></div>' +
         '<div id="smPeople"></div>' +
         '<div class="sm-row" style="margin-top:12px"><button type="button" class="sm-btn go sm-savebtn">Save list</button><span class="sm-n sm-savenote"></span></div></div>' +
+      '<div class="sm-card" id="smSvCard" style="display:none"><h2>2 · Who gets it</h2><p class="sm-note" style="margin:0 0 10px">Tick the people who get this survey message. The payslip WhatsApp list is not changed. Each person needs a survey link, and anyone without one is skipped. “Payslip email” is a best match by email address, so check it.</p>' +
+        '<div class="sm-row"><button type="button" class="sm-btn sm" id="smSvPay">Tick payslip people</button><button type="button" class="sm-btn sm" id="smSvRest">Tick the rest</button><button type="button" class="sm-btn sm" id="smSvAll">Tick everyone</button><button type="button" class="sm-btn sm" id="smSvNone">Clear</button><span class="sm-n" id="smSvNote"></span></div>' +
+        '<div id="smSvPeople"></div></div>' +
       '<div class="sm-card"><h2>3 · Send</h2><div class="sm-fields"><label>Name this send (so it is never sent twice)<input id="smBatch" maxlength="60" autocomplete="off"></label></div>' +
         '<div class="sm-row" style="margin-top:12px"><button type="button" class="sm-btn go" id="smSend">Queue</button><button type="button" class="sm-btn" id="smTest">Send a test to me</button><span class="sm-note" id="smSendHint" style="margin:0"></span></div>' +
         '<p class="sm-note" id="smMsg"></p>' +
@@ -248,13 +299,26 @@
       }
     });
 
+    document.getElementById('smSvPeople').addEventListener('change', function (e) {
+      var c = e.target.closest('input[data-svid]'); if (!c) return;
+      sv.tick[c.dataset.svid] = c.checked; drawSv(); drawCount();
+    });
+    document.getElementById('smSvPay').addEventListener('click', function () { svSet(function (p) { return p.payslip; }); });
+    document.getElementById('smSvRest').addEventListener('click', function () { svSet(function (p) { return !p.payslip; }); });
+    document.getElementById('smSvAll').addEventListener('click', function () { svSet(function () { return true; }); });
+    document.getElementById('smSvNone').addEventListener('click', function () { svSet(function () { return false; }); });
+
     document.getElementById('smAll').addEventListener('click', function () { staffL().forEach(function (p) { draft[p.id] = true; }); drawPeople(); drawSave(); drawCount(); });
     document.getElementById('smNone').addEventListener('click', function () { staffL().forEach(function (p) { draft[p.id] = false; }); drawPeople(); drawSave(); drawCount(); });
 
     document.getElementById('smSend').addEventListener('click', async function () {
-      var t = curT(), ids = staffL().filter(function (p) { return p.wa_payroll; }).map(function (p) { return p.id; }), msg = document.getElementById('smMsg'), b = this;
+      var t = curT(), msg = document.getElementById('smMsg'), b = this;
+      var ids = isSurvey(t) ? (sv.people || []).filter(function (p) { return sv.tick[p.id]; }).map(function (p) { return p.id; })
+        : staffL().filter(function (p) { return p.wa_payroll; }).map(function (p) { return p.id; });
       var batch = document.getElementById('smBatch').value.trim();
       if (!t || !ids.length || !batch) return;
+      var vv = varsNow(), missing = t.vars.filter(function (n) { return n !== 'first_name' && n !== 'survey_link' && !vv[n]; });
+      if (missing.length) { say(msg, 'Fill in: ' + missing.map(labelOf).join('; ') + '.', true); return; }
       if (!confirm('Queue "' + t.label + '" for ' + ids.length + ' people? They are sent at once (inside the send window).')) return;
       b.disabled = true; say(msg, 'Queuing…');
       var r2 = await KB.client.rpc('staff_wa_enqueue', { p_tkey: t.key, p_batch: batch, p_staff_ids: ids, p_vars: varsNow() });
