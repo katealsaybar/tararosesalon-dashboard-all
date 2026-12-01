@@ -160,7 +160,7 @@
   }
   function tplHtml(i) {
     var d = i.data, m = meta();
-    return '<div class="nvb-tplbox nvb-tplnb"><small>Template in respond.io</small><div class="nvb-tp"><code>tr_hair_rhythm_' + esc(i.id) + '</code><span class="nvb-tps approved">Approved by Meta</span></div>' +
+    return '<div class="nvb-tplbox nvb-tplnb"><small>Template in respond.io</small><div class="nvb-tp"><code>' + esc(d.tpl || ('tr_hair_rhythm_' + i.id)) + '</code><span class="nvb-tps ' + (d.tpl_st ? 'submitted' : 'approved') + '">' + esc(d.tpl_st || 'Approved by Meta') + '</span></div>' +
       '<p class="nvb-small">' + esc(m.tpl_note || '') + '</p></div>' +
       '<div class="nvb-kvs"><div><small>Category and language</small><span>Marketing, English (UK)</span></div><div><small>Variables</small><span>{{1}} first name</span></div><div><small>Header image</small><span>Yes, the photo shown above</span></div><div><small>Footer</small><span>' + esc(m.foot || '') + '</span></div><div><small>Buttons</small><span>' + esc((d.qr || []).join(', ')) + '</span></div></div>';
   }
