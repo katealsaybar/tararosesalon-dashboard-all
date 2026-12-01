@@ -18,7 +18,7 @@
   try { var ps0 = JSON.parse(localStorage.getItem(PILL_KEY) || '{}'); if (ps0.cal === false) pills.cal = false; if (ps0.bl === false) pills.bl = false; } catch (e) {}
   function savePills() { try { localStorage.setItem(PILL_KEY, JSON.stringify(pills)); } catch (e) {} }
 
-  var D = null, tab = 'messages', view = 'blasts', cur = '', cal = { y: 2026, m: 11 }, sim = {}, opened = {}, more = '', draft = {}, errMsg = '', sideOpen = false, bound = false, firstOpen = true, wantBlast = '', wantTab = '', hold = 0;
+  var D = null, tab = 'messages', view = 'blasts', cur = '', cal = { y: 2026, m: 11 }, sim = {}, fl = {}, flowScroll = '', opened = {}, more = '', draft = {}, errMsg = '', sideOpen = false, bound = false, firstOpen = true, wantBlast = '', wantTab = '', hold = 0;
   var TABS = ['messages', 'before'];
   async function rpc(name, args) { var r = await sb.rpc(name, args || {}); if (r.error) throw new Error(r.error.message); return r.data; }
   function canEdit() { return !D || D.editor !== false; }
@@ -116,9 +116,35 @@
   }
 
   /* ---------- one message page ---------- */
+  /* The buttons and what follows a tap (Kate, 1 Dec 2026): every button on the blast is tappable. A tap answers its own topic (colour, treatment, blow-dry, smoothing or Help me out),
+     then offers one WhatsApp list with six rows, and each row answers on its own (a link, or a hand-over to her salon or the call centre). Same tap-through as the November blasts.
+     The words, links and which button leads where live in the database (hr_blast_items meta.menu), none here. Nothing is built in respond.io yet. */
+  function say(t) { return String(t || '').replace(/\{\{?1\}?\}/g, 'Layla').replace(/\. /g, '.\n\n').replace(/: /g, ':\n'); }
+  function linkify(s) { return esc(s).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>'); }
+  function repBub(t, min) { return '<div class="cbl-bub cbl-rep"><div class="cbl-body">' + linkify(say(t)) + '</div><div class="cbl-time">' + tclock(min, true) + '</div></div>'; }
+  function menuRow(k) { var r = (meta().menu || {}).rows || []; return r.filter(function (x) { return x.k === k; })[0]; }
+  function listHtml(M, min) {
+    return repBub(M.intro, min) + '<div class="hr-list"><div class="hr-list-h"><span aria-hidden="true">☰</span>' + esc(M.open || 'Choose') + '</div>' +
+      (M.rows || []).map(function (r) { return '<button type="button" class="hr-row" data-hrb="frow:' + esc(r.k) + '">' + esc(r.l) + '</button>'; }).join('') + '</div>';
+  }
+  function flowHtml(i) {
+    var M = meta().menu, st = fl[i.id] || {}, q = i.data.qr || [], h = '';
+    h += q.map(function (x) { return st.tap == null ? '<button type="button" class="cbl-fb" data-hrb="ftap:' + esc(x) + '">' + esc(x) + '</button>' : '<div class="cbl-fb ' + (st.tap === x ? 'tapped' : 'dim') + '">' + esc(x) + '</div>'; }).join('');
+    if (st.tap == null || !M) return h;
+    h += '<div class="cbl-out">' + esc(st.tap) + '<span>' + tclock(3, true) + '</span></div>';
+    var seq = [M.map && M.map[st.tap]].concat(st.picks || []), call = false;
+    for (var s = 0; s < seq.length && !call; s++) {
+      var r = menuRow(seq[s]); if (!r) continue;
+      if (s > 0) h += '<div class="cbl-out">' + esc(r.l) + '<span>' + tclock(3 + s * 2, true) + '</span></div>';
+      h += repBub(r.t, 4 + s * 2);
+      if (r.call) { h += '<div class="cbl-notify">' + esc(r.call) + ' notified in respond.io</div>'; call = true; }
+    }
+    if (!call) h += listHtml(M, 5 + seq.length * 2);
+    return h + '<button type="button" class="cbl-restart" data-hrb="freset">Start again</button>';
+  }
   function phoneHtml(i) {
-    var d = i.data, btns = (d.qr || []).map(function (q) { return '<button type="button" class="cbl-fb" data-hrb="tap:' + esc(q) + '">' + esc(q) + '</button>'; }).join('');
-    var s = sim[i.id] ? '<div class="cbl-after"><b>She replies</b><span>for example</span></div><div class="cbl-out">Yes please, what times do you have this week?<span>' + tclock(5, true) + '</span></div><div class="cbl-notify">Call centre notified in respond.io</div><p class="nvb-small nvb-simnote">No reply script written yet for this message. The call centre answers in the salon’s own warm words.</p>' : '';
+    var d = i.data, btns = flowHtml(i);
+    var s = sim[i.id] ? '<div class="cbl-after"><b>She types her own words</b><span>for example</span></div><div class="cbl-out">Yes please, what times do you have this week?<span>' + tclock(5, true) + '</span></div><div class="cbl-notify">Call centre notified in respond.io</div><p class="nvb-small nvb-simnote">She wrote instead of tapping, so it goes to the call centre, who answer in the salon’s own warm words.</p>' : '';
     return '<div class="cbl-lane"><div class="cbl-phone-wrap"><div class="cbl-phone"><div class="cbl-screen">' +
       '<div class="cbl-status"><span>' + tclock(2) + '</span><span class="ic">5G <span class="cbl-batt"></span></span></div>' +
       '<div class="cbl-chat-head"><span class="cbl-back">‹</span><span class="cbl-av"></span><span class="cbl-who">Tara Rose Salons UAE<small>Business account</small></span><span class="cbl-dots">⋮</span></div>' +
@@ -139,11 +165,16 @@
       '<div class="nvb-kvs"><div><small>Category and language</small><span>Marketing, English (UK)</span></div><div><small>Variables</small><span>{{1}} first name</span></div><div><small>Header image</small><span>Yes, the photo shown above</span></div><div><small>Footer</small><span>' + esc(m.foot || '') + '</span></div><div><small>Buttons</small><span>' + esc((d.qr || []).join(', ')) + '</span></div></div>';
   }
   function flowSteps(i) {
-    var d = i.data, btn = meta().btn || [], steps = [['Template goes out', 'The message and these buttons: ' + (d.qr || []).join(', ') + '.', '']];
-    (d.qr || []).forEach(function (q) { var m = btn.filter(function (b) { return b[0] === q; })[0]; steps.push(['She taps ' + q, '', m ? m[1] : '']); });
+    var d = i.data, m = meta(), btn = m.btn || [], M = m.menu || {}, rows = M.rows || [], steps = [['Template goes out', 'The message and these buttons: ' + (d.qr || []).join(', ') + '.', '']];
+    (d.qr || []).forEach(function (q) { var b = btn.filter(function (x) { return x[0] === q; })[0]; steps.push(['She taps ' + q, '', b ? b[1] : '']); });
+    if (rows.length) steps.push(['Then she sees the menu', 'One WhatsApp list with ' + rows.length + ' rows. She can open as many as she likes, and each one answers on its own.', rows.map(function (r) { return r.l; }).join(' · ')]);
     steps.push(['She types a message instead', 'It goes to the call centre team.', '']);
     steps.push(['She types STOP', 'She is marked as opted out and left out of every later send.', '']);
-    return '<ol class="nvb-flowsteps">' + steps.map(function (s) { return '<li><b>' + esc(s[0]) + '</b>' + (s[1] ? '<span>' + esc(s[1]) + '</span>' : '') + (s[2] ? '<div class="nvb-say">' + esc(s[2]) + '</div>' : '') + '</li>'; }).join('') + '</ol>';
+    var ol = '<ol class="nvb-flowsteps">' + steps.map(function (s) { return '<li><b>' + esc(s[0]) + '</b>' + (s[1] ? '<span>' + esc(s[1]) + '</span>' : '') + (s[2] ? '<div class="nvb-say">' + esc(s[2]) + '</div>' : '') + '</li>'; }).join('') + '</ol>';
+    if (!rows.length) return ol;
+    return ol + '<h4 class="nvb-h4 hr-mh">The menu, row by row</h4><div class="hr-menu">' + rows.map(function (r) {
+      return '<div class="hr-mrow"><b>' + esc(r.l) + '</b><span>' + esc(r.call ? 'Hands over to ' + String(r.call).toLowerCase() + '.' : 'Sends the link, then the menu again.') + '</span><div class="hr-say">' + linkify(String(r.t).replace(/\{\{?1\}?\}/g, 'Layla')) + '</div></div>';
+    }).join('') + '</div><p class="nvb-small">Try it on the phone above: tap a button, then a row.</p>';
   }
   function sendCard() {
     return '<div class="cbl-card nvb-sbar"><div class="nvb-sbar-top"><h3>Sending from the site</h3><span class="chip">Sending is off</span></div>' +
@@ -164,11 +195,12 @@
       '<div class="cbl-head"><div><div class="cbl-eyebrow">Blast 1 · ' + esc(grpName(d.g)) + '. ' + esc(d.when) + '</div><h2>' + esc(d.title) + '</h2></div><span class="cbl-chip ' + rcls(rv) + '">' + lab(rv) + '</span></div>';
     var s1 = rsSec('1. Who gets it', 'Which clients are in this message, and how many?', '<div class="nvb-bigno">' + N(d.n) + '</div><p class="nvb-small">Not sent yet.</p>' + leftHtml() +
       '<p>' + esc(d.who) + '</p><p><b>No repeats.</b> A client is placed once, in the first group she fits. Left out: anyone with an appointment booked ahead or a visit since, anyone messaged in the last 14 days, anyone in the blonde or extensions campaigns, Wellness Voucher holders, and every opt-out. UAE salons only, Bahrain comes later.</p>');
-    var s2 = rsSec('2. The message', 'What does she read on her phone, and what happens when she taps?', '<div class="cbl-phones nvb-onephone">' + phoneHtml(i) + '</div>' +
+    var s2 = rsSec('2. The message', 'What does she read on her phone, and what happens when she taps? Tap the buttons on the phone to follow it.', '<div class="cbl-phones nvb-onephone">' + phoneHtml(i) + '</div>' +
       '<div class="nvb-after nvb-afterrow"><span class="nvb-small nvb-noterms">' + esc(d.price) + '</span><button type="button" class="nvb-btn' + (sim[i.id] ? ' pri' : '') + '" data-hrb="sim:' + esc(i.id) + '" aria-pressed="' + (sim[i.id] ? 'true' : 'false') + '">If she replies</button></div>');
     var s3 = rsSec('3. Template in respond.io', 'What exactly is in the template?', tplHtml(i));
     var s4 = rsSec('4. If she replies', 'What happens in WhatsApp when she taps or types?', flowSteps(i));
-    var terms = String(d.price || '').indexOf('No price') === 0 ? '<p class="nvb-small nvb-noterms">No terms: no offer in this message.</p>' : '<p class="nvb-small nvb-noterms">No terms picture is attached to this message. Prices are set by her hair length, and packages cannot be booked in December or on public holidays.</p>';
+    var tr = menuRow('terms'), terms = String(d.price || '').indexOf('No price') === 0 ? '<p class="nvb-small nvb-noterms">No terms: no offer in this message.</p>' : '<p class="nvb-small nvb-noterms">No terms picture is attached to this message. Prices are set by her hair length, and packages cannot be booked in December or on public holidays.</p>';
+    if (tr) terms += '<p class="nvb-small nvb-noterms">The Terms and conditions row in the menu sends the Hair Rhythm terms page: ' + linkify((String(tr.t).match(/https?:\/\/\S+/) || [''])[0]) + '</p>';
     var s5 = rsSec('5. Terms and conditions', 'What are the terms that go with this message?', terms);
     var s6 = rsSec('6. Sending', 'Is sending on, how far did it get, and what can be sent again?', sendCard());
     var s7 = rsSec('7. When it goes out', 'When does it go out, and how?', '<div class="nvb-kvs"><div><small>Who is due it</small><span>' + esc(d.when) + '</span></div><div><small>First send</small><span>' + esc(m.first_send || 'to be set') + ', 11:30 am (proposed)</span></div><div><small>Who sends</small><span>' + esc(m.sender || 'The call centre, from the main number (to confirm)') + '</span></div></div>' +
@@ -220,6 +252,11 @@
     buildRail();
     var cta = document.getElementById('hrbCmt'); if (cta) { cta.value = draft[cur] || ''; cta.oninput = function () { draft[cur] = cta.value; }; }
     [].forEach.call(el.querySelectorAll('.cbl-thread[data-key]'), function (t) { t.scrollTop = thY[t.getAttribute('data-key')] || 0; });
+    if (flowScroll) {   // after a tap, bring her latest choice to the top of the phone so the answer shows beneath it
+      var ft = el.querySelector('.cbl-thread[data-key="' + flowScroll + '"]');
+      if (ft) { var outs = ft.querySelectorAll('.cbl-out'), last = outs[outs.length - 1]; if (last) ft.scrollTop += last.getBoundingClientRect().top - ft.getBoundingClientRect().top - 10; }
+      flowScroll = '';
+    }
     var sd2 = document.getElementById('hrbSide'); if (sd2 && sideY) sd2.scrollTop = sideY;
     if (keep) window.scrollTo({ top: y, behavior: 'instant' });   // the dashboard sets smooth scrolling, which would glide the page
   }
@@ -263,7 +300,9 @@
       else if (k === 'cal') { cal.m += v === 'next' ? 1 : -1; if (cal.m > 11) { cal.m = 0; cal.y++; } if (cal.m < 0) { cal.m = 11; cal.y--; } render(true); }
       else if (k === 'side') { sideOpen = !sideOpen; render(true); }
       else if (k === 'sim') { sim[v] = !sim[v]; render(true); }
-      else if (k === 'tap') { errMsg = ''; }
+      else if (k === 'ftap') { fl[cur] = { tap: v, picks: [] }; flowScroll = cur; render(true); }
+      else if (k === 'frow') { var f0 = fl[cur]; if (!f0) return; f0.picks.push(v); flowScroll = cur; render(true); }
+      else if (k === 'freset') { delete fl[cur]; render(true); }
       else if (k === 'rev') { var b = item(cur); if (!b || !canEdit()) return; act(function () { return rpc('hr_blast_review', { p_id: b.id, p_review: b.review === v ? 'none' : v }); }); }
       else if (k === 'post') { var ta = document.getElementById('hrbCmt'), body = ta ? ta.value : '', bid = cur; if (!String(body).trim()) { errMsg = 'Write a comment first'; render(true); return; } draft[bid] = ''; act(function () { return rpc('hr_blast_comment', { p_id: bid, p_body: body }); }); }
       else if (k === 'cdel') { act(function () { return rpc('hr_blast_comment_delete', { p_comment_id: +v }); }); }
