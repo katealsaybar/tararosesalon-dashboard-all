@@ -479,7 +479,7 @@ html.tg-embed .tg-nav{margin-top:6px}
 
   <section class="card" id="plan">
     <div class="head"><div><div class="eyebrow" id="secEyebrow">Person by person</div><h2 style="margin-top:6px" id="secTitle">The month, split up</h2></div>
-      <span><button class="copy" id="btnCopy">Copy for Sheets</button><span class="copied" id="copied" hidden>Copied</span></span></div>
+      <span><button class="copy" id="btnXlsx" type="button" title="Download as an Excel file: both tables, one tab each">XLSX</button> <button class="copy" id="btnCsv" type="button" title="Download the table you are on as a CSV file">CSV</button> <button class="copy" id="btnCopy">Copy for Sheets</button><span class="copied" id="copied" hidden>Copied</span></span></div>
     <p class="why" id="secWhy"></p>
     <div class="sft" id="sfTools"><span id="sfNote"></span><span class="sfbulk">Adjustment % <span id="buTipP"></span> for the <b id="sfN">0</b> shown: <input class="days" id="buAll" type="number" min="-50" max="100" step="0.1" placeholder="%" aria-label="Adjustment percent for every person shown"> <button class="copy" id="buApply" type="button">Apply</button> <button class="copy" id="buZero" type="button">Set to 0</button> <span id="buDone" role="status"></span></span><button class="copy sfopen" id="sfOpen" type="button">Sort and filter</button></div>
     <div class="tw"><table class="t" id="tbl"></table></div>
@@ -1288,6 +1288,55 @@ document.getElementById('btnCopy').addEventListener('click',async()=>{
   }
   const c=document.getElementById('copied');c.hidden=false;setTimeout(()=>c.hidden=true,1800);
 });
+
+/* ---------- download (Kate, 1 Dec 2026: "should be downloadable, xlsx or csv") ----------
+   One workbook, two tabs: Person by person (the rows the table shows now: Branch and Team chips, column filters and sort all apply) and Branch by branch (the Branch and Team chips apply).
+   The CSV holds the tab for the view you are on. The writers are the dashboard's own (ledger-export.js, report-export.js), loaded on the first press, so this works framed and on its own.
+   The dashboard's "Download this page" button in the masthead calls tgtDownload() through the frame (js/page-export.js, view 'targetcalc'). */
+function tgtModel(){
+  const rows=build(),nz=v=>v==null?'':v;
+  const selR=rows.filter(r=>(st.branch==='ALL'||r.p[0]===st.branch)&&(st.team==='ALL'||r.p[2]===st.team));
+  const tmName=t=>t==='HAIR'?'Hair':'Beauty';
+  const scope=(st.branch==='ALL'?'All branches':BN[st.branch])+', '+(st.team==='ALL'?'Hair and Beauty':tmName(st.team));
+  const any=Object.keys(sf.f).length||sf.sort;
+  const cols=[['Branch','text'],['Dept','text'],['Person','text'],['Designation','text'],['Status','text'],[pastOn()?'Days worked':'Planned days','num'],['Adjustment %','pct'],['Low','aed'],['Target','aed'],['Net take target','aed'],['Service','aed'],['Treatment','aed'],['Retail','aed'],['Clients','num'],['Utilisation %','pct'],['Clients before the hours cap','num'],['Average bill needed','aed'],['Average bill (level)','aed'],['Treatment now %','pct'],['Retail now %','pct'],['Average bill now','aed']].map(c=>({label:c[0],fmt:c[1]}));
+  const list=visible(selR);
+  const personRows=list.map(r=>({cells:[BN[r.p[0]],tmName(r.p[2]),r.p[1],r.p[3],r.leave?'On leave this month':badge[r.status][0],nz(r.dLow!=null?r.dLow:r.planned),r.bu||0,nz(r.low),nz(r.med),nz(r.high),nz(r.service),nz(r.treat),nz(r.retail),nz(r.clients),r.uAvail?Math.round(r.uNeed/r.uAvail*100):'',nz(r.clientsRaw),nz(r.billNeed),r.med!=null?r.avgBill:'',r.act&&r.act.tpct!=null?Math.round(r.act.tpct*10)/10:'',r.act&&r.act.rpct!=null?Math.round(r.act.rpct*10)/10:'',r.act&&r.act.bill?Math.round(r.act.bill):'']}));
+  const person={name:'Person by person',title:'Target Calculator, '+MN[S.month-1]+' 2026, person by person',
+    subtitle:scope+'. '+(any?'Filters and sort on the table are applied: '+list.length+' of '+selR.length+' rows.':list.length+' rows.')+' Low is the leave we have now, Full team (Net take target) is nobody on leave, Target is the middle plus any adjustment %. '+(pastOn()?'Days are counted from Phorest.':'Days are planned days.'),
+    blocks:[{cols,rows:personRows}]};
+  const bcols=[['Branch','text'],['Team','text'],['People','num'],['Low','aed'],['Target','aed'],['Target before adjustment','aed'],['Adjustment %','pct'],['Net take target','aed'],['Net take','aed'],['Service','aed'],['Treatment','aed'],['Retail (stylists)','aed'],['Reception retail','aed'],['Clients','num'],['Utilisation %','pct'],['Bottom-up','aed'],['Bottom-up against target %','pct'],['Sep delivered','aed'],['Target against Sep delivered %','pct']].map(c=>({label:c[0],fmt:c[1]}));
+  const brs=st.branch==='ALL'?BR4:[st.branch],teamAll=st.team==='ALL',tms=teamAll?['HAIR','BEAUTY']:[st.team];
+  const r1=n=>Math.round(n*10)/10;
+  const brow=(b,tm,t,rv,total)=>{
+    const net=t.plan+Math.round(t.plan*S.retailNow/100);
+    return {total:!!total,cells:[b,tm,t.n,t.low,t.plan,t.top,t.top?r1((t.plan/t.top-1)*100):'',t.high,net,t.service,t.treat,t.retail,rv||0,t.clients,utilOf(t)!=null?utilOf(t):'',t.bc>0?t.bc:'',t.bc>0&&t.bp?r1((t.bc/t.bp-1)*100):'',t.sep,t.sep?r1((t.plan/t.sep-1)*100):'']};
+  };
+  const vis=rows.filter(r=>brs.includes(r.p[0])&&(teamAll||r.p[2]===st.team));
+  const bRows=[];
+  brs.forEach(b=>{
+    const br=vis.filter(r=>r.p[0]===b);
+    tms.forEach(tm=>{const t=sumRows(br.filter(r=>r.p[2]===tm));if(t.n)bRows.push(brow(BN[b],tmName(tm),t,0,false));});
+    bRows.push(brow(BN[b],teamAll?'Total':tmName(st.team)+' total',sumRows(br),teamAll?recvOf(b):0,true));
+  });
+  if(brs.length>1)bRows.push(brow('Group',teamAll?'Total':tmName(st.team)+' total',sumRows(vis),teamAll?BR4.reduce((a,b)=>a+recvOf(b),0):0,true));
+  const branch={name:'Branch by branch',title:'Target Calculator, '+MN[S.month-1]+' 2026, branch by branch',
+    subtitle:scope+'. Each branch is the sum of its people. Reception retail is what the front desk sells (Business TRS), kept flat and not spread over the stylists. Net take is the target plus retail at '+S.retailNow+'%.',
+    blocks:[{cols:bcols,rows:bRows}]};
+  return {name:'target-calculator-'+MN[S.month-1].toLowerCase()+'-2026',csv:st.view==='BRANCH'?1:0,sheets:[person,branch]};
+}
+window.tgtExport=tgtModel;
+function tgtLoad(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s);});}
+async function tgtDownload(kind,btn){
+  try{
+    if(typeof lgxBuild!=='function')await tgtLoad('/js/ledger-export.js?v=67737bd9');
+    if(typeof rexRun!=='function')await tgtLoad('/js/report-export.js?v=d7b73ae8');
+  }catch(e){alert('The download did not load. Try again.');return;}
+  return rexRun('tgtExport',kind,btn);
+}
+window.tgtDownload=tgtDownload;
+document.getElementById('btnXlsx').addEventListener('click',e=>tgtDownload('xlsx',e.currentTarget));
+document.getElementById('btnCsv').addEventListener('click',e=>tgtDownload('csv',e.currentTarget));
 
 /* ---------- controls ---------- */
 (function(){

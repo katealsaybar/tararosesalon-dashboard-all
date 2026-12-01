@@ -181,6 +181,12 @@
   } });
   // Pages whose own button runs a save routine of its own: Client's Last Visit saves the whole filtered list with each client's visits added (lcSaveFile), Retention saves both lists (retDownload).
   register('lostclients', null, { custom: function (kind) { return typeof lcSaveFile === 'function' ? lcSaveFile(kind) : undefined; } });
+  // Target Calculator (Kate, 1 Dec 2026): the page is a same-origin frame, so the masthead button asks the frame to write its own workbook (Person by person and Branch by branch tabs, the filters as they are).
+  register('targetcalc', null, { custom: function (kind, btn) {
+    var w = null; try { var f = document.getElementById('targetCalcFrame'); w = f && f.contentWindow; } catch (e) {}
+    if (!w || typeof w.tgtDownload !== 'function') { var t = 'The Target Calculator is still loading. Try again in a moment.'; if (typeof lgxToast === 'function') lgxToast(t, true); else alert(t); return; }
+    return w.tgtDownload(kind, btn);
+  } });
   register('retention', null, { custom: function (kind) {
     if (typeof retData === 'undefined' || !retData || !retData.ok) { var t = 'Nothing to download for this Period yet: Retention looks forward, so pick a Period that ended at least 2 months ago.'; if (typeof lgxToast === 'function') lgxToast(t, true); else alert(t); return; }
     return typeof retDownload === 'function' ? retDownload(kind) : undefined; } });
