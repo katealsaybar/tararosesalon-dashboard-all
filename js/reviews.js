@@ -174,6 +174,11 @@ function buildStaff() {
   STAFF = [...Object.entries(prof).filter(([k]) => !k.includes('/')).map(([k, p]) => make(k, p, k.length <= 2 ? k : k.toLowerCase().replace(/(^|\s)[a-z]/g, c => c.toUpperCase()))), ...extra]
     .filter(s => { const id = s.photo || s.key; if (seen.has(id)) return false; seen.add(id); return true; });
   STAFF.forEach(s => { s.team = BEAUTY_ROLES.has(s.role) ? 'Beauty' : 'Hair'; });
+  // Whole name (Kate, 1 Dec 2026): first name + the surname on file (the profile's, else STAFF_SURNAMES). Set after the matching spellings are built, so who a review names does not change.
+  STAFF.forEach(s => {
+    const sn = (prof[s.key] && prof[s.key].last) || (typeof STAFF_SURNAMES !== 'undefined' && STAFF_SURNAMES[String(s.key).toUpperCase()]) || '';
+    if (sn && !s.label.toLowerCase().includes(String(sn).toLowerCase())) s.label = s.label + ' ' + sn;
+  });
 }
 const staffBy = k => STAFF.find(s => s.key === k);
 function tagStaffAuto(r) {
@@ -432,7 +437,7 @@ function bodyHtml() {
         <div class="rv-rfr"><span class="rv-rfl">Show only</span><div class="rv-chips" id="rvRfM"></div></div>
         <div class="rv-rfr"><input type="search" class="rv-q" id="rvRfQ" placeholder="Search review text, reviewer, stylist name…" aria-label="Search the reviews" autocomplete="off"><button type="button" class="cm-pill" data-rv-rfreset>Reset refine</button></div>
       </div>
-      <div class="rv-bar" id="rvB8"><span class="rv-cnt" id="rvRfC"></span><span class="rv-sp"></span><button type="button" class="cm-pill rv-phone" data-sxcm="rvrev">Sort and filter</button><button type="button" class="cm-pill" data-rv-more="8" aria-pressed="false">All columns</button>${rx('rvExportRev')}</div>
+      <div class="rv-bar" id="rvB8"><span class="rv-cnt" id="rvRfC"></span><span class="rv-sp"></span><button type="button" class="cm-pill rv-phone" data-sxcm="rvrev">Sort and filter</button><button type="button" class="cm-pill" data-rv-refresh title="Read the reviews again, so a new review or reply shows now">Refresh</button><button type="button" class="cm-pill" data-rv-more="8" aria-pressed="false">All columns</button>${rx('rvExportRev')}</div>
       <div class="rv-card rv-tw"><table id="rvTRev"></table></div>
       ${pager('Rev')}
       <p class="rv-hint">Newest first until you pick another Sort or use a heading menu. Tap a star count, a name or the words to open that review.</p>
@@ -852,6 +857,7 @@ function bind() {
     const t = e.target, q = s => t.closest(s);
     let b;
     if ((b = q('[data-rv-v]'))) { const [id, v] = b.dataset.rvV.split(':'); S['v' + id] = v; syncControls(); if (v === 'tab') ({ 2: T.sal, 3: T.mon, 4: T.sty, 5: T.star, 6: T.gbp, 7: T.br, 9: T.yr })[id].draw(); offsets(); return; }
+    if ((b = q('[data-rv-refresh]'))) { refreshNow(b); return; }
     if ((b = q('[data-rv-more]'))) { const id = b.dataset.rvMore; ({ 2: T.sal, 4: T.sty, 5: T.star, 6: T.gbp, 7: T.br, 8: T.rev, 9: T.yr })[id].toggleMore(); syncControls(); return; }
     if ((b = q('[data-rv-rs]'))) { const v = b.dataset.rvRs; S.rf.s = /^[1-5]$/.test(v) ? +v : v; refineGo(); return; }
     if ((b = q('[data-rv-rf]'))) { const k = b.dataset.rvRf; S.rf[k] = S.rf[k] ? 0 : 1; refineGo(); return; }
@@ -922,6 +928,23 @@ async function start(force) {
     const b = $('#rvBody'); if (b) b.innerHTML = '<p class="slv-muted rv-err">The reviews did not load. <button type="button" class="cm-pill" id="rvRetry">Try again</button></p>';
     const lead = $('#rvLead'); if (lead) lead.textContent = 'The reviews did not load.';
     const rt = $('#rvRetry'); if (rt) rt.onclick = () => start(true);
+  }
+}
+// Refresh (Kate, 1 Dec 2026): read the tables again without redrawing the whole shell, so the page stays where she is scrolled to and her refine picks stay.
+function scrollParent(el) { for (let p = el && el.parentElement; p; p = p.parentElement) { const o = getComputedStyle(p).overflowY; if ((o === 'auto' || o === 'scroll') && p.scrollHeight > p.clientHeight) return p; } return document.scrollingElement || document.documentElement; }
+async function refreshNow(btn) {
+  if (btn.disabled) return;
+  const sp = scrollParent(btn), y = sp.scrollTop, seq = ++SEQ;
+  btn.disabled = true; btn.textContent = 'Refreshing…';
+  try {
+    ERR = null; await loadAll();
+    if (seq !== SEQ) return;
+    paint(); sp.scrollTop = y;
+    const nb = $('[data-rv-refresh]'); if (nb) { nb.textContent = 'Refreshed'; setTimeout(() => { const b2 = $('[data-rv-refresh]'); if (b2 && b2.textContent === 'Refreshed') b2.textContent = 'Refresh'; }, 3000); }
+  } catch (e) {
+    console.error('Google reviews refresh', e);
+    if (seq !== SEQ) return;
+    btn.disabled = false; btn.textContent = 'Did not refresh, try again';
   }
 }
 function paint() {
