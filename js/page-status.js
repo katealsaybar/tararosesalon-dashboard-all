@@ -64,6 +64,10 @@
     if (CAMPAIGN_PAGES.indexOf(id) < 0 || typeof TRS_LEVEL === 'undefined' || typeof trsPageOpen !== 'function') return false;
     return !!trsPageOpen('pkdir', TRS_LEVEL, typeof TRS_EXTRA !== 'undefined' ? TRS_EXTRA : []);
   }
+  // A campaign page with no row of its own in the menu (the Directory row stands for it): true when nothing in the menu opens this view.
+  window.trsCampaignView = function (view) {
+    return CAMPAIGN_PAGES.indexOf(view) >= 0 && !document.querySelector('#sidebar .nav-sub[onclick*="showView('' + view + ''"]');
+  };
   window.trsDirWidget = function (view) {
     var w = document.getElementById('trsDirW');
     if (!dirOk(view)) { if (w) w.hidden = true; return; }

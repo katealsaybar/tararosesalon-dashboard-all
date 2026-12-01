@@ -21,9 +21,9 @@
 <link rel="shortcut icon" href="assets/favicon.ico">
 <link rel="apple-touch-icon" href="assets/favicon-96x96.png">
 <!-- The list of dashboard pages (names, levels, address slugs, flags): read by the address handling just below and by everything after. -->
-<script src="js/pages.js?v=418ec196"></script>
+<script src="js/pages.js?v=9c7d7110"></script>
 <script src="js/page-dates.js?v=1ae5e406"></script>
-<script src="js/page-status.js?v=ba269488"></script>
+<script src="js/page-status.js?v=3561f048"></script>
 <!-- Kate, 19 Nov 2026: offers a refresh when the page someone is on was edited and pushed while it was open (js/page-refresh.js, page-versions.json). -->
 <script src="js/page-refresh.js?v=449920b0"></script>
 <!-- Kate, 18 Nov 2026: the XLSX and CSV buttons for the WHOLE page, drawn in the masthead (js/page-export.js; showView calls TRSExport.sync). -->
@@ -3985,20 +3985,7 @@ table.tp-cmp td.bad{color:var(--bad)}
   <div class="nav-group" id="navCampaigns">
     <div class="nav-title">Campaigns</div>
     <a class="nav-sub" href="/?view=pkdir" onclick="if(trsPlain(event)){event.preventDefault();showView('pkdir', this)}">Campaigns Directory</a>
-    <!-- Kate, 23 Oct 2026: by year. Under Wellness Voucher Performance, Overall Blast performances and each blast are pages of their own (wvGoBlast), each with its own mini nav. -->
-    <div class="nav-subhead">2025</div>
-    <a class="nav-sub" href="/?view=glowclub" onclick="if(trsPlain(event)){event.preventDefault();showView('glowclub', this)}">Glow Club Performance</a>
-    <div class="nav-subhead">2026</div>
-    <a class="nav-sub" href="/?view=lost-clients" onclick="if(trsPlain(event)){event.preventDefault();showView('lostlists', this)}">Lost Client Blasts, October 2026</a>
-    <a class="nav-sub" href="/?view=wvperf" onclick="if(trsPlain(event)){event.preventDefault();showView('wvperf', this)}">Wellness Voucher Performance</a>
-    <a class="nav-sub lvl2" data-wvb="all" href="/?view=wvblast#wvAll" onclick="if(trsPlain(event)){event.preventDefault();wvGoBlast('all', this)}">Overall Blast performances</a>
-    <a class="nav-sub lvl2" data-wvb="b4" href="/?view=wvblast#wvB4" onclick="if(trsPlain(event)){event.preventDefault();wvGoBlast('b4', this)}">Blast 4</a>
-    <a class="nav-sub lvl2" data-wvb="b3" href="/?view=wvblast#wvB3" onclick="if(trsPlain(event)){event.preventDefault();wvGoBlast('b3', this)}">Blast 3</a>
-    <a class="nav-sub lvl2" data-wvb="b2" href="/?view=wvblast#wvB2" onclick="if(trsPlain(event)){event.preventDefault();wvGoBlast('b2', this)}">Blast 2</a>
-    <a class="nav-sub lvl2" data-wvb="b1" href="/?view=wvblast#wvB1" onclick="if(trsPlain(event)){event.preventDefault();wvGoBlast('b1', this)}">Blast 1</a>
-    <a class="nav-sub" href="/?view=dealsperf" onclick="if(trsPlain(event)){event.preventDefault();showView('dealsperf', this)}">Active Deals Performance</a>
-    <a class="nav-sub" href="/?view=coursesperf" onclick="if(trsPlain(event)){event.preventDefault();showView('coursesperf', this)}">Courses Performance</a>
-    <a class="nav-sub" href="/?view=discountsvouchers" onclick="if(trsPlain(event)){event.preventDefault();showView('discountsvouchers', this)}">Discounts and Vouchers</a>
+    <!-- Kate, 1 Dec 2026: the year groups (2025, 2026) and every campaign under them are gone from the menu; the Campaigns Directory lists them all, with a link to each page. -->
   </div>
 
   <!-- Google Ads, Website & Search and Social: Level 3 and above. -->
@@ -6042,6 +6029,8 @@ function showView(view, el){
   document.querySelectorAll('.nav-sub').forEach(btn => btn.classList.remove('active'));
   if (el && el.dataset && el.dataset.lands) el = document.getElementById(el.dataset.lands) || el;
   if (el) el.classList.add('active');
+  // Kate, 1 Dec 2026: a campaign page has no menu row of its own now, so the Campaigns Directory row is the lit one while it is open.
+  if (!el && typeof trsCampaignView === 'function' && trsCampaignView(view)) { const dr = document.querySelector('#sidebar .nav-sub[onclick*="showView('pkdir'"]'); if (dr) dr.classList.add('active'); }
   // Kate, 23 Nov 2026: the Content Calendar is Social's Calendar tab, so the Social row is the lit one while it is open.
   if (view === 'contentcalendar') { const sr = typeof calSocialRow === 'function' ? calSocialRow() : null; if (sr) { document.querySelectorAll('.nav-sub').forEach(btn => btn.classList.remove('active')); sr.classList.add('active'); } if (typeof calTabsDraw === 'function') calTabsDraw(); }
   // Kate, 18 Nov 2026: first-time guide (js/page-guide.js). Shows until the person presses Got it, do not show again; skipped while previewing another level.

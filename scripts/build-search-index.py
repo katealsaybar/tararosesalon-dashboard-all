@@ -417,8 +417,9 @@ def view_names():
     for m in re.finditer(r"""<a class="nav-sub(?: lvl2)?"[^>]*onclick="[^"]*?showView\('([^']+)'[^>]*>([^<]+)<""", idx):
         names.setdefault(m.group(1), clean(m.group(2)))
     # A page that is a tab inside another page (pages.js "inside") has no sidebar entry but is still a page to index and to name.
+    # Kate, 1 Dec 2026: so is a campaign page that the menu no longer lists and the Campaigns Directory does (pages.js "inDirectory"), unlike "inside" it keeps its Date created line.
     for p in page_list():
-        if p.get('inside') and p['id'] not in names:
+        if (p.get('inside') or p.get('inDirectory')) and p['id'] not in names:
             names[p['id']] = clean(p['label'])
     return names
 
