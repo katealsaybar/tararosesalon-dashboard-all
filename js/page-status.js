@@ -66,7 +66,7 @@
   }
   // A campaign page with no row of its own in the menu (the Directory row stands for it): true when nothing in the menu opens this view.
   window.trsCampaignView = function (view) {
-    return CAMPAIGN_PAGES.indexOf(view) >= 0 && !document.querySelector('#sidebar .nav-sub[onclick*="showView('' + view + ''"]');
+    return CAMPAIGN_PAGES.indexOf(view) >= 0 && !document.querySelector(`#sidebar .nav-sub[onclick*="showView('${view}'"]`);
   };
   window.trsDirWidget = function (view) {
     var w = document.getElementById('trsDirW');
