@@ -109,6 +109,11 @@ aside.sidebar .nav-sub .nav-flag-hidden::before{background:color-mix(in srgb,var
 /* Kate, 16 Nov 2026: Date created / Date modified under the page title (page-status.js trsDatesLine). Quiet on purpose; the two dates share a line and wrap on a phone. */
 .pg-dates{margin:10px 0 6px;display:flex;flex-wrap:wrap;gap:2px 18px;font-size:12px;line-height:1.4;color:var(--muted,var(--text));opacity:.78}
 .pg-dates b{font-weight:600;color:var(--text)}
+/* Kate, 1 Dec 2026: the Directory link on a campaign page, a pill that is a 44px tap on the phone */
+.pg-dates{align-items:center}
+.pg-dates a.pg-dir{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--border);background:var(--surface,var(--bg));color:var(--text);font-size:12.5px;font-weight:600;line-height:1;padding:7px 14px;border-radius:999px;text-decoration:none;opacity:1}
+.pg-dates a.pg-dir:hover{background:var(--surface2,var(--border2))}
+@media(max-width:760px){.pg-dates a.pg-dir{min-height:44px;font-size:13px;padding:0 16px}}
 
 /* Kate, 9 Nov 2026: the sidebar's pages are real links now (<a class="nav-sub" href="/?view=...">), so right-click offers Open link in new tab. They must look exactly as the rows
    did: a zero-specificity rule, so every .nav-sub rule above and in index.html, nav-collapse.css and mobile.css (flex rows, stars, tags, the active fill) still wins. */

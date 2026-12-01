@@ -56,12 +56,21 @@
   };
   // Kate, 16 Nov 2026: "Date created / Date modified" under every page's title. One quiet line placed just before the page's block (like the notice above),
   // so a page that redraws itself does not wipe it. The dates come from js/page-dates.js; a page with none draws nothing.
+  // Kate, 1 Dec 2026: every campaign page carries a "Directory" link back to the Campaigns Directory, in this same line (the line is drawn for a campaign page even when it has no dates).
+  // The ids are the pages the Directory lists (js/pk-directory.js); the link shows only to a reader who may open the Directory.
+  var CAMPAIGN_PAGES = ['lostlists', 'wvperf', 'campaignblasts', 'novblasts', 'hairrhythm', 'glowclub', 'coursesperf', 'dealsperf', 'discountsvouchers',
+    'pkpamper', 'pkkeratin', 'pkschool', 'pkhaircolour', 'pkads499', 'pkdubai'];
+  function dirOk(id) {
+    if (CAMPAIGN_PAGES.indexOf(id) < 0 || typeof TRS_LEVEL === 'undefined' || typeof trsPageOpen !== 'function') return false;
+    return !!trsPageOpen('pkdir', TRS_LEVEL, typeof TRS_EXTRA !== 'undefined' ? TRS_EXTRA : []);
+  }
   window.trsDatesLine = function (id) {
-    var d = typeof trsPageDates === 'function' ? trsPageDates(id) : null;
-    if (!d) return null;
+    var d = typeof trsPageDates === 'function' ? trsPageDates(id) : null, back = dirOk(id);
+    if (!d && !back) return null;
     var el = document.createElement('p');
     el.className = 'pg-dates';
-    el.innerHTML = '<span>Date created: <b>' + esc(d.created) + '</b></span><span>Date modified: <b>' + esc(d.modified) + '</b></span>';
+    el.innerHTML = (back ? '<a class="pg-dir" href="/?view=pkdir" onclick="if(trsPlain(event)){event.preventDefault();showView(&quot;pkdir&quot;, null)}">&larr; Directory</a>' : '')
+      + (d ? '<span>Date created: <b>' + esc(d.created) + '</b></span><span>Date modified: <b>' + esc(d.modified) + '</b></span>' : '');
     return el;
   };
   window.trsDatesBanner = function (view) {
