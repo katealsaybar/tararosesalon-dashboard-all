@@ -174,7 +174,7 @@ function pkdPaint() {
       <p class="ad-sub"><b>Clients</b> are the different people on that group's page. They are never added across groups, so one person is one client.</p>
       <p class="ad-sub">Two groups can share offers (Polish and Pamper, Peaceful Pause), so adding the rows up would count a sale twice and the page has no grand total. Sale lines start on 23 May 2021, so a launch before that cannot show. Bahrain has none of these packages, and Marasy (closed) is included where it sold. A row is left out for anyone who cannot open that page.</p></details>`;
   el.innerHTML = h;
-  pkdTables(); pkdRail(true);
+  pkdTables(); pkdRail(true); pkdOffsets();
   const all = document.getElementById('pkdAll');
   if (all) all.addEventListener('click', () => { const T = pkdTs.pdtab; if (T) { T.toggleMore(); all.setAttribute('aria-pressed', T.more ? 'true' : 'false'); } });
   const sel = document.getElementById('pkdSort');
@@ -200,3 +200,13 @@ function pkdRail(on) {
   }
   if (typeof spy === 'function') spy();
 }
+
+// Kate, 1 Dec 2026: the tables' heading rows stick just under the masthead (and under the "On this page" chips where they show), read from the page. This page never set
+// --sx-top, so it took the value the last page visited had left on the root: the heading row stuck too low, rows slid up above it and the ones under it were cut off.
+function pkdOffsets() {
+  const side = document.getElementById('pdSide'), nav = side && side.querySelector('.side-nav');
+  const chips = side && nav && nav.offsetParent && getComputedStyle(side).position === 'sticky' && getComputedStyle(nav).display === 'flex' ? side : null;
+  const top = chips ? parseFloat(getComputedStyle(chips).top) || 0 : (parseInt(getComputedStyle(document.documentElement).getPropertyValue('--topbar-cond-h'), 10) || 104);
+  document.documentElement.style.setProperty('--sx-top', (top + (chips ? chips.offsetHeight : 0)) + 'px');
+}
+window.addEventListener('resize', () => { const v = document.getElementById('view-pkdir'); if (v && v.style.display !== 'none') pkdOffsets(); });
