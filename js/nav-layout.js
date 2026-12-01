@@ -130,6 +130,7 @@
     return [u.els[0]].concat(unitKids(u, g.k && g.k[k]).map(function (x) { return x.el; }));
   }
 
+  var RETIRED_SUBS = { 'Campaigns|2025': 1, 'Campaigns|2026': 1 };
   // Put the live sidebar's rows in the order of `tree`. Everything is worked out first; the page is touched only once that has not thrown.
   function apply(aside, ext, tree) {
     var plan = [];
@@ -140,6 +141,9 @@
       g.loose.forEach(function (k) { seq.push.apply(seq, unitEls(g, k, ext.units)); });
       g.subs.forEach(function (s) {
         var h = ext.heads[g.n + '|' + s.n];
+        // Kate, 1 Dec 2026: the year groups under Campaigns (2025, 2026) are gone from the menu, but a menu saved before still lists them. Their heading is not drawn;
+        // a page she kept in one (Database Blasts) stays in the Campaigns section, loose under the Directory.
+        if (!h && RETIRED_SUBS[g.n + '|' + s.n]) { s.p.forEach(function (k) { seq.push.apply(seq, unitEls(g, k, ext.units)); }); return; }
         if (!h) { h = document.createElement('div'); h.className = 'nav-subhead'; h.textContent = s.n; }
         seq.push(h);
         heads.push({ h: h, key: s.n, text: s.l || s.n });
