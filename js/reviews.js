@@ -428,15 +428,9 @@ function bodyHtml() {
 
     <section class="rv-sec" data-jn="Every review" id="rvSecR">
       <h3>Every review</h3>
-      <div class="rv-learn"><p><b>What is this?</b> The reviews themselves for the Branch and Period at the top. Narrow them by stars, by the stylist named, by what the client wrote, or by a word.</p>
+      <div class="rv-learn"><p><b>What is this?</b> The reviews themselves for the Branch and Period at the top. Narrow them with the menu on any column heading: by stars, by the stylist named, by what the client wrote, or by a word.</p>
         <p><b>Why it matters.</b> A count only says how many. Here you read the reviews, find the ones that name a stylist or still wait for a reply, and open any one to answer it on Google.</p>
         <p class="watch"><b>What to watch.</b> <span id="rvRfW"></span></p></div>
-      <div class="rv-rf" id="rvRf">
-        <div class="rv-rfr"><span class="rv-rfl">Rating</span><div class="rv-chips" id="rvRfS"></div></div>
-        <div class="rv-rfr"><span class="rv-rfl">Staff</span><span id="rvRfStW"></span><span class="rv-rfl rv-rfl2">Sort</span><span id="rvRfSoW"></span></div>
-        <div class="rv-rfr"><span class="rv-rfl">Show only</span><div class="rv-chips" id="rvRfM"></div></div>
-        <div class="rv-rfr"><input type="search" class="rv-q" id="rvRfQ" placeholder="Search review text, reviewer, stylist name…" aria-label="Search the reviews" autocomplete="off"><button type="button" class="cm-pill" data-rv-rfreset>Reset refine</button></div>
-      </div>
       <div class="rv-bar" id="rvB8"><span class="rv-cnt" id="rvRfC"></span><span class="rv-sp"></span><button type="button" class="cm-pill rv-phone" data-sxcm="rvrev">Sort and filter</button><button type="button" class="cm-pill" data-rv-refresh title="Read the reviews again, so a new review or reply shows now">Refresh</button><button type="button" class="cm-pill" data-rv-more="8" aria-pressed="false">All columns</button>${rx('rvExportRev')}</div>
       <div class="rv-card rv-tw"><table id="rvTRev"></table></div>
       ${pager('Rev')}
@@ -740,15 +734,17 @@ function drawSelects() {   // the two menus are drawn again with the page (the B
 }
 function drawRefine() {
   const f = S.rf, P = vis(), rows = revRows();
-  $('#rvRfS').innerHTML = RFS.map(([k, l]) => `<button type="button" class="cm-pill${f.s === k ? ' on' : ''}" aria-pressed="${f.s === k}" data-rv-rs="${k}">${l}<small>${n0(P.filter(r => rfPass(r, 's') && rfStars(r, k)).length)}</small></button>`).join('');
-  $('#rvRfM').innerHTML = RFM.map(([k, l, fn]) => `<button type="button" class="cm-pill${f[k] ? ' on' : ''}" aria-pressed="${!!f[k]}" data-rv-rf="${k}">${l}<small>${n0(P.filter(r => rfPass(r, k) && fn(r)).length)}</small></button>`).join('');
+  // The Rating / Staff / Sort / Show only panel is gone (Kate, 1 Dec 2026: the heading menus on the table do the same). Its state stays at the defaults, so the table lists every review.
+  const rS = $('#rvRfS'), rM = $('#rvRfM');
+  if (rS) rS.innerHTML = RFS.map(([k, l]) => `<button type="button" class="cm-pill${f.s === k ? ' on' : ''}" aria-pressed="${f.s === k}" data-rv-rs="${k}">${l}<small>${n0(P.filter(r => rfPass(r, 's') && rfStars(r, k)).length)}</small></button>`).join('');
+  if (rM) rM.innerHTML = RFM.map(([k, l, fn]) => `<button type="button" class="cm-pill${f[k] ? ' on' : ''}" aria-pressed="${!!f[k]}" data-rv-rf="${k}">${l}<small>${n0(P.filter(r => rfPass(r, k) && fn(r)).length)}</small></button>`).join('');
   const q = $('#rvRfQ'); if (q && q.value.trim() !== f.q) q.value = f.q;
   const on = f.s !== 'all' || !!f.st || !!f.q || RFM.some(m => f[m[0]]);
   const rs = $('[data-rv-rfreset]'); if (rs) rs.disabled = !(on || f.so !== 'new');
   $('#rvRfC').innerHTML = '<b>' + n0(rows.length) + '</b> of ' + n0(P.length) + (P.length === 1 ? ' review' : ' reviews') + ' for ' + esc(label()) + ', ' + esc(periodText()) + (on ? ', refined' : '');
   const o = stat(rows), nl = P.filter(noLinkYet).length;
-  $('#rvRfW').innerHTML = esc(rows.length ? plural(o.c, 'complaint') + ' and ' + n0(o.w) + ' waiting for a reply in this list.' : 'No review fits these choices. Take one off above.') +
-    (nl ? ' ' + esc(n0(nl) + (nl === 1 ? ' review has' : ' reviews have') + ' no link to their own Google page yet; the No Google link yet button lists them.') : '');
+  $('#rvRfW').innerHTML = esc(rows.length ? plural(o.c, 'complaint') + ' and ' + n0(o.w) + ' waiting for a reply in this list.' : 'No review fits these choices. Clear a filter in a column heading menu.') +
+    (nl ? ' ' + esc(n0(nl) + (nl === 1 ? ' review has' : ' reviews have') + ' no link to their own Google page yet.') : '');
   const sync = T.rev && $('#rvB8 [data-rv-more]'); if (sync) { sync.classList.toggle('on', !!T.rev.more); sync.setAttribute('aria-pressed', !!T.rev.more); }
 }
 function refineGo() { drawRefine(); if (T.rev) { T.rev.page = 0; T.rev.draw(); } }
