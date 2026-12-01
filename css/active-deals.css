@@ -30,8 +30,8 @@
 #dealsPerfContent details.more>p.ad-sub{margin:4px 0 0}
 #dealsPerfContent details{margin-top:10px}
 #dealsPerfContent summary{cursor:pointer;color:var(--muted);font-size:12px}
-#dealsPerfContent div:has(> table){overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
-#dealsPerfContent div:has(> table) > table tr > :first-child:not([colspan]){position:sticky;left:0;z-index:2;background-color:var(--paper)}
+#dealsPerfContent div:has(> table):not(.sx-wrap){overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
+#dealsPerfContent div:has(> table):not(.sx-wrap) > table tr > :first-child:not([colspan]){position:sticky;left:0;z-index:2;background-color:var(--paper)}
 #dealsPerfContent .ad-hero{display:grid;grid-template-columns:1.3fr 1fr;gap:24px;align-items:center}
 @media(max-width:760px){#dealsPerfContent .ad-hero{grid-template-columns:1fr}}
 #dealsPerfContent .ad-big{font-family:var(--serif);font-size:44px;font-weight:600;line-height:1.05;letter-spacing:-.02em}

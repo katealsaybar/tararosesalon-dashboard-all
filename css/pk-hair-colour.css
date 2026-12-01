@@ -31,8 +31,8 @@
 #pkHairColourContent details.more>p.ad-sub{margin:4px 0 0}
 #pkHairColourContent details{margin-top:10px}
 #pkHairColourContent summary{cursor:pointer;color:var(--muted);font-size:12px}
-#pkHairColourContent div:has(> table){overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
-#pkHairColourContent div:has(> table) > table tr > :first-child:not([colspan]){position:sticky;left:0;z-index:2;background-color:var(--paper)}
+#pkHairColourContent div:has(> table):not(.sx-wrap){overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
+#pkHairColourContent div:has(> table):not(.sx-wrap) > table tr > :first-child:not([colspan]){position:sticky;left:0;z-index:2;background-color:var(--paper)}
 #pkHairColourContent .ad-hero{display:grid;grid-template-columns:1.3fr 1fr;gap:24px;align-items:center}
 @media(max-width:760px){#pkHairColourContent .ad-hero{grid-template-columns:1fr}}
 #pkHairColourContent .ad-big{font-family:var(--serif);font-size:44px;font-weight:600;line-height:1.05;letter-spacing:-.02em}

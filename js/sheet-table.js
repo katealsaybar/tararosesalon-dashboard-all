@@ -97,6 +97,7 @@
       el.innerHTML = `<thead><tr>${head}</tr></thead><tbody>${body}${foot}</tbody>`;
       const w = el.parentNode; w.classList.add('sx-wrap'); w.classList.remove('sc');
       if (el.scrollWidth > w.clientWidth + 1) w.classList.add('sc');
+      fitTop(el.closest && el.closest('.lg-shell[data-sx-fit]'));
       if (cfg.after) cfg.after(T, rows, all);
     };
     return T;
@@ -182,6 +183,21 @@
     el.onchange = e => { const s = e.target.closest && e.target.closest('select'); if (s) { T.shown = +s.value || 10; T.page = 0; T.draw(); } };
     el.onclick = e => { const b = e.target.closest && e.target.closest('[data-pgp]'); if (b && !b.disabled) { T.page = Math.max(0, T.page + (+b.dataset.pgp)); T.draw(); } };
   }
+
+  // Kate, 1 Dec 2026: a page whose shell carries data-sx-fit gets its tables' heading row stuck just under the masthead (and under the "On this page" chips where they show),
+  // read from the page. The value is set on the shell, so it cannot be the one another page left on the root. Pages with their own toolbar set --sx-top themselves and leave the attribute off.
+  function fitTop(sh) {
+    if (!sh) return;
+    const side = sh.querySelector(':scope > .lg-side'), nav = side && side.querySelector('.side-nav');
+    const chips = side && nav && nav.offsetParent && getComputedStyle(side).position === 'sticky' && getComputedStyle(nav).display === 'flex';
+    const top = chips ? parseFloat(getComputedStyle(side).top) || 0 : (parseInt(getComputedStyle(document.documentElement).getPropertyValue('--topbar-cond-h'), 10) || 104);
+    const v = (top + (chips ? side.offsetHeight : 0)) + 'px';
+    if (sh.style.getPropertyValue('--sx-top') !== v) sh.style.setProperty('--sx-top', v);
+  }
+  const fitAll = () => document.querySelectorAll('.lg-shell[data-sx-fit]').forEach(sh => { if (sh.offsetParent) fitTop(sh); });
+  window.addEventListener('resize', fitAll);
+  const watchBody = () => { if (window.MutationObserver && document.body) new MutationObserver(fitAll).observe(document.body, { attributes: true, attributeFilter: ['class'] }); };
+  if (document.body) watchBody(); else document.addEventListener('DOMContentLoaded', watchBody);   // the menu opening turns the rail into chips
 
   window.TRSheet = { table, closePop, pager, get: id => REG[id] };
 })();

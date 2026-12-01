@@ -31,8 +31,8 @@
 #pkDubaiContent details.more>p.ad-sub{margin:4px 0 0}
 #pkDubaiContent details{margin-top:10px}
 #pkDubaiContent summary{cursor:pointer;color:var(--muted);font-size:12px}
-#pkDubaiContent div:has(> table){overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
-#pkDubaiContent div:has(> table) > table tr > :first-child:not([colspan]){position:sticky;left:0;z-index:2;background-color:var(--paper)}
+#pkDubaiContent div:has(> table):not(.sx-wrap){overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
+#pkDubaiContent div:has(> table):not(.sx-wrap) > table tr > :first-child:not([colspan]){position:sticky;left:0;z-index:2;background-color:var(--paper)}
 #pkDubaiContent .ad-hero{display:grid;grid-template-columns:1.3fr 1fr;gap:24px;align-items:center}
 @media(max-width:760px){#pkDubaiContent .ad-hero{grid-template-columns:1fr}}
 #pkDubaiContent .ad-big{font-family:var(--serif);font-size:44px;font-weight:600;line-height:1.05;letter-spacing:-.02em}

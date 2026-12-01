@@ -33,7 +33,7 @@
 #pkDirContent summary{cursor:pointer;color:var(--muted);font-size:12px}
 /* Kate, 1 Dec 2026: a Sheets table (.sx-wrap) is left to sheet-table.css. With overflow-x:auto here its box became a scroller, the heading row stuck inside the box instead of under the masthead and sat on top of the rows (the Blasts list lost the lines under it). It still scrolls sideways when it is wider than the page (.sx-wrap.sc). */
 #pkDirContent div:has(> table):not(.sx-wrap){overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
-#pkDirContent div:has(> table) > table tr > :first-child:not([colspan]){position:sticky;left:0;z-index:2;background-color:var(--paper)}
+#pkDirContent div:has(> table):not(.sx-wrap) > table tr > :first-child:not([colspan]){position:sticky;left:0;z-index:2;background-color:var(--paper)}
 #pkDirContent .ad-hero{display:grid;grid-template-columns:1.3fr 1fr;gap:24px;align-items:center}
 @media(max-width:760px){#pkDirContent .ad-hero{grid-template-columns:1fr}}
 #pkDirContent .ad-big{font-family:var(--serif);font-size:44px;font-weight:600;line-height:1.05;letter-spacing:-.02em}

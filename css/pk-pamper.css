@@ -31,8 +31,8 @@
 #pkPamperContent details.more>p.ad-sub{margin:4px 0 0}
 #pkPamperContent details{margin-top:10px}
 #pkPamperContent summary{cursor:pointer;color:var(--muted);font-size:12px}
-#pkPamperContent div:has(> table){overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
-#pkPamperContent div:has(> table) > table tr > :first-child:not([colspan]){position:sticky;left:0;z-index:2;background-color:var(--paper)}
+#pkPamperContent div:has(> table):not(.sx-wrap){overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
+#pkPamperContent div:has(> table):not(.sx-wrap) > table tr > :first-child:not([colspan]){position:sticky;left:0;z-index:2;background-color:var(--paper)}
 #pkPamperContent .ad-hero{display:grid;grid-template-columns:1.3fr 1fr;gap:24px;align-items:center}
 @media(max-width:760px){#pkPamperContent .ad-hero{grid-template-columns:1fr}}
 #pkPamperContent .ad-big{font-family:var(--serif);font-size:44px;font-weight:600;line-height:1.05;letter-spacing:-.02em}

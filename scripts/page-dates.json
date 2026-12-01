@@ -56,8 +56,8 @@
  },
  "coursesperf": {
   "created": "2026-11-26",
-  "fp": "d989b9b7964f",
-  "modified": "2026-11-26"
+  "fp": "daa6557e32c9",
+  "modified": "2026-12-01"
  },
  "dailyperf": {
   "created": "2026-10-13",
@@ -76,8 +76,8 @@
  },
  "dealsperf": {
   "created": "2026-10-23",
-  "fp": "df16f964a802",
-  "modified": "2026-11-25"
+  "fp": "52e04f5cdd87",
+  "modified": "2026-12-01"
  },
  "depositcheck": {
   "created": "2026-11-17",
@@ -86,8 +86,8 @@
  },
  "discountsvouchers": {
   "created": "2026-10-23",
-  "fp": "1cb3abf82b36",
-  "modified": "2026-11-18"
+  "fp": "0002463f359b",
+  "modified": "2026-12-01"
  },
  "findstylist": {
   "created": "2026-11-18",
@@ -192,7 +192,7 @@
  },
  "pkdir": {
   "created": "2026-11-26",
-  "fp": "167609d887a4",
+  "fp": "c5e968ffdfae",
   "modified": "2026-12-01"
  },
  "products": {
@@ -207,8 +207,8 @@
  },
  "qrscans": {
   "created": "2026-11-26",
-  "fp": "3743de778ddb",
-  "modified": "2026-11-26"
+  "fp": "f472908de046",
+  "modified": "2026-12-01"
  },
  "quarterreport": {
   "created": "2026-11-11",
@@ -237,13 +237,13 @@
  },
  "services": {
   "created": "2026-06-01",
-  "fp": "36e63d984681",
-  "modified": "2026-11-30"
+  "fp": "41976dbb49e0",
+  "modified": "2026-12-01"
  },
  "sitetraffic": {
   "created": "2026-11-25",
-  "fp": "e7e7f97357ea",
-  "modified": "2026-11-30"
+  "fp": "306b16a461e0",
+  "modified": "2026-12-01"
  },
  "social": {
   "bump": 3,
