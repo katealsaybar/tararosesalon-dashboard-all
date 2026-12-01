@@ -64,9 +64,9 @@
       '<div class="nvb-chipsrow"><span class="chip warn">Draft, nothing sent</span><span class="chip">Runs all year, no end date</span><span class="chip">UAE salons</span></div>' +
       (typeof whyWall === 'function' ? whyWall([
         ['Why this page', 'This is Blast 1, the Hair Rhythm: nine messages that run all year, so it has no send day and no end date. This is where they are checked, approved, sent and read.'],
-        ['Why now', 'The nine messages are approved in Meta and ' + N(t) + ' clients were due on ' + esc(m.counted || 'the last count') + '. Nothing goes out until the sending number is confirmed.'],
+        ['Why now', 'The nine messages are approved in Meta and ' + N(t) + ' clients were due on ' + esc(m.counted || 'the last count') + '. Nothing goes out until sending is switched on.'],
         ['If we do nothing', 'Colour clients drift past day 28 with no reminder, and the junior team stays quiet between her visits.']],
-        'Confirm the sending number, then the same nine messages on the main number.') : '') +
+        'Read the nine messages, then switch sending on from the main number.') : '') +
       (errMsg ? '<p class="nvb-err">' + esc(errMsg) + '</p>' : '') +
       '<p class="nvb-small nvb-lines"><b>' + N(t) + '</b> messages in ' + msgs().length + ' messages, one per client, first send proposed ' + esc(m.first_send || 'to be set') + '. At most <b>AED ' + N(Math.round(t * (m.rate || 0.21))) + '</b>: a message that is not delivered is not charged.</p>' +
       '<p class="nvb-small nvb-counted">Clients counted ' + esc(m.counted || '') + ', Dubai time, from our sales records. A live count comes with sending.</p></header>';
@@ -123,8 +123,8 @@
   function linkify(s) { return esc(s).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>'); }
   function repBub(t, min) { return '<div class="cbl-bub cbl-rep"><div class="cbl-body">' + linkify(say(t)) + '</div><div class="cbl-time">' + tclock(min, true) + '</div></div>'; }
   function menuRow(k) { var r = (meta().menu || {}).rows || []; return r.filter(function (x) { return x.k === k; })[0]; }
-  function listHtml(M, min) {
-    return repBub(M.intro, min) + '<div class="hr-list"><div class="hr-list-h"><span aria-hidden="true">☰</span>' + esc(M.open || 'Choose') + '</div>' +
+  function listHtml(M, min, first) {
+    return repBub(first && M.intro1 ? M.intro1 : M.intro, min) + '<div class="hr-list"><div class="hr-list-h"><span aria-hidden="true">☰</span>' + esc(M.open || 'Choose') + '</div>' +
       (M.rows || []).map(function (r) { return '<button type="button" class="hr-row" data-hrb="frow:' + esc(r.k) + '">' + esc(r.l) + '</button>'; }).join('') + '</div>';
   }
   function flowHtml(i) {
@@ -139,7 +139,7 @@
       h += repBub(r.t, 4 + s * 2);
       if (r.call) { h += '<div class="cbl-notify">' + esc(r.call) + ' notified in respond.io</div>'; call = true; }
     }
-    if (!call) h += listHtml(M, 5 + seq.length * 2);
+    if (!call) h += listHtml(M, 5 + seq.length * 2, seq.length === 1 && !menuRow(seq[0]));   // the Plans button goes straight to the menu, with its own opening question
     return h + '<button type="button" class="cbl-restart" data-hrb="freset">Start again</button>';
   }
   function phoneHtml(i) {
