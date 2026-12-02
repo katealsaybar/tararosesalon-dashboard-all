@@ -10,10 +10,10 @@
   /* One entry per landing page. slug = the folder under /campaigns/ and the key page_comments uses (a -r1 style suffix shares its page's comments).
      Every page is a draft until Kate says otherwise: nothing here says "live". */
   var PAGES = [
-    { slug: 'keratin-smoothing', name: 'Keratin & Smoothing', tag: 'Draft for review, Revision 2', hue: 'a',
+    { slug: 'keratin-smoothing', name: 'Keratin & Smoothing', tag: 'Draft for review, Revision 3', hue: 'a',
       who: 'For clients fighting frizz in Dubai and Abu Dhabi humidity. Prices by hair length.',
       img: '/campaigns/keratin-smoothing/og/keratin-smoothing.jpg',
-      earlier: '/campaigns/keratin-smoothing-r1/' },
+      earlier: '/campaigns/keratin-smoothing-r2/' },
     { slug: 'extensions', name: 'Extensions', tag: 'Draft for review, Revision 2', hue: 'b',
       who: 'For clients choosing a method and a care plan. Five methods, matched to hair type.',
       img: '/campaigns/extensions/assets/img/hero-extensions.jpg',
@@ -22,10 +22,10 @@
       who: 'For clients who want to keep their blonde fresh all year. Version A and Version B are on the page.',
       img: '/campaigns/blonde-standard/assets/img/inline-71bb1c2697.jpg',
       earlier: '/campaigns/blonde-standard-r2/' },
-    { slug: 'hair-rhythm', name: 'Hair Rhythm (junior campaign)', tag: 'Draft for review, Revision 4', hue: 'd',
+    { slug: 'hair-rhythm', name: 'Hair Rhythm (junior campaign)', tag: 'Draft for review, Revision 5', hue: 'd',
       who: 'For clients on a regular trim, blow-dry and colour-care rhythm.',
       img: '/campaigns/hair-rhythm/assets/img/hero-junior.jpg',
-      earlier: '/campaigns/hair-rhythm-r3/' },
+      earlier: '/campaigns/hair-rhythm-r4/' },
     /* Kate, 27 Nov 2026: Tara's own website (tararosekiddofficial.com), the mockup. Not a TRS campaign page, so no WordPress import file (wp: false). */
     { slug: 'tara-rose-kidd-site', name: 'Tara Rose Kidd website', tag: 'Mockup for review', hue: 'c', wp: false,
       who: 'Tara’s own website: her story, what she teaches and where she has been featured. A mockup of tararosekiddofficial.com.',
