@@ -19,7 +19,7 @@ try {
   if (CB_SIZES.includes(s.size)) CB.size = s.size;
 } catch (e) {}
 const cbSave = () => { try { localStorage.setItem(CB_STORE, JSON.stringify({ branch: CB.branch, size: CB.size })); } catch (e) {} };
-let cbData = null, cbSeq = 0, cbTimer = 0, cbOpen = '';
+let cbData = null, cbSeq = 0, cbTimer = 0, cbOpen = '', cbT = null;
 const CB_BRANCH = { SAA: 'Saadiyat', KCA: 'Khalifa City A', MC: 'Motor City', AQ: 'Al Quoz', MRY: 'Marasy', FRA: 'Fratelli', BAH: 'Bahrain' };
 const CB_TOGGLE = [['all', 'All branches'], ['SAA', 'Saadiyat'], ['KCA', 'Khalifa City A'], ['MC', 'Motor City'], ['AQ', 'Al Quoz'],
   ['MRY', 'Marasy (closed)'], ['FRA', 'Fratelli (closed)'], ['BAH', 'Bahrain']];
@@ -49,13 +49,15 @@ function cbShell() {
     .cb-sel{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:7px 12px;font:inherit;font-size:13px}
     .cb-meta{color:var(--muted);font-size:12px;margin:0 0 8px;min-height:16px}
     .cb-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-card);padding:6px 14px 10px;margin-bottom:14px}
-    table.cb-t{width:100%;border-collapse:collapse;font-size:13px}
-    .cb-t th{text-align:left;font-size:11px;font-weight:600;color:var(--muted);padding:8px 8px;border-bottom:1px solid var(--border)}
-    .cb-t td{padding:9px 8px;border-bottom:1px solid var(--border2);vertical-align:top}
-    .cb-t tr.cb-row{cursor:pointer}
-    .cb-t tr.cb-row:hover td,.cb-t tr.cb-row:focus-visible td,.cb-t tr.cb-row.on td{background:var(--surface2)}
-    .cb-t tr.cb-row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-    .cb-t td.cb-det{padding:14px 12px 18px;background:var(--surface2)}
+    .cb{--sx-top:var(--topbar-cond-h,104px)}
+    #cbTbl{width:100%;border-collapse:collapse;font-size:13px}
+    #cbTbl td{padding:9px 8px;border-bottom:1px solid var(--border2);vertical-align:top}
+    #cbTbl tr.cb-row{cursor:pointer}
+    #cbTbl tr.cb-row:hover td,#cbTbl tr.cb-row:focus-visible td,#cbTbl tr.cb-row.on td{background:var(--surface2)}
+    #cbTbl tr.cb-row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+    #cbTbl td.cb-det{padding:14px 12px 18px;background:var(--surface2)}
+    #cbTbl tr.cb-detrow td.cb-det::before{content:none!important}
+    .cb-phone{display:none}
     .cb-pill{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11px;background:var(--surface2);color:var(--muted);margin-right:4px;white-space:nowrap}
     .cb-pill.warn{background:var(--warn-bg);color:var(--warn)}
     .cb-muted{color:var(--muted)}
@@ -75,7 +77,7 @@ function cbShell() {
     .cb-btn:disabled{opacity:.4;cursor:default}
     .cb-pager{display:flex;align-items:center;gap:10px;justify-content:flex-end;padding:10px 0 2px}
     .cb-foot{color:var(--muted);font-size:12px;line-height:1.5;margin:12px 0 0;max-width:780px}
-    @media (max-width:760px){.cb-t .hm{display:none}.cb-grid{grid-template-columns:1fr}.cb h1{font-size:24px}}
+    @media (max-width:760px){.cb-phone{display:inline-block}.cb-in,.cb-sel{min-height:44px}.cb-meta,.cb-foot,.cb-pill{font-size:13px}.cb-grid{grid-template-columns:1fr}.cb h1{font-size:24px}.cb-btn{min-height:44px}}
   </style>
   <div class="cb">
     <h1>Client Book</h1>
@@ -89,10 +91,12 @@ function cbShell() {
       <input id="cbQ" class="cb-in" type="search" inputmode="search" autocomplete="off" placeholder="Name, phone number or email" aria-label="Search clients" value="${cbEsc(CB.q)}">
       <select id="cbB" class="cb-sel" aria-label="Branch">${opts}</select>
       <select id="cbN" class="cb-sel" aria-label="Rows on a page">${CB_SIZES.map(n => `<option value="${n}"${CB.size === n ? ' selected' : ''}>${n} rows</option>`).join('')}</select>
+      <button type="button" class="cb-sel cb-phone" data-sxcm="cb">Sort and filter</button>
+      <button type="button" class="cb-btn" id="cbClear" hidden>Clear filters</button>
       ${typeof rexButtons === 'function' ? rexButtons('cbExport') : ''}
     </div>
     <p class="cb-meta" id="cbMeta" aria-live="polite"></p>
-    <div class="cb-card"><div id="cbBody" style="overflow-x:auto"><p class="cb-meta">Loading…</p></div></div>
+    <div class="cb-card"><div id="cbBody"><p class="cb-meta">Loading…</p></div></div>
     <p class="cb-foot">A client sits under every Phorest branch whose list they are on, so one person can show two branches. Marasy and Fratelli are closed, and the Marasy, Khalifa City A and Saadiyat labels are matched from the data, not named by Phorest. Only visits that have a note are kept. Photos on a visit show as a count only. Patch tests, consultation forms and review tabs were not pulled. Email shows only when it is a real one: a shared or missing email shows as a label.</p>
   </div>`;
 }
@@ -115,6 +119,8 @@ function cbWire() {
     nsel.dataset.w = '1';
     nsel.addEventListener('change', () => { CB.size = Number(nsel.value) || 10; CB.page = 0; cbOpen = ''; cbSave(); cbLoad(); });
   }
+  const clr = document.getElementById('cbClear');
+  if (clr && !clr.dataset.w) { clr.dataset.w = '1'; clr.addEventListener('click', () => { if (cbT) { cbT.clear(); cbOpen = ''; cbT.draw(); } }); }
   if (body && !body.dataset.w) {
     body.dataset.w = '1';
     body.addEventListener('click', cbClick);
@@ -135,7 +141,9 @@ function cbClick(e) {
 }
 
 async function cbToggle(row) {
-  const key = cbKey(row.dataset.b, row.dataset.i);
+  const ref = row.querySelector('[data-cbi]');
+  if (!ref) return;
+  const key = cbKey(ref.dataset.cbb, ref.dataset.cbi);
   const body = document.getElementById('cbBody');
   body.querySelectorAll('tr.cb-detrow').forEach(r => r.remove());
   body.querySelectorAll('tr.cb-row.on').forEach(r => r.classList.remove('on'));
@@ -148,7 +156,7 @@ async function cbToggle(row) {
   det.innerHTML = `<td class="cb-det" colspan="${cols}"><p class="cb-meta">Loading the card…</p></td>`;
   row.after(det);
   try {
-    const { data, error } = await sb.rpc('client_book_card', { p_branch: row.dataset.b, p_id: row.dataset.i });
+    const { data, error } = await sb.rpc('client_book_card', { p_branch: ref.dataset.cbb, p_id: ref.dataset.cbi });
     if (error) throw error;
     if (cbOpen !== key) return;
     det.firstChild.innerHTML = data ? cbCard(data) : '<p class="cb-meta">This client is not in the copy any more.</p>';
@@ -193,26 +201,44 @@ function cbCard(c) {
   </div>`;
 }
 
+// The list is the shared Sheets table (sheet-table.js): a menu on every heading (sort, filter by condition, filter by values), one labelled card per row on a phone.
+// The search call hands back one page at a time (10 to 100 of 44,938), so the heading menus work on the rows on screen; the search box and Branch reach everyone.
+const cbMailTxt = r => r.email ? r.email : (r.email_status === 'no email' ? 'none' : 'shared, not theirs');
+const cbNotesTxt = r => [r.has_note ? 'client note' : '', r.visit_notes ? `${cbNum(r.visit_notes)} visit note${r.visit_notes === 1 ? '' : 's'}` : ''].filter(Boolean).join(' + ') || 'none';
+const cbBranchTxt = r => (r.branches || []).map(c => CB_BRANCH[c] || c).join(', ') || 'not matched';
+function cbCols() {
+  return [
+    { k: 'name', l: 'Name', t: 'txt', raw: r => cbName(r), disp: r => cbName(r),
+      cell: r => `<b data-cbb="${cbEsc(r.branch)}" data-cbi="${cbEsc(r.id)}">${cbEsc(cbName(r))}</b>${r.archived ? ' <span class="cb-pill">archived</span>' : ''}` },
+    { k: 'phone', l: 'Phone', t: 'txt', raw: r => r.mobile || '', disp: r => r.mobile || 'none',
+      cell: r => r.mobile ? cbEsc(r.mobile) : '<span class="cb-muted">none</span>' },
+    { k: 'email', l: 'Email', t: 'txt', raw: cbMailTxt, disp: cbMailTxt,
+      cell: r => r.email ? cbEsc(r.email) : `<span class="cb-muted">${cbEsc(cbMailTxt(r))}</span>` },
+    { k: 'branch', l: 'Branch', t: 'txt', raw: cbBranchTxt, disp: cbBranchTxt,
+      cell: r => (r.branches || []).length ? cbBranches(r.branches) : '<span class="cb-muted">not matched</span>' },
+    { k: 'notes', l: 'Notes', t: 'txt', raw: cbNotesTxt, disp: cbNotesTxt, sk: r => (r.has_note ? 1000 : 0) + Number(r.visit_notes || 0),
+      cell: r => (r.has_note ? '<span class="cb-pill">client note</span>' : '') + (r.visit_notes ? `<span class="cb-pill">${cbNum(r.visit_notes)} visit note${r.visit_notes === 1 ? '' : 's'}</span>` : '') }
+  ];
+}
+function cbAfterDraw(T) {
+  const clr = document.getElementById('cbClear'); if (clr) clr.hidden = !T.active();
+  document.querySelectorAll('#cbTbl tbody tr.cb-row').forEach(tr => {
+    const b = tr.querySelector('[data-cbi]');
+    tr.tabIndex = 0; tr.setAttribute('role', 'button'); tr.setAttribute('aria-label', 'Open ' + (b ? b.textContent : 'client'));
+  });
+}
 function cbPaint() {
   const body = document.getElementById('cbBody'), meta = document.getElementById('cbMeta');
   if (!body || !cbData) return;
   const rows = cbData.rows || [], total = Number(cbData.total || 0);
   const from = total ? CB.page * CB.size + 1 : 0, to = CB.page * CB.size + rows.length;
-  if (meta) meta.textContent = total ? `${cbNum(from)} to ${cbNum(to)} of ${cbNum(total)} client${total === 1 ? '' : 's'}` : '';
+  if (meta) meta.textContent = total ? `${cbNum(from)} to ${cbNum(to)} of ${cbNum(total)} client${total === 1 ? '' : 's'}. Sort and filters work on the ${cbNum(rows.length)} on this page.` : '';
   if (!rows.length) { body.innerHTML = `<p class="cb-meta" style="padding:10px 4px">${CB.q ? 'No client matches that.' : 'No clients in this branch.'}</p>`; return; }
-  const tr = rows.map(r => {
-    const mail = r.email ? cbEsc(r.email) : `<span class="cb-muted">${r.email_status === 'no email' ? 'none' : 'shared, not theirs'}</span>`;
-    return `<tr class="cb-row" tabindex="0" role="button" aria-label="Open ${cbEsc(cbName(r))}" data-b="${cbEsc(r.branch)}" data-i="${cbEsc(r.id)}">
-      <td><b>${cbEsc(cbName(r))}</b>${r.archived ? ' <span class="cb-pill">archived</span>' : ''}</td>
-      <td>${r.mobile ? cbEsc(r.mobile) : '<span class="cb-muted">none</span>'}</td>
-      <td class="hm">${mail}</td>
-      <td class="hm">${cbBranches(r.branches) || '<span class="cb-muted">not matched</span>'}</td>
-      <td>${r.has_note ? '<span class="cb-pill">client note</span>' : ''}${r.visit_notes ? `<span class="cb-pill">${cbNum(r.visit_notes)} visit note${r.visit_notes === 1 ? '' : 's'}</span>` : ''}</td>
-    </tr>`;
-  }).join('');
-  body.innerHTML = `<table class="cb-t"><tr><th>Name</th><th>Phone</th><th class="hm">Email</th><th class="hm">Branch</th><th>Notes</th></tr>${tr}</table>
+  body.innerHTML = `<table id="cbTbl"></table>
     <div class="cb-pager"><button type="button" class="cb-btn" data-pg="-1"${CB.page === 0 ? ' disabled' : ''}>Previous</button>
     <button type="button" class="cb-btn" data-pg="1"${to >= total ? ' disabled' : ''}>Next</button></div>`;
+  cbT = TRSheet.table({ id: 'cb', el: '#cbTbl', rows: () => (cbData && cbData.rows) || [], rowCls: () => 'cb-row', cols: cbCols(), after: cbAfterDraw });
+  cbT.draw();
 }
 
 async function cbLoad() {
@@ -273,7 +299,7 @@ function cbPaint_meta() {   // put the "1 to 10 of N" line back after the export
   const meta = document.getElementById('cbMeta');
   if (!meta || !cbData) return;
   const total = Number(cbData.total || 0), rows = cbData.rows || [];
-  meta.textContent = total ? `${cbNum(CB.page * CB.size + 1)} to ${cbNum(CB.page * CB.size + rows.length)} of ${cbNum(total)} client${total === 1 ? '' : 's'}` : '';
+  meta.textContent = total ? `${cbNum(CB.page * CB.size + 1)} to ${cbNum(CB.page * CB.size + rows.length)} of ${cbNum(total)} client${total === 1 ? '' : 's'}. Sort and filters work on the ${cbNum(rows.length)} on this page.` : '';
 }
 
 function renderClientBook() {
