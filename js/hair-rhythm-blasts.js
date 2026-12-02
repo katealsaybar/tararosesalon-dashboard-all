@@ -83,7 +83,8 @@
     var res = view === 'results' && tab === 'messages';
     return '<aside class="lg-side' + (chips ? ' nvb-chips' : '') + '"><nav class="side-nav" data-tabs="1" id="hrbRail" aria-label="On this page"><div class="side-k">On this page</div>' +
       '<a href="?view=hairrhythm&blast=RESULTS" data-hrb="view:results" class="' + (res ? 'on' : '') + '">Results</a>' + (res ? '<div class="side-sub" id="hrbSubs"></div>' : '') +
-      '<a href="?view=hairrhythm" data-hrb="view:blasts" class="' + (res ? '' : 'on') + '">Blast pages</a>' + (res ? '' : '<div class="side-sub" id="hrbSubs"></div>') + '</nav></aside>';
+      '<a href="?view=hairrhythm" data-hrb="view:blasts" class="' + (res || tab === 'staff' ? '' : 'on') + '">Blast pages</a>' + (res || tab === 'staff' ? '' : '<div class="side-sub" id="hrbSubs"></div>') +
+      (staff() ? '<a href="?view=hairrhythm&tab=staff" data-hrb="tab:staff" class="' + (tab === 'staff' ? 'on' : '') + '">Staff notification</a>' : '') + '</nav></aside>';
   }
   function tabsHtml() {
     var t = [['messages', 'Messages', 'Everyone', 0]]; if (staff()) t.push(['staff', 'Staff notification', 'The team', 0]); t.push(['before', 'Before sending', 'Kate', openTasks().length]);
@@ -113,7 +114,8 @@
     }).join('') + '</div>' + (o ? '<p class="cbl-hint">One message per client. A client sits in one group only, the first she fits. Colour clients get up to three messages, 28, 56 and 84 days after colour day, and only while she has not booked since.</p>' : '') + '</div>';
     var bl = '<div class="nvb-pwrap">' + pillBtn('bl', 'Blast 1', N(total()) + ' clients listed', o, view === 'blasts' && !o) + (o ? list : '') + '</div>';
     var rs = '<div class="nvb-pwrap"><button type="button" class="nvb-pill go' + (view === 'results' ? ' on' : '') + '" data-hrb="view:results" title="Open the results of Blast 1"><span class="pt">Results</span><span class="ps num">0% sent</span>' + ARROW + '</button></div>';
-    return '<aside class="cbl-side' + (sideOpen ? ' open' : '') + '" id="hrbSide"><button type="button" class="cbl-side-toggle" data-hrb="side" aria-expanded="' + (sideOpen ? 'true' : 'false') + '"><span>Calendar and messages</span><span>+</span></button><div class="cbl-side-body">' + calP + bl + rs + '</div></aside>';
+    var st = staff() ? '<div class="nvb-pwrap"><button type="button" class="nvb-pill go' + (tab === 'staff' ? ' on' : '') + '" data-hrb="tab:staff" title="The two WhatsApp messages the team gets about this campaign"><span class="pt">Staff notification</span><span class="ps">2 messages</span>' + ARROW + '</button></div>' : '';
+    return '<aside class="cbl-side' + (sideOpen ? ' open' : '') + '" id="hrbSide"><button type="button" class="cbl-side-toggle" data-hrb="side" aria-expanded="' + (sideOpen ? 'true' : 'false') + '"><span>Calendar and messages</span><span>+</span></button><div class="cbl-side-body">' + calP + bl + rs + st + '</div></aside>';
   }
 
   /* ---------- one message page ---------- */
