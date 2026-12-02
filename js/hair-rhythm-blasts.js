@@ -10,6 +10,7 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function N(n) { return Number(n || 0).toLocaleString('en-GB'); }
   function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+  var BR = { SAA: 'Saadiyat', KCA: 'Khalifa City A', MC: 'Motor City', AQ: 'Al Quoz' };
   function fat(iso) { try { return new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dubai', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(iso)); } catch (e) { return iso; } }
   var CHEV = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
   var ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
@@ -51,6 +52,28 @@
   function msgText(i) { return String(i.data.txt || '').replace(/\{1\}/g, 'Layla').replace(/\. /g, '.\n\n'); }
   function tclock(add, suffix) { var tot = 11 * 60 + 30 + (add || 0), h = Math.floor(tot / 60) % 24, m = tot % 60; return ((h % 12) || 12) + ':' + String(m).padStart(2, '0') + (suffix ? ' ' + (h >= 12 ? 'pm' : 'am') : ''); }
 
+  /* ---------- the clients behind a number (Kate, 2 Dec 2026: every figure with a value opens its rows, same as Database Blasts) ----------
+     hr_blast_clients (migrations/hair_rhythm_recount.sql) lists them from the live recount, names, salon, last visit and spend only, never a phone number. args: {} everyone who gets a message,
+     { p_blast } one message, { p_reason } one Left out reason (or 'all' for every left-out client, 'due' for everyone due), as the Left out rows carry them in meta.excl [label, n, key]. */
+  function whyName(k) { var r = (meta().excl || []).filter(function (x) { return x[2] === k; })[0]; return r ? r[0] : k; }
+  function drillSpec(title, args) {
+    return {
+      title: title, cur: 'AED', sub: 'Who is in this count right now, from our sales records. Names only, no phone numbers.',
+      views: [{ id: 'clients', label: 'Clients', load: async function () {
+        var r = await rpc('hr_blast_clients', args || {});
+        var names = {}; msgs().forEach(function (b) { names[b.id] = b.data.short || b.data.title; });
+        var why = args && (args.p_reason === 'all' || args.p_reason === 'due');
+        var rows = (r.rows || []).map(function (x) { return { c: x.c, b: BR[x.b] || x.b, k: names[x.k] || '', w: x.r ? whyName(x.r) : 'Gets a message', lv: x.lv, s: x.s }; });
+        var cols = [{ k: 'c', l: 'Client' }, { k: 'b', l: 'Salon' }];
+        if (!(args && args.p_blast)) cols.push({ k: 'k', l: 'Message' });
+        if (why) cols.push({ k: 'w', l: 'What happens' });
+        cols.push({ k: 'lv', l: 'Last visit', t: 'date' }, { k: 's', l: 'Spent this year', t: 'aed' });
+        return { cols: cols, rows: rows, empty: 'Nobody is in this group right now.', note: r.total > rows.length ? 'Showing the first ' + N(rows.length) + ' of ' + N(r.total) + '.' : '' };
+      } }]
+    };
+  }
+  function num(n, title, args) { var t = N(n); return (typeof TRSD !== 'undefined' && n > 0 && canEdit()) ? TRSD.num(t, drillSpec(title, args)) : t; }
+
   /* ---------- small parts ---------- */
   function pillBtn(key, title, sub, open, on) {
     return '<button type="button" class="nvb-pill' + (open ? ' open' : '') + (on ? ' on' : '') + '" data-hrb="pill:' + key + '" aria-expanded="' + (open ? 'true' : 'false') + '" title="' + (open ? 'Hide ' : 'Show ') + esc(title) + '"><span class="pt">' + esc(title) + '</span>' + (sub ? '<span class="ps' + (/^\d/.test(sub) ? ' num' : '') + '">' + esc(sub) + '</span>' : '') + CHEV + '</button>';
@@ -69,7 +92,7 @@
         ['If we do nothing', 'Colour clients drift past day 28 with no reminder, and the junior team stays quiet between her visits.']],
         'Read the nine messages, then switch sending on from the main number.') : '') +
       (errMsg ? '<p class="nvb-err">' + esc(errMsg) + '</p>' : '') +
-      '<p class="nvb-small nvb-lines"><b>' + N(t) + '</b> messages in ' + msgs().length + ' messages, one per client, first send proposed ' + esc(m.first_send || 'to be set') + '. At most <b>AED ' + N(Math.round(t * (m.rate || 0.21))) + '</b>: a message that is not delivered is not charged.</p>' +
+      '<p class="nvb-small nvb-lines"><b>' + num(t, 'Everyone who gets a message', {}) + '</b> messages in ' + msgs().length + ' messages, one per client, first send proposed ' + esc(m.first_send || 'to be set') + '. At most <b>AED ' + N(Math.round(t * (m.rate || 0.21))) + '</b>: a message that is not delivered is not charged.</p>' +
       '<p class="nvb-small nvb-counted">Clients counted ' + esc(m.counted || '') + ', Dubai time, from our sales records. A live count comes with sending.</p></header>';
   }
   function nextHtml() {
@@ -108,9 +131,9 @@
   function sideColHtml() {
     var ms = msgs(), rev = ms.filter(function (i) { return i.review === 'ok' || i.review === 'changes'; }).length, o = pills.bl, oc = pills.cal;
     var calP = '<div class="nvb-pwrap">' + pillBtn('cal', 'Calendar', MN[cal.m] + ' ' + cal.y, oc, false) + (oc ? calCard() : '') + '</div>';
-    var list = '<div class="cbl-tabs cbl-card">' + (o ? '<p class="cbl-hint nvb-mh"><b>' + N(total()) + ' clients listed.</b> AED 0 spent so far.<br><b>' + rev + ' of ' + ms.length + '</b> reviewed</p><p class="cbl-hint"><a href="?view=hairrhythm&blast=RESULTS" data-hrb="view:results">Open the whole picture</a></p>' : '') + '<div>' + ms.map(function (i) {
+    var list = '<div class="cbl-tabs cbl-card">' + (o ? '<p class="cbl-hint nvb-mh"><b>' + num(total(), 'Everyone who gets a message', {}) + ' clients listed.</b> AED 0 spent so far.<br><b>' + rev + ' of ' + ms.length + '</b> reviewed</p><p class="cbl-hint"><a href="?view=hairrhythm&blast=RESULTS" data-hrb="view:results">Open the whole picture</a></p>' : '') + '<div>' + ms.map(function (i) {
       var d = i.data;
-      return '<div class="cbl-tab' + (cur === i.id && view === 'blasts' ? ' on' : '') + '"><a href="?view=hairrhythm&blast=' + esc(i.id) + '" data-hrb="msg:' + esc(i.id) + '" style="padding-left:12px"><span>' + esc(d.short) + '</span><small>' + N(d.n) + ' clients, ' + esc(String(d.whens || '').toLowerCase()) + '</small></a><span class="cbl-dot ' + rcls(i.review) + '" title="' + lab(i.review) + '"></span></div>';
+      return '<div class="cbl-tab' + (cur === i.id && view === 'blasts' ? ' on' : '') + '"><a href="?view=hairrhythm&blast=' + esc(i.id) + '" data-hrb="msg:' + esc(i.id) + '" style="padding-left:12px"><span>' + esc(d.short) + '</span><small>' + num(d.n, d.short || d.title, { p_blast: i.id }) + ' clients, ' + esc(String(d.whens || '').toLowerCase()) + '</small></a><span class="cbl-dot ' + rcls(i.review) + '" title="' + lab(i.review) + '"></span></div>';
     }).join('') + '</div>' + (o ? '<p class="cbl-hint">One message per client. A client sits in one group only, the first she fits. Colour clients get up to three messages, 28, 56 and 84 days after colour day, and only while she has not booked since.</p>' : '') + '</div>';
     var bl = '<div class="nvb-pwrap">' + pillBtn('bl', 'Blast 1', N(total()) + ' clients listed', o, view === 'blasts' && !o) + (o ? list : '') + '</div>';
     var rs = '<div class="nvb-pwrap"><button type="button" class="nvb-pill go' + (view === 'results' ? ' on' : '') + '" data-hrb="view:results" title="Open the results of Blast 1"><span class="pt">Results</span><span class="ps num">0% sent</span>' + ARROW + '</button></div>';
@@ -157,8 +180,8 @@
   }
   function leftHtml() {
     var ex = meta().excl || [], out = ex.reduce(function (a, x) { return a + x[1]; }, 0);
-    return '<div class="nvb-left"><span class="nvb-lefth"><b>Left out: ' + N(out) + '</b> of the ' + N(meta().due) + ' due, across all nine messages</span>' +
-      ex.map(function (x) { return '<div class="nvb-lf"><span>' + esc(x[0]) + '</span><b>' + N(x[1]) + '</b></div>'; }).join('') +
+    return '<div class="nvb-left"><span class="nvb-lefth"><b>Left out: ' + num(out, 'Everyone left out, and why', { p_reason: 'all' }) + '</b> of the ' + num(meta().due, 'Everyone due, in or out', { p_reason: 'due' }) + ' due, across all nine messages</span>' +
+      ex.map(function (x) { return '<div class="nvb-lf"><span>' + esc(x[0]) + '</span><b>' + (x[2] ? num(x[1], x[0], { p_reason: x[2] }) : N(x[1])) + '</b></div>'; }).join('') +
       '<span class="nvb-small">Counted ' + esc(meta().counted || '') + ', Dubai time.</span></div>';
   }
   function tplHtml(i) {
@@ -196,7 +219,7 @@
     var d = i.data, ms = msgs(), idx = ms.indexOf(i), pv = ms[idx - 1], nx = ms[idx + 1], rv = i.review || 'none', m = meta();
     var pos = '<div class="cbl-pos"><a href="#" data-hrb="msg:' + esc((pv || i).id) + '"' + (pv ? '' : ' class="off"') + '>‹ Previous</a><span>Message ' + (idx + 1) + ' of ' + ms.length + '</span><a href="#" data-hrb="msg:' + esc((nx || i).id) + '"' + (nx ? '' : ' class="off"') + '>Next ›</a></div>' +
       '<div class="cbl-head"><div><div class="cbl-eyebrow">Blast 1 · ' + esc(grpName(d.g)) + '. ' + esc(d.when) + '</div><h2>' + esc(d.title) + '</h2></div><span class="cbl-chip ' + rcls(rv) + '">' + lab(rv) + '</span></div>';
-    var s1 = rsSec('1. Who gets it', 'Which clients are in this message, and how many?', '<div class="nvb-bigno">' + N(d.n) + '</div><p class="nvb-small">Not sent yet.</p>' + leftHtml() +
+    var s1 = rsSec('1. Who gets it', 'Which clients are in this message, and how many?', '<div class="nvb-bigno">' + num(d.n, d.title, { p_blast: i.id }) + '</div><p class="nvb-small">Not sent yet.</p>' + leftHtml() +
       '<p>' + esc(d.who) + '</p><p><b>No repeats.</b> A client is placed once, in the first group she fits. Left out: anyone with an appointment booked ahead or a visit since, anyone who had a marketing message in the last 7 days or a call centre reply in the last 3 days, anyone in the blonde or extensions campaigns, Wellness Voucher holders, and every opt-out. UAE salons only, Bahrain comes later.</p>');
     var s2 = rsSec('2. The message', 'What does she read on her phone, and what happens when she taps? Tap the buttons on the phone to follow it.', '<div class="cbl-phones nvb-onephone">' + phoneHtml(i) + '</div>' +
       '<div class="nvb-after nvb-afterrow"><span class="nvb-small nvb-noterms">' + esc(d.price) + '</span><button type="button" class="nvb-btn' + (sim[i.id] ? ' pri' : '') + '" data-hrb="sim:' + esc(i.id) + '" aria-pressed="' + (sim[i.id] ? 'true' : 'false') + '">If she replies</button></div>');
@@ -321,6 +344,7 @@
     var el = main(); if (!el || bound) return; bound = true;
     el.addEventListener('toggle', function (e) { var t = e.target; if (t && t.getAttribute && t.getAttribute('data-fold')) opened[t.getAttribute('data-fold')] = t.open; }, true);
     el.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('[data-dn]')) { if (e.target.closest('a')) e.preventDefault(); return; }   // a figure opens its own rows (drill.js), not the link it sits in
       var t = e.target.closest && e.target.closest('[data-hrb]'); if (!t || t.disabled || !D) return;
       if (t.tagName === 'A') e.preventDefault();
       var a = t.getAttribute('data-hrb').split(':'), k = a[0], v = a.slice(1).join(':');
