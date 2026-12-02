@@ -19,7 +19,7 @@
   function savePills() { try { localStorage.setItem(PILL_KEY, JSON.stringify(pills)); } catch (e) {} }
 
   var D = null, tab = 'messages', view = 'blasts', cur = '', cal = { y: 2026, m: 11 }, sim = {}, fl = {}, flowScroll = '', opened = {}, more = '', draft = {}, errMsg = '', sideOpen = false, bound = false, firstOpen = true, wantBlast = '', wantTab = '', hold = 0;
-  var TABS = ['messages', 'before'];
+  var TABS = ['messages', 'staff', 'before'];
   async function rpc(name, args) { var r = await sb.rpc(name, args || {}); if (r.error) throw new Error(r.error.message); return r.data; }
   function canEdit() { return !D || D.editor !== false; }
   function notFound() { var el = main(); if (el) el.innerHTML = '<p class="slv-muted">This page isn’t open to your account yet. Ask Kate to open it for you.</p>'; }
@@ -34,7 +34,8 @@
 
   /* ---------- the data ---------- */
   function item(id) { return D.items.filter(function (i) { return i.id === id; })[0]; }
-  function msgs() { return D ? D.items.filter(function (i) { return i.id !== 'meta' && i.id !== 'pre'; }) : []; }
+  function msgs() { return D ? D.items.filter(function (i) { return i.id !== 'meta' && i.id !== 'pre' && i.id !== 'staff'; }) : []; }
+  function staff() { var s = D && item('staff'); return (s && s.data) || null; }
   function meta() { var m = item('meta'); return (m && m.data) || {}; }
   function pre() { var p = item('pre'); return (p && p.data) || {}; }
   function tp(id) { return item(id) || msgs()[0]; }
@@ -85,7 +86,7 @@
       '<a href="?view=hairrhythm" data-hrb="view:blasts" class="' + (res ? '' : 'on') + '">Blast pages</a>' + (res ? '' : '<div class="side-sub" id="hrbSubs"></div>') + '</nav></aside>';
   }
   function tabsHtml() {
-    var t = [['messages', 'Messages', 'Everyone', 0], ['before', 'Before sending', 'Kate', openTasks().length]];
+    var t = [['messages', 'Messages', 'Everyone', 0]]; if (staff()) t.push(['staff', 'Staff notification', 'The team', 0]); t.push(['before', 'Before sending', 'Kate', openTasks().length]);
     return '<div class="nvb-tabs" role="tablist">' + t.map(function (x) {
       return '<button type="button" role="tab" class="' + (tab === x[0] ? 'on' : '') + '" data-hrb="tab:' + x[0] + '" aria-selected="' + (tab === x[0]) + '"><b>' + x[1] + '</b><span>' + x[2] + '</span>' + (x[3] ? '<i class="dot" aria-label="' + x[3] + ' open">' + x[3] + '</i>' : '') + '</button>';
     }).join('') + '</div>';
@@ -223,6 +224,34 @@
     return '<div class="nvb-rs">' + out + '</div>';
   }
 
+
+  /* ---------- Staff notification (Kate, 2 Dec 2026) ----------
+     The two WhatsApp messages the team gets about this campaign, from the Staff campaign sender (Team Home, Level 5): a heads-up before launch and an update on the day.
+     Both templates are the ones already in Meta (staff_cmp_templates), filled for the Hair Rhythm. The words, who gets them and what is still open live in the database
+     (hr_blast_items id 'staff'), none here. Nothing on this tab sends anything. */
+  function bold(t) { return esc(t).replace(/\*([^*\n]+)\*/g, '<b>$1</b>'); }
+  function staffPhone(m, S) {
+    return '<div class="cbl-lane"><div class="cbl-phone-wrap"><div class="cbl-phone"><div class="cbl-screen">' +
+      '<div class="cbl-status"><span>' + tclock(0) + '</span><span class="ic">5G <span class="cbl-batt"></span></span></div>' +
+      '<div class="cbl-chat-head"><span class="cbl-back">‹</span><span class="cbl-av"></span><span class="cbl-who">Tara Rose Salons<small>Business account</small></span><span class="cbl-dots">⋮</span></div>' +
+      '<div class="cbl-thread"><span class="cbl-day">Today</span><div class="cbl-bub"><div class="hr-memo" role="img" aria-label="The memo, as an image">' + esc(S.memo || 'The memo, as an image') + '</div>' +
+      '<div class="cbl-body">' + bold(m.txt).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>') + '</div><div class="cbl-ftr">' + esc(m.foot || '') + '</div><div class="cbl-time">' + tclock(0, true) + '</div></div></div>' +
+      '<div class="cbl-compose"><span class="cbl-input">Message</span><span class="cbl-mic"></span></div></div></div></div></div>';
+  }
+  function staffHtml() {
+    var S = staff(), ms = S.msgs || [], who = S.who || [], open = S.open || [];
+    var phones = ms.map(function (m) {
+      return '<div class="hr-staffcol"><h3 class="hr-stitle">' + esc(m.title) + '</h3><p class="nvb-small">' + esc(m.when || '') + '</p>' + staffPhone(m, S) +
+        '<div class="nvb-tplbox nvb-tplnb"><small>Template in respond.io</small><div class="nvb-tp"><code>' + esc(m.tpl) + '</code><span class="nvb-tps approved">' + esc(m.st || 'Approved by Meta') + '</span></div></div></div>';
+    }).join('');
+    return '<div class="nvb-pane hr-staff"><h2>' + esc(S.title || 'Staff notification') + '</h2><p class="lead">' + esc(S.lead || '') + '</p>' +
+      rsSec('Who gets it', 'Which team members are told, and by whom?', '<ul class="hr-bul">' + who.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>') +
+      rsSec('What they read', 'The two messages, as they arrive on a phone. The memo above the words is the image uploaded at each send.', '<div class="hr-staffgrid">' + phones + '</div>') +
+      rsSec('What goes into the blanks', '', '<div class="nvb-kvs">' + (S.vars || []).map(function (v) { return '<div><small>' + esc(v[0]) + '</small><span>' + linkify(v[1]) + '</span></div>'; }).join('') + '</div>') +
+      rsSec('Sending', 'Is it on, and from where?', '<div class="nvb-sbar-top"><span class="chip">' + esc(S.state || 'Sending is off') + '</span></div><p class="nvb-small">' + esc(S.sender || '') + '</p>' +
+        (open.length ? '<h4 class="nvb-h4 hr-mh">Still open before a real send</h4><ul class="hr-bul">' + open.map(function (o) { return '<li>' + esc(o) + '</li>'; }).join('') + '</ul>' : '')) + '</div>';
+  }
+
   /* ---------- Before sending ---------- */
   function beforeHtml() {
     var p = pre(), ts = tasks(), open = ts.filter(function (t) { return !isDone(t.id); }), dn = ts.filter(function (t) { return isDone(t.id); }), rules = p.rules || [], ed = canEdit();
@@ -244,6 +273,7 @@
     var thY = {}; [].forEach.call(el.querySelectorAll('.cbl-thread[data-key]'), function (t) { thY[t.getAttribute('data-key')] = t.scrollTop; });
     var onRes = view === 'results' && tab === 'messages', wideNav = tab === 'messages' && !onRes, body;
     if (tab === 'before') body = beforeHtml();
+    else if (tab === 'staff' && staff()) body = staffHtml();
     else if (onRes) body = '<div class="cbl"><div class="lg-shell nvb-lgs">' + railHtml(false) + '<div class="cbl-main" id="hrbMain">' + resultsMain() + '</div></div></div>';
     else body = '<div class="cbl"><div class="cbl-shell">' + sideColHtml() + '<div class="cbl-main" id="hrbMain">' + messageMain(tp(cur)) + '</div></div></div>';
     el.innerHTML = '<div class="nvb hrb">' + headHtml() + (onRes ? '' : nextHtml() + (wideNav ? '' : railHtml(true)) + tabsHtml()) + (wideNav ? '<div class="lg-shell nvb-lgs">' + railHtml(false) + '<div class="nvb-lgm">' + body + '</div></div>' : body) + '</div>';
@@ -323,9 +353,9 @@
     errMsg = '';
     if (!D) el.innerHTML = '<div class="nvb hrb"><header class="nvb-head"><h1>Blast 1: Hair Rhythm</h1></header><p class="slv-muted">Loading…</p></div>';
     try { await reload(); } catch (e) { console.error(e); notFound(); return; }
-    if (wantBlast) { if (wantBlast === 'RESULTS') view = 'results'; else if (item(wantBlast) && wantBlast !== 'meta' && wantBlast !== 'pre') { cur = wantBlast; view = 'blasts'; } wantBlast = ''; }
+    if (wantBlast) { if (wantBlast === 'RESULTS') view = 'results'; else if (item(wantBlast) && wantBlast !== 'meta' && wantBlast !== 'pre' && wantBlast !== 'staff') { cur = wantBlast; view = 'blasts'; } wantBlast = ''; }
     if (wantTab) { if (TABS.indexOf(wantTab) >= 0) tab = wantTab; wantTab = ''; }
-    if (!cur || !item(cur) || cur === 'meta' || cur === 'pre') cur = (msgs()[0] || {}).id || '';
+    if (!cur || !item(cur) || cur === 'meta' || cur === 'pre' || cur === 'staff') cur = (msgs()[0] || {}).id || '';
     bind(); render(); syncUrl();
   };
 })();
