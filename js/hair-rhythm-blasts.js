@@ -65,7 +65,7 @@
         var why = args && (args.p_reason === 'all' || args.p_reason === 'due');
         var rows = (r.rows || []).map(function (x) { return { c: x.c, b: BR[x.b] || x.b, k: names[x.k] || '', w: x.r ? whyName(x.r) : 'Gets a message', lv: x.lv, s: x.s }; });
         var cols = [{ k: 'c', l: 'Client' }, { k: 'b', l: 'Salon' }];
-        if (!(args && args.p_blast)) cols.push({ k: 'k', l: 'Message' });
+        if (!(args && (args.p_blast || args.p_reason))) cols.push({ k: 'k', l: 'Message' });   // a left-out client has no message
         if (why) cols.push({ k: 'w', l: 'What happens' });
         cols.push({ k: 'lv', l: 'Last visit', t: 'date' }, { k: 's', l: 'Spent this year', t: 'aed' });
         return { cols: cols, rows: rows, empty: 'Nobody is in this group right now.', note: r.total > rows.length ? 'Showing the first ' + N(rows.length) + ' of ' + N(r.total) + '.' : '' };
