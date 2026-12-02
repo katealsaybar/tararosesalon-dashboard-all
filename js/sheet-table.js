@@ -12,6 +12,9 @@
 //     root   a shadow root, when the table is drawn inside one (Service Calendar): the table is found there. Its heading buttons are heard at the document: composedPath() reaches into an open shadow root. The menu itself is drawn on the page,
 //            under css/sheet-table.css, so a page in a shadow root adds that stylesheet to its root.
 //     t: 'date' or 'time'  a column of ISO dates (2026-11-18) or 24 hour times (14:30) in raw(): the condition menu then says Is on, Is on or after, Is on or before, Is between.
+//     remote { change(T), values(key, T) }  the SERVER sorts and filters (Client Book: 44,938 clients, one page at a time). T.sort and T.f still hold the choice and draw the heading arrow and funnel,
+//            but T.rows() hands the rows back as they came; a sort or filter calls remote.change(T), which loads the rows again and calls T.draw(). remote.values(key, T) returns the tick list
+//            [{ d, n }] for a column (a column with noVals: 1 has no tick list, only the condition filter and the sort). Leave remote off (or set cfg.remote = null) and everything is local as before.
 //   T.draw()  T.rows()  T.active()  T.clear()  T.toggleMore()  T.f (filters)  T.sort  T.shown (rows on a page)  T.page (0 = first)  T.pages(n)  T.more
 //   after() is where the page draws its pager: "1 to 10 of 27", the Rows choice, Previous, "Page 1 of 3", Next. A filter or a sort goes back to page 1.
 //
@@ -23,13 +26,13 @@
   'use strict';
   if (window.TRSheet) return;
   const REG = {};
-  let POP = null;
+  let POP = null, POPTOK = 0;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const $ = (s, r) => (r || document).querySelector(s);
   // The real target of an event, also when it came from inside a shadow root (the document only sees the host).
   const tg = e => (e.composedPath && e.composedPath()[0]) || e.target;
   const cl = (e, q) => { const t = tg(e); return t && t.closest ? t.closest(q) : null; };
-  function closePop() { if (POP) { POP.remove(); POP = null; } }
+  function closePop() { POPTOK++; if (POP) { POP.remove(); POP = null; } }
   document.addEventListener('mousedown', e => { if (POP && !POP.contains(tg(e)) && !cl(e, '[data-sxf],[data-sxcm]')) closePop(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closePop(); });
 
@@ -55,6 +58,7 @@
     T.rows = () => T.rowsOf(cfg.rows());
     // The same heading filters and sort on any list of rows, so a download can take a longer list than the one drawn (Client Mix: Copy, XLSX and CSV take everyone, the table holds the top 300).
     T.rowsOf = src => {
+      if (cfg.remote) return src.slice();
       const cols = cfg.cols;
       const rows = src.filter(r => cols.every(c => !T.f[c.k] || pass(c, r, T.f[c.k])));
       if (T.sort) {
@@ -63,6 +67,7 @@
       }
       return rows;
     };
+    T.apply = () => { if (cfg.remote) cfg.remote.change(T); else T.draw(); };   // a sort or filter was chosen: ask the server (remote) or redraw here
     T.active = () => !!T.sort || Object.keys(T.f).length > 0;
     T.clear = () => { T.f = {}; T.sort = null; T.page = 0; };
     T.pages = n => Math.max(1, Math.ceil(n / T.shown));
@@ -106,13 +111,23 @@
   function openPop(btn, T, key) {
     const was = POP && POP.dataset.k === key + T.id; closePop(); if (was) return;
     const c = T.cfg.cols.find(x => x.k === key); if (!c) return;
+    const R = T.cfg.remote;
+    if (R && R.values && !c.noVals) {   // the tick list comes from the server (after the other columns' filters); the menu opens when it is here
+      const tok = POPTOK;
+      Promise.resolve(R.values(key, T)).then(l => { if (tok === POPTOK && !POP) showPop(btn, T, key, c, l || [], false); }).catch(() => { if (tok === POPTOK && !POP) showPop(btn, T, key, c, [], true); });
+      return;
+    }
+    showPop(btn, T, key, c, null, !!(R && c.noVals));
+  }
+  // remoteList: the tick list from the server ([{ d, n }]); noList: this column has none (condition filter and sort only)
+  function showPop(btn, T, key, c, remoteList, noList) {
     const ord = c.t === 'date' || c.t === 'time';
     const cur0 = T.f[key] || {}, map = {}, order = [];
     // filters cascade: the values list shows only what the other columns' filters leave
-    T.cfg.rows().filter(r => T.cfg.cols.every(o => o.k === key || !T.f[o.k] || pass(o, r, T.f[o.k]))).forEach(r => {
+    if (!remoteList && !noList) T.cfg.rows().filter(r => T.cfg.cols.every(o => o.k === key || !T.f[o.k] || pass(o, r, T.f[o.k]))).forEach(r => {
       const d = String(c.disp(r)); if (!map[d]) { map[d] = { d, n: 0, raw: c.sk ? c.sk(r) : c.raw(r) }; order.push(d); } map[d].n++;
     });
-    const list = order.map(d => map[d]).sort((c.t === 'num' || c.sk) ? (a, b) => a.raw - b.raw : ord ? (a, b) => String(a.raw).localeCompare(String(b.raw)) : (a, b) => a.d.localeCompare(b.d, undefined, { numeric: true }));
+    const list = remoteList ? remoteList.map(x => ({ d: String(x.d), n: x.n, raw: x.d })) : noList ? [] : order.map(d => map[d]).sort((c.t === 'num' || c.sk) ? (a, b) => a.raw - b.raw : ord ? (a, b) => String(a.raw).localeCompare(String(b.raw)) : (a, b) => a.d.localeCompare(b.d, undefined, { numeric: true }));
     const sel = new Set(cur0.vals ? Array.from(cur0.vals) : list.map(x => x.d));
     const ops = c.t === 'num' ? [['', 'No condition'], ['eq', 'Is equal to'], ['gt', 'Greater than'], ['ge', 'Greater than or equal to'], ['lt', 'Less than'], ['le', 'Less than or equal to'], ['bt', 'Is between']]
       : c.t === 'date' ? [['', 'No condition'], ['eq', 'Is on'], ['af', 'Is on or after'], ['bf', 'Is on or before'], ['bt', 'Is between']]
@@ -124,35 +139,36 @@
     pop.innerHTML = `<div class="sx-sort"><button type="button" data-ps="1">Sort ${up}</button><button type="button" data-ps="-1">Sort ${dn}</button></div><div class="sx-l">Filter by condition</div>`
       + `<select class="op">${ops.map(o => `<option value="${o[0]}"${(cur0.op || '') === o[0] ? ' selected' : ''}>${o[1]}</option>`).join('')}</select>`
       + `<input class="a" type="${it}" value="${esc(cur0.a == null ? '' : cur0.a)}"><input class="b" type="${it}" value="${esc(cur0.b == null ? '' : cur0.b)}">`
-      + `<div class="sx-l">Filter by values</div><input class="q" type="search" placeholder="Search"><div class="sx-sel"><button type="button" data-pa="1">Select all</button><span>·</span><button type="button" data-pa="0">Clear</button></div><div class="sx-list"></div>`
+      + (noList ? '' : `<div class="sx-l">Filter by values</div><input class="q" type="search" placeholder="Search"><div class="sx-sel"><button type="button" data-pa="1">Select all</button><span>·</span><button type="button" data-pa="0">Clear</button></div><div class="sx-list"></div>`)
       + `<div class="sx-act"><button type="button" data-pr>Reset</button><span></span><button type="button" data-pc>Cancel</button><button type="button" class="ok" data-pk>OK</button></div>`;
     document.body.appendChild(pop); POP = pop;
     const opE = $('.op', pop), aE = $('.a', pop), bE = $('.b', pop), qE = $('.q', pop), lE = $('.sx-list', pop);
     const showIn = () => { aE.hidden = !opE.value; bE.hidden = opE.value !== 'bt'; };
     const drawList = () => {
+      if (!qE) return;
       const q = qE.value.trim().toLowerCase(), sh = list.filter(x => !q || x.d.toLowerCase().indexOf(q) >= 0);
       lE.innerHTML = sh.slice(0, 300).map(x => `<label class="sx-v"><input type="checkbox" data-v="${esc(x.d)}"${sel.has(x.d) ? ' checked' : ''}><span>${esc(x.d || '(blank)')}</span><em>${x.n}</em></label>`).join('') || '<p class="sx-none">Nothing matches.</p>';
     };
     showIn(); drawList();
     const rc = btn.getBoundingClientRect(), W = Math.min(300, innerWidth - 16), mh = Math.min(460, innerHeight - 16), tp = Math.max(8, Math.min(rc.bottom + 4, innerHeight - mh - 8));
-    pop.style.width = W + 'px'; pop.style.left = (innerWidth <= 760 ? 8 : Math.max(8, Math.min(rc.right - W, innerWidth - W - 8))) + 'px'; pop.style.top = tp + 'px'; pop.style.maxHeight = Math.min(mh, innerHeight - tp - 8) + 'px';
-    opE.addEventListener('change', showIn); qE.addEventListener('input', drawList);
+    pop.style.width = W + 'px'; pop.style.left = (innerWidth <= 760 ? 8 : Math.max(8, Math.min(rc.right - W, innerWidth - W - 8))) + 'px'; pop.style.top = tp + 'px'; pop.style.maxHeight = Math.min(mh, innerHeight - tp - 8) - 18 + 'px';   // the box is content-box: its 8px padding and 1px border sit on top of maxHeight, so take them off to stay on screen
+    opE.addEventListener('change', showIn); if (qE) qE.addEventListener('input', drawList);
     pop.addEventListener('change', e => { const cb = e.target.closest('input[data-v]'); if (cb) { cb.checked ? sel.add(cb.dataset.v) : sel.delete(cb.dataset.v); } });
     pop.addEventListener('click', e => {
       const t = e.target, ps = t.closest('[data-ps]'), pa = t.closest('[data-pa]');
-      if (ps) { T.sort = { k: key, dir: +ps.dataset.ps }; T.page = 0; closePop(); T.draw(); return; }
-      if (pa) { const q = qE.value.trim().toLowerCase(); list.forEach(x => { if (!q || x.d.toLowerCase().indexOf(q) >= 0) { pa.dataset.pa === '1' ? sel.add(x.d) : sel.delete(x.d); } }); drawList(); return; }
-      if (t.closest('[data-pr]')) { delete T.f[key]; if (T.sort && T.sort.k === key) T.sort = null; T.page = 0; closePop(); T.draw(); return; }
+      if (ps) { T.sort = { k: key, dir: +ps.dataset.ps }; T.page = 0; closePop(); T.apply(); return; }
+      if (pa) { const q = qE ? qE.value.trim().toLowerCase() : ''; list.forEach(x => { if (!q || x.d.toLowerCase().indexOf(q) >= 0) { pa.dataset.pa === '1' ? sel.add(x.d) : sel.delete(x.d); } }); drawList(); return; }
+      if (t.closest('[data-pr]')) { delete T.f[key]; if (T.sort && T.sort.k === key) T.sort = null; T.page = 0; closePop(); T.apply(); return; }
       if (t.closest('[data-pc]')) { closePop(); return; }
       if (t.closest('[data-pk]')) {
         const op = opE.value, a = aE.value.trim(), b = bE.value.trim(); let cond = null;
         if (op) { if (c.t === 'num') { const na = parseFloat(a), nb = parseFloat(b); if (isFinite(na) && (op !== 'bt' || isFinite(nb))) cond = { op, a: na, b: nb }; } else if (ord) { if (a && (op !== 'bt' || b)) cond = { op, a, b }; } else if (a) cond = { op, a }; }
         const vals = sel.size === list.length ? null : new Set(sel);
         if (!cond && !vals) delete T.f[key]; else T.f[key] = Object.assign({}, cond || {}, { vals });
-        T.page = 0; closePop(); T.draw();
+        T.page = 0; closePop(); T.apply();
       }
     });
-    qE.focus();
+    (qE || aE).focus();
   }
   function onTableClick(e) { const b = cl(e, '[data-sxf]'); if (!b) return; const T = REG[b.dataset.sxt]; if (T) openPop(b, T, b.dataset.sxf); }
   document.addEventListener('click', onTableClick);
@@ -165,7 +181,7 @@
     pop.innerHTML = '<div class="sx-l">Sort or filter by</div>' + T.vis().filter(c => !c.hd).map(c => `<div class="sx-sort"><button type="button" data-cm="${c.k}">${lab(c)}${T.f[c.k] ? ' (filter on)' : ''}</button></div>`).join('');
     document.body.appendChild(pop); POP = pop;
     const rc = b.getBoundingClientRect(), W = Math.min(300, innerWidth - 16);
-    pop.style.width = W + 'px'; pop.style.left = '8px'; const tp = Math.max(8, Math.min(rc.bottom + 4, innerHeight - 340)); pop.style.top = tp + 'px'; pop.style.maxHeight = Math.min(420, innerHeight - tp - 8) + 'px';   // always fully on screen
+    pop.style.width = W + 'px'; pop.style.left = '8px'; const tp = Math.max(8, Math.min(rc.bottom + 4, innerHeight - 340)); pop.style.top = tp + 'px'; pop.style.maxHeight = Math.min(420, innerHeight - tp - 8) - 18 + 'px';   // always fully on screen
     pop.addEventListener('click', ev => { const c = ev.target.closest('[data-cm]'); if (!c) return; closePop(); openPop(b, T, c.dataset.cm); });
   }
   function onColMenuClick(e) { const b = cl(e, '[data-sxcm]'); if (!b) return; const T = REG[b.dataset.sxcm]; if (T) colMenu(T, b); }

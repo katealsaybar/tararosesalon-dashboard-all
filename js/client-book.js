@@ -4,6 +4,9 @@
 // Two calls (migrations/client_book.sql), both Level 5 only and both read only:
 //   client_book_search   a page of clients: name, phone, email, branches, and whether there is a note
 //   client_book_card     one client: contact details, the client note, every visit that has a note
+// Heading menus (Kate, 2 Dec 2026): sort and filters reach all the clients, not only the rows on screen. client_book_list takes the sort and the column
+// filters, client_book_values gives the tick list for Branch and Notes (migrations/client_book_sort_filter.sql). Until that migration is applied the
+// page falls back to client_book_search and the menus work on the rows on the page, and says so.
 // The tables behind them are owner_read only and the functions refuse anyone under Level 5, because the
 // dashboard's table policies check membership, not level. Nothing here is stored in the browser except the
 // branch pick: no names, phones, emails or notes ever go into localStorage.
@@ -11,7 +14,7 @@
 // Own controls (search, branch), so the masthead filters are hidden here, as on Client Mix.
 // Not in the pull: photos on visits (only how many), patch tests, consultation forms, reviews tabs.
 const CB_STORE = 'trs-client-book';
-const CB = { branch: 'all', q: '', page: 0, size: 10 };
+const CB = { branch: 'all', q: '', page: 0, size: 10, legacy: false };
 const CB_SIZES = [10, 20, 50, 100];   // rows on a page (Kate, 11 Nov 2026: 10 to start, then 20, 50, 100; the search call itself stops at 100)
 try {
   const s = JSON.parse(localStorage.getItem(CB_STORE) || '{}');
@@ -120,7 +123,7 @@ function cbWire() {
     nsel.addEventListener('change', () => { CB.size = Number(nsel.value) || 10; CB.page = 0; cbOpen = ''; cbSave(); cbLoad(); });
   }
   const clr = document.getElementById('cbClear');
-  if (clr && !clr.dataset.w) { clr.dataset.w = '1'; clr.addEventListener('click', () => { if (cbT) { cbT.clear(); cbOpen = ''; cbT.draw(); } }); }
+  if (clr && !clr.dataset.w) { clr.dataset.w = '1'; clr.addEventListener('click', () => { if (cbT) { cbT.clear(); cbOpen = ''; cbT.apply(); } }); }
   if (body && !body.dataset.w) {
     body.dataset.w = '1';
     body.addEventListener('click', cbClick);
@@ -206,13 +209,38 @@ function cbCard(c) {
 const cbMailTxt = r => r.email ? r.email : (r.email_status === 'no email' ? 'none' : 'shared, not theirs');
 const cbNotesTxt = r => [r.has_note ? 'client note' : '', r.visit_notes ? `${cbNum(r.visit_notes)} visit note${r.visit_notes === 1 ? '' : 's'}` : ''].filter(Boolean).join(' + ') || 'none';
 const cbBranchTxt = r => (r.branches || []).map(c => CB_BRANCH[c] || c).join(', ') || 'not matched';
+// What the server is asked: the sort and the column filters the Sheets menus hold (cbT.sort, cbT.f). skip leaves one column's own filter out (its tick list).
+function cbFilters(skip) {
+  const o = {};
+  if (cbT) Object.keys(cbT.f).forEach(k => {
+    if (k === skip) return;
+    const f = cbT.f[k];
+    o[k] = { op: f.op || '', a: f.a == null ? '' : String(f.a), vals: f.vals ? Array.from(f.vals) : null };
+  });
+  return o;
+}
+const cbSort = () => cbT && cbT.sort ? { k: cbT.sort.k, dir: cbT.sort.dir } : null;
+const cbListArgs = (q, br, limit, offset) => ({ p_q: q, p_branch: br, p_limit: limit, p_offset: offset, p_sort: cbSort(), p_filters: cbFilters() });
+const cbNoFn = e => !!e && (e.code === 'PGRST202' || e.code === '42883' || /could not find the function|does not exist/i.test(String(e.message || '')));
+const cbRemote = {
+  change: () => { CB.page = 0; cbOpen = ''; cbLoad(); },
+  values: async key => {
+    const { data, error } = await sb.rpc('client_book_values', { p_col: key, p_q: CB.q.trim(), p_branch: CB.branch, p_filters: cbFilters(key) });
+    if (error) throw error;
+    return (data && data.values) || [];
+  }
+};
+const cbFiltersOn = () => !!(cbT && Object.keys(cbT.f).length);
+const cbMetaTxt = (total, rows) => total
+  ? `${cbNum(CB.page * CB.size + 1)} to ${cbNum(CB.page * CB.size + rows.length)} of ${cbNum(total)} client${total === 1 ? '' : 's'}${CB.legacy ? `. Sort and filters work on the ${cbNum(rows.length)} on this page.` : (cbFiltersOn() ? ', after the heading filters' : '')}`
+  : (cbFiltersOn() ? 'No client matches the heading filters.' : '');
 function cbCols() {
   return [
-    { k: 'name', l: 'Name', t: 'txt', raw: r => cbName(r), disp: r => cbName(r),
+    { k: 'name', l: 'Name', t: 'txt', noVals: 1, raw: r => cbName(r), disp: r => cbName(r),
       cell: r => `<b data-cbb="${cbEsc(r.branch)}" data-cbi="${cbEsc(r.id)}">${cbEsc(cbName(r))}</b>${r.archived ? ' <span class="cb-pill">archived</span>' : ''}` },
-    { k: 'phone', l: 'Phone', t: 'txt', raw: r => r.mobile || '', disp: r => r.mobile || 'none',
+    { k: 'phone', l: 'Phone', t: 'txt', noVals: 1, raw: r => r.mobile || '', disp: r => r.mobile || 'none',
       cell: r => r.mobile ? cbEsc(r.mobile) : '<span class="cb-muted">none</span>' },
-    { k: 'email', l: 'Email', t: 'txt', raw: cbMailTxt, disp: cbMailTxt,
+    { k: 'email', l: 'Email', t: 'txt', noVals: 1, raw: cbMailTxt, disp: cbMailTxt,
       cell: r => r.email ? cbEsc(r.email) : `<span class="cb-muted">${cbEsc(cbMailTxt(r))}</span>` },
     { k: 'branch', l: 'Branch', t: 'txt', raw: cbBranchTxt, disp: cbBranchTxt,
       cell: r => (r.branches || []).length ? cbBranches(r.branches) : '<span class="cb-muted">not matched</span>' },
@@ -231,13 +259,16 @@ function cbPaint() {
   const body = document.getElementById('cbBody'), meta = document.getElementById('cbMeta');
   if (!body || !cbData) return;
   const rows = cbData.rows || [], total = Number(cbData.total || 0);
-  const from = total ? CB.page * CB.size + 1 : 0, to = CB.page * CB.size + rows.length;
-  if (meta) meta.textContent = total ? `${cbNum(from)} to ${cbNum(to)} of ${cbNum(total)} client${total === 1 ? '' : 's'}. Sort and filters work on the ${cbNum(rows.length)} on this page.` : '';
-  if (!rows.length) { body.innerHTML = `<p class="cb-meta" style="padding:10px 4px">${CB.q ? 'No client matches that.' : 'No clients in this branch.'}</p>`; return; }
+  const to = CB.page * CB.size + rows.length;
+  if (meta) meta.textContent = cbMetaTxt(total, rows);
+  const filtered = cbFiltersOn();
+  const clr = document.getElementById('cbClear'); if (clr) clr.hidden = !filtered;
+  if (!rows.length && !filtered) { body.innerHTML = `<p class="cb-meta" style="padding:10px 4px">${CB.q ? 'No client matches that.' : 'No clients in this branch.'}</p>`; return; }
   body.innerHTML = `<table id="cbTbl"></table>
     <div class="cb-pager"><button type="button" class="cb-btn" data-pg="-1"${CB.page === 0 ? ' disabled' : ''}>Previous</button>
     <button type="button" class="cb-btn" data-pg="1"${to >= total ? ' disabled' : ''}>Next</button></div>`;
-  cbT = TRSheet.table({ id: 'cb', el: '#cbTbl', rows: () => (cbData && cbData.rows) || [], rowCls: () => 'cb-row', cols: cbCols(), after: cbAfterDraw });
+  if (!cbT) cbT = TRSheet.table({ id: 'cb', el: '#cbTbl', rows: () => (cbData && cbData.rows) || [], rowCls: () => 'cb-row', cols: cbCols(), after: cbAfterDraw });
+  cbT.cfg.remote = CB.legacy ? null : cbRemote;   // legacy: the migration is not applied yet, the menus work on the rows on the page
   cbT.draw();
 }
 
@@ -246,7 +277,13 @@ async function cbLoad() {
   if (!body) return;
   const seq = ++cbSeq;
   try {
-    const { data, error } = await sb.rpc('client_book_search', { p_q: CB.q.trim(), p_branch: CB.branch, p_limit: CB.size, p_offset: CB.page * CB.size });
+    let res = null;
+    if (!CB.legacy) {
+      res = await sb.rpc('client_book_list', cbListArgs(CB.q.trim(), CB.branch, CB.size, CB.page * CB.size));
+      if (res.error && cbNoFn(res.error)) { CB.legacy = true; res = null; }
+    }
+    if (!res) res = await sb.rpc('client_book_search', { p_q: CB.q.trim(), p_branch: CB.branch, p_limit: CB.size, p_offset: CB.page * CB.size });
+    const { data, error } = res;
     if (error) throw error;
     if (seq !== cbSeq) return;
     cbData = data;
@@ -264,7 +301,7 @@ async function cbLoad() {
 async function cbExport() {
   if (!cbLevelOk()) return null;
   const meta = document.getElementById('cbMeta'), q = CB.q.trim(), br = CB.branch, N = 100;
-  const call = off => sb.rpc('client_book_search', { p_q: q, p_branch: br, p_limit: N, p_offset: off });
+  const call = off => CB.legacy ? sb.rpc('client_book_search', { p_q: q, p_branch: br, p_limit: N, p_offset: off }) : sb.rpc('client_book_list', cbListArgs(q, br, N, off));
   const first = await call(0);
   if (first.error) throw first.error;
   const total = Number(first.data.total || 0), rows = (first.data.rows || []).slice();
@@ -289,7 +326,7 @@ async function cbExport() {
     ['Client note', 'text'], ['Visit notes', 'num'], ['Phorest ID', 'text']];
   const status = r => r.email_status === 'real' ? 'Real' : r.email_status === 'no email' ? 'None' : 'Shared, not theirs';
   const sheet = {
-    name: 'Client Book', title: 'Client Book', subtitle: `${bn ? bn[1] : 'All branches'}${q ? ', search: ' + q : ''}. ${cbNum(rows.length)} clients. Copy of Phorest taken on 21 Oct 2026.`,
+    name: 'Client Book', title: 'Client Book', subtitle: `${bn ? bn[1] : 'All branches'}${q ? ', search: ' + q : ''}${!CB.legacy && cbT && cbT.active() ? ', with the heading filters on' : ''}. ${cbNum(rows.length)} clients. Copy of Phorest taken on 21 Oct 2026.`,
     blocks: [{ cols: cols.map(c => ({ label: c[0], fmt: c[1] })), rows: rows.map(r => ({ cells: [cbName(r), r.mobile || '', r.email || '', status(r),
       (r.branches || []).map(c => CB_BRANCH[c] || c).join(', '), r.archived ? 'Yes' : 'No', r.has_note ? 'Yes' : 'No', Number(r.visit_notes || 0), r.id] })) }]
   };
@@ -298,8 +335,7 @@ async function cbExport() {
 function cbPaint_meta() {   // put the "1 to 10 of N" line back after the export's progress line
   const meta = document.getElementById('cbMeta');
   if (!meta || !cbData) return;
-  const total = Number(cbData.total || 0), rows = cbData.rows || [];
-  meta.textContent = total ? `${cbNum(CB.page * CB.size + 1)} to ${cbNum(CB.page * CB.size + rows.length)} of ${cbNum(total)} client${total === 1 ? '' : 's'}. Sort and filters work on the ${cbNum(rows.length)} on this page.` : '';
+  meta.textContent = cbMetaTxt(Number(cbData.total || 0), cbData.rows || []);
 }
 
 function renderClientBook() {
@@ -310,6 +346,7 @@ function renderClientBook() {
     const u = new URL(location.href), n = u.searchParams.get('cbq');
     if (n) { CB.q = n.slice(0, 80); CB.branch = 'all'; CB.page = 0; u.searchParams.delete('cbq'); history.replaceState(null, '', u.pathname + (u.search || '') + u.hash); }
   } catch (e) {}
+  if (cbT) cbT.clear();   // a fresh visit starts with no heading filters
   el.innerHTML = cbShell();
   cbWire();
   cbOpen = '';

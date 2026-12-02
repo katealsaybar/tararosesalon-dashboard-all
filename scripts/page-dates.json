@@ -11,7 +11,7 @@
  },
  "clientbook": {
   "created": "2026-10-22",
-  "fp": "e5707ad31d37",
+  "fp": "24cf2bc350e2",
   "modified": "2026-12-02"
  },
  "clientmix": {
@@ -237,13 +237,13 @@
  },
  "services": {
   "created": "2026-06-01",
-  "fp": "41976dbb49e0",
-  "modified": "2026-12-01"
+  "fp": "9980065f7291",
+  "modified": "2026-12-02"
  },
  "sitetraffic": {
   "created": "2026-11-25",
-  "fp": "306b16a461e0",
-  "modified": "2026-12-01"
+  "fp": "7a1f2405d0c3",
+  "modified": "2026-12-02"
  },
  "social": {
   "bump": 3,
