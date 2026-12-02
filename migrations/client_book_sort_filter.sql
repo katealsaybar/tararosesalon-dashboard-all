@@ -1,5 +1,5 @@
 -- Client Book (Kate, 2 Dec 2026): the heading menus (sort, filter by condition, filter by values) reach EVERY client, not only the page on screen.
--- WRITTEN, NOT APPLIED. Needs Kate's word before it is run (no database writes without it).
+-- APPLIED 2 Dec 2026 to the dashboard database (gvijxenafoowajqktqvd) on Kate's word. Checked read only: 44,938 clients, Al Quoz 3,429, phone starts 97150 15,895.
 --
 -- Adds, next to the existing client_book_search (left as it is, so the page keeps working until this is applied):
 --   public.client_book_list(p_q, p_branch, p_limit, p_offset, p_sort, p_filters)   a page of clients, filtered and sorted across all of them
