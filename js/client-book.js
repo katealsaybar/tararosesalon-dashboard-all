@@ -78,7 +78,8 @@ function cbShell() {
     .cb-more{display:none}.cb-visits.all .cb-more{display:block}
     .cb-btn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:5px 14px;font:inherit;font-size:13px;cursor:pointer}
     .cb-btn:disabled{opacity:.4;cursor:default}
-    .cb-pager{display:flex;align-items:center;gap:10px;justify-content:flex-end;padding:10px 0 2px}
+    .cb-pager{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:flex-end;padding:10px 0 2px}
+    .cb-pgtxt{margin-right:auto;color:var(--muted);font-size:13px}
     .cb-foot{color:var(--muted);font-size:12px;line-height:1.5;margin:12px 0 0;max-width:780px}
     @media (max-width:760px){.cb-phone{display:inline-block}.cb-in,.cb-sel{min-height:44px}.cb-meta,.cb-foot,.cb-pill{font-size:13px}.cb-grid{grid-template-columns:1fr}.cb h1{font-size:24px}.cb-btn{min-height:44px}}
   </style>
@@ -230,6 +231,10 @@ const cbRemote = {
     return (data && data.values) || [];
   }
 };
+// The same count again under the table, next to Previous and Next (Kate, 2 Dec 2026: "i need the totals below"): "1 to 10 of 3,429 clients, after the heading filters. Page 1 of 343".
+const cbPgTxt = (total, rows) => total
+  ? `${cbNum(CB.page * CB.size + 1)} to ${cbNum(CB.page * CB.size + rows.length)} of ${cbNum(total)} client${total === 1 ? '' : 's'}${!CB.legacy && cbFiltersOn() ? ', after the heading filters' : ''}. Page ${cbNum(CB.page + 1)} of ${cbNum(Math.max(1, Math.ceil(total / CB.size)))}`
+  : '';
 const cbFiltersOn = () => !!(cbT && Object.keys(cbT.f).length);
 const cbMetaTxt = (total, rows) => total
   ? `${cbNum(CB.page * CB.size + 1)} to ${cbNum(CB.page * CB.size + rows.length)} of ${cbNum(total)} client${total === 1 ? '' : 's'}${CB.legacy ? `. Sort and filters work on the ${cbNum(rows.length)} on this page.` : (cbFiltersOn() ? ', after the heading filters' : '')}`
@@ -265,7 +270,7 @@ function cbPaint() {
   const clr = document.getElementById('cbClear'); if (clr) clr.hidden = !filtered;
   if (!rows.length && !filtered) { body.innerHTML = `<p class="cb-meta" style="padding:10px 4px">${CB.q ? 'No client matches that.' : 'No clients in this branch.'}</p>`; return; }
   body.innerHTML = `<table id="cbTbl"></table>
-    <div class="cb-pager"><button type="button" class="cb-btn" data-pg="-1"${CB.page === 0 ? ' disabled' : ''}>Previous</button>
+    <div class="cb-pager"><span class="cb-pgtxt" id="cbPgTxt">${cbEsc(cbPgTxt(total, rows))}</span><button type="button" class="cb-btn" data-pg="-1"${CB.page === 0 ? ' disabled' : ''}>Previous</button>
     <button type="button" class="cb-btn" data-pg="1"${to >= total ? ' disabled' : ''}>Next</button></div>`;
   if (!cbT) cbT = TRSheet.table({ id: 'cb', el: '#cbTbl', rows: () => (cbData && cbData.rows) || [], rowCls: () => 'cb-row', cols: cbCols(), after: cbAfterDraw });
   cbT.cfg.remote = CB.legacy ? null : cbRemote;   // legacy: the migration is not applied yet, the menus work on the rows on the page
@@ -336,6 +341,7 @@ function cbPaint_meta() {   // put the "1 to 10 of N" line back after the export
   const meta = document.getElementById('cbMeta');
   if (!meta || !cbData) return;
   meta.textContent = cbMetaTxt(Number(cbData.total || 0), cbData.rows || []);
+  const pt = document.getElementById('cbPgTxt'); if (pt) pt.textContent = cbPgTxt(Number(cbData.total || 0), cbData.rows || []);
 }
 
 function renderClientBook() {
