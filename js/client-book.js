@@ -128,7 +128,10 @@ function cbShell() {
     .cbk-vbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}
     .cbk-vbar h4{margin:0}
     .dcl{display:none;font-style:normal;color:var(--muted2)}
-    .cb-foot{color:var(--muted);font-size:12px;line-height:1.5;margin:12px 0 0;max-width:780px}
+    .cb-foot{color:var(--muted);font-size:13px;line-height:1.5;margin:14px 0 0;max-width:780px}
+    .cb-foot-h{font-weight:600;color:var(--text);margin-bottom:2px}
+    .cb-foot ul{margin:0;padding-left:18px}
+    .cb-foot li{margin:2px 0}
     @media (max-width:760px){
       .cbk-scrim{padding:0;align-items:stretch}
       .cbk-dlg{width:100%;max-height:100%;height:100%;border-radius:0;border:0}
@@ -173,7 +176,7 @@ function cbShell() {
     </div>
     <p class="cb-meta" id="cbMeta" aria-live="polite"></p>
     <div class="cb-card"><div id="cbBody"><p class="cb-meta">Loading…</p></div></div>
-    <p class="cb-foot">A client sits under every Phorest branch whose list they are on, so one person can show two branches. Marasy and Fratelli are closed, and the Marasy, Khalifa City A and Saadiyat labels are matched from the data, not named by Phorest. The card lists every visit that has a till line (prices and who did each service, from 23 May 2021) or a note. Photos on a visit show as a count only. Patch tests, consultation forms and review tabs were not pulled. Email shows only when it is a real one: a shared or missing email shows as a label.</p>
+    <div class="cb-foot"><div class="cb-foot-h">Good to know</div><ul><li>One client can show two branches.</li><li>Marasy and Fratelli are closed.</li><li>Branch names are matched from the data, not named by Phorest.</li><li>The card lists every visit with a till line or a note.</li><li>Till prices start on 23 May 2021.</li><li>Photos show as a count only.</li><li>Not copied: patch tests, consultation forms, review tabs.</li><li>Email shows only when it is a real one.</li></ul></div>
   </div>`;
 }
 
@@ -494,7 +497,7 @@ function cbCols() {
       cell: r => (r.branches || []).length ? cbBranches(r.branches) : '<span class="cb-muted">not matched</span>' },
     { k: 'status', l: 'Status', t: 'txt', raw: cbStatusTxt, disp: cbStatusTxt,
       cell: r => r.archived ? '<span class="cb-pill warn">Archived</span>' : '<span class="cb-pill">Active</span>' },
-    { k: 'lv', l: 'Last visit', t: 'date', noVals: 1, raw: r => r.last_visit || '', disp: r => r.last_visit ? cbDay(r.last_visit) : 'none',
+    { k: 'lv', l: 'Last visit', t: 'date', raw: r => r.last_visit || '', disp: r => r.last_visit ? 'Has a visit' : 'No visit',
       cell: r => r.last_visit ? cbEsc(cbDay(r.last_visit)) : '<span class="cb-muted">none</span>' },
     { k: 'pid', l: 'Phorest ID', t: 'txt', noVals: 1, raw: r => r.id, disp: r => r.id, cell: r => `<span class="cb-id">${cbEsc(r.id)}</span>` }
   ];
