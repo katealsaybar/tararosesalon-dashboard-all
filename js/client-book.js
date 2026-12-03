@@ -5,7 +5,7 @@
 //   client_book_search   a page of clients: name, phone, email, branches, and whether there is a note
 //   client_book_card     one client: contact details, the client note, every visit that has a note
 // Heading menus (Kate, 2 Dec 2026): sort and filters reach all the clients, not only the rows on screen. client_book_list takes the sort and the column
-// filters, client_book_values gives the tick list for Branch and Notes (migrations/client_book_sort_filter.sql). Until that migration is applied the
+// filters, client_book_values gives the tick list for Branch, Status and Notes (migrations/client_book_sort_filter.sql, Status added by client_book_status.sql). Until that migration is applied the
 // page falls back to client_book_search and the menus work on the rows on the page, and says so.
 // The tables behind them are owner_read only and the functions refuse anyone under Level 5, because the
 // dashboard's table policies check membership, not level. Nothing here is stored in the browser except the
@@ -209,6 +209,7 @@ function cbCard(c) {
 // The search call hands back one page at a time (10 to 100 of 44,938), so the heading menus work on the rows on screen; the search box and Branch reach everyone.
 const cbMailTxt = r => r.email ? r.email : (r.email_status === 'no email' ? 'none' : 'shared, not theirs');
 const cbNotesTxt = r => [r.has_note ? 'client note' : '', r.visit_notes ? `${cbNum(r.visit_notes)} visit note${r.visit_notes === 1 ? '' : 's'}` : ''].filter(Boolean).join(' + ') || 'none';
+const cbStatusTxt = r => r.archived ? 'Archived' : 'Active';
 const cbBranchTxt = r => (r.branches || []).map(c => CB_BRANCH[c] || c).join(', ') || 'not matched';
 // What the server is asked: the sort and the column filters the Sheets menus hold (cbT.sort, cbT.f). skip leaves one column's own filter out (its tick list).
 function cbFilters(skip) {
@@ -242,13 +243,15 @@ const cbMetaTxt = (total, rows) => total
 function cbCols() {
   return [
     { k: 'name', l: 'Name', t: 'txt', noVals: 1, raw: r => cbName(r), disp: r => cbName(r),
-      cell: r => `<b data-cbb="${cbEsc(r.branch)}" data-cbi="${cbEsc(r.id)}">${cbEsc(cbName(r))}</b>${r.archived ? ' <span class="cb-pill">archived</span>' : ''}` },
+      cell: r => `<b data-cbb="${cbEsc(r.branch)}" data-cbi="${cbEsc(r.id)}">${cbEsc(cbName(r))}</b>` },
     { k: 'phone', l: 'Phone', t: 'txt', noVals: 1, raw: r => r.mobile || '', disp: r => r.mobile || 'none',
       cell: r => r.mobile ? cbEsc(r.mobile) : '<span class="cb-muted">none</span>' },
     { k: 'email', l: 'Email', t: 'txt', noVals: 1, raw: cbMailTxt, disp: cbMailTxt,
       cell: r => r.email ? cbEsc(r.email) : `<span class="cb-muted">${cbEsc(cbMailTxt(r))}</span>` },
     { k: 'branch', l: 'Branch', t: 'txt', raw: cbBranchTxt, disp: cbBranchTxt,
       cell: r => (r.branches || []).length ? cbBranches(r.branches) : '<span class="cb-muted">not matched</span>' },
+    { k: 'status', l: 'Status', t: 'txt', raw: cbStatusTxt, disp: cbStatusTxt,
+      cell: r => r.archived ? '<span class="cb-pill warn">Archived</span>' : '<span class="cb-pill">Active</span>' },
     { k: 'notes', l: 'Notes', t: 'txt', raw: cbNotesTxt, disp: cbNotesTxt, sk: r => (r.has_note ? 1000 : 0) + Number(r.visit_notes || 0),
       cell: r => (r.has_note ? '<span class="cb-pill">client note</span>' : '') + (r.visit_notes ? `<span class="cb-pill">${cbNum(r.visit_notes)} visit note${r.visit_notes === 1 ? '' : 's'}</span>` : '') }
   ];
@@ -327,13 +330,13 @@ async function cbExport() {
   finally { cbPaint_meta(); }
   offs.forEach(o => rows.push(...pages[o]));
   const bn = CB_TOGGLE.find(x => x[0] === br);
-  const cols = [['Name', 'text'], ['Phone', 'text'], ['Email', 'text'], ['Email status', 'text'], ['Branches', 'text'], ['Archived in Phorest', 'text'],
+  const cols = [['Name', 'text'], ['Phone', 'text'], ['Email', 'text'], ['Email status', 'text'], ['Branches', 'text'], ['Status', 'text'],
     ['Client note', 'text'], ['Visit notes', 'num'], ['Phorest ID', 'text']];
   const status = r => r.email_status === 'real' ? 'Real' : r.email_status === 'no email' ? 'None' : 'Shared, not theirs';
   const sheet = {
     name: 'Client Book', title: 'Client Book', subtitle: `${bn ? bn[1] : 'All branches'}${q ? ', search: ' + q : ''}${!CB.legacy && cbT && cbT.active() ? ', with the heading filters on' : ''}. ${cbNum(rows.length)} clients. Copy of Phorest taken on 21 Oct 2026.`,
     blocks: [{ cols: cols.map(c => ({ label: c[0], fmt: c[1] })), rows: rows.map(r => ({ cells: [cbName(r), r.mobile || '', r.email || '', status(r),
-      (r.branches || []).map(c => CB_BRANCH[c] || c).join(', '), r.archived ? 'Yes' : 'No', r.has_note ? 'Yes' : 'No', Number(r.visit_notes || 0), r.id] })) }]
+      (r.branches || []).map(c => CB_BRANCH[c] || c).join(', '), r.archived ? 'Archived' : 'Active', r.has_note ? 'Yes' : 'No', Number(r.visit_notes || 0), r.id] })) }]
   };
   return { name: 'client-book' + (br !== 'all' ? '-' + br.toLowerCase() : ''), sheets: [sheet] };
 }
