@@ -11,7 +11,7 @@
  },
  "clientbook": {
   "created": "2026-10-22",
-  "fp": "1ecfeb320070",
+  "fp": "5b7303c8b5c8",
   "modified": "2026-12-03"
  },
  "clientmix": {
@@ -88,6 +88,11 @@
   "created": "2026-10-23",
   "fp": "0002463f359b",
   "modified": "2026-12-01"
+ },
+ "employeerecords": {
+  "created": "2026-12-03",
+  "fp": "0d38397f993a",
+  "modified": "2026-12-03"
  },
  "findstylist": {
   "created": "2026-11-18",

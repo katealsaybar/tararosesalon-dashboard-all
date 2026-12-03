@@ -300,7 +300,7 @@ async function erLoad(quiet) {
 function renderEmployeeRecords() {
   const el = document.getElementById('employeeRecordsContent');
   if (!el) return;
-  if (!document.getElementById('erCss')) { const l = document.createElement('link'); l.id = 'erCss'; l.rel = 'stylesheet'; l.href = '/css/employee-records.css?v=1'; document.head.appendChild(l); }
+  if (!document.getElementById('erCss')) { const l = document.createElement('link'); l.id = 'erCss'; l.rel = 'stylesheet'; l.href = '/css/employee-records.css?v=fdafa8bc'; document.head.appendChild(l); }
   if (!erLevelOk()) { el.innerHTML = '<div class="er"><p class="er-meta" style="padding:20px 0">Employee Records is for Level 5 only.</p></div>'; return; }
   erT = null; erData = null; ER.stat = 'all';
   el.innerHTML = erShell();
