@@ -15,57 +15,207 @@
 <meta name="theme-color" content="#2D2E37" media="(prefers-color-scheme: dark)">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/hub/hub.css?v=137ef180">
+<link rel="stylesheet" href="/css/sheet-table.css?v=48ab0fb3">
 <style>
-/* Kate, 29 Oct 2026: tell the team about a campaign on WhatsApp before it launches. Level 5 only. */
-.sc-card{margin:16px 0;padding:16px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
-.sc-card h2{margin:0 0 4px;font-size:18px}
-.sc-sub{margin:0 0 12px;font-size:13px;color:var(--muted2)}
-.sc-status{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:14px}
-.sc-pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.04em}
-.sc-on{background:#E3F2E9;color:#1E6B45}.sc-off{background:#F4E1DF;color:#9A2A22}
-.sc-ok{color:#1E6B45}.sc-no{color:#9A2A22}
-.sc-btn{font:inherit;font-size:13.5px;font-weight:600;padding:9px 18px;min-height:40px;border-radius:999px;border:1px solid var(--text);background:transparent;color:var(--text);cursor:pointer}
-.sc-btn.sc-go{background:var(--text);color:var(--bg)}
-.sc-btn:disabled{opacity:.5;cursor:default}
-.sc-tpl{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
-.sc-tpl label{display:flex;align-items:center;gap:6px;padding:8px 14px;border:1px solid var(--border);border-radius:999px;font-size:14px;cursor:pointer}
-.sc-tpl input:checked + span{font-weight:700}
-.sc-form{display:grid;gap:12px}
-.sc-form label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted2)}
-.sc-form input,.sc-form textarea{font:inherit;font-size:15px;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);width:100%;box-sizing:border-box}
-.sc-form textarea{min-height:76px;resize:vertical}
-.sc-form .sc-hint{font-size:12px;color:var(--muted2)}
-.sc-prev{white-space:pre-wrap;font-size:14.5px;line-height:1.5;padding:14px 16px;border-radius:14px;background:var(--bg);border:1px dashed var(--border)}
-.sc-prev small{display:block;margin-top:8px;color:var(--muted2);font-size:12px}
-.sc-ppl{display:grid;gap:14px}
-.sc-grp h3{margin:0 0 6px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted2);font-weight:600}
-.sc-grp ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 14px}
-.sc-grp li label{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:14px;min-height:36px}
-.sc-grp li.sc-blocked label{color:var(--muted2);text-decoration:line-through}
-.sc-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
-.sc-msg{font-size:14px;margin:10px 0 0}
-.sc-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px;font-size:13.5px}
-.sc-list .sc-err{color:#9A2A22}
-.sc-pimg{display:block;max-width:100%;max-height:280px;border-radius:10px;margin:0 0 10px}
-.sc-bar{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-top:8px}
-/* Kate, 30 Nov 2026: pick a salon, then the five roles. */
-.sc-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
-.sc-chips label{display:flex;align-items:center;gap:6px;padding:8px 14px;border:1px solid var(--border);border-radius:999px;font-size:14px;cursor:pointer;min-height:40px;box-sizing:border-box}
-.sc-chips input:checked + span{font-weight:700}
-.sc-chips h3{width:100%;margin:6px 0 0;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted2);font-weight:600}
-.sc-grp li{display:flex;flex-wrap:wrap;align-items:center}
-.sc-link{font:inherit;font-size:12.5px;color:var(--muted2);background:none;border:0;padding:4px 6px;cursor:pointer;text-decoration:underline}
-.sc-ed{display:inline-flex;gap:6px;flex-wrap:wrap;margin-left:6px}
-.sc-ed[hidden]{display:none}
-.sc-ed select,.sc-unp select{font:inherit;font-size:13.5px;padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text)}
-.sc-unp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:4px 0;font-size:14px}
-.sc-else summary{cursor:pointer;font-size:13.5px;color:var(--muted2);margin:14px 0 8px}
+/* Kate, 3 Dec 2026: Staff Campaign Messages in the same interface as Staff Payroll WhatsApp (Level 5 only). Everything is scoped to #smApp so it never touches the hub's own styles. */
+#smApp{--good:#2E7D5B;--good-bg:#E4F1EA;--ok:#2E7D5B;--ok-bg:rgba(46,125,91,.13);--bad:#B3261E;--bad-bg:rgba(179,38,30,.11);
+  --pick:#d9f7f1;--pick-ring:#0f766e;--bubble:#E7F7D9;--bubble-ink:#1A1A1A;--chat:#EFEAE0;
+  --shadow:0 1px 2px rgba(26,26,26,.05),0 10px 28px -8px rgba(26,26,26,.10);--hh:70px;--dockh:84px;padding-bottom:calc(var(--dockh) + 36px)}
+:root[data-theme="dark"] #smApp{--good:#7fd3ae;--good-bg:rgba(127,211,174,.16);--ok:#7fd3ae;--ok-bg:rgba(127,211,174,.16);--bad:#ff9b92;--bad-bg:rgba(255,155,146,.15);
+  --pick:#1f4b47;--pick-ring:#99F6E4;--bubble:#1f4b47;--bubble-ink:#FAF8F3;--chat:#2a2b33;--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px -8px rgba(0,0,0,.35)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #smApp{--good:#7fd3ae;--good-bg:rgba(127,211,174,.16);--ok:#7fd3ae;--ok-bg:rgba(127,211,174,.16);--bad:#ff9b92;--bad-bg:rgba(255,155,146,.15);
+  --pick:#1f4b47;--pick-ring:#99F6E4;--bubble:#1f4b47;--bubble-ink:#FAF8F3;--chat:#2a2b33;--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px -8px rgba(0,0,0,.35)}}
+#smApp .note{font-size:13px;color:var(--muted);margin:8px 0 0}
+#smApp .row2{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+#smApp .tg{font-style:normal;font-size:13px;color:var(--muted);margin-left:6px}
+#smApp button,#smApp input{font:inherit;color:inherit}
+#smApp .n,#smApp .sm b,#smApp .meta b,#smApp .chip .n,#smApp .stp i{font-variant-numeric:tabular-nums}
+#smApp :focus-visible{outline:2px solid var(--pick-ring);outline-offset:2px}
+#smApp .back{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:600;color:var(--muted);text-decoration:none;cursor:pointer;background:none;border:0;padding:0}
+#smApp h1{font-family:'Playfair Display',Georgia,serif;font-weight:500;font-size:28px;line-height:1.2;margin:2px 0 2px}
+#smApp .sub{color:var(--muted);margin:0 0 14px;font-size:16px;line-height:1.4}
+#smApp .strip{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:10px 14px;box-shadow:var(--shadow)}
+#smApp .sw{display:inline-flex;align-items:center;gap:10px;min-height:44px;border:0;background:none;cursor:pointer;font-weight:700;font-size:14px;padding:0}
+#smApp .knob{position:relative;width:46px;height:26px;border-radius:999px;background:var(--bad-bg);border:1px solid var(--bad);transition:background .15s}
+#smApp .knob::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--bad);transition:transform .15s,background .15s}
+#smApp .sw[aria-checked="true"] .knob{background:var(--ok-bg);border-color:var(--ok)}
+#smApp .sw[aria-checked="true"] .knob::after{transform:translateX(20px);background:var(--ok)}
+#smApp .meta{color:var(--muted);font-size:13.5px;margin-left:auto}
+#smApp .meta b{color:var(--text);font-weight:600}
+#smApp .top{display:flex;gap:6px;margin:14px 0 10px}
+#smApp .tab{flex:none;min-height:44px;border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:0 18px;display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap}
+#smApp .tab .n{font-weight:400;color:var(--muted2);font-size:13px}
+@media(hover:hover){
+#smApp .tab:hover{border-color:var(--text)}
+}
+#smApp .tab[aria-selected="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+#smApp .tab[aria-selected="true"] .n{color:inherit;opacity:.8}
+#smApp .steps{display:flex;gap:6px;margin:0 0 12px;list-style:none;padding:6px 0;position:sticky;top:var(--hh);z-index:40;background:var(--bg)}
+#smApp .steps li{flex:1;min-width:0}
+#smApp .stp{width:100%;min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--border);background:var(--surface);border-radius:12px;cursor:pointer;font-weight:600;font-size:14px;color:var(--muted)}
+#smApp .stp i{font-style:normal;width:24px;height:24px;border-radius:50%;border:1.5px solid currentColor;display:inline-flex;align-items:center;justify-content:center;font-size:13px;flex:none}
+#smApp .stp[aria-current="step"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+#smApp .stp.done{color:var(--ok)}
+#smApp .stp.done i{background:var(--ok);border-color:var(--ok);color:var(--surface)}
+#smApp .stp.done[aria-current="step"]{color:var(--accent-fg)}
+#smApp .stp.done[aria-current="step"] i{background:var(--accent-fg);border-color:var(--accent-fg);color:var(--accent)}
+#smApp .grid{display:grid;grid-template-columns:minmax(0,1fr) 312px;gap:16px;align-items:start}
+#smApp .card{background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);padding:14px 16px}
+#smApp .card h2{font-size:16px;margin:0 0 10px;font-weight:700}
+#smApp .lbl{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
+#smApp .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#smApp .opt{display:flex;align-items:center;gap:10px;min-height:56px;text-align:left;border:1px solid var(--border);background:var(--bg);border-radius:12px;padding:8px 12px;cursor:pointer;font-weight:600;font-size:14.5px}
+#smApp .opt .st{display:block;font-weight:400;font-size:13px;color:var(--muted)}
+#smApp .opt .st.ok{color:var(--ok)}
+#smApp .opt .st.wait{color:var(--warn)}
+#smApp .opt .t{flex:1;min-width:0}
+#smApp .opt .rad{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--border)}
+#smApp .opt[aria-checked="true"]{background:var(--pick);border-color:var(--pick-ring)}
+#smApp .opt[aria-checked="true"] .rad{border-color:var(--pick-ring);background:radial-gradient(var(--pick-ring) 0 45%,transparent 50%)}
+@media(hover:hover){
+#smApp .opt:hover{border-color:var(--text)}
+}
+#smApp .field{width:100%;min-height:44px;border:1px solid var(--border);background:var(--bg);border-radius:12px;padding:0 14px;font-size:15px}
+#smApp .field:focus{outline:0;border-color:var(--text);box-shadow:0 0 0 3px rgba(153,246,228,.45)}
+#smApp .callout{margin:12px 0 0;padding:10px 12px;border-radius:12px;font-size:14px;background:var(--warn-bg);color:var(--warn)}
+#smApp .callout.ok{background:var(--ok-bg);color:var(--ok)}
+#smApp .quick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+#smApp .chip{min-height:44px;border:1px solid var(--border);background:var(--bg);border-radius:999px;padding:0 16px;font-weight:600;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+@media(hover:hover){
+#smApp .chip:hover{border-color:var(--text)}
+}
+#smApp .chip .n{font-weight:400;color:var(--muted);font-size:13px}
+#smApp .chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+#smApp .chip[aria-pressed="true"] .n{color:inherit;opacity:.85}
+#smApp .teams{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 28px 8px 0;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent)}
+#smApp .teams::-webkit-scrollbar{display:none}
+#smApp .teams .chip{flex:none;white-space:nowrap}
+#smApp .tmh{display:flex;align-items:center;gap:8px;margin:6px 0 6px;min-height:44px}
+#smApp .tmh h3{flex:1;margin:0;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+#smApp .ppl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#smApp .per{display:flex;align-items:center;gap:10px;min-height:44px;border:1px solid var(--border);border-radius:12px;background:var(--bg);padding:6px 10px;cursor:pointer}
+#smApp .per input{flex:none;width:20px;height:20px;accent-color:var(--pick-ring);margin:0}
+#smApp .per .nm{flex:1;min-width:0;font-size:14.5px;line-height:1.25;overflow-wrap:anywhere}
+#smApp .per .tg{display:block;font-size:13px;color:var(--muted)}
+#smApp .per .tg.bad{color:var(--warn)}
+#smApp .per.on{background:var(--pick);border-color:var(--pick-ring)}
+@media(hover:hover){
+#smApp .per:hover{border-color:var(--text)}
+}
+#smApp .chk{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
+#smApp .chk li{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 12px;border:1px solid var(--border);border-radius:12px;background:var(--bg);font-size:14.5px}
+#smApp .chk .mk{flex:none;width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;background:var(--ok);color:var(--surface)}
+#smApp .chk .no .mk{background:var(--bad);color:var(--surface)}
+#smApp .chk .wn .mk{background:var(--warn);color:var(--surface)}
+#smApp .chk .tx{flex:1;min-width:0}
+#smApp .mini{min-height:44px;border:1px solid var(--text);background:none;border-radius:999px;padding:0 16px;font-weight:600;font-size:13.5px;cursor:pointer;white-space:nowrap}
+#smApp .mini.sec{border-color:var(--border);color:var(--muted)}
+#smApp .more{margin-top:12px}
+#smApp .more summary{display:flex;align-items:center;min-height:44px;cursor:pointer;color:var(--muted);font-size:14px;font-weight:600}
+#smApp .more .body{padding:4px 0 2px}
+#smApp .side{position:sticky;top:calc(var(--hh) + 12px)}
+#smApp .ph{border:1px solid var(--border);border-radius:28px;background:var(--surface);box-shadow:var(--shadow);padding:10px;max-width:312px;margin:0 auto}
+#smApp .ph .bar{display:flex;align-items:center;gap:10px;padding:6px 8px 10px}
+#smApp .ph .av{width:36px;height:36px;border-radius:10px;background:var(--accent);color:var(--accent-fg);display:inline-flex;align-items:center;justify-content:center;font-family:'Playfair Display',Georgia,serif;font-size:15px}
+#smApp .ph .who{font-size:14px;font-weight:700;line-height:1.2}
+#smApp .ph .who span{display:block;font-weight:400;font-size:13px;color:var(--muted)}
+#smApp .chat{background:var(--chat);border-radius:18px;padding:14px 10px;min-height:220px}
+#smApp .bub{background:var(--bubble);color:var(--bubble-ink);border-radius:4px 14px 14px 14px;padding:9px 11px 6px;font-size:14px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}
+#smApp .bub .hdr{display:block;font-weight:700;margin-bottom:4px}
+#smApp .bub .ftr{display:block;margin-top:6px;font-size:13px;opacity:.7}
+#smApp .bub .tm{display:block;text-align:right;font-size:13px;opacity:.65;margin-top:2px}
+#smApp .bub a{color:inherit;text-decoration:underline;word-break:break-all}
+#smApp .cap{text-align:center;color:var(--muted);font-size:13px;margin:8px 0 0}
+#smApp .sums{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+#smApp .sm{flex:1;min-width:96px;border:1px solid var(--border);border-radius:12px;background:var(--bg);padding:8px 12px}
+#smApp .sm b{display:block;font-size:22px;line-height:1.2}
+#smApp .sm span{font-size:13px;color:var(--muted)}
+#smApp .row{display:flex;align-items:center;gap:10px;min-height:52px;border-top:1px solid var(--border2);padding:6px 0}
+#smApp .row .nm{flex:1;min-width:0;font-size:14.5px;line-height:1.3}
+#smApp .row .nm span{display:block;font-size:13px;color:var(--muted)}
+#smApp .pill{flex:none;font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap}
+#smApp .pill.sent{background:var(--ok-bg);color:var(--ok)}
+#smApp .pill.queued{background:var(--warn-bg);color:var(--warn)}
+#smApp .pill.failed{background:var(--bad-bg);color:var(--bad)}
+#smApp .empty{color:var(--muted);padding:10px 0;margin:0}
+#smApp .dock{position:fixed;left:0;right:0;bottom:0;z-index:55;background:var(--bg);border-top:1px solid var(--border);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+#smApp .dock .in{max-width:980px;margin:0 auto;display:flex;align-items:center;gap:10px}
+#smApp .dock .hint{flex:1;min-width:0;font-size:13.5px;color:var(--muted);line-height:1.3}
+#smApp .btn{min-height:48px;border-radius:999px;border:1px solid var(--text);background:none;padding:0 22px;font-weight:700;font-size:15px;cursor:pointer;white-space:nowrap}
+#smApp .btn.go{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+#smApp .btn:disabled{opacity:.45;cursor:default}
+#smApp .toast{position:fixed;left:50%;bottom:calc(var(--dockh) + 14px);transform:translateX(-50%);z-index:70;background:var(--text);color:var(--bg);border-radius:999px;padding:6px 8px 6px 18px;display:none;align-items:center;gap:12px;font-size:14px;max-width:calc(100% - 20px);box-shadow:var(--shadow)}
+#smApp .toast.on{display:flex}
+#smApp .toast button{min-height:44px;border:0;background:none;color:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:0 12px}
+#smApp [hidden]{display:none!important}
+#smApp .ptools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}
+#smApp .ptools .cnt{flex:1;min-width:140px;font-size:14px;color:var(--muted)}
+#smApp .ptools .cnt b{color:var(--text);font-variant-numeric:tabular-nums}
+#smApp .srch{display:flex;align-items:center;gap:8px;border:1px solid var(--border);background:var(--bg);border-radius:999px;padding:0 16px;min-height:44px;color:var(--muted);margin:0 0 10px}
+#smApp .srch:focus-within{border-color:var(--text);color:var(--text);box-shadow:0 0 0 3px rgba(153,246,228,.45)}
+#smApp .srch svg{flex:none;width:17px;height:17px}
+#smApp .srch input{flex:1;min-width:0;border:0;outline:0;background:none;font:inherit;font-size:15px;color:var(--text);padding:8px 0}
+#smApp .srch input::placeholder{color:var(--muted)}
+#smApp .ptools .mini{display:inline-flex;align-items:center;justify-content:center}
+#smApp .ptools .phone{display:none}
+#smApp .nmc{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-weight:500}
+#smApp .nmc input{flex:none;width:20px;height:20px;accent-color:var(--pick-ring);margin:0}
+#smApp .sx-t td.fc{min-width:190px}
+#smApp .sx-t tr.on td{background:var(--pick)}
+#smApp .sx-t .bad{color:var(--warn);font-weight:600}
+#smApp .sx-t .tkv{font-variant-numeric:tabular-nums}
+#smApp .sx-t td{padding:4px 12px}
+@media(max-width:760px){
+#smApp .ptools .phone{display:inline-flex}
+#smApp .steps{position:static}
+#smApp .sx-t tbody tr.on{background:var(--pick)}
+#smApp .sx-t td.fc{min-width:0}
+#smApp #pTbl tbody tr{padding:6px 12px 8px;border:1px solid var(--border);border-radius:12px;margin:0 0 6px}
+#smApp #pTbl tbody tr.on{border-color:var(--pick-ring)}
+#smApp #pTbl td[data-l="Ticked"]{display:none}
+#smApp #pTbl td[data-l="Payslip email"]:has(.yes),#smApp #pTbl td[data-l="Survey link"]:not(:has(.bad)){display:none}
+#smApp #pTbl td[data-l="Team"],#smApp #pTbl td[data-l="Branch"]{display:inline-block;width:auto;font-size:14px;color:var(--muted);padding:0 0 0 30px}
+#smApp #pTbl td[data-l="Branch"]{padding-left:0}
+#smApp #pTbl td[data-l="Team"]::before,#smApp #pTbl td[data-l="Branch"]::before{content:none}
+#smApp #pTbl td[data-l="Team"]::after{content:"·";margin:0 6px}
+#smApp #pTbl td[data-l="Payslip email"],#smApp #pTbl td[data-l="Survey link"]{padding-left:30px;font-size:14px}
+#smApp #pTbl td[data-l="Payslip email"]::before,#smApp #pTbl td[data-l="Survey link"]::before{content:none}
+}
+#smApp[data-step="2"] .grid{grid-template-columns:minmax(0,1fr)}
+#smApp[data-step="2"] .side{display:none}
+@media(max-width:860px){
+#smApp .grid{grid-template-columns:minmax(0,1fr)}
+#smApp .side{position:static}
+}
+@media(max-width:480px){
+#smApp .dock{padding-left:10px;padding-right:10px}
+#smApp h1{font-size:24px}
+#smApp .opts,#smApp .ppl{grid-template-columns:minmax(0,1fr)}
+#smApp .meta{margin-left:0;flex-basis:100%}
+#smApp .stp{gap:6px;padding:0 6px}
+#smApp .card{padding:12px}
+#smApp .dock .hint{font-size:13px}
+}
+
+/* Campaign page only: salon and role chips, the memo picture, the fix-a-person row. */
+#smApp .scH{margin:14px 0 6px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted2);font-weight:600}
+#smApp .scChips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 4px}
+#smApp .scChips button{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--border);background:var(--surface);cursor:pointer;font-size:13.5px}
+#smApp .scChips button[aria-pressed="true"]{background:var(--pick);border-color:var(--pick-ring);font-weight:600}
+@media(hover:hover){#smApp .scChips button:hover{border-color:var(--text)}}
+#smApp .scUp{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 6px}
+#smApp .scUp .nm{font-size:13.5px;color:var(--muted2)}
+#smApp .scMemo{display:flex;align-items:center;justify-content:center;height:128px;margin:-2px -2px 8px;border-radius:8px;background:var(--surface2);color:var(--muted2);font-size:13px}
+#smApp .scPimg{display:block;width:calc(100% + 4px);max-height:220px;object-fit:cover;margin:-2px -2px 8px;border-radius:8px}
+#smApp .fixRow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:8px 0}
+@media(max-width:760px){#smApp .scChips button{min-height:44px}}
 </style>
 </head>
-<body>
-<!-- Kate, 29 Oct 2026. Level 5 only (kb_sections 'staff-campaign', min_level 5; the database functions check Level 5 again).
-     No phone number or name list is in this file or in anything it loads: the page sees names and counts, and the numbers stay in the database
-     (migrations/staff_campaign_send.sql, supabase/functions/staff-campaign-worker). -->
+<body class="kb-wait">
+<!-- Staff Campaign Messages (Kate, 29 Oct 2026; revamped 3 Dec 2026 in the Staff Payroll WhatsApp interface). Level 5 only (kb_sections 'staff-campaign'; the database functions check Level 5 again).
+     Campaign messages go through staff_cmp_* (migrations/staff_campaign_send.sql, staff-campaign-worker). The team survey messages go through the payroll sender, staff_wa_*
+     (migrations/staff_wa_survey.sql, staff-wa-worker), because each person needs their own survey link. Both send through respond.io from the BACKUP number.
+     No phone number or name list is in this file or in anything it loads: the page sees names and counts, and the numbers stay in the database. -->
 <div class="wrap">
   <header class="kb-head" id="kbHead" data-title="Team Home"></header>
   <main id="kbMain"><p class="kb-msg">Loading…</p></main>
@@ -75,27 +225,36 @@
 <script src="/js/auth.js?v=3823f956"></script>
 <script src="/assets/theme-fade.js"></script>
 <script src="/hub/hub.js?v=c36d4dea"></script>
+<script src="/js/visits.js?v=e33b3a0d"></script>
+<script src="/assets/pill-select.js?v=759948a4"></script>
+<script src="/js/sheet-table.js?v=ed51ca42"></script>
 <script>
 (function () {
-  var main = document.getElementById('kbMain'), esc = KB.esc;
+  // Kate, 3 Dec 2026: the revamp of this page, in the same interface as Staff Payroll WhatsApp (mockup docs/mockups/staff-campaign-messages.html).
+  // Three steps (Message, People, Queue), the phone shows the message as the team reads it, People is the dashboard's own TRSheet table and the activity is its own tab.
+  // Campaign messages use the same database calls as before (staff_cmp_*). The team survey messages use the payroll sender's calls (staff_wa_*), because each person
+  // needs their own survey link; nothing new in the database.
+  var main = document.getElementById('kbMain'), esc = KB.esc, $ = function (id) { return document.getElementById(id); };
   if (/\.html$/.test(location.pathname)) history.replaceState(null, '', location.pathname.replace(/\.html$/, '') + location.search + location.hash);
-  // The three campaign pages. The link fills in when a campaign is picked; it can always be typed over.
+
   var CAMPAIGNS = {
     'Blonde Standard': 'https://trk-salon-os.com/campaigns/blonde-standard/',
     'The Hair Rhythm': 'https://trk-salon-os.com/campaigns/hair-rhythm/',
     'Hair Extension Plan': 'https://trk-salon-os.com/campaigns/hair-extension-plan/'
   };
-  var TEAMS = ['Hair', 'Beauty', 'Receptionist', 'Assistant', 'Call Centre', 'Office/Admin', 'Management and office'];
-  // Kate, 30 Nov 2026: each salon tells its own coordinators, receptionists, BD specialists and juniors; the call centre has no salon, so it goes with every send.
+  // Each salon tells its own coordinators, receptionists, BD specialists and juniors; the call centre has no salon, so it goes with every send.
   var SALONS = [['SAA', 'Saadiyat'], ['KCA', 'Khalifa City A'], ['MC', 'Motor City'], ['AQ', 'Al Quoz'], ['BAH', 'Bahrain']];
-  var ROLES = [['coordinator', 'Salon coordinators'], ['receptionist', 'Receptionists'], ['bd_spec', 'BD specialists'], ['junior', 'Juniors'], ['call_centre', 'Call centre']];
-  var salon = '', roleOn = { coordinator: true, receptionist: true, bd_spec: true, junior: true, call_centre: true };
-  var info = null, tkey = 'heads_up', campaignKey = '', timer = null;
-  // A person can be on several salons (receptionists on the Leave Calendar often cover all four). Older database answers only have 'branch'.
-  function salonsOf(p) { return p.branches && p.branches.length ? p.branches : (p.branch ? [p.branch] : []); }
-  function inSalon(p, s) { return salonsOf(p).indexOf(s) >= 0; }
-  function salonName(k) { return (SALONS.filter(function (s) { return s[0] === k; })[0] || ['', ''])[1]; }
-  function roleName(k) { return (ROLES.filter(function (r) { return r[0] === k; })[0] || ['', ''])[1]; }
+  var ROLES = [['coordinator', 'Coordinators'], ['receptionist', 'Receptionists'], ['bd_spec', 'BD specialists'], ['junior', 'Juniors'], ['call_centre', 'Call centre']];
+  var RN = {}, SN = {};
+  ROLES.forEach(function (r) { RN[r[0]] = r[1].replace(/s$/, ''); });
+  SALONS.forEach(function (s) { SN[s[0]] = s[1]; });
+  var LBL = { campaign_name: 'Campaign', launch_day: 'Launch day', pitch: 'One line for the team', link: 'Link for the team', month: 'Month', deadline: 'By when', item: 'What we need', pay_date: 'Pay date' };
+  var PH = { campaign_name: 'Blonde Standard', launch_day: '3 November 2026', pitch: 'A proper blonde plan, from the first consultation to the last toner.', link: 'https://trk-salon-os.com/campaigns/blonde-standard/', month: 'November 2026', deadline: '11 Dec 2026', item: 'your timesheet', pay_date: '7 Dec 2026' };
+  var SV_SAMPLE = 'https://research.tararosesalon.com/r/xVM2DE?staff=sample-name';
+
+  var info = null, wa = null, sv = { ids: null, err: '' }, jobs = [], sess = [], timer = null, tt = null, undoFn = null, PT = null;
+  var S = { step: 1, tab: 'send', msg: 'heads_up', vals: {}, img: '', salon: '', roles: { coordinator: true, receptionist: true, bd_spec: true, junior: true, call_centre: true }, rest: false, tick: {}, q: '', batch: '', last: '' };
+  try { sess = JSON.parse(sessionStorage.getItem('scCamps') || '[]'); } catch (e) { sess = []; }
 
   function notFound() {
     main.innerHTML = '<p class="kb-crumbs"><a href="/hub/">Team Home</a></p><p class="kb-msg">This page isn’t open to your account. <a href="/hub/">Back to Team Home</a></p>';
@@ -105,171 +264,251 @@
     if (r.error) throw new Error(r.error.message);
     return r.data;
   }
-  function tpl() { return info.templates.filter(function (t) { return t.key === tkey; })[0]; }
-  function val(id) { return (document.getElementById(id) || { value: '' }).value.trim(); }
-  // What goes into the template's {{n}} slots, by name. first_name is filled per person by the database.
-  function vars() {
-    return { campaign_name: val('scName'), launch_day: val('scDay'), pitch: val('scPitch'), link: val('scLink'), image_url: val('scImg') };
-  }
-  function preview() {
-    var t = tpl(), v = vars();
-    v.first_name = 'Kate';
-    var text = t.body;
-    t.vars.forEach(function (n, i) { text = text.split('{{' + (i + 1) + '}}').join(v[n] || '[' + n.replace('_', ' ') + ']'); });
-    var im = t.header_image && /^https:\/\//.test(v.image_url || '') ? '<img class="sc-pimg" alt="The memo" src="' + esc(v.image_url) + '">' : (t.header_image ? '<small>The memo picture goes here.</small>' : '');
-    document.getElementById('scPrev').innerHTML = im + esc(text) + (t.footer ? '<small>' + esc(t.footer) + '</small>' : '');
-  }
-  function checked() {
-    return Array.prototype.map.call(document.querySelectorAll('.sc-ppl input[type=checkbox]:checked'), function (c) { return Number(c.value); });
-  }
-  function imgOk() { return /^https:\/\/[^\s"<>]+\.(jpe?g|png)(\?[^\s"<>]*)?$/i.test(val('scImg')); }
-  function refreshSend() {
-    var n = checked().length, t = tpl(), ready = info.enabled && t.approved && salon && n > 0 && val('scName') && val('scLink') && (val('scPitch')) && (tkey === 'live' || val('scDay')) && (!t.header_image || imgOk());
-    var b = document.getElementById('scSend');
-    b.textContent = 'Send to ' + n + ' staff' + (salon ? ' at ' + salonName(salon) : '');
-    b.disabled = !ready;
-    document.getElementById('scWhy').textContent = !info.enabled ? 'Sending to staff is switched off.' : !t.approved ? 'This template is not approved in Meta yet.' : (t.header_image && !imgOk()) ? 'Add the memo picture first.' : !salon ? 'Pick a salon first.' : '';
-  }
-  function draw() {
-    var t = tpl();
-    main.innerHTML =
-      '<p class="kb-crumbs"><a href="/hub/">Team Home</a></p>' + KB.titleIcon('marketing', 'Staff Campaign Messages') +
-      '<p class="kb-meta">Tell the team about a campaign on WhatsApp before it launches, so they never hear it first from Instagram. Level 5 only.</p>' +
-      '<section class="sc-card"><div class="sc-status">' +
-        '<span>Sending to staff <span class="sc-pill ' + (info.enabled ? 'sc-on' : 'sc-off') + '">' + (info.enabled ? 'ON' : 'OFF') + '</span></span>' +
-        '<span>From: ' + esc(info.channel_label) + '</span>' +
-        '<span>Window: ' + info.hour_from + ':00 to ' + info.hour_to + ':00 Dubai</span>' +
-        '<button type="button" class="sc-btn" id="scSwitch">' + (info.enabled ? 'Switch off' : 'Switch on') + '</button></div>' +
-        '<p class="sc-sub" style="margin-top:10px">Templates: ' + info.templates.map(function (x) {
-          return esc(x.respond_name) + ' <b class="' + (x.approved ? 'sc-ok' : 'sc-no') + '">' + (x.approved ? 'approved' : 'not approved yet') + '</b>';
-        }).join(' · ') + '</p></section>' +
-      '<section class="sc-card"><h2>The message</h2><p class="sc-sub">Pick the message, fill the blanks, check the preview.</p>' +
-        '<div class="sc-tpl" id="scTpl">' + info.templates.map(function (x) {
-          return '<label><input type="radio" name="scT" value="' + esc(x.key) + '"' + (x.key === tkey ? ' checked' : '') + '><span>' +
-            (x.key === 'heads_up' ? 'Heads-up before launch' : 'It is live today') + '</span></label>';
-        }).join('') + '</div>' +
-        '<div class="sc-form">' +
-          '<label>Campaign<input type="text" id="scName" list="scCamps" autocomplete="off" placeholder="Blonde Standard"><datalist id="scCamps">' +
-            Object.keys(CAMPAIGNS).map(function (c) { return '<option value="' + esc(c) + '">'; }).join('') + '</datalist></label>' +
-          '<label id="scDayL">Launch day<input type="text" id="scDay" autocomplete="off" placeholder="Monday 3 November"></label>' +
-          '<label><span id="scPitchT">One line on the campaign</span><textarea id="scPitch" maxlength="240"></textarea>' +
-            '<span class="sc-hint">One short paragraph, no line breaks.</span></label>' +
-          '<label>Link for the team<input type="url" id="scLink" autocomplete="off" placeholder="https://trk-salon-os.com/campaigns/..."></label>' +
-          '<label id="scImgL">The memo, as a picture (jpg or png, up to 5 MB)<input type="file" id="scFile" accept="image/jpeg,image/png">' +
-            '<input type="url" id="scImg" autocomplete="off" placeholder="Upload it above, or paste an https link to a jpg or png">' +
-            '<span class="sc-hint" id="scImgMsg">It goes at the top of the message. Anyone with the link can open the picture, so use the memo, not anything private.</span></label>' +
-        '</div></section>' +
-      '<section class="sc-card"><h2>Preview</h2><div class="sc-prev" id="scPrev"></div>' +
-        '<div class="sc-row"><button type="button" class="sc-btn" id="scTest">Send a test to my number</button>' +
-          '<button type="button" class="sc-btn" id="scTestText">Test as plain text</button></div>' +
-        '<p class="sc-sub" style="margin-top:8px">The test goes to your own number only, from the same backup number. “Plain text” only arrives if you have messaged that number in the last 24 hours; use it before the template is approved.</p>' +
-        '<p class="sc-msg" id="scTestMsg"></p></section>' +
-      '<section class="sc-card"><h2>Who gets it</h2><p class="sc-sub">Pick the salon. Its coordinators, receptionists, BD specialists and juniors are ticked, and the call centre comes with every salon (each person still gets a campaign message only once). People who have left or are not salon staff are crossed out.</p>' +
-        '<div id="scWhoBody"></div>' +
-        '<div class="sc-row"><button type="button" class="sc-btn sc-go" id="scSend">Send</button><span class="sc-sub" id="scWhy" style="margin:0"></span></div>' +
-        '<p class="sc-msg" id="scSendMsg"></p><div id="scProg"></div></section>';
+  function render(body, params) { return params.reduce(function (s, p, i) { return s.split('{{' + (i + 1) + '}}').join(p); }, body); }
 
-    // wiring
-    document.getElementById('scTpl').addEventListener('change', function (e) { tkey = e.target.value; sync(); });
-    ['scName', 'scDay', 'scPitch', 'scLink', 'scImg'].forEach(function (id) { document.getElementById(id).addEventListener('input', function () { preview(); refreshSend(); }); });
-    document.getElementById('scName').addEventListener('change', function () {
-      var l = CAMPAIGNS[val('scName')]; if (l && !val('scLink')) { document.getElementById('scLink').value = l; preview(); refreshSend(); }
-    });
-    drawWho();
-    document.getElementById('scFile').addEventListener('change', upload);
-    document.getElementById('scSwitch').onclick = switchIt;
-    document.getElementById('scTest').onclick = function () { test('template'); };
-    document.getElementById('scTestText').onclick = function () { test('text'); };
-    document.getElementById('scSend').onclick = send;
-    sync();
+  // ---- the messages: the campaign ones (staff_cmp) and the team survey ones (staff_wa) in one list ----
+  function msgs() {
+    var a = info.templates.map(function (t) { return { eng: 'cmp', key: t.key, label: t.key === 'heads_up' ? 'Heads-up before launch' : t.key === 'live' ? 'It is live today' : t.key, t: t }; });
+    var b = ((wa && wa.templates) || []).filter(function (t) { return t.vars.indexOf('survey_link') >= 0; }).sort(function (x, y) { return (y.approved ? 1 : 0) - (x.approved ? 1 : 0); })
+      .map(function (t) { return { eng: 'wa', key: t.key, label: t.key === 'survey_invite' ? 'Team survey' : t.label || t.key, t: t, survey: true }; });
+    return a.concat(b);
   }
-  function opts(list, cur, blank) {
-    return '<option value="">' + esc(blank) + '</option>' + list.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === cur ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join('');
+  function cur() { return msgs().filter(function (m) { return m.key === S.msg; })[0] || msgs()[0]; }
+  function isSv(m) { return !!m && !!m.survey; }
+  function enabled(m) { return isSv(m) ? !!(wa && wa.enabled) : !!info.enabled; }
+  function hourFrom(m) { return isSv(m) ? (wa ? wa.hour_from : info.hour_from) : info.hour_from; }
+  function hourTo(m) { return isSv(m) ? (wa ? wa.hour_to : info.hour_to) : info.hour_to; }
+  function fieldsOf(m) {
+    var seen = {}, out = [];
+    m.t.vars.forEach(function (n) { if (n === 'first_name' || n === 'survey_link') return; var k = n === 'note' ? 'pitch' : n; if (!seen[k]) { seen[k] = 1; out.push(k); } });
+    return out;
   }
-  function personRow(p, ticked) {
-    return '<li class="' + (p.blocked ? 'sc-blocked' : '') + '"><label><input type="checkbox" value="' + p.id + '"' + (p.blocked || !ticked ? '' : ' checked') + (p.blocked ? ' disabled' : '') + '> ' + esc(p.name) + '</label>' +
-      (salonsOf(p).length > 1 ? '<span class="sc-sub" style="margin:0 0 0 6px">' + (salonsOf(p).length >= 4 ? 'all salons' : salonsOf(p).map(salonName).join(' and ')) + '</span>' : '') +
-      '<button type="button" class="sc-link" data-edit="' + p.id + '">edit</button>' +
-      '<span class="sc-ed" id="scE' + p.id + '" hidden><select data-set="' + p.id + '" data-f="branch" title="One salon only. Automatic uses the Leave Calendar.">' + opts(SALONS, p.manual ? (p.branch || '') : '', 'Automatic salon') + '</select>' +
-      '<select data-set="' + p.id + '" data-f="role">' + opts(ROLES, p.manual ? (p.role || '') : '', 'Automatic role') + '</select></span></li>';
+  function val(f) { return (S.vals[f] || '').trim(); }
+  function missingF() { var m = cur(); return fieldsOf(m).filter(function (f) { return !val(f); }); }
+  function needsImg(m) { return !isSv(m) && !!m.t.header_image; }
+  function imgOk() { return /^https:\/\/[^\s"<>]+\.(jpe?g|png)(\?[^\s"<>]*)?$/i.test(S.img); }
+  function varsNow() {
+    var m = cur(), v = {};
+    fieldsOf(m).forEach(function (f) { v[f] = val(f); });
+    if (!isSv(m)) { v.note = v.pitch; if (S.img) v.image_url = S.img; }
+    return v;
   }
-  // The salon and role of one person, saved by Level 5 (receptionists and head coordinators are on every Phorest branch, so they cannot be worked out).
-  async function setPerson(sel) {
-    var box = document.getElementById('scWhoBody'), id = Number(sel.getAttribute('data-set'));
-    var p = info.people.filter(function (x) { return x.id === id; })[0];
-    if (!p) return;
-    var bs = box.querySelector('select[data-set="' + id + '"][data-f="branch"]'), rs = box.querySelector('select[data-set="' + id + '"][data-f="role"]');
-    sel.disabled = true;
+  function prevMonth() {
+    var p = {}; new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dubai', year: 'numeric', month: 'numeric' }).formatToParts(new Date()).forEach(function (x) { p[x.type] = +x.value; });
+    return new Date(Date.UTC(p.year, p.month - 2, 1)).toLocaleString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  }
+  function slug(s) { return (s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+  function batchDefault(m) { return isSv(m) ? 'team survey ' + prevMonth().toLowerCase() : slug(val('campaign_name')); }
+
+  // ---- people ----
+  function salonsOf(p) { return p.branches && p.branches.length ? p.branches : (p.branch ? [p.branch] : []); }
+  function inSalon(p, s) { return salonsOf(p).indexOf(s) >= 0; }
+  function inScope(p) {
+    if (p.blocked) return false;
+    if (!p.role) return S.rest;
+    if (!S.roles[p.role]) return false;
+    return p.role === 'call_centre' ? !!S.salon : (!!S.salon && inSalon(p, S.salon));
+  }
+  function scope() { return info.people.filter(inScope); }
+  function autoTick() { S.tick = {}; scope().forEach(function (p) { if (p.role) S.tick[p.id] = true; }); }
+  function ticked() { return info.people.filter(function (p) { return S.tick[p.id] && inScope(p); }); }
+  function hasLink(p) { return !!(sv.ids && sv.ids[p.id]); }
+  function skipped() { var m = cur(); return isSv(m) && sv.ids ? ticked().filter(function (p) { return !hasLink(p); }) : []; }
+  function toQueue() { var s = skipped(), sk = {}; s.forEach(function (p) { sk[p.id] = 1; }); return ticked().filter(function (p) { return !sk[p.id]; }); }
+  function salonLabel(p) { var s = salonsOf(p); return !s.length ? (p.role === 'call_centre' ? 'Call centre' : 'No salon yet') : s.length >= 4 ? 'All salons' : s.map(function (b) { return SN[b] || b; }).join(' and '); }
+  async function loadWa() {
+    try { wa = await rpc('staff_wa_info'); } catch (e) { wa = null; }
+    drawAll();
+  }
+  async function loadSv() {
+    if (sv.ids) return;
+    try { var d = await rpc('staff_wa_survey_info'); sv.ids = {}; (d || []).forEach(function (p) { sv.ids[p.id] = true; }); sv.err = ''; } catch (e) { sv.err = e.message; }
+    drawAll();
+  }
+  async function setPerson(id, branch, role) {
+    try { await rpc('staff_cmp_person_set', { p_id: id, p_branch: branch, p_role: role }); info = await rpc('staff_cmp_info'); say('Saved'); }
+    catch (e) { alert('Not saved: ' + e.message); }
+    autoTickKeep(); drawAll();
+  }
+  function autoTickKeep() { var old = S.tick; S.tick = {}; scope().forEach(function (p) { if (old[p.id] || (p.role && old[p.id] === undefined)) S.tick[p.id] = true; }); }
+
+  // ---- the people table (the dashboard's own TRSheet) ----
+  function rowsNow() { var q = S.q.trim().toLowerCase(), l = scope(); return q ? l.filter(function (r) { return (r.name + ' ' + (RN[r.role] || 'Everyone else') + ' ' + salonLabel(r)).toLowerCase().indexOf(q) >= 0; }) : l; }
+  function pTable() {
+    if (PT) return PT;
+    var yn = function (b) { return b ? 'Yes' : 'No'; };
+    PT = TRSheet.table({ id: 'p', el: '#pTbl', limit: 10, rows: rowsNow, rowCls: function (r) { return S.tick[r.id] ? 'on' : ''; }, after: function (T, rows) { TRSheet.pager('#pPg', T, rows, 'people'); pCount(); },
+      cols: [
+        { k: 'nm', l: 'Name', t: 'txt', raw: function (r) { return r.name; }, disp: function (r) { return r.name; }, cell: function (r) { return '<label class="nmc"><input type="checkbox" data-p="' + r.id + '"' + (S.tick[r.id] ? ' checked' : '') + '><span>' + esc(r.name) + '</span></label>'; } },
+        { k: 'rl', l: 'Role', t: 'txt', raw: function (r) { return RN[r.role] || 'Everyone else'; }, disp: function (r) { return RN[r.role] || 'Everyone else'; }, cell: function (r) { return esc(RN[r.role] || 'Everyone else'); } },
+        { k: 'sa', l: 'Salon', t: 'txt', raw: salonLabel, disp: salonLabel, cell: function (r) { return esc(salonLabel(r)); } },
+        { k: 'sl', l: 'Survey link', t: 'txt', hide: function () { return !isSv(cur()); }, raw: function (r) { return hasLink(r) ? 'Has link' : 'No link'; }, disp: function (r) { return hasLink(r) ? 'Has link' : 'No link'; }, cell: function (r) { return hasLink(r) ? 'Has link' : '<span class="bad">No link</span>'; } },
+        { k: 'tk', l: 'Ticked', t: 'txt', raw: function (r) { return yn(S.tick[r.id]); }, disp: function (r) { return yn(S.tick[r.id]); }, cell: function (r) { return '<span class="tkv">' + yn(S.tick[r.id]) + '</span>'; } }
+      ] });
+    return PT;
+  }
+  function pCount() {
+    var T = pTable(), c = $('pCnt'); if (!c) return;
+    var f = T.active() || S.q.trim();
+    c.innerHTML = '<b>' + ticked().length + '</b> ticked of ' + scope().length + (f ? ' · <b>' + T.rows().length + '</b> shown' : '');
+    $('pClr').hidden = !f;
+    drawDock();
+  }
+  function pRow(id, on) {
+    var cb = document.querySelector('#pTbl [data-p="' + id + '"]'); if (!cb) return;
+    cb.checked = on; var tr = cb.closest('tr'); tr.classList.toggle('on', on); var v = tr.querySelector('.tkv'); if (v) v.textContent = on ? 'Yes' : 'No';
+  }
+  function drawPT() {
+    var T = pTable(); T.draw();
+    $('pAll').onclick = function () { T.rows().forEach(function (r) { S.tick[r.id] = true; pRow(r.id, true); }); pCount(); };
+    $('pNone').onclick = function () { T.rows().forEach(function (r) { S.tick[r.id] = false; pRow(r.id, false); }); pCount(); };
+    $('pClr').onclick = function () { S.q = ''; $('pQ').value = ''; T.clear(); T.draw(); };
+    $('pQ').oninput = function () { S.q = this.value; T.page = 0; T.draw(); };
+    $('pTbl').onchange = function (e) { var c = e.target.closest('[data-p]'); if (!c) return; S.tick[c.dataset.p] = c.checked; pRow(c.dataset.p, c.checked); pCount(); };
+  }
+  function opts(list, cur2, blank) {
+    return '<option value="">' + esc(blank) + '</option>' + list.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === cur2 ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join('');
+  }
+
+  // ---- the strip: the switch, the window ----
+  function drawStrip() {
+    var m = cur();
+    $('smStrip').innerHTML = '<button class="sw" id="smSw" role="switch" aria-checked="' + enabled(m) + '" type="button"><span class="knob"></span>Sending ' + (enabled(m) ? 'on' : 'off') + '</button>' +
+      '<span class="meta">From <b>' + esc(isSv(m) && wa && wa.channel_label ? wa.channel_label : info.channel_label) + '</b> · <b>' + hourFrom(m) + ':00 to ' + hourTo(m) + ':00</b> Dubai</span>';
+    $('smSw').onclick = switchSending;
+  }
+  async function switchSending() {
+    var m = cur(), want = !enabled(m), b = $('smSw');
+    if (want && !confirm('Switch sending ON? Messages you queue here then go out to the team on WhatsApp.')) return;
+    if (b) b.disabled = true;
     try {
-      await rpc('staff_cmp_person_set', { p_id: id, p_branch: bs ? bs.value : (p.branch || ''), p_role: rs ? rs.value : (p.role || '') });
-      info = await rpc('staff_cmp_info');
-    } catch (e) { alert('Not saved: ' + e.message); }
-    drawWho();
+      if (isSv(m)) wa = await rpc('staff_wa_config_set', { p_patch: { enabled: want } });
+      else info = await rpc('staff_cmp_config_set', { p_patch: { enabled: want } });
+    } catch (e) { alert('Not changed: ' + e.message); drawAll(); return; }
+    drawAll(); say('Sending is ' + (want ? 'on' : 'off'), want ? switchSending : null);
   }
-  function drawWho() {
-    var box = document.getElementById('scWhoBody'), ppl = info.people;
-    var count = function (b) { return ppl.filter(function (p) { return inSalon(p, b) && p.role && p.role !== 'call_centre' && !p.blocked; }).length; };
-    var h = '<div class="sc-chips"><h3>Salon</h3>' + SALONS.map(function (s) {
-        return '<label><input type="radio" name="scSalon" value="' + s[0] + '"' + (salon === s[0] ? ' checked' : '') + '><span>' + esc(s[1]) + ' (' + count(s[0]) + ')</span></label>';
-      }).join('') + '</div>' +
-      '<div class="sc-chips"><h3>Who in the salon</h3>' + ROLES.map(function (r) {
-        return '<label><input type="checkbox" name="scRole" value="' + r[0] + '"' + (roleOn[r[0]] ? ' checked' : '') + '><span>' + esc(r[1]) + '</span></label>';
-      }).join('') + '</div>';
-    if (!salon) {
-      h += '<p class="sc-sub">Pick a salon to see who is in it.</p>';
-    } else {
-      h += '<div class="sc-row" style="margin:0 0 10px"><button type="button" class="sc-btn" id="scAll">Tick all shown</button><button type="button" class="sc-btn" id="scNone">Untick all</button></div>' +
-        '<div class="sc-ppl"><div class="sc-main">';
-      ROLES.forEach(function (r) {
-        if (!roleOn[r[0]]) return;
-        var list = ppl.filter(function (p) { return p.role === r[0] && (r[0] === 'call_centre' || inSalon(p, salon)); });
-        h += '<div class="sc-grp"><h3>' + esc(r[1]) + ' (' + list.length + ')</h3>' +
-          (list.length ? '<ul>' + list.map(function (p) { return personRow(p, true); }).join('') + '</ul>'
-            : '<p class="sc-sub">' + (r[0] === 'call_centre' ? 'Nobody on file.' : 'Nobody on file at ' + esc(salonName(salon)) + ' yet.') + '</p>') + '</div>';
+
+  // ---- steps ----
+  function drawSteps() {
+    $('steps').innerHTML = ['Message', 'People', 'Queue'].map(function (n, i) {
+      var d = i + 1 < S.step;
+      return '<li><button class="stp' + (d ? ' done' : '') + '" type="button" data-s="' + (i + 1) + '"' + (S.step === i + 1 ? ' aria-current="step"' : '') + '><i>' + (d ? '✓' : i + 1) + '</i><span>' + n + '</span></button></li>';
+    }).join('');
+    $('smApp').dataset.step = S.step;
+  }
+  function optHtml(m) {
+    var ok = !!m.t.approved;
+    return '<button class="opt" role="radio" aria-checked="' + (S.msg === m.key) + '" data-m="' + esc(m.key) + '" type="button"><span class="t">' + esc(m.label) +
+      '<span class="st ' + (ok ? 'ok' : 'wait') + '">' + (ok ? 'Approved' : 'Waiting for Meta') + '</span></span><span class="rad"></span></button>';
+  }
+  function drawBody() {
+    var el = $('stepBody'), m = cur();
+    if (S.step === 1) {
+      var fields = fieldsOf(m).map(function (f) {
+        var inp = f === 'pitch' ? '<textarea class="field" id="f_pitch" data-f="pitch" maxlength="240" rows="3" placeholder="' + esc(PH.pitch) + '">' + esc(S.vals.pitch || '') + '</textarea>'
+          : '<input class="field" id="f_' + f + '" data-f="' + esc(f) + '"' + (f === 'campaign_name' ? ' list="scCamps"' : '') + ' value="' + esc(S.vals[f] || '') + '" placeholder="' + esc(PH[f] || '') + '" autocomplete="off" maxlength="120">';
+        return '<label class="lbl" for="f_' + f + '">' + esc(LBL[f] || f) + '</label>' + inp +
+          (f === 'campaign_name' ? '<datalist id="scCamps">' + Object.keys(CAMPAIGNS).map(function (c) { return '<option value="' + esc(c) + '">'; }).join('') + '</datalist>' : '');
+      }).join('');
+      var img = needsImg(m) ? '<label class="lbl">The memo, as a picture</label><div class="scUp"><button class="mini sec" id="upBtn" type="button">' + (S.img ? 'Change picture' : 'Choose a picture') + '</button><span class="nm" id="upMsg">' + (S.img ? 'Added' : 'jpg or png, up to 5 MB') + '</span><input type="file" id="scFile" accept="image/jpeg,image/png" hidden></div>' +
+        '<details class="more"><summary>Or paste a link to the picture</summary><div class="body"><input class="field" id="scImg" type="url" value="' + esc(S.img) + '" placeholder="https://… .jpg or .png" autocomplete="off"><p class="note">Anyone with the link can open the picture, so use the memo, not anything private.</p></div></details>' : '';
+      var all = msgs();
+      el.innerHTML = '<div class="card"><h2>Which message?</h2><div class="opts" role="radiogroup">' + all.map(optHtml).join('') + '</div>' + fields + img +
+        (isSv(m) ? '<p class="note">Each person gets their own survey link. People without one are skipped.</p>' : '') +
+        (m.t.approved ? '' : '<p class="callout">Meta has not approved this yet. Template <b>' + esc(m.t.respond_name) + '</b>. You cannot queue it.</p>') + '</div>';
+      el.querySelectorAll('[data-m]').forEach(function (b) { b.onclick = function () { pick(b.dataset.m); }; });
+      el.querySelectorAll('[data-f]').forEach(function (i) {
+        i.oninput = function () {
+          S.vals[i.dataset.f] = i.value;
+          if (i.dataset.f === 'campaign_name' && CAMPAIGNS[i.value] && !val('link')) { S.vals.link = CAMPAIGNS[i.value]; var l = $('f_link'); if (l) l.value = S.vals.link; }
+          drawPreview(); drawDock();
+        };
       });
-      h += '</div></div>';
+      if ($('upBtn')) { $('upBtn').onclick = function () { $('scFile').click(); }; $('scFile').onchange = upload; }
+      if ($('scImg')) $('scImg').oninput = function () { S.img = this.value.trim(); drawPreview(); drawDock(); };
+    } else if (S.step === 2) {
+      var cnt = function (b) { return info.people.filter(function (p) { return p.role && p.role !== 'call_centre' && !p.blocked && inSalon(p, b); }).length; };
+      var unplaced = info.people.filter(function (p) { return p.role && p.role !== 'call_centre' && !salonsOf(p).length && !p.blocked; });
+      var left = info.people.filter(function (p) { return p.blocked; }).length;
+      el.innerHTML = '<div class="card"><h2>Who gets it?</h2>' +
+        '<div class="scH">Salon</div><div class="scChips" id="chS">' + SALONS.map(function (s) { return '<button type="button" aria-pressed="' + (S.salon === s[0]) + '" data-s="' + s[0] + '">' + esc(s[1]) + ' (' + cnt(s[0]) + ')</button>'; }).join('') + '</div>' +
+        '<div class="scH">Who in the salon</div><div class="scChips" id="chR">' + ROLES.map(function (r) { return '<button type="button" aria-pressed="' + !!S.roles[r[0]] + '" data-r="' + r[0] + '">' + esc(r[1]) + '</button>'; }).join('') + '</div>' +
+        '<p class="note">The call centre comes with every salon. Each person gets a campaign message once.</p>' +
+        (S.salon ? '<label class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>' +
+          '<input id="pQ" type="search" placeholder="Search name, role or salon" aria-label="Search people" autocomplete="off" value="' + esc(S.q) + '"></label>' +
+          '<div class="ptools"><span class="cnt" id="pCnt"></span><button class="mini" id="pAll" type="button">Tick shown</button><button class="mini sec" id="pNone" type="button">Clear shown</button>' +
+          '<button class="mini sec" id="pClr" type="button" hidden>Clear filters</button><button class="mini sec phone" type="button" data-sxcm="p">Sort and filter</button></div>' +
+          (isSv(m) && !sv.ids ? '<p class="note">' + (sv.err ? esc(sv.err) : 'Loading survey links…') + '</p>' : '') +
+          '<div class="sx-box"><table id="pTbl"></table></div><div class="sx-pg" id="pPg"></div>'
+          : '<p class="empty" style="text-align:left">Pick a salon to see who is in it.</p>') +
+        '<details class="more"' + (S.rest ? ' open' : '') + '><summary>Everyone else</summary><div class="body"><button class="mini sec" id="restBtn" type="button">' + (S.rest ? 'Hide everyone else' : 'Show everyone else, not ticked') + '</button><p class="note">Hair and beauty team and anyone without a campaign role.</p></div></details>' +
+        '<details class="more"' + (unplaced.length ? ' open' : '') + '><summary>Fix a salon or role' + (unplaced.length ? ' (' + unplaced.length + ' not in a salon yet)' : '') + '</summary><div class="body">' + fixHtml(unplaced) + '</div></details>' +
+        (left ? '<p class="note">' + left + ' people are left out: they have left the team or are not salon staff.</p>' : '') + '</div>';
+      $('chS').onclick = function (e) { var b = e.target.closest('[data-s]'); if (!b) return; S.salon = b.dataset.s; autoTick(); if (PT) PT.page = 0; drawAll(); };
+      $('chR').onclick = function (e) { var b = e.target.closest('[data-r]'); if (!b) return; S.roles[b.dataset.r] = !S.roles[b.dataset.r]; autoTick(); if (PT) PT.page = 0; drawAll(); };
+      $('restBtn').onclick = function () { S.rest = !S.rest; autoTickKeep(); drawAll(); };
+      wireFix(el);
+      if (S.salon) drawPT();
+      if (isSv(m)) loadSv();
+    } else {
+      var n = toQueue().length, sk = skipped(), miss = missingF(), imgMiss = needsImg(m) && !imgOk();
+      var rows = [
+        [enabled(m), 'Sending is ' + (enabled(m) ? 'on' : 'off'), !enabled(m) ? '<button class="mini" id="onNow" type="button">Switch on</button>' : '', ''],
+        [!!m.t.approved, m.t.approved ? 'Message approved' : 'Not approved by Meta yet', '', ''],
+        [!miss.length, miss.length ? 'Fill in: ' + miss.map(function (f) { return esc((LBL[f] || f).toLowerCase()); }).join(', ') : 'Message filled in', miss.length ? '<button class="mini" id="goMsg" type="button">Fix</button>' : '', ''],
+        [!imgMiss, imgMiss ? 'Add the memo picture' : needsImg(m) ? 'Memo picture added' : 'No picture for this one', imgMiss ? '<button class="mini" id="goMsg2" type="button">Add</button>' : '', ''],
+        [!!S.salon && n > 0, !S.salon ? 'Pick a salon' : n + ' ticked at ' + esc(SN[S.salon]) + (sk.length ? ', ' + sk.length + ' skipped (no link)' : ''), '<button class="mini sec" id="goPpl" type="button">Change</button>', sk.length ? 'wn' : '']
+      ];
+      el.innerHTML = '<div class="card"><h2>Ready?</h2><ul class="chk">' + rows.map(function (r) {
+        return '<li class="' + (r[0] ? r[3] : 'no') + '"><span class="mk">' + (r[0] ? (r[3] ? '!' : '✓') : '✕') + '</span><span class="tx">' + r[1] + '</span>' + r[2] + '</li>';
+      }).join('') + '</ul><div class="row2"><button class="mini" id="test" type="button">Send a test to me</button><span class="note" id="smMsg"></span></div>' +
+        '<details class="more"><summary>More</summary><div class="body">' + (isSv(m) ? '<label class="lbl" for="smBatch">Name this send (so it is never sent twice)</label><input class="field" id="smBatch" maxlength="60" autocomplete="off" value="' + esc(S.batch) + '">' : '') +
+        (isSv(m) ? '' : '<label class="lbl" for="smPlain">Plain text test to me</label><p class="note">Only arrives if you messaged the Backup number in the last 24 hours. Use it before a template is approved.</p><p><button class="mini sec" id="smPlainGo" type="button">Send plain text test to me</button></p>') + '</div></details></div>';
+      if ($('onNow')) $('onNow').onclick = switchSending;
+      if ($('goMsg')) $('goMsg').onclick = function () { S.step = 1; drawAll(); };
+      if ($('goMsg2')) $('goMsg2').onclick = function () { S.step = 1; drawAll(); };
+      $('goPpl').onclick = function () { S.step = 2; drawAll(); };
+      if ($('smBatch')) $('smBatch').oninput = function () { S.batch = this.value; drawDock(); };
+      $('test').onclick = function () {
+        if (!m.t.approved) { smSay('This message is not approved in Meta yet.' + (isSv(m) ? '' : ' Use the plain text test.'), true); return; }
+        if (missingF().length || imgMiss) { smSay('Fill in the message first.', true); return; }
+        runTest(m, 'template', this);
+      };
+      if ($('smPlainGo')) $('smPlainGo').onclick = function () { runTest(m, 'text', this); };
     }
-    var unplaced = ppl.filter(function (p) { return p.role && p.role !== 'call_centre' && !salonsOf(p).length && !p.blocked; });
-    if (unplaced.length) {
-      h += '<div class="sc-grp" style="margin-top:14px"><h3>Not in a salon yet (' + unplaced.length + ')</h3>' +
-        '<p class="sc-sub">These have no salon on the Leave Calendar. Pick the salon once for each; it is remembered. People who cover several salons show under each of them, and each person gets a campaign message only once.</p>' +
-        unplaced.map(function (p) {
-          return '<div class="sc-unp"><b>' + esc(p.name) + '</b><span class="sc-sub" style="margin:0">' + esc(roleName(p.role)) + '</span>' +
-            '<select data-set="' + p.id + '" data-f="branch">' + opts(SALONS, '', 'Pick a salon') + '</select></div>';
-        }).join('') + '</div>';
-    }
-    var rest = ppl.filter(function (p) { return !p.role; }), groups = {};
-    rest.forEach(function (p) { (groups[p.team] = groups[p.team] || []).push(p); });
-    var order = TEAMS.filter(function (g) { return groups[g]; }).concat(Object.keys(groups).filter(function (g) { return TEAMS.indexOf(g) < 0; }));
-    if (rest.length) {
-      h += '<details class="sc-else"><summary>Everyone else (' + rest.length + '), not ticked. Open this to add one or two by hand, or to give someone a role.</summary><div class="sc-ppl">' +
-        order.map(function (g) {
-          return '<div class="sc-grp"><h3>' + esc(g) + ' (' + groups[g].length + ')</h3><ul>' + groups[g].map(function (p) { return personRow(p, false); }).join('') + '</ul></div>';
-        }).join('') + '</div></details>';
-    }
-    box.innerHTML = h;
-    box.querySelectorAll('input[name=scSalon]').forEach(function (c) { c.onchange = function () { salon = c.value; drawWho(); }; });
-    box.querySelectorAll('input[name=scRole]').forEach(function (c) { c.onchange = function () { roleOn[c.value] = c.checked; drawWho(); }; });
-    var all = document.getElementById('scAll'), none = document.getElementById('scNone');
-    if (all) all.onclick = function () { box.querySelectorAll('.sc-main input:not(:disabled)').forEach(function (c) { c.checked = true; }); refreshSend(); };
-    if (none) none.onclick = function () { box.querySelectorAll('.sc-ppl input').forEach(function (c) { c.checked = false; }); refreshSend(); };
-    box.onchange = function (e) { if (e.target.matches && e.target.matches('select[data-set]')) setPerson(e.target); else refreshSend(); };
-    box.onclick = function (e) {
-      var id = e.target.getAttribute && e.target.getAttribute('data-edit');
-      if (id) { var s = document.getElementById('scE' + id); if (s) s.hidden = !s.hidden; }
+  }
+  function fixHtml(unplaced) {
+    var all = info.people.filter(function (p) { return !p.blocked; });
+    return (unplaced.length ? '<p class="note">These have no salon on the Leave Calendar. Pick one for each; it is remembered.</p>' + unplaced.map(function (p) {
+      return '<div class="fixRow"><b>' + esc(p.name) + '</b><span class="tg">' + esc(RN[p.role] || '') + '</span><select data-un="' + p.id + '" aria-label="Salon for ' + esc(p.name) + '">' + opts(SALONS, '', 'Pick a salon') + '</select></div>';
+    }).join('') : '') +
+      '<p class="note">Or change one person.</p><div class="fixRow"><select id="fxP" aria-label="Person">' + '<option value="">Pick a person</option>' + all.map(function (p) { return '<option value="' + p.id + '">' + esc(p.name) + '</option>'; }).join('') + '</select>' +
+      '<select id="fxS" aria-label="Salon">' + opts(SALONS, '', 'Automatic salon') + '</select><select id="fxR" aria-label="Role">' + opts(ROLES, '', 'Automatic role') + '</select><button class="mini" id="fxGo" type="button">Save</button></div>';
+  }
+  function wireFix(el) {
+    el.querySelectorAll('[data-un]').forEach(function (s) {
+      s.onchange = function () { if (!s.value) return; var p = info.people.filter(function (x) { return x.id === Number(s.dataset.un); })[0]; setPerson(p.id, s.value, p.role || ''); };
+    });
+    var pp = $('fxP'); if (!pp) return;
+    pp.onchange = function () {
+      var p = info.people.filter(function (x) { return x.id === Number(pp.value); })[0];
+      $('fxS').value = p && p.manual ? (p.branch || '') : ''; $('fxR').value = p && p.manual ? (p.role || '') : '';
+      $('fxS').dispatchEvent(new Event('change')); $('fxR').dispatchEvent(new Event('change'));
     };
-    refreshSend();
+    $('fxGo').onclick = function () { if (!pp.value) { say('Pick a person first'); return; } setPerson(Number(pp.value), $('fxS').value, $('fxR').value); };
   }
-  function sync() {
-    var live = tkey === 'live';
-    document.getElementById('scDayL').style.display = live ? 'none' : '';
-    document.getElementById('scImgL').style.display = tpl().header_image ? '' : 'none';
-    document.getElementById('scPitchT').textContent = live ? 'One line for the team today' : 'One line on the campaign';
-    preview(); refreshSend();
+  function pick(key) {
+    var old = cur(); S.msg = key; var m = cur();
+    if (m.t.vars.indexOf('month') >= 0 && !S.vals.month) S.vals.month = prevMonth();
+    if (!S.batch || S.batch === batchDefault(old) || /^team survey /.test(S.batch)) S.batch = batchDefault(m);
+    if (old && isSv(old) !== isSv(m)) { S.step = 1; }
+    if (isSv(m)) { if (!wa) loadWa(); loadSv(); }
+    drawAll();
   }
-  // The memo picture goes to the staff-memos bucket (public read, so WhatsApp can fetch it; upload is Level 5 only, names are random).
+
+  // ---- the memo picture goes to the staff-memos bucket (public read, so WhatsApp can fetch it; upload is Level 5 only, names are random) ----
   async function upload(e) {
-    var f = e.target.files && e.target.files[0], msg = document.getElementById('scImgMsg');
+    var f = e.target.files && e.target.files[0], msg = $('upMsg');
     if (!f) return;
     if (!/^image\/(jpeg|png)$/.test(f.type)) { msg.textContent = 'Use a jpg or png picture.'; e.target.value = ''; return; }
     if (f.size > 5 * 1024 * 1024) { msg.textContent = 'That picture is over 5 MB. Make it smaller and try again.'; e.target.value = ''; return; }
@@ -277,72 +516,162 @@
     var path = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2)) + (f.type === 'image/png' ? '.png' : '.jpg');
     var up = await KB.client.storage.from('staff-memos').upload(path, f, { contentType: f.type, upsert: false });
     if (up.error) { msg.textContent = 'Could not upload: ' + up.error.message; return; }
-    var url = KB.client.storage.from('staff-memos').getPublicUrl(path).data.publicUrl;
-    var inp = document.getElementById('scImg'); inp.value = url; inp.dispatchEvent(new Event('input', { bubbles: true }));
-    msg.textContent = 'Uploaded.';
+    S.img = KB.client.storage.from('staff-memos').getPublicUrl(path).data.publicUrl;
+    drawAll(); say('Picture added');
   }
-  async function switchIt() {
-    var turnOn = !info.enabled;
-    if (!confirm(turnOn ? 'Switch ON? Messages you send from this page then go to the team on WhatsApp.' : 'Switch OFF? Queued messages stop going out.')) return;
-    try { info = await rpc('staff_cmp_config_set', { p_patch: { enabled: turnOn } }); draw(); }
-    catch (e) { alert('Not changed: ' + e.message); }
+
+  // ---- the phone ----
+  function drawPreview() {
+    var m = cur(), b = $('bub'); if (!m || !b) return;
+    var v = varsNow(), params = m.t.vars.map(function (n) {
+      return n === 'first_name' ? 'Sample' : n === 'survey_link' ? SV_SAMPLE : (v[n === 'note' ? 'pitch' : n] || (n === 'note' ? v.note : '') || '[' + (LBL[n === 'note' ? 'pitch' : n] || n).toLowerCase() + ']');
+    });
+    var pic = needsImg(m) ? (imgOk() ? '<img class="scPimg" alt="The memo" src="' + esc(S.img) + '">' : '<span class="scMemo">The memo picture goes here</span>') : '';
+    b.innerHTML = (m.t.header ? '<span class="hdr">' + esc(m.t.header) + '</span>' : '') + pic + esc(render(m.t.body, params)).replace(SV_SAMPLE, '<a>' + SV_SAMPLE + '</a>') +
+      (m.t.footer ? '<span class="ftr">' + esc(m.t.footer) + '</span>' : '') + '<span class="tm">' + hourFrom(m) + ':00 am</span>';
   }
-  async function run() {   // one pass of the sender; the cron does the same every minute
-    try { await KB.client.functions.invoke('staff-campaign-worker', { body: {} }); } catch (e) { /* the cron picks it up */ }
+
+  // ---- the dock ----
+  function canQueue() { var m = cur(); return !!m && enabled(m) && !!m.t.approved && !missingF().length && (!needsImg(m) || imgOk()) && !!S.salon && toQueue().length > 0 && (!isSv(m) || (!!S.batch.trim() && !!sv.ids)); }
+  function reason() {
+    var m = cur(); if (!m) return '';
+    if (S.step === 1) return !m.t.approved ? 'Waiting for Meta' : missingF().length ? 'Fill in ' + missingF().map(function (f) { return (LBL[f] || f).toLowerCase(); }).join(', ') : (needsImg(m) && !imgOk()) ? 'Add the memo picture' : '';
+    if (S.step === 2) return !S.salon ? 'Pick a salon first' : ticked().length + ' ticked' + (skipped().length ? ', ' + skipped().length + ' without a link' : '');
+    return !enabled(m) ? 'Sending is off' : !m.t.approved ? 'Not approved yet' : missingF().length ? 'Fill in the message' : (needsImg(m) && !imgOk()) ? 'Add the memo picture' : !S.salon ? 'Pick a salon first' : !toQueue().length ? 'Tick people first' : '';
   }
-  async function test(mode) {
-    var msg = document.getElementById('scTestMsg');
-    var t = tpl();
-    if (!val('scName') || !val('scLink') || !val('scPitch') || (tkey !== 'live' && !val('scDay'))) { msg.textContent = 'Fill in the blanks first.'; return; }
-    if (mode === 'template' && t.header_image && !imgOk()) { msg.textContent = 'Add the memo picture first.'; return; }
-    msg.textContent = 'Sending…';
+  function drawDock() {
+    var m = cur(), nx = $('bNext'); if (!m) return;
+    $('bBack').hidden = S.step === 1 || S.tab !== 'send';
+    $('hint').textContent = reason();
+    if (S.step === 1) { nx.textContent = 'Next: People'; nx.disabled = false; }
+    else if (S.step === 2) { nx.textContent = 'Next: Queue'; nx.disabled = false; }
+    else { var n = toQueue().length; nx.textContent = 'Queue for ' + n + (n === 1 ? ' person' : ' people'); nx.disabled = !canQueue(); }
+    $('dock').hidden = S.tab !== 'send';
+  }
+
+  function say(text, undo) {
+    $('toastT').textContent = text; undoFn = undo || null; $('toastU').hidden = !undo; $('toast').classList.add('on');
+    clearTimeout(tt); tt = setTimeout(function () { $('toast').classList.remove('on'); }, 7000);
+  }
+  function smSay(text, bad) { var m = $('smMsg'); if (m) { m.textContent = text || ''; m.style.color = bad ? '#B3261E' : ''; } }
+
+  // ---- sending ----
+  async function kick(m) { try { await KB.client.functions.invoke(isSv(m) ? 'staff-wa-worker' : 'staff-campaign-worker', { body: {} }); } catch (e) { /* the cron picks it up */ } }
+  async function queueNow() {
+    var m = cur(), people = toQueue(), ids = people.map(function (p) { return p.id; }), batch = S.batch.trim(), b = $('bNext');
+    if (!m || !ids.length || !canQueue()) return;
+    if (!confirm('Queue "' + m.label + '" for ' + ids.length + ' people at ' + SN[S.salon] + '? They go out from ' + hourFrom(m) + ':00 Dubai time.')) return;
+    b.disabled = true;
     try {
-      var id = await rpc('staff_cmp_test', { p_tkey: t.key, p_vars: vars(), p_mode: mode });
-      await run();
-      for (var i = 0; i < 8; i++) {
-        var r = await rpc('staff_cmp_test_get', { p_id: id });
-        if (r && r.status === 'sent') { msg.textContent = 'Sent to your number. Check WhatsApp.'; return; }
-        if (r && (r.status === 'failed' || r.status === 'skipped')) { msg.textContent = 'Not sent: ' + (r.error || r.status); return; }
-        await new Promise(function (ok) { setTimeout(ok, 2000); });
-        if (i === 3) await run();
+      var r, key, queued, skippedN;
+      if (isSv(m)) {
+        r = await rpc('staff_wa_enqueue', { p_tkey: m.key, p_batch: batch, p_staff_ids: ids, p_vars: varsNow() });
+        key = 'wa:' + batch; queued = r.queued; skippedN = (r.skipped || []).length;
+      } else {
+        var v = varsNow(); v.campaign_name = v.campaign_name || batch;
+        r = await rpc('staff_cmp_enqueue', { p_campaign: v.campaign_name, p_tkey: m.key, p_vars: v, p_ids: ids });
+        key = 'cmp:' + r.campaign; queued = r.queued; skippedN = (r.skipped || []).length;
       }
-      msg.textContent = 'Still queued. It goes out within a minute.';
-    } catch (e) { msg.textContent = 'Not sent: ' + e.message; }
+      if (sess.indexOf(key) < 0) { sess.push(key); try { sessionStorage.setItem('scCamps', JSON.stringify(sess)); } catch (e) { /* fine */ } }
+      say('Queued ' + queued + (skippedN ? '. ' + skippedN + ' not queued' : '') + '. Sends from ' + hourFrom(m) + ':00', async function () { await cancelKey(key); drawLog(); });
+      S.tab = 'sent'; drawAll(); drawLog(); window.scrollTo(0, 0); kick(m); setTimeout(drawLog, 2500);
+    } catch (e) { smSay(e.message, true); say('Not queued: ' + e.message); drawDock(); }
   }
-  async function send() {
-    var ids = checked(), t = tpl(), msg = document.getElementById('scSendMsg');
-    if (!ids.length) return;
-    if (!confirm('Send “' + val('scName') + '” (' + (t.key === 'live' ? 'it is live' : 'heads-up') + ') to ' + ids.length + ' people at ' + salonName(salon) + ' on WhatsApp now? Check the preview and send a test first.')) return;
-    document.getElementById('scSend').disabled = true;
+  async function cancelKey(key) {
+    var kind = key.split(':')[0], rest = key.slice(kind.length + 1);
+    if (kind === 'cmp') { await rpc('staff_cmp_cancel', { p_campaign: rest }); return; }
+    var g = await rpc('staff_wa_jobs_get', { p_batch: rest }), q = (g || []).filter(function (j) { return j.status === 'queued'; }).map(function (j) { return Number(j.id); });
+    if (q.length) await rpc('staff_wa_cancel', { p_ids: q });
+  }
+  async function runTest(m, mode, btn) {
+    btn.disabled = true; smSay('Sending a test to you…');
     try {
-      var r = await rpc('staff_cmp_enqueue', { p_campaign: val('scName'), p_tkey: t.key, p_vars: vars(), p_ids: ids });
-      campaignKey = r.campaign;
-      msg.textContent = r.queued + ' queued' + (r.skipped.length ? ', ' + r.skipped.length + ' left out (' + r.skipped.map(function (s) { return s.name + ': ' + s.reason; }).join('; ') + ')' : '') + '.';
-      await run(); progress();
-    } catch (e) { msg.textContent = 'Not sent: ' + e.message; refreshSend(); }
+      var id, get;
+      if (isSv(m)) { id = await rpc('staff_wa_test', { p_tkey: m.key, p_vars: varsNow(), p_text: null }); get = function () { return rpc('staff_wa_test_get', { p_id: id }); }; }
+      else { id = await rpc('staff_cmp_test', { p_tkey: m.key, p_vars: varsNow(), p_mode: mode }); get = function () { return rpc('staff_cmp_test_get', { p_id: id }); }; }
+      await kick(m);
+      for (var i = 0; i < 8; i++) {
+        await new Promise(function (ok) { setTimeout(ok, 2000); });
+        var g = await get();
+        if (g && g.status !== 'queued' && g.status !== 'sending') { smSay(g.status === 'sent' ? 'Test sent. Check your WhatsApp.' : 'Test ' + g.status + ': ' + (g.error || ''), g.status !== 'sent'); break; }
+        if (i === 3) await kick(m);
+      }
+    } catch (e) { smSay(e.message, true); }
+    btn.disabled = false; drawLog();
   }
-  async function progress() {
+
+  // ---- the Sent tab: every send of this session (campaign messages and surveys) ----
+  async function drawLog() {
+    var el = $('sentBody'); if (!el) return;
+    var all = [];
+    for (var i = 0; i < sess.length; i++) {
+      var kind = sess[i].split(':')[0], rest = sess[i].slice(kind.length + 1);
+      try {
+        if (kind === 'cmp') { var d = await rpc('staff_cmp_jobs_get', { p_campaign: rest }); (d.jobs || []).forEach(function (j) { all.push({ id: j.id, kind: 'cmp', name: j.name, what: rest, status: j.status, error: j.error, when: j.sent_at }); }); }
+        else { var g = await rpc('staff_wa_jobs_get', { p_batch: rest }); (g || []).forEach(function (j) { all.push({ id: j.id, kind: 'wa', name: j.name, what: rest, status: j.status, error: j.error, when: j.sent_at || j.requested_at }); }); }
+      } catch (e) { /* skip a send that cannot be read */ }
+    }
+    jobs = all;
+    var busy = all.some(function (j) { return j.status === 'queued' || j.status === 'sending'; });
+    var n = function (f) { return all.filter(f).length; };
+    $('sentN').textContent = all.length ? all.length : '';
+    el.innerHTML = '<div class="sums"><div class="sm"><b>' + n(function (j) { return j.status === 'sent'; }) + '</b><span>Sent</span></div><div class="sm"><b>' + n(function (j) { return j.status === 'queued' || j.status === 'sending'; }) + '</b><span>Queued</span></div><div class="sm"><b>' + n(function (j) { return j.status === 'failed'; }) + '</b><span>Failed</span></div></div>' +
+      (all.length ? all.slice(0, 150).map(function (j) {
+        var w = j.when ? new Date(j.when).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Dubai' }) : 'waiting';
+        return '<div class="row"><div class="nm">' + esc(j.name) + '<span>' + esc(j.what) + ' · ' + esc(w) + (j.error ? ' · ' + esc(j.error) : '') + '</span></div>' +
+          '<span class="pill ' + esc(j.status === 'sending' ? 'queued' : j.status === 'skipped' ? 'failed' : j.status) + '">' + esc(j.status) + '</span>' +
+          (j.status === 'queued' && j.kind === 'wa' ? '<button type="button" class="mini sec" data-cancel="' + j.id + '">Cancel</button>' : j.status === 'failed' ? '<button type="button" class="mini sec" data-retry="' + j.kind + ':' + j.id + '">Retry</button>' : '') + '</div>';
+      }).join('') + (sess.length ? '<p class="note">Shows what you sent from this page in this visit.</p>' : '') : '<p class="empty">Nothing sent yet. Sends from this visit show here.</p>') +
+      (all.some(function (j) { return j.status === 'queued' && j.kind === 'cmp'; }) ? '<p><button type="button" class="mini sec" id="stopWaiting">Stop the campaign ones still waiting</button></p>' : '');
     clearTimeout(timer);
-    if (!campaignKey) return;
-    var box = document.getElementById('scProg'); if (!box) return;
-    try {
-      var d = await rpc('staff_cmp_jobs_get', { p_campaign: campaignKey }), c = d.counts || {};
-      var open = (c.queued || 0) + (c.sending || 0);
-      box.innerHTML = '<div class="sc-bar"><span>Sent <b>' + (c.sent || 0) + '</b></span><span>Waiting <b>' + open + '</b></span><span>Failed <b>' + (c.failed || 0) + '</b></span><span>Skipped <b>' + (c.skipped || 0) + '</b></span></div>' +
-        '<ul class="sc-list">' + d.jobs.filter(function (j) { return j.status === 'failed' || j.status === 'skipped'; }).map(function (j) {
-          return '<li><b>' + esc(j.name) + '</b> <span class="sc-err">' + esc(j.error || j.status) + '</span> ' + (j.status === 'failed' ? '<button type="button" class="sc-btn" data-retry="' + j.id + '">Retry</button>' : '') + '</li>';
-        }).join('') + '</ul>' + (open ? '<div class="sc-row"><button type="button" class="sc-btn" id="scCancel">Stop the ones still waiting</button></div>' : '');
-      box.querySelectorAll('[data-retry]').forEach(function (b) { b.onclick = async function () { b.disabled = true; await rpc('staff_cmp_retry', { p_ids: [Number(b.dataset.retry)] }); await run(); progress(); }; });
-      var cb = document.getElementById('scCancel');
-      if (cb) cb.onclick = async function () { await rpc('staff_cmp_cancel', { p_campaign: campaignKey }); progress(); };
-      if (open) timer = setTimeout(function () { run().then(progress); }, 6000);
-    } catch (e) { box.textContent = 'Could not read progress: ' + e.message; }
+    if (busy) timer = setTimeout(drawLog, 8000);
   }
+
+  function drawTabs() {
+    $('tSend').setAttribute('aria-selected', S.tab === 'send'); $('tSent').setAttribute('aria-selected', S.tab === 'sent');
+    $('vSend').hidden = S.tab !== 'send'; $('vSent').hidden = S.tab !== 'sent';
+  }
+  function drawAll() { drawStrip(); drawTabs(); drawSteps(); drawBody(); drawPreview(); drawDock(); }
+  function fitHead() { var h = $('kbHead'); if (h && $('smApp')) $('smApp').style.setProperty('--hh', h.offsetHeight + 'px'); }
 
   KB.ready.then(async function () {
     if (KB.level !== 5 || KB.allowed.indexOf('staff-campaign') < 0) { notFound(); return; }   // also "View as" below Level 5
     try { info = await rpc('staff_cmp_info'); } catch (e) { notFound(); return; }
-    draw();
+    main.innerHTML = '<p class="kb-crumbs"><a href="/hub/">Team Home</a> › Staff Campaign Messages</p>' +
+      '<div id="smApp" data-step="1"><a class="back" href="/hub/">← Team Home</a>' +
+      '<h1>Staff Campaign Messages</h1><p class="sub">Pick a message. Pick people. Queue it.</p>' +
+      '<div class="strip" id="smStrip"></div>' +
+      '<div class="top" role="tablist"><button class="tab" role="tab" id="tSend" aria-selected="true" type="button">Send</button><button class="tab" role="tab" id="tSent" aria-selected="false" type="button">Sent <span class="n" id="sentN"></span></button></div>' +
+      '<section id="vSend"><ol class="steps" id="steps"></ol><div class="grid"><div id="stepBody"></div>' +
+      '<aside class="side" aria-label="Message preview"><div class="ph"><div class="bar"><span class="av">T</span><div class="who">Tara Rose Salons<span>Backup number</span></div></div><div class="chat"><div class="bub" id="bub"></div></div></div><p class="cap">How she reads it</p></aside></div></section>' +
+      '<section id="vSent" hidden><div class="card" id="sentBody"></div></section>' +
+      '<div class="dock" id="dock"><div class="in"><button class="btn" id="bBack" type="button">Back</button><div class="hint" id="hint"></div><button class="btn go" id="bNext" type="button">Next</button></div></div>' +
+      '<div class="toast" id="toast" role="status"><span id="toastT"></span><button id="toastU" type="button">Undo</button></div></div>';
+    S.batch = batchDefault(cur());
+    loadWa();
+    fitHead(); window.addEventListener('resize', fitHead); if (window.ResizeObserver && $('kbHead')) new ResizeObserver(fitHead).observe($('kbHead'));
+    $('steps').onclick = function (e) { var b = e.target.closest('[data-s]'); if (b) { S.step = +b.dataset.s; drawAll(); } };
+    $('bBack').onclick = function () { S.step = Math.max(1, S.step - 1); drawAll(); window.scrollTo(0, 0); };
+    $('bNext').onclick = function () {
+      if (S.step < 3) { if (S.step === 2 || S.step === 1) { if (S.step === 1 && !S.batch.trim()) S.batch = batchDefault(cur()); } S.step++; drawAll(); window.scrollTo(0, 0); return; }
+      queueNow();
+    };
+    $('tSend').onclick = function () { S.tab = 'send'; drawAll(); };
+    $('tSent').onclick = function () { S.tab = 'sent'; drawAll(); drawLog(); };
+    $('toastU').onclick = function () { var f = undoFn; undoFn = null; $('toast').classList.remove('on'); if (f) f(); };
+    $('sentBody').addEventListener('click', async function (e) {
+      var c = e.target.closest('[data-cancel]'), r3 = e.target.closest('[data-retry]'), st = e.target.closest('#stopWaiting');
+      try {
+        if (c) { await rpc('staff_wa_cancel', { p_ids: [Number(c.dataset.cancel)] }); drawLog(); }
+        if (st) { for (var i = 0; i < sess.length; i++) if (sess[i].indexOf('cmp:') === 0) await cancelKey(sess[i]); drawLog(); }
+        if (r3) {
+          if (!confirm('This one may already have gone. Look in respond.io first. Retry anyway?')) return;
+          var p = r3.dataset.retry.split(':'), id = Number(p[1]);
+          await rpc(p[0] === 'cmp' ? 'staff_cmp_retry' : 'staff_wa_retry', { p_ids: [id] }); kick(p[0] === 'cmp' ? { survey: false } : { survey: true }); drawLog();
+        }
+      } catch (err) { alert('Not done: ' + err.message); }
+    });
+    drawAll(); drawLog();
   });
 })();
 </script>
