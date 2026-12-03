@@ -96,8 +96,8 @@
  },
  "findstylist": {
   "created": "2026-11-18",
-  "fp": "cd8b3b9ea4d8",
-  "modified": "2026-11-20"
+  "fp": "3ac1e0719558",
+  "modified": "2026-12-03"
  },
  "glowclub": {
   "created": "2026-10-22",
@@ -118,6 +118,11 @@
   "created": "2026-11-09",
   "fp": "8be7a123f54d",
   "modified": "2026-12-02"
+ },
+ "leagues": {
+  "created": "2026-12-03",
+  "fp": "d65fcee11dd3",
+  "modified": "2026-12-03"
  },
  "leavecal": {
   "created": "2026-11-17",

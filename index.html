@@ -21,8 +21,8 @@
 <link rel="shortcut icon" href="assets/favicon.ico">
 <link rel="apple-touch-icon" href="assets/favicon-96x96.png">
 <!-- The list of dashboard pages (names, levels, address slugs, flags): read by the address handling just below and by everything after. -->
-<script src="js/pages.js?v=54de278a"></script>
-<script src="js/page-dates.js?v=2aca653c"></script>
+<script src="js/pages.js?v=210c0d00"></script>
+<script src="js/page-dates.js?v=496887ab"></script>
 <script src="js/page-status.js?v=bbf18b48"></script>
 <!-- Kate, 19 Nov 2026: offers a refresh when the page someone is on was edited and pushed while it was open (js/page-refresh.js, page-versions.json). -->
 <script src="js/page-refresh.js?v=449920b0"></script>
@@ -3674,7 +3674,7 @@ table.tp-cmp td.bad{color:var(--bad)}
 <script src="/assets/theme-fade.js"></script>
 <script src="/assets/pill-select.js?v=759948a4"></script>
 <!-- Kate, 18 Nov 2026: the first-time guide on every report (page-guide.js, page_guide_* in Supabase). showView() calls TRSGuide.maybe(view). -->
-<script src="/js/page-guide.js?v=f06fe757"></script>
+<script src="/js/page-guide.js?v=64b0cf07"></script>
 <script src="js/site-track.js?v=fce53cc1" defer></script>
 </head>
 <body>
@@ -4050,6 +4050,9 @@ table.tp-cmp td.bad{color:var(--bad)}
     <!-- Kate, 4 Nov 2026: Find a Stylist (Client to Staff Matching) in Tools. Kate, 18 Nov 2026: now a dashboard page, so the main sidebar stays: the Team Home page (hub/find-stylist, still the door
          from its Team Home card) shown in a frame with ?embed=1 (view-findstylist). Its row has a new key (the old one was the link out) and data-nav-sub="Operations", so a menu she saved lists it in Operations. -->
     <a class="nav-sub" data-tool-min="1" data-nav-sub="Operations" href="/?view=findstylist" onclick="if(trsPlain(event)){event.preventDefault();showView('findstylist', this)}">Find a Stylist</a>
+    <!-- Kate, 3 Dec 2026: League standings in Tools > Operations. The Stylist, Junior and Beautician league pages as a PDF and a PNG, made each day by the n8n workflow "League PDFs to dashboard" into the private bucket league-files.
+         The Team Home page (hub/leagues, still its Numbers card) is shown in a frame with ?embed=1 (view-leagues) so the main sidebar stays. data-tool-min is the OLD level number (2 = Leadership and up), the same as its kb_sections row. -->
+    <a class="nav-sub" data-tool-min="2" data-nav-sub="Operations" href="/?view=leagues" onclick="if(trsPlain(event)){event.preventDefault();showView('leagues', this)}">League standings</a>
     <!-- Upload Portal and the two WhatsApp senders (Kate, 30 Oct 2026): Team Home pages, so links out. data-tool-min is the OLD level number, the same as their kb_sections rows
          (uploads 4, staff-campaign 5, staff-wa 5); the pages and the database still decide who may open or send. -->
     <a class="nav-sub" data-tool-min="4" data-nav-key="l:location.href='/upload/'" href="/upload/">Upload Portal</a>
@@ -4762,6 +4765,14 @@ table.tp-cmp td.bad{color:var(--bad)}
        data-src, not src: loaded on first open only. -->
   <div id="view-findstylist" style="display:none">
     <iframe id="findStylistFrame" title="Find a stylist" scrolling="no" data-src="/hub/find-stylist?embed=1"
+      style="width:100%;height:calc(100vh - 160px);min-height:560px;border:none;display:block;background:transparent"></iframe>
+  </div>
+
+  <!-- LEAGUE STANDINGS (Kate, 3 Dec 2026): Team Home's League standings page (hub/leagues) in a same-origin frame with ?embed=1 (no header or footer), so the main sidebar stays.
+       The files are in the private bucket league-files; the page downloads them signed in (kb_can_read 'leagues'), so the frame is as private as the page. The frame takes the page's height and the dashboard's light or dark.
+       data-src, not src: loaded on first open only. -->
+  <div id="view-leagues" style="display:none">
+    <iframe id="leaguesFrame" title="League standings" scrolling="no" data-src="/hub/leagues?embed=1"
       style="width:100%;height:calc(100vh - 160px);min-height:560px;border:none;display:block;background:transparent"></iframe>
   </div>
 
@@ -5814,6 +5825,23 @@ function showView(view, el){
         } catch (e) {}
       });
       ff.setAttribute('src', ff.dataset.src);
+    }
+  }
+  // Kate, 3 Dec 2026: League standings. The frame loads on first opening; it takes the page's height and the dashboard's light or dark, then follows both.
+  if (view === 'leagues') {
+    const lf = document.getElementById('leaguesFrame');
+    if (lf && !lf.getAttribute('src') && lf.dataset.src) {
+      lf.addEventListener('load', () => {
+        try {
+          const d = lf.contentDocument, root = d.documentElement;
+          const paint = () => { const t = document.documentElement.getAttribute('data-theme'); if (t) root.setAttribute('data-theme', t); else root.removeAttribute('data-theme'); };
+          const fit = () => { if (d.body) lf.style.height = Math.max(560, d.body.scrollHeight) + 'px'; };
+          paint(); fit();
+          new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+          new d.defaultView.ResizeObserver(fit).observe(d.body);
+        } catch (e) {}
+      });
+      lf.setAttribute('src', lf.dataset.src);
     }
   }
   // Kate, 25 Nov 2026: QR Code Maker. The frame loads on first opening; it takes the page's height (so the dashboard is the only scrollbar) and the dashboard's light or dark, then follows both.

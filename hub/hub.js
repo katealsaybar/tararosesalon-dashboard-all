@@ -115,6 +115,9 @@
     // Kate, 14 Oct 2026: the 2022 ROSES magazine issues, in a private Storage bucket (kb_magazines.sql), Level 2 and up.
     { key: 'magazines', dept: 'Content', title: 'ROSES Magazine', href: '/hub/magazines', live: true, rule: 'var(--accent-coral)',
       blurb: 'Our ROSES magazine, 2021 to 2023, to read or download.' },
+    // Kate, 3 Dec 2026: the Stylist, Junior and Beautician league pages as PDF and PNG, made by an n8n workflow into the private bucket league-files (migrations/league_files.sql).
+    { key: 'leagues', dept: 'Numbers', title: 'League standings', href: '/hub/leagues', live: true, rule: 'var(--accent-lavender)',
+      blurb: 'The Stylist, Junior and Beautician leagues, month to date, as a PDF or a picture.' },
     // Kate, 12 Nov 2026: the Content Calendar page (a dashboard page, ?view=contentcalendar, Level 3 and up: it shows the calendar from the Post Approvals app in a frame, so the sidebar stays).
     { key: 'content-calendar', via: 'dashboards', min: 3, ic: 'marketing', dept: 'Tools', title: 'Content Calendar', href: '/?view=contentcalendar', rule: 'var(--accent-coral)',
       blurb: 'Every post we made on a calendar, how it did, and the plan for next month.' },
@@ -308,6 +311,7 @@
     'full-loop': '<path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/>',
     'hr-forms': '<path d="M9 4H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2"/><rect x="9" y="2.5" width="6" height="3" rx="1"/><path d="M9 12h6"/><path d="M9 16h4"/>',
     'price-list': '<path d="M20 12.5 12.5 20a2 2 0 0 1-2.8 0l-6.2-6.2a2 2 0 0 1 0-2.8L11 3.5H20z"/><circle cx="15.5" cy="8.5" r="1.3"/>',
+    leagues: '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H4v1a3 3 0 0 0 3 3"/><path d="M16 6h4v1a3 3 0 0 1-3 3"/><path d="M12 13v4"/><path d="M8.5 20h7"/>',
     magazines: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M10 8h5"/>',
     // Kate, 30 Oct 2026: the two WhatsApp senders had no icon (they showed the initials SC and SP): a chat bubble with lines for the campaign message,
     // a chat bubble with a sent tick for the payroll message.
@@ -659,7 +663,7 @@
     var needPages = typeof TRS_PAGES === 'undefined';
     function js(src) { return new Promise(function (ok) { var sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); }); }
     var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/css/account-menu.css?v=47fdee74'; document.head.appendChild(css);
-    KB._acct = (needPages ? js('/js/pages.js?v=54de278a') : Promise.resolve())
+    KB._acct = (needPages ? js('/js/pages.js?v=210c0d00') : Promise.resolve())
       .then(function () { return js('/js/account-menu.js?v=701fb982'); })
       .then(function () { if (needPages && typeof trsAccessLoad === 'function') return trsAccessLoad(c); });
     return KB._acct;
