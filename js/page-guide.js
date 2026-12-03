@@ -155,6 +155,15 @@
       { id: 'fs-checklist', find: function () { return inFrame('findStylistFrame', '.mx-lead a'); },
         title: 'Who does what', text: 'Just want to check what a stylist does? The full checklist lists every stylist and what she does. It opens on its own page.' }
     ],
+    // League standings (Kate, 3 Dec 2026): Team Home's page in a same-origin frame, one card per league with a picture, then Open PDF, Save PDF and Save PNG.
+    leagues: [
+      { id: 'lg-card', need: 1, find: function () { return inFrame('leaguesFrame', '.lg-card'); },
+        title: 'One card for each league', text: 'You get the Stylist, Junior and Beautician leagues, month to date. The picture is the page as it looks today. Tap it to open the full PDF in a new tab.' },
+      { id: 'lg-acts', need: 1, find: function () { return inFrame('leaguesFrame', '.lg-acts'); },
+        title: 'Open or save it', text: 'Open PDF shows it in a new tab. Save PDF and Save PNG put a copy on your phone or computer, ready to send to the team.' },
+      { id: 'lg-synced', need: 1, find: function () { return inFrame('leaguesFrame', '.lg-meta'); },
+        title: 'When it was made', text: 'Synced is the time the numbers were last pulled from the track sheet, in UAE time. It refreshes by itself every morning.' }
+    ],
     servicecal: [
       { id: 'svc-rail', find: function () { return inShadow('serviceCalContent', '#rail'); },
         title: 'Jump to a section', text: 'On a computer this list sits on the left, on a phone it is a row of chips under the header. Tap Client types, Shifts and overtime, The calendar or About this page to jump there. The one you are reading lights up.' },
