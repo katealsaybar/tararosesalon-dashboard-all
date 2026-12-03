@@ -15,43 +15,186 @@
 <meta name="theme-color" content="#2D2E37" media="(prefers-color-scheme: dark)">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/hub/hub.css?v=137ef180">
+<link rel="stylesheet" href="/css/sheet-table.css?v=48ab0fb3">
 <style>
-/* Kate, 29 Oct 2026: payroll WhatsApp to staff, Level 5 only. */
-.sm-card{margin:14px 0;padding:16px 18px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
-.sm-card h2{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted2);font-weight:600;margin:0 0 10px}
-.sm-row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
-.sm-pill{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 10px;border-radius:999px}
-.sm-on{background:rgba(46,125,91,.15);color:#2E7D5B}.sm-off{background:rgba(179,38,30,.12);color:#B3261E}
-.sm-btn{font:inherit;font-size:13.5px;font-weight:600;padding:9px 18px;min-height:40px;border-radius:999px;border:1px solid var(--text);background:transparent;color:var(--text);cursor:pointer}
-.sm-btn.go{background:var(--text);color:var(--bg)}
-.sm-btn:disabled{opacity:.5;cursor:default}
-.sm-btn.sm{font-size:12px;padding:4px 12px;min-height:30px;border-color:var(--border)}
-.sm-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}
-.sm-fields label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted2)}
-.sm-fields input,.sm-fields select,.sm-fields textarea,.sm-txt{font:inherit;font-size:14px;padding:9px 11px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);width:100%}
-.sm-prev{white-space:pre-wrap;margin:12px 0 0;padding:14px 16px;border-radius:14px;background:var(--surface2);font-size:14.5px;line-height:1.55}
-.sm-note{font-size:13px;color:var(--muted);margin:8px 0 0}
-.sm-warn{color:var(--warn);background:var(--warn-bg);padding:8px 12px;border-radius:10px;font-size:13px;margin:10px 0 0}
-.sm-grp{border-top:1px solid var(--border2);padding:10px 0}
-.sm-grp summary{cursor:pointer;display:flex;align-items:center;gap:10px;min-height:36px;font-weight:600;list-style:none}
-.sm-grp summary::-webkit-details-marker{display:none}
-.sm-grp summary::before{content:'+';width:16px;color:var(--muted)}
-.sm-grp[open] summary::before{content:'−'}
-.sm-n{font-weight:400;color:var(--muted2);font-size:13px}
-.sm-ppl{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:2px 18px;margin:6px 0 0 26px}
-.sm-ppl label{display:flex;align-items:center;gap:8px;min-height:34px;font-size:14px;cursor:pointer}
-.sm-ppl label.off{opacity:.5}
-.sm-ppl label.chg span{font-weight:700}
-.sm-savenote{font-size:12.5px}
-.sm-gc{margin-left:4px}
-.sm-ppl input{width:18px;height:18px;flex:none}
-.sm-tog{margin-left:auto;font:inherit;font-size:11px;padding:1px 8px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--muted2);cursor:pointer}
-.sm-log{width:100%;border-collapse:collapse;font-size:13.5px}
-.sm-log td,.sm-log th{text-align:left;padding:7px 8px;border-top:1px solid var(--border2);vertical-align:top}
-.sm-log th{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted2);font-weight:600;border-top:0}
-.sm-st-sent{color:#2E7D5B;font-weight:600}.sm-st-failed{color:#B3261E;font-weight:600}.sm-st-queued,.sm-st-sending{color:var(--warn)}
-.sm-err{display:block;color:var(--muted2);font-size:12px}
-@media (max-width:760px){.sm-card{padding:14px}.sm-ppl{margin-left:0}.sm-log .sm-hide{display:none}}
+/* Kate, 3 Dec 2026: the revamped Staff Payroll WhatsApp page (Level 5 only). Everything is scoped to #smApp so it never touches the hub's own styles. */
+#smApp{--good:#2E7D5B;--good-bg:#E4F1EA;--ok:#2E7D5B;--ok-bg:rgba(46,125,91,.13);--bad:#B3261E;--bad-bg:rgba(179,38,30,.11);
+  --pick:#d9f7f1;--pick-ring:#0f766e;--bubble:#E7F7D9;--bubble-ink:#1A1A1A;--chat:#EFEAE0;
+  --shadow:0 1px 2px rgba(26,26,26,.05),0 10px 28px -8px rgba(26,26,26,.10);--hh:70px;--dockh:84px;padding-bottom:calc(var(--dockh) + 36px)}
+:root[data-theme="dark"] #smApp{--good:#7fd3ae;--good-bg:rgba(127,211,174,.16);--ok:#7fd3ae;--ok-bg:rgba(127,211,174,.16);--bad:#ff9b92;--bad-bg:rgba(255,155,146,.15);
+  --pick:#1f4b47;--pick-ring:#99F6E4;--bubble:#1f4b47;--bubble-ink:#FAF8F3;--chat:#2a2b33;--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px -8px rgba(0,0,0,.35)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #smApp{--good:#7fd3ae;--good-bg:rgba(127,211,174,.16);--ok:#7fd3ae;--ok-bg:rgba(127,211,174,.16);--bad:#ff9b92;--bad-bg:rgba(255,155,146,.15);
+  --pick:#1f4b47;--pick-ring:#99F6E4;--bubble:#1f4b47;--bubble-ink:#FAF8F3;--chat:#2a2b33;--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px -8px rgba(0,0,0,.35)}}
+#smApp .note{font-size:13px;color:var(--muted);margin:8px 0 0}
+#smApp .row2{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+#smApp .tg{display:inline-block;font-size:13px;color:var(--muted);margin-left:6px}
+#smApp button,#smApp input{font:inherit;color:inherit}
+#smApp .n,#smApp .sm b,#smApp .meta b,#smApp .chip .n,#smApp .stp i{font-variant-numeric:tabular-nums}
+#smApp :focus-visible{outline:2px solid var(--pick-ring);outline-offset:2px}
+#smApp .back{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:600;color:var(--muted);text-decoration:none;cursor:pointer;background:none;border:0;padding:0}
+#smApp h1{font-family:'Playfair Display',Georgia,serif;font-weight:500;font-size:28px;line-height:1.2;margin:2px 0 2px}
+#smApp .sub{color:var(--muted);margin:0 0 14px;font-size:16px;line-height:1.4}
+#smApp .strip{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:10px 14px;box-shadow:var(--shadow)}
+#smApp .sw{display:inline-flex;align-items:center;gap:10px;min-height:44px;border:0;background:none;cursor:pointer;font-weight:700;font-size:14px;padding:0}
+#smApp .knob{position:relative;width:46px;height:26px;border-radius:999px;background:var(--bad-bg);border:1px solid var(--bad);transition:background .15s}
+#smApp .knob::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--bad);transition:transform .15s,background .15s}
+#smApp .sw[aria-checked="true"] .knob{background:var(--ok-bg);border-color:var(--ok)}
+#smApp .sw[aria-checked="true"] .knob::after{transform:translateX(20px);background:var(--ok)}
+#smApp .meta{color:var(--muted);font-size:13.5px;margin-left:auto}
+#smApp .meta b{color:var(--text);font-weight:600}
+#smApp .top{display:flex;gap:6px;margin:14px 0 10px}
+#smApp .tab{flex:none;min-height:44px;border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:0 18px;display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap}
+#smApp .tab .n{font-weight:400;color:var(--muted2);font-size:13px}
+@media(hover:hover){
+#smApp .tab:hover{border-color:var(--text)}
+}
+#smApp .tab[aria-selected="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+#smApp .tab[aria-selected="true"] .n{color:inherit;opacity:.8}
+#smApp .steps{display:flex;gap:6px;margin:0 0 12px;list-style:none;padding:6px 0;position:sticky;top:var(--hh);z-index:40;background:var(--bg)}
+#smApp .steps li{flex:1;min-width:0}
+#smApp .stp{width:100%;min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--border);background:var(--surface);border-radius:12px;cursor:pointer;font-weight:600;font-size:14px;color:var(--muted)}
+#smApp .stp i{font-style:normal;width:24px;height:24px;border-radius:50%;border:1.5px solid currentColor;display:inline-flex;align-items:center;justify-content:center;font-size:13px;flex:none}
+#smApp .stp[aria-current="step"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+#smApp .stp.done{color:var(--ok)}
+#smApp .stp.done i{background:var(--ok);border-color:var(--ok);color:var(--surface)}
+#smApp .stp.done[aria-current="step"]{color:var(--accent-fg)}
+#smApp .stp.done[aria-current="step"] i{background:var(--accent-fg);border-color:var(--accent-fg);color:var(--accent)}
+#smApp .grid{display:grid;grid-template-columns:minmax(0,1fr) 312px;gap:16px;align-items:start}
+#smApp .card{background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);padding:14px 16px}
+#smApp .card h2{font-size:16px;margin:0 0 10px;font-weight:700}
+#smApp .lbl{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
+#smApp .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#smApp .opt{display:flex;align-items:center;gap:10px;min-height:56px;text-align:left;border:1px solid var(--border);background:var(--bg);border-radius:12px;padding:8px 12px;cursor:pointer;font-weight:600;font-size:14.5px}
+#smApp .opt .st{display:block;font-weight:400;font-size:13px;color:var(--muted)}
+#smApp .opt .st.ok{color:var(--ok)}
+#smApp .opt .st.wait{color:var(--warn)}
+#smApp .opt .t{flex:1;min-width:0}
+#smApp .opt .rad{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--border)}
+#smApp .opt[aria-checked="true"]{background:var(--pick);border-color:var(--pick-ring)}
+#smApp .opt[aria-checked="true"] .rad{border-color:var(--pick-ring);background:radial-gradient(var(--pick-ring) 0 45%,transparent 50%)}
+@media(hover:hover){
+#smApp .opt:hover{border-color:var(--text)}
+}
+#smApp .field{width:100%;min-height:44px;border:1px solid var(--border);background:var(--bg);border-radius:12px;padding:0 14px;font-size:15px}
+#smApp .field:focus{outline:0;border-color:var(--text);box-shadow:0 0 0 3px rgba(153,246,228,.45)}
+#smApp .callout{margin:12px 0 0;padding:10px 12px;border-radius:12px;font-size:14px;background:var(--warn-bg);color:var(--warn)}
+#smApp .callout.ok{background:var(--ok-bg);color:var(--ok)}
+#smApp .quick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+#smApp .chip{min-height:44px;border:1px solid var(--border);background:var(--bg);border-radius:999px;padding:0 16px;font-weight:600;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+@media(hover:hover){
+#smApp .chip:hover{border-color:var(--text)}
+}
+#smApp .chip .n{font-weight:400;color:var(--muted);font-size:13px}
+#smApp .chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+#smApp .chip[aria-pressed="true"] .n{color:inherit;opacity:.85}
+#smApp .teams{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 28px 8px 0;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent)}
+#smApp .teams::-webkit-scrollbar{display:none}
+#smApp .teams .chip{flex:none;white-space:nowrap}
+#smApp .tmh{display:flex;align-items:center;gap:8px;margin:6px 0 6px;min-height:44px}
+#smApp .tmh h3{flex:1;margin:0;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+#smApp .ppl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#smApp .per{display:flex;align-items:center;gap:10px;min-height:44px;border:1px solid var(--border);border-radius:12px;background:var(--bg);padding:6px 10px;cursor:pointer}
+#smApp .per input{flex:none;width:20px;height:20px;accent-color:var(--pick-ring);margin:0}
+#smApp .per .nm{flex:1;min-width:0;font-size:14.5px;line-height:1.25;overflow-wrap:anywhere}
+#smApp .per .tg{display:block;font-size:13px;color:var(--muted)}
+#smApp .per .tg.bad{color:var(--warn)}
+#smApp .per.on{background:var(--pick);border-color:var(--pick-ring)}
+@media(hover:hover){
+#smApp .per:hover{border-color:var(--text)}
+}
+#smApp .chk{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
+#smApp .chk li{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 12px;border:1px solid var(--border);border-radius:12px;background:var(--bg);font-size:14.5px}
+#smApp .chk .mk{flex:none;width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;background:var(--ok);color:var(--surface)}
+#smApp .chk .no .mk{background:var(--bad);color:var(--surface)}
+#smApp .chk .wn .mk{background:var(--warn);color:var(--surface)}
+#smApp .chk .tx{flex:1;min-width:0}
+#smApp .mini{min-height:44px;border:1px solid var(--text);background:none;border-radius:999px;padding:0 16px;font-weight:600;font-size:13.5px;cursor:pointer;white-space:nowrap}
+#smApp .mini.sec{border-color:var(--border);color:var(--muted)}
+#smApp .more{margin-top:12px}
+#smApp .more summary{display:flex;align-items:center;min-height:44px;cursor:pointer;color:var(--muted);font-size:14px;font-weight:600}
+#smApp .more .body{padding:4px 0 2px}
+#smApp .side{position:sticky;top:calc(var(--hh) + 12px)}
+#smApp .ph{border:1px solid var(--border);border-radius:28px;background:var(--surface);box-shadow:var(--shadow);padding:10px;max-width:312px;margin:0 auto}
+#smApp .ph .bar{display:flex;align-items:center;gap:10px;padding:6px 8px 10px}
+#smApp .ph .av{width:36px;height:36px;border-radius:10px;background:var(--accent);color:var(--accent-fg);display:inline-flex;align-items:center;justify-content:center;font-family:'Playfair Display',Georgia,serif;font-size:15px}
+#smApp .ph .who{font-size:14px;font-weight:700;line-height:1.2}
+#smApp .ph .who span{display:block;font-weight:400;font-size:13px;color:var(--muted)}
+#smApp .chat{background:var(--chat);border-radius:18px;padding:14px 10px;min-height:220px}
+#smApp .bub{background:var(--bubble);color:var(--bubble-ink);border-radius:4px 14px 14px 14px;padding:9px 11px 6px;font-size:14px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}
+#smApp .bub .hdr{display:block;font-weight:700;margin-bottom:4px}
+#smApp .bub .ftr{display:block;margin-top:6px;font-size:13px;opacity:.7}
+#smApp .bub .tm{display:block;text-align:right;font-size:13px;opacity:.65;margin-top:2px}
+#smApp .bub a{color:inherit;text-decoration:underline;word-break:break-all}
+#smApp .cap{text-align:center;color:var(--muted);font-size:13px;margin:8px 0 0}
+#smApp .sums{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+#smApp .sm{flex:1;min-width:96px;border:1px solid var(--border);border-radius:12px;background:var(--bg);padding:8px 12px}
+#smApp .sm b{display:block;font-size:22px;line-height:1.2}
+#smApp .sm span{font-size:13px;color:var(--muted)}
+#smApp .row{display:flex;align-items:center;gap:10px;min-height:52px;border-top:1px solid var(--border2);padding:6px 0}
+#smApp .row .nm{flex:1;min-width:0;font-size:14.5px;line-height:1.3}
+#smApp .row .nm span{display:block;font-size:13px;color:var(--muted)}
+#smApp .pill{flex:none;font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap}
+#smApp .pill.sent{background:var(--ok-bg);color:var(--ok)}
+#smApp .pill.queued{background:var(--warn-bg);color:var(--warn)}
+#smApp .pill.failed{background:var(--bad-bg);color:var(--bad)}
+#smApp .empty{color:var(--muted);padding:10px 0;margin:0}
+#smApp .dock{position:fixed;left:0;right:0;bottom:0;z-index:55;background:var(--bg);border-top:1px solid var(--border);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+#smApp .dock .in{max-width:980px;margin:0 auto;display:flex;align-items:center;gap:10px}
+#smApp .dock .hint{flex:1;min-width:0;font-size:13.5px;color:var(--muted);line-height:1.3}
+#smApp .btn{min-height:48px;border-radius:999px;border:1px solid var(--text);background:none;padding:0 22px;font-weight:700;font-size:15px;cursor:pointer;white-space:nowrap}
+#smApp .btn.go{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+#smApp .btn:disabled{opacity:.45;cursor:default}
+#smApp .toast{position:fixed;left:50%;bottom:calc(var(--dockh) + 14px);transform:translateX(-50%);z-index:70;background:var(--text);color:var(--bg);border-radius:999px;padding:6px 8px 6px 18px;display:none;align-items:center;gap:12px;font-size:14px;max-width:calc(100% - 20px);box-shadow:var(--shadow)}
+#smApp .toast.on{display:flex}
+#smApp .toast button{min-height:44px;border:0;background:none;color:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:0 12px}
+#smApp [hidden]{display:none!important}
+#smApp .ptools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}
+#smApp .ptools .cnt{flex:1;min-width:140px;font-size:14px;color:var(--muted)}
+#smApp .ptools .cnt b{color:var(--text);font-variant-numeric:tabular-nums}
+#smApp .srch{display:flex;align-items:center;gap:8px;border:1px solid var(--border);background:var(--bg);border-radius:999px;padding:0 16px;min-height:44px;color:var(--muted);margin:0 0 10px}
+#smApp .srch:focus-within{border-color:var(--text);color:var(--text);box-shadow:0 0 0 3px rgba(153,246,228,.45)}
+#smApp .srch svg{flex:none;width:17px;height:17px}
+#smApp .srch input{flex:1;min-width:0;border:0;outline:0;background:none;font:inherit;font-size:15px;color:var(--text);padding:8px 0}
+#smApp .srch input::placeholder{color:var(--muted)}
+#smApp .ptools .mini{display:inline-flex;align-items:center;justify-content:center}
+#smApp .ptools .phone{display:none}
+#smApp .nmc{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-weight:500}
+#smApp .nmc input{flex:none;width:20px;height:20px;accent-color:var(--pick-ring);margin:0}
+#smApp .sx-t td.fc{min-width:190px}
+#smApp .sx-t tr.on td{background:var(--pick)}
+#smApp .sx-t .bad{color:var(--warn);font-weight:600}
+#smApp .sx-t .tkv{font-variant-numeric:tabular-nums}
+#smApp .sx-t td{padding:4px 12px}
+@media(max-width:760px){
+#smApp .ptools .phone{display:inline-flex}
+#smApp .sx-t tbody tr.on{background:var(--pick)}
+#smApp .sx-t td.fc{min-width:0}
+#smApp #pTbl tbody tr{padding:6px 12px 8px;border:1px solid var(--border);border-radius:12px;margin:0 0 6px}
+#smApp #pTbl tbody tr.on{border-color:var(--pick-ring)}
+#smApp #pTbl td[data-l="Ticked"]{display:none}
+#smApp #pTbl td[data-l="Payslip email"]:has(.yes),#smApp #pTbl td[data-l="Survey link"]:not(:has(.bad)){display:none}
+#smApp #pTbl td[data-l="Team"],#smApp #pTbl td[data-l="Branch"]{display:inline-block;width:auto;font-size:14px;color:var(--muted);padding:0 0 0 30px}
+#smApp #pTbl td[data-l="Branch"]{padding-left:0}
+#smApp #pTbl td[data-l="Team"]::before,#smApp #pTbl td[data-l="Branch"]::before{content:none}
+#smApp #pTbl td[data-l="Team"]::after{content:"·";margin:0 6px}
+#smApp #pTbl td[data-l="Payslip email"],#smApp #pTbl td[data-l="Survey link"]{padding-left:30px;font-size:14px}
+#smApp #pTbl td[data-l="Payslip email"]::before,#smApp #pTbl td[data-l="Survey link"]::before{content:none}
+}
+#smApp[data-step="2"] .grid{grid-template-columns:minmax(0,1fr)}
+#smApp[data-step="2"] .side{display:none}
+@media(max-width:860px){
+#smApp .grid{grid-template-columns:minmax(0,1fr)}
+#smApp .side{position:static}
+}
+@media(max-width:480px){
+#smApp .dock{padding-left:10px;padding-right:10px}
+#smApp h1{font-size:24px}
+#smApp .opts,#smApp .ppl{grid-template-columns:minmax(0,1fr)}
+#smApp .meta{margin-left:0;flex-basis:100%}
+#smApp .stp{gap:6px;padding:0 6px}
+#smApp .card{padding:12px}
+#smApp .dock .hint{font-size:13px}
+}
 </style>
 </head>
 <body class="kb-wait">
@@ -68,189 +211,296 @@
 <script src="/assets/theme-fade.js"></script>
 <script src="/hub/hub.js?v=c36d4dea"></script>
 <script src="/js/visits.js?v=e33b3a0d"></script>
+<script src="/assets/pill-select.js?v=759948a4"></script>
+<script src="/js/sheet-table.js?v=ed51ca42"></script>
 <script>
 (function () {
-  var main = document.getElementById('kbMain'), esc = KB.esc, info = null, draft = {}, grp = {}, timer = null, TEAM_ORDER = ['Management & Office', 'Hair', 'Beauty', 'Receptionist', 'Assistant', 'Office/Admin', 'Call Centre', 'LID', 'Other'];
+  // Kate, 3 Dec 2026: the revamp of this page (mockup docs/mockups/staff-payroll-whatsapp.html). Three steps (Message, People, Queue), the phone shows the message as the
+  // team reads it, People is the dashboard's own TRSheet table (Google Sheets heading menus, search, pages, phone cards) and the activity is its own tab.
+  // The database calls are the same as before (staff_wa_info, staff_wa_payroll_list_set, staff_wa_survey_info, staff_wa_enqueue, staff_wa_test, staff_wa_jobs_get ...).
+  var main = document.getElementById('kbMain'), esc = KB.esc, $ = function (id) { return document.getElementById(id); };
+  var info = null, draft = {}, grp = {}, jobs = [], timer = null, tt = null, undoFn = null, PT = null;
+  var sv = { people: null, tick: {}, err: '' };
+  var S = { step: 1, tab: 'send', msg: '', vals: {}, q: '', batch: '' };
+  var MAIN_KEYS = ['survey_payslip', 'payslip_ready', 'survey_invite', 'survey_reminder'];
+  var SV_SAMPLE = 'https://research.tararosesalon.com/r/xVM2DE?staff=sample-name';
+  var LBL = { month: 'Month', item: 'What we need', deadline: 'By when', pay_date: 'Pay date' };
+  var PH = { month: 'November 2026', item: 'your timesheet', deadline: '11 Dec 2026', pay_date: '7 Dec 2026' };
   if (/\.html$/.test(location.pathname)) history.replaceState(null, '', location.pathname.replace(/\.html$/, '') + location.search + location.hash);
+
   function notFound() {
     main.innerHTML = '<p class="kb-crumbs"><a href="/hub/">Team Home</a></p><p class="kb-msg">This page isn’t open to your account. <a href="/hub/">Back to Team Home</a></p>';
   }
-  function say(el, msg, bad) { el.textContent = msg || ''; el.style.color = bad ? '#B3261E' : ''; }
   function render(body, params) { return params.reduce(function (s, p, i) { return s.split('{{' + (i + 1) + '}}').join(p); }, body); }
   function tpl() { return info.templates.filter(function (t) { return t.kind === 'payroll'; }); }
-  function curT() { var k = document.getElementById('smT').value; return tpl().filter(function (t) { return t.key === k; })[0]; }
-  // Kate, 30 Oct 2026: "remove manual typing, this is set through email parameters". The payslip WhatsApp goes out by itself with each payslip email and
-  // takes its month from that email (payslip_sends.month), so there is no month box for it. Only the test to Kate needs a month, and uses this one.
+  function cur() { return tpl().filter(function (t) { return t.key === S.msg; })[0]; }
+  function isAuto(t) { return !!t && t.key === 'payslip_ready'; }
+  function isSurvey(t) { return !!t && t.vars.indexOf('survey_link') >= 0; }
   function dubaiMonth() { return new Date().toLocaleString('en-GB', { month: 'long', year: 'numeric', timeZone: 'Asia/Dubai' }); }
-  // Kate, 3 Dec 2026: the page opens on "Payslip and team survey" with last month in the Month box (the payslips go out the month after the work).
+  // The payslips go out the month after the work, so the survey message opens on last month.
   function prevDubaiMonth() {
     var p = {}; new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dubai', year: 'numeric', month: 'numeric' }).formatToParts(new Date()).forEach(function (x) { p[x.type] = +x.value; });
     return new Date(Date.UTC(p.year, p.month - 2, 1)).toLocaleString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
   }
-  function isAuto(t) { return !!t && t.key === 'payslip_ready'; }
-  // Kate, 1 Dec 2026: the team (mirror) survey messages. Each person gets their OWN link in the text (template variable survey_link, filled per person by the
-  // database from staff_survey_codes), so there is no box for it, and they have their own "who gets it" list so the payslip list above is never changed.
-  function isSurvey(t) { return !!t && t.vars.indexOf('survey_link') >= 0; }
-  var SV_SAMPLE = 'https://research.tararosesalon.com/r/xVM2DE?staff=sample-name', sv = { people: null, tick: {}, err: '' };
-  function varsNow() {
-    var v = {}; main.querySelectorAll('[data-var]').forEach(function (i) { v[i.dataset.var] = i.value.trim(); });
-    if (isAuto(curT()) && !v.month) v.month = dubaiMonth();
-    return v;
-  }
-  function labelOf(v) { return ({ month: 'Month, e.g. October 2026', item: 'What we need, e.g. your timesheet', deadline: 'By when, e.g. Friday 6 November', pay_date: 'Pay date, e.g. Monday 2 November' })[v] || v; }
+  function fieldsOf(t) { return t.vars.filter(function (v) { return v !== 'first_name' && v !== 'survey_link'; }); }
+  function val(f) { return (S.vals[f] || '').trim(); }
+  function missingF() { var t = cur(); return t && !isAuto(t) ? fieldsOf(t).filter(function (f) { return !val(f); }) : []; }
+  function varsNow() { var v = {}; fieldsOf(cur()).forEach(function (f) { v[f] = val(f); }); if (isAuto(cur()) && !v.month) v.month = dubaiMonth(); return v; }
+  function batchDefault(t) { var m = dubaiMonth().toLowerCase(); return (isSurvey(t) ? 'team survey ' : 'payroll ') + m; }
 
-  function drawFields() {
-    var t = curT();
-    if (!t) return;
-    document.getElementById('smFields').innerHTML = isAuto(t)
-      ? '<p class="sm-note" style="margin:0">Goes out by itself with each payslip email. The month comes from that email, so there is nothing to type here. The preview shows this month as an example.</p>'
-      : t.vars.filter(function (v) { return v !== 'first_name' && v !== 'survey_link'; }).map(function (v) {
-        return '<label>' + esc(labelOf(v)) + '<input data-var="' + esc(v) + '" autocomplete="off" maxlength="120"></label>';
-      }).join('') + (isSurvey(t) ? '<p class="sm-note" style="margin:0">Each person gets their own survey link in the message. The preview shows a sample link.</p>' : '');
-    if (t.key === 'survey_payslip') { var mi = main.querySelector('[data-var="month"]'); if (mi && !mi.value) mi.value = prevDubaiMonth(); }
-    main.querySelectorAll('[data-var]').forEach(function (i) { i.addEventListener('input', drawPrev); });
-    var pc =document.getElementById('smPayCard'), vc = document.getElementById('smSvCard'), bi = document.getElementById('smBatch');
-    if (pc) pc.style.display = isSurvey(t) ? 'none' : '';
-    if (vc) vc.style.display = isSurvey(t) ? '' : 'none';
-    if (isSurvey(t)) loadSv();
-    if (bi) {
-      var mo2 = new Date().toLocaleString('en-GB', { month: 'long', year: 'numeric', timeZone: 'Asia/Dubai' }).toLowerCase();
-      if (isSurvey(t) && /^payroll /.test(bi.value)) bi.value = 'team survey ' + mo2;
-      else if (!isSurvey(t) && /^team survey /.test(bi.value)) bi.value = 'payroll ' + mo2;
-    }
-    document.getElementById('smAppr').innerHTML = t.approved ? '' : '<p class="sm-warn">This message is waiting for Meta’s approval (template <b>' + esc(t.respond_name) + '</b> in respond.io, Backup number). Nothing can be sent with it until it is approved and switched on here.</p>';
-    drawPrev(); drawCount();
+  // ---- people ----
+  // Kate, 30 Oct 2026: Bahrain is paid separately, so Bahrain staff (a +973 number) are not on this page at all.
+  function staffL() { return info.staff.filter(function (p) { return !/^\+973/.test(p.phone || ''); }); }
+  function teamOf(p) { return grp[p.id] || p.team || 'Other'; }
+  function plist() {
+    return isSurvey(cur())
+      ? (sv.people || []).map(function (p) { return { id: p.id, name: p.name, team: teamOf(p), br: p.branch || '—', pe: !!p.payslip }; })
+      : staffL().map(function (p) { return { id: p.id, name: p.name, team: teamOf(p), br: p.branch || '—', pe: null }; });
   }
-  function drawPrev() {
-    var t = curT(); if (!t) return;
-    var v = varsNow(), first = 'Sample';
-    var params = t.vars.map(function (n) { return n === 'first_name' ? first : n === 'survey_link' ? SV_SAMPLE : (v[n] || '[' + n + ']'); });
-    document.getElementById('smPrev').textContent = render(t.body, params);
-  }
-  // Kate, 30 Oct 2026: Bahrain is paid separately, so Bahrain staff (a +973 number) are not on this page at all and are never counted.
-  // Kate, 30 Oct 2026: staff_phones.wa_group, when set, is the heading a person sits under instead of their team (the LID agency people sit together).
+  function tmap() { return isSurvey(cur()) ? sv.tick : draft; }
+  function ticked() { var m = tmap(); return plist().filter(function (r) { return m[r.id]; }); }
+  function noLink() { return isSurvey(cur()) && sv.people ? Math.max(0, staffL().length - sv.people.length) : 0; }
   async function loadGroups() {
     var r = await KB.client.from('staff_phones').select('id,wa_group');
     if (!r.error) { grp = {}; (r.data || []).forEach(function (x) { if (x.wa_group) grp[x.id] = x.wa_group; }); }
   }
-  function staffL() { return info.staff.filter(function (p) { return !/^\+973/.test(p.phone || ''); }); }
-  function peopleBy() {
-    var g = {};
-    staffL().forEach(function (p) { var t = grp[p.id] || p.team; (g[t] = g[t] || []).push(p); });
-    return Object.keys(g).sort(function (a, b) { var x = TEAM_ORDER.indexOf(a), y = TEAM_ORDER.indexOf(b); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); }).map(function (k) { return [k, g[k]]; });
-  }
-  // Kate, 30 Oct 2026: the ticks ARE the payroll list. Ticked people get the payslip WhatsApp that goes with each payslip email and anything queued below.
-  // Nothing is kept until Save list (top or bottom); the list is replaced in one call (staff_wa_payroll_list_set).
+  // The payslip list is saved (staff_wa_payroll_list_set replaces it in one call); the survey ticks are only for this send.
   function syncDraft(force) {
     if (force || !dirtyN()) { draft = {}; staffL().forEach(function (p) { draft[p.id] = !!p.wa_payroll; }); }
     else staffL().forEach(function (p) { if (!(p.id in draft)) draft[p.id] = !!p.wa_payroll; });
   }
-  function dirtyN() { return staffL().filter(function (p) { return !!draft[p.id] !== !!p.wa_payroll; }).length; }
+  function dirtyN() { return isSurvey(cur()) ? 0 : staffL().filter(function (p) { return !!draft[p.id] !== !!p.wa_payroll; }).length; }
   function savedN() { return staffL().filter(function (p) { return p.wa_payroll; }).length; }
-  function tickedN() { return staffL().filter(function (p) { return draft[p.id]; }).length; }
-  function drawSave() {
-    var n = dirtyN(), tot = staffL().length, note = tickedN() + ' of ' + tot + ' ticked · ' + (n ? n + ' unsaved ' + (n === 1 ? 'change' : 'changes') : 'saved');
-    main.querySelectorAll('.sm-savenote').forEach(function (e) { e.textContent = note; e.style.color = n ? '#B3261E' : ''; });
-    main.querySelectorAll('.sm-savebtn').forEach(function (b) { b.disabled = !n; });
-    var by = {}; peopleBy().forEach(function (g) { by[g[0]] = g[1]; });
-    main.querySelectorAll('.sm-gc').forEach(function (el) {
-      var l = by[el.dataset.g] || []; el.textContent = l.filter(function (p) { return draft[p.id]; }).length + ' of ' + l.length + ' ticked';
-    });
-  }
   async function saveList() {
-    var n = dirtyN(); if (!n) return;
+    var n = dirtyN(); if (!n) return true;
     var ids = staffL().filter(function (p) { return draft[p.id]; }).map(function (p) { return p.id; });
-    if (!ids.length && !confirm('Nobody is ticked, so nobody will get payroll WhatsApp. Save anyway?')) return;
-    main.querySelectorAll('.sm-savebtn').forEach(function (b) { b.disabled = true; });
+    if (!ids.length && !confirm('Nobody is ticked, so nobody will get payroll WhatsApp. Save anyway?')) return false;
     var r = await KB.client.rpc('staff_wa_payroll_list_set', { p_ids: ids });
-    if (r.error) { alert('Not saved: ' + r.error.message); drawSave(); return; }
-    await reload(true);
+    if (r.error) { alert('Not saved: ' + r.error.message); return false; }
+    await reload(true); say('Saved the list'); return true;
   }
-  function drawPeople() {
-    document.getElementById('smPeople').innerHTML = peopleBy().map(function (g) {
-      var ppl = g[1];
-      return '<details class="sm-grp" open data-g="' + esc(g[0]) + '"><summary>' + esc(g[0]) + ' <span class="sm-n sm-gc" data-g="' + esc(g[0]) + '"></span>' +
-        '<button type="button" class="sm-btn sm" data-all="' + esc(g[0]) + '" style="margin-left:auto">Tick all</button></summary><div class="sm-ppl">' +
-        ppl.map(function (p) {
-          return '<label class="' + (draft[p.id] ? '' : 'off') + (!!draft[p.id] !== !!p.wa_payroll ? ' chg' : '') + '"><input type="checkbox" data-id="' + p.id + '"' + (draft[p.id] ? ' checked' : '') + '>' +
-            '<span>' + esc(p.name) + (p.branch ? ' <span class="sm-n">' + esc(p.branch) + '</span>' : '') + '</span></label>';
-        }).join('') + '</div></details>';
-    }).join('');
-  }
-  function svTicked() { return (sv.people || []).filter(function (p) { return sv.tick[p.id]; }).length; }
   async function loadSv() {
-    if (sv.people) { drawSv(); return; }
-    drawSv();
+    if (sv.people) return;
     var r = await KB.client.rpc('staff_wa_survey_info');
-    if (r.error) { sv.err = r.error.message; drawSv(); return; }
-    sv.people = r.data || []; sv.err = ''; drawSv(); drawCount();
+    if (r.error) { sv.err = r.error.message; } else { sv.people = r.data || []; sv.err = ''; }
+    drawAll();
   }
-  function svGroups() {
-    var g = {};
-    (sv.people || []).forEach(function (p) { var t = grp[p.id] || p.team; (g[t] = g[t] || []).push(p); });
-    return Object.keys(g).sort(function (a, b) { var x = TEAM_ORDER.indexOf(a), y = TEAM_ORDER.indexOf(b); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); }).map(function (k) { return [k, g[k]]; });
+
+  // ---- the people table (the dashboard's own TRSheet) ----
+  function rowsNow() { var q = S.q.trim().toLowerCase(), l = plist(); return q ? l.filter(function (r) { return (r.name + ' ' + r.team + ' ' + r.br).toLowerCase().indexOf(q) >= 0; }) : l; }
+  function pTable() {
+    if (PT) return PT;
+    var yn = function (b) { return b ? 'Yes' : 'No'; };
+    PT = TRSheet.table({ id: 'p', el: '#pTbl', limit: 10, rows: rowsNow, rowCls: function (r) { return tmap()[r.id] ? 'on' : ''; }, after: function (T, rows) { TRSheet.pager('#pPg', T, rows, 'people'); pCount(); },
+      cols: [
+        { k: 'nm', l: 'Name', t: 'txt', raw: function (r) { return r.name; }, disp: function (r) { return r.name; }, cell: function (r) { return '<label class="nmc"><input type="checkbox" data-p="' + r.id + '"' + (tmap()[r.id] ? ' checked' : '') + '><span>' + esc(r.name) + '</span></label>'; } },
+        { k: 'tm', l: 'Team', t: 'txt', raw: function (r) { return r.team; }, disp: function (r) { return r.team; }, cell: function (r) { return esc(r.team); } },
+        { k: 'br', l: 'Branch', t: 'txt', raw: function (r) { return r.br; }, disp: function (r) { return r.br; }, cell: function (r) { return esc(r.br); } },
+        { k: 'pe', l: 'Payslip email', t: 'txt', hide: function () { return !isSurvey(cur()); }, raw: function (r) { return yn(r.pe); }, disp: function (r) { return yn(r.pe); }, cell: function (r) { return r.pe ? '<span class="yes">Yes</span>' : '<span class="bad">No payslip email</span>'; } },
+        { k: 'tk', l: 'Ticked', t: 'txt', raw: function (r) { return yn(tmap()[r.id]); }, disp: function (r) { return yn(tmap()[r.id]); }, cell: function (r) { return '<span class="tkv">' + yn(tmap()[r.id]) + '</span>'; } }
+      ] });
+    return PT;
   }
-  function drawSv() {
-    var el = document.getElementById('smSvPeople'); if (!el) return;
-    if (sv.err) { el.innerHTML = '<p class="sm-note" style="color:#B3261E">' + esc(sv.err) + '</p>'; return; }
-    if (!sv.people) { el.innerHTML = '<p class="sm-note">Loading…</p>'; return; }
-    el.innerHTML = svGroups().map(function (g) {
-      return '<details class="sm-grp" open><summary>' + esc(g[0]) + ' <span class="sm-n">' + g[1].filter(function (p) { return sv.tick[p.id]; }).length + ' of ' + g[1].length + ' ticked</span></summary><div class="sm-ppl">' +
-        g[1].map(function (p) {
-          return '<label class="' + (sv.tick[p.id] ? '' : 'off') + '"><input type="checkbox" data-svid="' + p.id + '"' + (sv.tick[p.id] ? ' checked' : '') + '>' +
-            '<span>' + esc(p.name) + (p.branch ? ' <span class="sm-n">' + esc(p.branch) + '</span>' : '') + (p.payslip ? ' <span class="sm-n">payslip email</span>' : '') + '</span></label>';
-        }).join('') + '</div></details>';
+  function pCount() {
+    var T = pTable(), c = $('pCnt'); if (!c) return;
+    var d = dirtyN(), f = T.active() || S.q.trim(), tot = plist().length;
+    c.innerHTML = '<b>' + ticked().length + '</b> ticked of ' + tot + (f ? ' · <b>' + T.rows().length + '</b> shown' : '') + (d ? ' · <span class="bad">' + d + ' unsaved</span>' : '') + (noLink() ? ' · ' + noLink() + ' have no survey link yet' : '');
+    $('pClr').hidden = !f;
+    drawDock();
+  }
+  function pRow(id, on) {
+    var cb = document.querySelector('#pTbl [data-p="' + id + '"]'); if (!cb) return;
+    cb.checked = on; var tr = cb.closest('tr'); tr.classList.toggle('on', on); var v = tr.querySelector('.tkv'); if (v) v.textContent = on ? 'Yes' : 'No';
+  }
+  function drawPT() {
+    var T = pTable(); T.draw();
+    $('pAll').onclick = function () { var m = tmap(); T.rows().forEach(function (r) { m[r.id] = true; pRow(r.id, true); }); pCount(); };
+    $('pNone').onclick = function () { var m = tmap(); T.rows().forEach(function (r) { m[r.id] = false; pRow(r.id, false); }); pCount(); };
+    $('pClr').onclick = function () { S.q = ''; $('pQ').value = ''; T.clear(); T.draw(); };
+    $('pQ').oninput = function () { S.q = this.value; T.page = 0; T.draw(); };
+    $('pTbl').onchange = function (e) { var c = e.target.closest('[data-p]'); if (!c) return; tmap()[c.dataset.p] = c.checked; pRow(c.dataset.p, c.checked); pCount(); };
+  }
+
+  // ---- the strip: the switch, the window, today's count ----
+  function drawStrip() {
+    $('smStrip').innerHTML = '<button class="sw" id="smSw" role="switch" aria-checked="' + !!info.enabled + '" type="button"><span class="knob"></span>Sending ' + (info.enabled ? 'on' : 'off') + '</button>' +
+      '<span class="meta"><b>' + info.hour_from + ':00 to ' + info.hour_to + ':00</b> Dubai · <b>' + info.used_today + ' of ' + info.daily_cap + '</b> today</span>';
+    $('smSw').onclick = function () { switchSending(); };
+  }
+  async function switchSending() {
+    var b = $('smSw'), want = !info.enabled;
+    if (want && !confirm('Switch sending ON? Queued payroll messages then go out to staff.')) return;
+    if (b) b.disabled = true;
+    var r = await KB.client.rpc('staff_wa_config_set', { p_patch: { enabled: want } });
+    if (r.error) { alert('Not changed: ' + r.error.message); if (b) b.disabled = false; return; }
+    info = r.data; drawAll(); say('Sending is ' + (want ? 'on' : 'off'), want ? function () { switchSending(); } : null);
+  }
+
+  // ---- steps ----
+  function drawSteps() {
+    $('steps').innerHTML = ['Message', 'People', 'Queue'].map(function (n, i) {
+      var d = i + 1 < S.step;
+      return '<li><button class="stp' + (d ? ' done' : '') + '" type="button" data-s="' + (i + 1) + '"' + (S.step === i + 1 ? ' aria-current="step"' : '') + '><i>' + (d ? '✓' : i + 1) + '</i><span>' + n + '</span></button></li>';
     }).join('');
-    document.getElementById('smSvNote').textContent = svTicked() + ' of ' + sv.people.length + ' ticked';
+    $('smApp').dataset.step = S.step;
   }
-  function svSet(fn) { (sv.people || []).forEach(function (p) { sv.tick[p.id] = !!fn(p); }); drawSv(); drawCount(); }
-  function drawCount() {
-    var tt = curT();
-    if (isSurvey(tt)) {
-      var k = svTicked(), sb = document.getElementById('smSend'), sh = document.getElementById('smSendHint');
-      sb.textContent = 'Queue for ' + k + (k === 1 ? ' person' : ' people') + ' ticked';
-      sb.disabled = !k || !tt.approved || !info.enabled;
-      sh.textContent = !info.enabled ? 'Sending is switched off. Switch it on above first.' : !tt.approved ? 'This message is not approved in Meta yet.' : !k ? 'Tick who gets it first.' : '';
-      return;
+  function optHtml(t) {
+    return '<button class="opt" role="radio" aria-checked="' + (S.msg === t.key) + '" data-m="' + esc(t.key) + '" type="button"><span class="t">' + esc(t.label) +
+      '<span class="st ' + (t.approved ? 'ok' : 'wait') + '">' + (t.approved ? (isAuto(t) ? 'Approved · goes with the email' : 'Approved') : 'Waiting for Meta') + '</span></span><span class="rad"></span></button>';
+  }
+  function drawBody() {
+    var el = $('stepBody'), t = cur();
+    if (!t) { el.innerHTML = ''; return; }
+    if (S.step === 1) {
+      var all = tpl(), first = MAIN_KEYS.map(function (k) { return all.filter(function (x) { return x.key === k; })[0]; }).filter(Boolean), more = all.filter(function (x) { return MAIN_KEYS.indexOf(x.key) < 0; });
+      var fields = isAuto(t) ? '<p class="callout ok">Goes out by itself with each payslip email. The month comes from that email.</p>' : fieldsOf(t).map(function (f) {
+        return '<label class="lbl" for="f_' + f + '">' + esc(LBL[f] || f) + '</label><input class="field" id="f_' + f + '" data-f="' + esc(f) + '" value="' + esc(S.vals[f] || '') + '" placeholder="' + esc(PH[f] || '') + '" autocomplete="off" maxlength="120">';
+      }).join('') + (isSurvey(t) ? '<p class="note">Each person gets their own survey link.</p>' : '');
+      el.innerHTML = '<div class="card"><h2>Which message?</h2><div class="opts" role="radiogroup">' + first.map(optHtml).join('') + '</div>' +
+        (more.length ? '<details class="more"' + (more.some(function (x) { return x.key === S.msg; }) ? ' open' : '') + '><summary>More messages</summary><div class="opts body">' + more.map(optHtml).join('') + '</div></details>' : '') +
+        fields + (t.approved ? '' : '<p class="callout">Meta has not approved this yet. Template <b>' + esc(t.respond_name) + '</b>. You cannot queue it.</p>') + '</div>';
+      el.querySelectorAll('[data-m]').forEach(function (b) { b.onclick = function () { pick(b.dataset.m); }; });
+      el.querySelectorAll('[data-f]').forEach(function (i) { i.oninput = function () { S.vals[i.dataset.f] = i.value; drawPreview(); drawDock(); }; });
+    } else if (S.step === 2) {
+      el.innerHTML = '<div class="card"><h2>Who gets it?</h2><label class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>' +
+        '<input id="pQ" type="search" placeholder="Search name, team or branch" aria-label="Search people" autocomplete="off" value="' + esc(S.q) + '"></label>' +
+        '<div class="ptools"><span class="cnt" id="pCnt"></span><button class="mini" id="pAll" type="button">Tick shown</button><button class="mini sec" id="pNone" type="button">Clear shown</button>' +
+        '<button class="mini sec" id="pClr" type="button" hidden>Clear filters</button><button class="mini sec phone" type="button" data-sxcm="p">Sort and filter</button></div>' +
+        (isSurvey(t) && !sv.people ? '<p class="note">' + (sv.err ? esc(sv.err) : 'Loading…') + '</p>' : '') +
+        '<div class="sx-box"><table id="pTbl"></table></div><div class="sx-pg" id="pPg"></div>' +
+        (isSurvey(t) ? '<p class="note">Your payslip WhatsApp list is not changed by this.</p>' : '<p class="note">This is the payslip WhatsApp list. It is kept when you save.</p>') + '</div>';
+      drawPT();
+    } else {
+      var n = ticked().length, miss = missingF(), d = dirtyN();
+      var rows = [
+        [!!info.enabled, 'Sending is ' + (info.enabled ? 'on' : 'off'), !info.enabled ? '<button class="mini" id="onNow" type="button">Switch on</button>' : '', ''],
+        [!!t.approved, t.approved ? 'Message approved' : 'Not approved by Meta yet', '', ''],
+        [!miss.length, miss.length ? 'Fill in: ' + miss.map(function (f) { return esc((LBL[f] || f).toLowerCase()); }).join(', ') : 'Message filled in', miss.length ? '<button class="mini" id="goMsg" type="button">Fix</button>' : '', ''],
+        [isAuto(t) ? true : n > 0 && !d, isAuto(t) ? 'Goes out with each payslip email' : d ? 'Save the list first' : n + ' ticked', isAuto(t) ? '' : '<button class="mini sec" id="goPpl" type="button">' + (d ? 'Fix' : 'Change') + '</button>', '']
+      ];
+      el.innerHTML = '<div class="card"><h2>Ready?</h2><ul class="chk">' + rows.map(function (r) {
+        return '<li class="' + (r[0] ? '' : 'no') + '"><span class="mk">' + (r[0] ? '✓' : '✕') + '</span><span class="tx">' + r[1] + '</span>' + r[2] + '</li>';
+      }).join('') + '</ul><div class="row2"><button class="mini" id="test" type="button">Send a test to me</button><span class="note" id="smMsg"></span></div>' +
+        '<details class="more"><summary>More</summary><div class="body"><label class="lbl" for="smBatch">Name this send (so it is never sent twice)</label><input class="field" id="smBatch" maxlength="60" autocomplete="off" value="' + esc(S.batch) + '">' +
+        '<label class="lbl" for="smPlain">Plain text test to me</label><input class="field" id="smPlain" maxlength="500" value="Test from the dashboard. If you can read this, the Backup number works.">' +
+        '<p><button class="mini sec" id="smPlainGo" type="button">Send plain test to me</button></p></div></details></div>';
+      if ($('onNow')) $('onNow').onclick = function () { switchSending(); };
+      if ($('goMsg')) $('goMsg').onclick = function () { S.step = 1; drawAll(); };
+      if ($('goPpl')) $('goPpl').onclick = function () { S.step = 2; drawAll(); };
+      $('smBatch').oninput = function () { S.batch = this.value; drawDock(); };
+      $('test').onclick = function () {
+        if (!t.approved) { smSay('This message is not approved in Meta yet. Use the plain text test.', true); return; }
+        runTest(t.key, null, this);
+      };
+      $('smPlainGo').onclick = function () { runTest('', $('smPlain').value, this); };
     }
-    var n = savedN(), t = curT(), dirty = dirtyN();
-    var b = document.getElementById('smSend');
-    b.textContent = 'Queue for ' + n + (n === 1 ? ' person' : ' people') + ' on the list';
-    b.disabled = !n || !t || !t.approved || !info.enabled || !!dirty || isAuto(t);
-    var h = document.getElementById('smSendHint');
-    h.textContent = isAuto(t) ? 'The payslip WhatsApp goes out by itself with each payslip email, so there is nothing to queue.' : dirty ? 'Save the list first.' : !info.enabled ? 'Sending is switched off. Switch it on above first.' : (t && !t.approved ? 'This message is not approved in Meta yet.' : '');
   }
-  function drawStatus() {
-    var el = document.getElementById('smStatus');
-    el.innerHTML = '<div class="sm-row"><span class="sm-pill ' + (info.enabled ? 'sm-on' : 'sm-off') + '">Sending ' + (info.enabled ? 'on' : 'off') + '</span>' +
-      '<button type="button" class="sm-btn" id="smSw">' + (info.enabled ? 'Switch off' : 'Switch on') + '</button>' +
-      '<span class="sm-n">From the Backup WhatsApp number · ' + info.used_today + ' of ' + info.daily_cap + ' today · sends between ' + info.hour_from + ':00 and ' + info.hour_to + ':00 Dubai time (now ' + info.dubai_hour + ':00)</span></div>';
-    document.getElementById('smSw').addEventListener('click', async function () {
-      var b = this;
-      if (!info.enabled && !confirm('Switch sending ON? Queued payroll messages then go out to staff.')) return;
-      b.disabled = true;
-      var r = await KB.client.rpc('staff_wa_config_set', { p_patch: { enabled: !info.enabled } });
-      if (r.error) { alert('Not changed: ' + r.error.message); b.disabled = false; return; }
-      info = r.data; drawStatus(); drawCount();
-    });
+  function pick(key) {
+    var old = cur(); S.msg = key; var t = cur();
+    if (key === 'survey_payslip' && !S.vals.month) S.vals.month = prevDubaiMonth();
+    if (!S.batch || /^(payroll|team survey) /.test(S.batch)) S.batch = batchDefault(t);
+    S.q = ''; if (PT && old && (isSurvey(old) !== isSurvey(t))) PT.clear();
+    if (isSurvey(t)) loadSv();
+    drawAll();
   }
+
+  // ---- the phone ----
+  function drawPreview() {
+    var t = cur(), b = $('bub'); if (!t || !b) return;
+    var v = varsNow(), params = t.vars.map(function (n) { return n === 'first_name' ? 'Sample' : n === 'survey_link' ? SV_SAMPLE : (v[n] || '[' + (LBL[n] || n).toLowerCase() + ']'); });
+    b.innerHTML = (t.header ? '<span class="hdr">' + esc(t.header) + '</span>' : '') + esc(render(t.body, params)).replace(SV_SAMPLE, '<a>' + SV_SAMPLE + '</a>') +
+      (t.footer ? '<span class="ftr">' + esc(t.footer) + '</span>' : '') + '<span class="tm">8:00 am</span>';
+  }
+
+  // ---- the dock: Back, one line of why, the one main button ----
+  function idsToQueue() { return isSurvey(cur()) ? ticked().map(function (r) { return r.id; }) : staffL().filter(function (p) { return p.wa_payroll; }).map(function (p) { return p.id; }); }
+  function canQueue() { var t = cur(); return !!t && !isAuto(t) && info.enabled && t.approved && !missingF().length && idsToQueue().length > 0 && !dirtyN() && !!S.batch.trim(); }
+  function reason() {
+    var t = cur(); if (!t) return '';
+    if (S.step === 1) return !t.approved ? 'Waiting for Meta' : missingF().length ? 'Fill in ' + missingF().map(function (f) { return (LBL[f] || f).toLowerCase(); }).join(', ') : '';
+    if (S.step === 2) return dirtyN() ? dirtyN() + ' unsaved' : ticked().length + ' ticked';
+    if (isAuto(t)) return 'Goes out with each payslip email';
+    return !info.enabled ? 'Sending is off' : !t.approved ? 'Not approved yet' : missingF().length ? 'Fill in the message' : dirtyN() ? 'Save the list first' : !idsToQueue().length ? 'Tick people first' : '';
+  }
+  function drawDock() {
+    var t = cur(), nx = $('bNext'); if (!t) return;
+    $('bBack').hidden = S.step === 1 || S.tab !== 'send';
+    $('hint').textContent = reason();
+    if (S.step === 1) { nx.textContent = 'Next: People'; nx.disabled = false; }
+    else if (S.step === 2) { nx.textContent = dirtyN() ? 'Save and next' : 'Next: Queue'; nx.disabled = false; }
+    else if (isAuto(t)) { nx.textContent = 'Nothing to queue'; nx.disabled = true; }
+    else { var n = idsToQueue().length; nx.textContent = 'Queue for ' + n + (n === 1 ? ' person' : ' people'); nx.disabled = !canQueue(); }
+    $('dock').hidden = S.tab !== 'send';
+  }
+
+  // ---- the toast ----
+  function say(text, undo) {
+    $('toastT').textContent = text; undoFn = undo || null; $('toastU').hidden = !undo; $('toast').classList.add('on');
+    clearTimeout(tt); tt = setTimeout(function () { $('toast').classList.remove('on'); }, 7000);
+  }
+  function smSay(text, bad) { var m = $('smMsg'); if (m) { m.textContent = text || ''; m.style.color = bad ? '#B3261E' : ''; } }
+
+  // ---- sending ----
   async function kick() { try { await KB.client.functions.invoke('staff-wa-worker', { body: {} }); } catch (e) { /* the cron picks it up */ } }
+  async function queueNow() {
+    var t = cur(), ids = idsToQueue(), batch = S.batch.trim(), b = $('bNext');
+    if (!t || !ids.length || !batch || !canQueue()) return;
+    if (!confirm('Queue "' + t.label + '" for ' + ids.length + ' people? They go out from ' + info.hour_from + ':00 Dubai time.')) return;
+    b.disabled = true;
+    var r = await KB.client.rpc('staff_wa_enqueue', { p_tkey: t.key, p_batch: batch, p_staff_ids: ids, p_vars: varsNow() });
+    if (r.error) { smSay(r.error.message, true); say('Not queued: ' + r.error.message); drawDock(); return; }
+    var sk = r.data.skipped || [];
+    say('Queued ' + r.data.queued + (sk.length ? '. ' + sk.length + ' not queued' : '') + '. Sends from ' + info.hour_from + ':00', async function () {
+      var g = await KB.client.rpc('staff_wa_jobs_get', { p_batch: batch });
+      var q = ((g.data) || []).filter(function (j) { return j.status === 'queued'; }).map(function (j) { return Number(j.id); });
+      if (q.length) await KB.client.rpc('staff_wa_cancel', { p_ids: q });
+      drawLog();
+    });
+    S.tab = 'sent'; drawAll(); drawLog(); window.scrollTo(0, 0); kick(); setTimeout(drawLog, 2500); await reload();
+  }
+  async function runTest(tk, text, btn) {
+    btn.disabled = true; smSay('Sending a test to you…');
+    var r2 = await KB.client.rpc('staff_wa_test', { p_tkey: tk, p_vars: varsNow(), p_text: text });
+    if (r2.error) { smSay(r2.error.message, true); btn.disabled = false; return; }
+    await kick();
+    for (var i = 0; i < 8; i++) {
+      await new Promise(function (ok) { setTimeout(ok, 2000); });
+      var g = await KB.client.rpc('staff_wa_test_get', { p_id: r2.data });
+      if (g.data && g.data.status !== 'queued' && g.data.status !== 'sending') { smSay(g.data.status === 'sent' ? 'Test sent. Check your WhatsApp.' : 'Test ' + g.data.status + ': ' + (g.data.error || ''), g.data.status !== 'sent'); break; }
+    }
+    btn.disabled = false; drawLog();
+  }
+
+  // ---- the Sent tab ----
   async function drawLog() {
     var r = await KB.client.rpc('staff_wa_jobs_get', { p_batch: null });
-    var el = document.getElementById('smLog');
+    var el = $('sentBody'); if (!el) return;
     if (r.error) { el.textContent = r.error.message; return; }
-    var rows = r.data || [], busy = rows.some(function (j) { return j.status === 'queued' || j.status === 'sending'; });
-    el.innerHTML = rows.length ? '<table class="sm-log"><tr><th>Who</th><th>Message</th><th>Status</th><th class="sm-hide">When</th><th></th></tr>' + rows.slice(0, 120).map(function (j) {
-      var when = j.sent_at || j.requested_at;
-      return '<tr><td>' + esc(j.name) + (j.is_test ? ' <span class="sm-n">test</span>' : '') + '</td><td>' + esc(j.batch === 'test' ? (j.tkey || 'plain text') : j.batch) + '</td>' +
-        '<td><span class="sm-st-' + esc(j.status) + '">' + esc(j.status) + '</span>' + (j.error ? '<span class="sm-err">' + esc(j.error) + '</span>' : '') + '</td>' +
-        '<td class="sm-hide">' + esc(new Date(when).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Dubai' })) + '</td>' +
-        '<td>' + (j.status === 'queued' ? '<button type="button" class="sm-btn sm" data-cancel="' + j.id + '">Cancel</button>' : j.status === 'failed' && !j.is_test ? '<button type="button" class="sm-btn sm" data-retry="' + j.id + '">Retry</button>' : '') + '</td></tr>';
-    }).join('') + '</table>' : '<p class="sm-note">Nothing sent yet.</p>';
+    jobs = r.data || [];
+    var busy = jobs.some(function (j) { return j.status === 'queued' || j.status === 'sending'; });
+    var n = function (f) { return jobs.filter(f).length; };
+    $('sentN').textContent = jobs.length ? jobs.length : '';
+    el.innerHTML = '<div class="sums"><div class="sm"><b>' + n(function (j) { return j.status === 'sent'; }) + '</b><span>Sent</span></div><div class="sm"><b>' + n(function (j) { return j.status === 'queued' || j.status === 'sending'; }) + '</b><span>Queued</span></div><div class="sm"><b>' + n(function (j) { return j.status === 'failed'; }) + '</b><span>Failed</span></div></div>' +
+      (jobs.length ? jobs.slice(0, 120).map(function (j) {
+        var when = j.sent_at || j.requested_at, w = new Date(when).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Dubai' });
+        return '<div class="row"><div class="nm">' + esc(j.name) + (j.is_test ? ' <span class="tg">test</span>' : '') + '<span>' + esc(j.batch === 'test' ? (j.tkey || 'plain text') : j.batch) + ' · ' + esc(w) + (j.error ? ' · ' + esc(j.error) : '') + '</span></div>' +
+          '<span class="pill ' + esc(j.status === 'sending' ? 'queued' : j.status) + '">' + esc(j.status) + '</span>' +
+          (j.status === 'queued' ? '<button type="button" class="mini sec" data-cancel="' + j.id + '">Cancel</button>' : j.status === 'failed' && !j.is_test ? '<button type="button" class="mini sec" data-retry="' + j.id + '">Retry</button>' : '') + '</div>';
+      }).join('') : '<p class="empty">Nothing sent yet.</p>');
     clearTimeout(timer);
     if (busy) timer = setTimeout(drawLog, 8000);
   }
-  async function reload(force) { var r = await KB.client.rpc('staff_wa_info'); if (!r.error && r.data) { info = r.data; await loadGroups(); syncDraft(force); drawStatus(); drawPeople(); drawSave(); drawCount(); } }
+  async function reload(force) {
+    var r = await KB.client.rpc('staff_wa_info');
+    if (!r.error && r.data) { info = r.data; await loadGroups(); syncDraft(force); drawAll(); }
+  }
+
+  function drawTabs() {
+    $('tSend').setAttribute('aria-selected', S.tab === 'send'); $('tSent').setAttribute('aria-selected', S.tab === 'sent');
+    $('vSend').hidden = S.tab !== 'send'; $('vSent').hidden = S.tab !== 'sent';
+  }
+  function drawAll() { drawStrip(); drawTabs(); drawSteps(); drawBody(); drawPreview(); drawDock(); }
+  function fitHead() { var h = $('kbHead'); if (h && $('smApp')) $('smApp').style.setProperty('--hh', h.offsetHeight + 'px'); }
 
   KB.ready.then(async function () {
     if (KB.level !== 5 || KB.allowed.indexOf('staff-wa') < 0) { notFound(); return; }   // also "View as" below Level 5
@@ -258,106 +508,37 @@
     if (r.error || !r.data) { notFound(); return; }
     info = r.data;
     main.innerHTML = '<p class="kb-crumbs"><a href="/hub/">Team Home</a> › Staff Payroll WhatsApp</p>' +
-      '<p style="margin:0 0 8px"><a class="sm-btn sm" href="/upload/payslips" style="text-decoration:none;display:inline-flex;align-items:center">← Back to Payslips</a></p>' +
-      '<h1 style="font-family:\'Playfair Display\',serif;font-weight:500;margin:6px 0 4px">Staff Payroll WhatsApp</h1>' +
-      '<p class="sm-note" style="margin:0 0 6px">Payroll messages and the team survey to the team on WhatsApp, from the Backup number. Only approved messages can go. No amounts are ever in the message.</p>' +
-      '<div class="sm-card" id="smStatus"></div>' +
-      '<div class="sm-card"><h2>1 · The message</h2><label style="font-size:12px;color:var(--muted2);display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px">Which message<select id="smT" class="sm-txt" aria-label="Which message"></select></label>' +
-        '<div class="sm-fields" id="smFields"></div><div id="smAppr"></div><div class="sm-prev" id="smPrev"></div></div>' +
-      '<div class="sm-card" id="smPayCard"><h2>2 · Who gets it</h2><p class="sm-note" style="margin:0 0 10px">The ticked people get the payslip WhatsApp that goes with each payslip email, and anything you queue below. Press Save list to keep your changes.</p>' +
-        '<div class="sm-row"><button type="button" class="sm-btn sm" id="smAll">Tick everyone</button><button type="button" class="sm-btn sm" id="smNone">Clear</button><span class="sm-n sm-savenote"></span><button type="button" class="sm-btn go sm-savebtn" style="margin-left:auto">Save list</button></div>' +
-        '<div id="smPeople"></div>' +
-        '<div class="sm-row" style="margin-top:12px"><button type="button" class="sm-btn go sm-savebtn">Save list</button><span class="sm-n sm-savenote"></span></div></div>' +
-      '<div class="sm-card" id="smSvCard" style="display:none"><h2>2 · Who gets it</h2><p class="sm-note" style="margin:0 0 10px">Tick the people who get this survey message. The payslip WhatsApp list is not changed. Each person needs a survey link, and anyone without one is skipped. “Payslip email” is a best match by email address, so check it.</p>' +
-        '<div class="sm-row"><button type="button" class="sm-btn sm" id="smSvPay">Tick payslip people</button><button type="button" class="sm-btn sm" id="smSvRest">Tick the rest</button><button type="button" class="sm-btn sm" id="smSvAll">Tick everyone</button><button type="button" class="sm-btn sm" id="smSvNone">Clear</button><span class="sm-n" id="smSvNote"></span></div>' +
-        '<div id="smSvPeople"></div></div>' +
-      '<div class="sm-card"><h2>3 · Send</h2><div class="sm-fields"><label>Name this send (so it is never sent twice)<input id="smBatch" maxlength="60" autocomplete="off"></label></div>' +
-        '<div class="sm-row" style="margin-top:12px"><button type="button" class="sm-btn go" id="smSend">Queue</button><button type="button" class="sm-btn" id="smTest">Send a test to me</button><span class="sm-note" id="smSendHint" style="margin:0"></span></div>' +
-        '<p class="sm-note" id="smMsg"></p>' +
-        '<details style="margin-top:10px"><summary style="cursor:pointer;font-size:13px;color:var(--muted)">Check the pipeline with plain text (works in the 24 hours after you wrote to the Backup number)</summary>' +
-        '<div class="sm-fields"><label>Plain text to me<textarea id="smPlain" rows="3" maxlength="500">Test from the dashboard. If you can read this, the Backup number works.</textarea></label></div>' +
-        '<div class="sm-row" style="margin-top:8px"><button type="button" class="sm-btn" id="smPlainGo">Send plain test to me</button></div></details></div>' +
-      '<div class="sm-card"><h2>Activity</h2><div id="smLog"></div></div>';
-    var d = new Date(), mo = d.toLocaleString('en-GB', { month: 'long', year: 'numeric', timeZone: 'Asia/Dubai' });
-    document.getElementById('smBatch').value = 'payroll ' + mo.toLowerCase();
-    var sel = document.getElementById('smT');
-    sel.innerHTML = tpl().map(function (t) { return '<option value="' + esc(t.key) + '">' + esc(t.label) + (t.approved ? '' : ' (waiting for Meta)') + '</option>'; }).join('');
-    var firstT = tpl().filter(function (t) { return t.key === 'survey_payslip'; })[0];
-    if (firstT) sel.value = firstT.key;
-    KB.pillDD(sel);
-    sel.addEventListener('change', drawFields);
-    await loadGroups(); syncDraft(true); drawStatus(); drawFields(); drawPeople(); drawSave(); drawCount(); drawLog();
-    main.addEventListener('click', function (e) { if (e.target.closest('.sm-savebtn')) saveList(); });
-    window.addEventListener('beforeunload', function (e) { if (info && dirtyN()) { e.preventDefault(); e.returnValue = ''; } });
-
-    document.getElementById('smPeople').addEventListener('change', function (e) {
-      var c = e.target.closest('input[data-id]'); if (!c) return;
-      var p = staffL().filter(function (x) { return String(x.id) === c.dataset.id; })[0];
-      draft[c.dataset.id] = c.checked;
-      var lb = c.closest('label'); lb.classList.toggle('off', !c.checked); lb.classList.toggle('chg', !!p && c.checked !== !!p.wa_payroll);
-      drawSave(); drawCount();
-    });
-    document.getElementById('smPeople').addEventListener('click', async function (e) {
-      var a = e.target.closest('[data-all]');
-      if (a) {
-        e.preventDefault();
-        var g = peopleBy().filter(function (x) { return x[0] === a.dataset.all; })[0];
-        var all = g[1], on = !all.every(function (p) { return draft[p.id]; });
-        all.forEach(function (p) { draft[p.id] = on; }); drawPeople(); drawSave(); drawCount(); return;
-      }
-    });
-
-    document.getElementById('smSvPeople').addEventListener('change', function (e) {
-      var c = e.target.closest('input[data-svid]'); if (!c) return;
-      sv.tick[c.dataset.svid] = c.checked; drawSv(); drawCount();
-    });
-    document.getElementById('smSvPay').addEventListener('click', function () { svSet(function (p) { return p.payslip; }); });
-    document.getElementById('smSvRest').addEventListener('click', function () { svSet(function (p) { return !p.payslip; }); });
-    document.getElementById('smSvAll').addEventListener('click', function () { svSet(function () { return true; }); });
-    document.getElementById('smSvNone').addEventListener('click', function () { svSet(function () { return false; }); });
-
-    document.getElementById('smAll').addEventListener('click', function () { staffL().forEach(function (p) { draft[p.id] = true; }); drawPeople(); drawSave(); drawCount(); });
-    document.getElementById('smNone').addEventListener('click', function () { staffL().forEach(function (p) { draft[p.id] = false; }); drawPeople(); drawSave(); drawCount(); });
-
-    document.getElementById('smSend').addEventListener('click', async function () {
-      var t = curT(), msg = document.getElementById('smMsg'), b = this;
-      var ids = isSurvey(t) ? (sv.people || []).filter(function (p) { return sv.tick[p.id]; }).map(function (p) { return p.id; })
-        : staffL().filter(function (p) { return p.wa_payroll; }).map(function (p) { return p.id; });
-      var batch = document.getElementById('smBatch').value.trim();
-      if (!t || !ids.length || !batch) return;
-      var vv = varsNow(), missing = t.vars.filter(function (n) { return n !== 'first_name' && n !== 'survey_link' && !vv[n]; });
-      if (missing.length) { say(msg, 'Fill in: ' + missing.map(labelOf).join('; ') + '.', true); return; }
-      if (!confirm('Queue "' + t.label + '" for ' + ids.length + ' people? They are sent at once (inside the send window).')) return;
-      b.disabled = true; say(msg, 'Queuing…');
-      var r2 = await KB.client.rpc('staff_wa_enqueue', { p_tkey: t.key, p_batch: batch, p_staff_ids: ids, p_vars: varsNow() });
-      if (r2.error) { say(msg, r2.error.message, true); drawCount(); return; }
-      var sk = r2.data.skipped || [];
-      say(msg, 'Queued ' + r2.data.queued + '.' + (sk.length ? ' Not queued: ' + sk.slice(0, 6).map(function (s) { return s.name + ' (' + s.reason + ')'; }).join(', ') + (sk.length > 6 ? ' and ' + (sk.length - 6) + ' more' : '') + '.' : ''));
-      drawPeople(); drawSave(); drawCount(); kick(); setTimeout(drawLog, 2500); await reload();
-    });
-    async function runTest(tk, text, btn) {
-      var msg = document.getElementById('smMsg'); btn.disabled = true; say(msg, 'Sending a test to you…');
-      var r2 = await KB.client.rpc('staff_wa_test', { p_tkey: tk, p_vars: varsNow(), p_text: text });
-      if (r2.error) { say(msg, r2.error.message, true); btn.disabled = false; return; }
-      await kick();
-      for (var i = 0; i < 8; i++) {
-        await new Promise(function (ok) { setTimeout(ok, 2000); });
-        var g = await KB.client.rpc('staff_wa_test_get', { p_id: r2.data });
-        if (g.data && g.data.status !== 'queued' && g.data.status !== 'sending') { say(msg, g.data.status === 'sent' ? 'Test sent. Check your WhatsApp.' : 'Test ' + g.data.status + ': ' + (g.data.error || ''), g.data.status !== 'sent'); break; }
-      }
-      btn.disabled = false; drawLog();
-    }
-    document.getElementById('smTest').addEventListener('click', function () {
-      var t = curT();
-      if (!t || !t.approved) { say(document.getElementById('smMsg'), 'This message is not approved in Meta yet. Use the plain text check below to test the pipeline.', true); return; }
-      runTest(t.key, null, this);
-    });
-    document.getElementById('smPlainGo').addEventListener('click', function () { runTest('', document.getElementById('smPlain').value, this); });
-    document.getElementById('smLog').addEventListener('click', async function (e) {
+      '<div id="smApp" data-step="1"><a class="back" href="/upload/payslips">← Payslips</a>' +
+      '<h1>Staff Payroll WhatsApp</h1><p class="sub">Pick a message. Pick people. Queue it.</p>' +
+      '<div class="strip" id="smStrip"></div>' +
+      '<div class="top" role="tablist"><button class="tab" role="tab" id="tSend" aria-selected="true" type="button">Send</button><button class="tab" role="tab" id="tSent" aria-selected="false" type="button">Sent <span class="n" id="sentN"></span></button></div>' +
+      '<section id="vSend"><ol class="steps" id="steps"></ol><div class="grid"><div id="stepBody"></div>' +
+      '<aside class="side" aria-label="Message preview"><div class="ph"><div class="bar"><span class="av">T</span><div class="who">Tara Rose Salons<span>Backup number</span></div></div><div class="chat"><div class="bub" id="bub"></div></div></div><p class="cap">How she reads it</p></aside></div></section>' +
+      '<section id="vSent" hidden><div class="card" id="sentBody"></div></section>' +
+      '<div class="dock" id="dock"><div class="in"><button class="btn" id="bBack" type="button">Back</button><div class="hint" id="hint"></div><button class="btn go" id="bNext" type="button">Next</button></div></div>' +
+      '<div class="toast" id="toast" role="status"><span id="toastT"></span><button id="toastU" type="button">Undo</button></div></div>';
+    var first = tpl().filter(function (t) { return t.key === 'survey_payslip'; })[0] || tpl()[0];
+    S.msg = first ? first.key : '';
+    await loadGroups(); syncDraft(true);
+    if (first) { if (first.key === 'survey_payslip') S.vals.month = prevDubaiMonth(); S.batch = batchDefault(first); if (isSurvey(first)) loadSv(); }
+    fitHead(); window.addEventListener('resize', fitHead); if (window.ResizeObserver && $('kbHead')) new ResizeObserver(fitHead).observe($('kbHead'));
+    $('steps').onclick = function (e) { var b = e.target.closest('[data-s]'); if (b) { S.step = +b.dataset.s; drawAll(); } };
+    $('bBack').onclick = function () { S.step = Math.max(1, S.step - 1); drawAll(); window.scrollTo(0, 0); };
+    $('bNext').onclick = async function () {
+      if (S.step === 1) { S.step = 2; drawAll(); window.scrollTo(0, 0); return; }
+      if (S.step === 2) { if (dirtyN() && !(await saveList())) return; S.step = 3; drawAll(); window.scrollTo(0, 0); return; }
+      queueNow();
+    };
+    $('tSend').onclick = function () { S.tab = 'send'; drawAll(); };
+    $('tSent').onclick = function () { S.tab = 'sent'; drawAll(); drawLog(); };
+    $('toastU').onclick = function () { var f = undoFn; undoFn = null; $('toast').classList.remove('on'); if (f) f(); };
+    $('sentBody').addEventListener('click', async function (e) {
       var c = e.target.closest('[data-cancel]'), r3 = e.target.closest('[data-retry]');
       if (c) { await KB.client.rpc('staff_wa_cancel', { p_ids: [Number(c.dataset.cancel)] }); drawLog(); }
       if (r3) { if (!confirm('This one may already have gone. Look in respond.io first. Retry anyway?')) return; await KB.client.rpc('staff_wa_retry', { p_ids: [Number(r3.dataset.retry)] }); kick(); drawLog(); }
     });
+    window.addEventListener('beforeunload', function (e) { if (info && dirtyN()) { e.preventDefault(); e.returnValue = ''; } });
+    drawAll(); drawLog();
   });
 })();
 </script>
