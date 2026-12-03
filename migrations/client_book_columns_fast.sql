@@ -1,5 +1,5 @@
 -- Client Book (Kate, 3 Dec 2026): a Phorest ID column and a Last visit column (instead of Notes) in the list, "Client since" on the card, and the heading menus fast.
--- WRITTEN, NOT APPLIED. Needs Kate's word before it runs on the dashboard database (gvijxenafoowajqktqvd).
+-- APPLIED 3 Dec 2026 to the dashboard database (gvijxenafoowajqktqvd) on Kate's word, with client_book_fast_pass.sql after it. Checked read only: client_book_base has 44,949 rows, no anon or authenticated access, cron job at :33.
 --
 -- Why the heading menus took 1 to 2 seconds: every open of a menu or every sort and filter rebuilt all 44,949 clients from five tables (2.2 s measured).
 -- The list is now read from public.client_book_base, a materialized view that holds one finished row per client (the text each column shows, the branches,
