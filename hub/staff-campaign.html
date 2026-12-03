@@ -307,7 +307,8 @@
     if (p.blocked) return false;
     if (!p.role) return S.rest;
     if (!S.roles[p.role]) return false;
-    return p.role === 'call_centre' ? !!S.salon : (!!S.salon && inSalon(p, S.salon));
+    if (!S.salon) return isSv(cur());   // a survey goes to everyone unless a salon is picked
+    return p.role === 'call_centre' ? true : inSalon(p, S.salon);
   }
   function scope() { return info.people.filter(inScope); }
   function autoTick() { S.tick = {}; scope().forEach(function (p) { if (p.role) S.tick[p.id] = true; }); }
@@ -433,8 +434,8 @@
       el.innerHTML = '<div class="card"><h2>Who gets it?</h2>' +
         '<div class="scH">Salon</div><div class="scChips" id="chS">' + SALONS.map(function (s) { return '<button type="button" aria-pressed="' + (S.salon === s[0]) + '" data-s="' + s[0] + '">' + esc(s[1]) + ' (' + cnt(s[0]) + ')</button>'; }).join('') + '</div>' +
         '<div class="scH">Who in the salon</div><div class="scChips" id="chR">' + ROLES.map(function (r) { return '<button type="button" aria-pressed="' + !!S.roles[r[0]] + '" data-r="' + r[0] + '">' + esc(r[1]) + '</button>'; }).join('') + '</div>' +
-        '<p class="note">The call centre comes with every salon. Each person gets a campaign message once.</p>' +
-        (S.salon ? '<label class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>' +
+        (isSv(m) ? '<p class="note">Everyone is ticked. Pick a salon to send to one salon only. Tap it again to go back to everyone.</p>' : '<p class="note">The call centre comes with every salon. Each person gets a campaign message once.</p>') +
+        ((S.salon || isSv(m)) ? '<label class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>' +
           '<input id="pQ" type="search" placeholder="Search name, role or salon" aria-label="Search people" autocomplete="off" value="' + esc(S.q) + '"></label>' +
           '<div class="ptools"><span class="cnt" id="pCnt"></span><button class="mini" id="pAll" type="button">Tick shown</button><button class="mini sec" id="pNone" type="button">Clear shown</button>' +
           '<button class="mini sec" id="pClr" type="button" hidden>Clear filters</button><button class="mini sec phone" type="button" data-sxcm="p">Sort and filter</button></div>' +
@@ -444,11 +445,11 @@
         '<details class="more"' + (S.rest ? ' open' : '') + '><summary>Everyone else</summary><div class="body"><button class="mini sec" id="restBtn" type="button">' + (S.rest ? 'Hide everyone else' : 'Show everyone else, not ticked') + '</button><p class="note">Hair and beauty team and anyone without a campaign role.</p></div></details>' +
         '<details class="more"' + (unplaced.length ? ' open' : '') + '><summary>Fix a salon or role' + (unplaced.length ? ' (' + unplaced.length + ' not in a salon yet)' : '') + '</summary><div class="body">' + fixHtml(unplaced) + '</div></details>' +
         (left ? '<p class="note">' + left + ' people are left out: they have left the team or are not salon staff.</p>' : '') + '</div>';
-      $('chS').onclick = function (e) { var b = e.target.closest('[data-s]'); if (!b) return; S.salon = b.dataset.s; autoTick(); if (PT) PT.page = 0; drawAll(); };
+      $('chS').onclick = function (e) { var b = e.target.closest('[data-s]'); if (!b) return; S.salon = (S.salon === b.dataset.s && isSv(cur())) ? '' : b.dataset.s; autoTick(); if (PT) PT.page = 0; drawAll(); };
       $('chR').onclick = function (e) { var b = e.target.closest('[data-r]'); if (!b) return; S.roles[b.dataset.r] = !S.roles[b.dataset.r]; autoTick(); if (PT) PT.page = 0; drawAll(); };
       $('restBtn').onclick = function () { S.rest = !S.rest; autoTickKeep(); drawAll(); };
       wireFix(el);
-      if (S.salon) drawPT();
+      if (S.salon || isSv(m)) drawPT();
       if (isSv(m)) loadSv();
     } else {
       var n = toQueue().length, sk = skipped(), miss = missingF(), imgMiss = needsImg(m) && !imgOk();
@@ -457,7 +458,7 @@
         [!!m.t.approved, m.t.approved ? 'Message approved' : 'Not approved by Meta yet', '', ''],
         [!miss.length, miss.length ? 'Fill in: ' + miss.map(function (f) { return esc((LBL[f] || f).toLowerCase()); }).join(', ') : 'Message filled in', miss.length ? '<button class="mini" id="goMsg" type="button">Fix</button>' : '', ''],
         [!imgMiss, imgMiss ? 'Add the memo picture' : needsImg(m) ? 'Memo picture added' : 'No picture for this one', imgMiss ? '<button class="mini" id="goMsg2" type="button">Add</button>' : '', ''],
-        [!!S.salon && n > 0, !S.salon ? 'Pick a salon' : n + ' ticked at ' + esc(SN[S.salon]) + (sk.length ? ', ' + sk.length + ' skipped (no link)' : ''), '<button class="mini sec" id="goPpl" type="button">Change</button>', sk.length ? 'wn' : '']
+        [(!!S.salon || isSv(m)) && n > 0, (!S.salon && !isSv(m)) ? 'Pick a salon' : n + ' ticked ' + (S.salon ? 'at ' + esc(SN[S.salon]) : 'across all salons') + (sk.length ? ', ' + sk.length + ' skipped (no link)' : ''), '<button class="mini sec" id="goPpl" type="button">Change</button>', sk.length ? 'wn' : '']
       ];
       el.innerHTML = '<div class="card"><h2>Ready?</h2><ul class="chk">' + rows.map(function (r) {
         return '<li class="' + (r[0] ? r[3] : 'no') + '"><span class="mk">' + (r[0] ? (r[3] ? '!' : '✓') : '✕') + '</span><span class="tx">' + r[1] + '</span>' + r[2] + '</li>';
@@ -503,6 +504,7 @@
     if (!S.batch || S.batch === batchDefault(old) || /^team survey /.test(S.batch)) S.batch = batchDefault(m);
     if (old && isSv(old) !== isSv(m)) { S.step = 1; }
     if (isSv(m)) { if (!wa) loadWa(); loadSv(); }
+    autoTick();
     drawAll();
   }
 
@@ -532,12 +534,12 @@
   }
 
   // ---- the dock ----
-  function canQueue() { var m = cur(); return !!m && enabled(m) && !!m.t.approved && !missingF().length && (!needsImg(m) || imgOk()) && !!S.salon && toQueue().length > 0 && (!isSv(m) || (!!S.batch.trim() && !!sv.ids)); }
+  function canQueue() { var m = cur(); return !!m && enabled(m) && !!m.t.approved && !missingF().length && (!needsImg(m) || imgOk()) && (!!S.salon || isSv(m)) && toQueue().length > 0 && (!isSv(m) || (!!S.batch.trim() && !!sv.ids)); }
   function reason() {
     var m = cur(); if (!m) return '';
     if (S.step === 1) return !m.t.approved ? 'Waiting for Meta' : missingF().length ? 'Fill in ' + missingF().map(function (f) { return (LBL[f] || f).toLowerCase(); }).join(', ') : (needsImg(m) && !imgOk()) ? 'Add the memo picture' : '';
-    if (S.step === 2) return !S.salon ? 'Pick a salon first' : ticked().length + ' ticked' + (skipped().length ? ', ' + skipped().length + ' without a link' : '');
-    return !enabled(m) ? 'Sending is off' : !m.t.approved ? 'Not approved yet' : missingF().length ? 'Fill in the message' : (needsImg(m) && !imgOk()) ? 'Add the memo picture' : !S.salon ? 'Pick a salon first' : !toQueue().length ? 'Tick people first' : '';
+    if (S.step === 2) return (!S.salon && !isSv(m)) ? 'Pick a salon first' : ticked().length + ' ticked' + (skipped().length ? ', ' + skipped().length + ' without a link' : '');
+    return !enabled(m) ? 'Sending is off' : !m.t.approved ? 'Not approved yet' : missingF().length ? 'Fill in the message' : (needsImg(m) && !imgOk()) ? 'Add the memo picture' : (!S.salon && !isSv(m)) ? 'Pick a salon first' : !toQueue().length ? 'Tick people first' : '';
   }
   function drawDock() {
     var m = cur(), nx = $('bNext'); if (!m) return;
@@ -560,7 +562,7 @@
   async function queueNow() {
     var m = cur(), people = toQueue(), ids = people.map(function (p) { return p.id; }), batch = S.batch.trim(), b = $('bNext');
     if (!m || !ids.length || !canQueue()) return;
-    if (!confirm('Queue "' + m.label + '" for ' + ids.length + ' people at ' + SN[S.salon] + '? They go out from ' + hourFrom(m) + ':00 Dubai time.')) return;
+    if (!confirm('Queue "' + m.label + '" for ' + ids.length + ' people' + (S.salon ? ' at ' + SN[S.salon] : ' across all salons') + '? They go out from ' + hourFrom(m) + ':00 Dubai time.')) return;
     b.disabled = true;
     try {
       var r, key, queued, skippedN;
