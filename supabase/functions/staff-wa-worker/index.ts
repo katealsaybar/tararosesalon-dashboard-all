@@ -9,7 +9,7 @@
 // If the number is not a respond.io contact yet it is created first, with the person's full name from staff_phones, so every staff chat is named.
 // A send that respond.io refuses for good (4xx) is marked failed with respond.io's own words; a 429 or 5xx is retried (5 minutes later, three tries).
 // A dropped connection DURING the send is marked failed, never re-sent on its own (no double messages).
-// Cron: every minute from 05:00 to 16:59 UTC (09:00 to 20:59 Dubai). The page also calls it straight after queueing. Returns counts only, never a number or a name.
+// Cron: every minute, all day (the window itself is staff_wa_config.hour_from / hour_to, 8:00 to 20:00 Dubai since 3 Dec 2026; payslip jobs ignore it). The page also calls it straight after queueing. Returns counts only, never a number or a name.
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 
 const TOK = Deno.env.get('RESPOND_TOKEN') || '';
@@ -76,11 +76,15 @@ async function contactFor(j: Job): Promise<{ id: number; blocked: boolean } | { 
   if (!cr.ok) return { error: `create contact ${cr.status} ${await errText(cr)}`, retry: false };
   let id: number | null = null;
   try { const cj = await cr.json(); id = Number(cj.contactId ?? cj.id ?? 0) || null; } catch (_) { /* look it up below */ }
-  if (!id) {
+  // Kate, 3 Dec 2026: respond.io makes a new contact a moment later (Dorah, Ivy and May failed on the first try, then went through on Retry). So look it up a few
+  // times, 2 seconds apart, and if it is still not there queue the job for a retry in 5 minutes (three tries) instead of failing it. Nothing has been sent yet at this point.
+  for (let i = 0; !id && i < 4; i++) {
+    await sleep(2000);
     const again = await rio('GET', '/contact/phone:' + encodeURIComponent(j.phone));
     if (again.ok) id = Number((await again.json()).id) || null;
+    else if (again.status !== 404) break;
   }
-  return id ? { id, blocked: false } : { error: 'contact created but its id could not be read', retry: false };
+  return id ? { id, blocked: false } : { error: 'contact created but its id could not be read yet', retry: true };
 }
 
 async function sendOne(sb: ReturnType<typeof createClient>, j: Job): Promise<'sent' | 'retry' | 'failed' | 'skipped'> {
