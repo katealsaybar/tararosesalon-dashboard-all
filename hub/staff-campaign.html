@@ -224,7 +224,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/auth.js?v=3823f956"></script>
 <script src="/assets/theme-fade.js"></script>
-<script src="/hub/hub.js?v=620b4a72"></script>
+<script src="/hub/hub.js?v=c36d4dea"></script>
 <script src="/js/visits.js?v=e33b3a0d"></script>
 <script src="/assets/pill-select.js?v=759948a4"></script>
 <script src="/js/sheet-table.js?v=ed51ca42"></script>
@@ -308,7 +308,7 @@
     return true;   // everyone is listed, hair and beauty too: no salon or role filter (Kate, 3 Dec 2026)
   }
   function scope() { return info.people.filter(inScope); }
-  function autoTick() { S.tick = {}; var sv0 = isSv(cur()); scope().forEach(function (p) { if (p.role || sv0) S.tick[p.id] = true; }); }
+  function autoTick() { S.tick = {}; scope().forEach(function (p) { S.tick[p.id] = true; }); }
   function ticked() { return info.people.filter(function (p) { return S.tick[p.id] && inScope(p); }); }
   function hasLink(p) { return !!(sv.ids && sv.ids[p.id]); }
   function skipped() { var m = cur(); return isSv(m) && sv.ids ? ticked().filter(function (p) { return !hasLink(p); }) : []; }
@@ -328,7 +328,7 @@
     catch (e) { alert('Not saved: ' + e.message); }
     autoTickKeep(); drawAll();
   }
-  function autoTickKeep() { var old = S.tick, sv0 = isSv(cur()); S.tick = {}; scope().forEach(function (p) { if (old[p.id] || ((p.role || sv0) && old[p.id] === undefined)) S.tick[p.id] = true; }); }
+  function autoTickKeep() { var old = S.tick; S.tick = {}; scope().forEach(function (p) { if (old[p.id] || old[p.id] === undefined) S.tick[p.id] = true; }); }
 
   // ---- the people table (the dashboard's own TRSheet) ----
   function rowsNow() { var q = S.q.trim().toLowerCase(), l = scope(); return q ? l.filter(function (r) { return (r.name + ' ' + (RN[r.role] || 'Everyone else') + ' ' + salonLabel(r)).toLowerCase().indexOf(q) >= 0; }) : l; }
@@ -350,6 +350,7 @@
     var f = T.active() || S.q.trim();
     c.innerHTML = '<b>' + ticked().length + '</b> ticked of ' + scope().length + (f ? ' · <b>' + T.rows().length + '</b> shown' : '');
     $('pClr').hidden = !f;
+    $('pAll').textContent = f ? 'Tick shown' : 'Tick all'; $('pNone').textContent = f ? 'Untick shown' : 'Untick all';
     drawDock();
   }
   function pRow(id, on) {
@@ -434,7 +435,7 @@
         '<p class="note">The call centre comes with every salon. Each person gets a campaign message once.</p>') +
         (true ? '<label class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>' +
           '<input id="pQ" type="search" placeholder="Search name, role or salon" aria-label="Search people" autocomplete="off" value="' + esc(S.q) + '"></label>' +
-          '<div class="ptools"><span class="cnt" id="pCnt"></span><button class="mini" id="pAll" type="button">Tick shown</button><button class="mini sec" id="pNone" type="button">Clear shown</button>' +
+          '<div class="ptools"><span class="cnt" id="pCnt"></span><button class="mini" id="pAll" type="button">Tick all</button><button class="mini sec" id="pNone" type="button">Untick all</button>' +
           '<button class="mini sec" id="pClr" type="button" hidden>Clear filters</button><button class="mini sec phone" type="button" data-sxcm="p">Sort and filter</button></div>' +
           (isSv(m) && !sv.ids ? '<p class="note">' + (sv.err ? esc(sv.err) : 'Loading survey links…') + '</p>' : '') +
           '<div class="sx-box"><table id="pTbl"></table></div><div class="sx-pg" id="pPg"></div>'
