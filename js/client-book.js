@@ -5,6 +5,7 @@
 //   client_book_search   a page of clients: name, phone, email, branches, and whether there is a note
 //   client_book_card     one client: contact details, the client note, every visit that has a note
 // DNC column (Kate, 3 Dec 2026): migrations/client_book_dnc.sql. A client is DNC when her number is on the opt-out list, a WhatsApp STOP or a coordinator's Do not contact mark.
+// Phorest marketing column (Kate, 3 Dec 2026, kept separate from DNC): migrations/client_book_marketing.sql and phorest data export/new clients/sync_client_marketing.py. Said no = Phorest asked her and she opted out of marketing SMS.
 // Last visit and Phorest ID columns (instead of Notes) and "Client since" on the card (Kate, 3 Dec 2026): migrations/client_book_columns_fast.sql. The same migration holds the
 // finished client rows in client_book_base (read hourly), which is what makes the heading menus open at once instead of after 1 to 2 seconds.
 // Heading menus (Kate, 2 Dec 2026): sort and filters reach all the clients, not only the rows on screen. client_book_list takes the sort and the column
@@ -18,7 +19,8 @@
 // Prices and who did each service come from client_book_lines (migrations/client_book_lines.sql), the till lines of that client from 23 May 2021.
 //
 // Own controls (search, branch), so the masthead filters are hidden here, as on Client Mix.
-// Not in the pull: photos on visits (only how many), patch tests, consultation forms, reviews tabs.
+// Photos, reviews, consultation forms and patch tests (Kate, 3 Dec 2026, migrations/client_book_media.sql): the card shows a tab for each one the client has,
+// read with client_book_extras; the picture files sit in the private bucket client-book-media and are shown with short-lived signed links.
 const CB_STORE = 'trs-client-book';
 const CB = { branch: 'all', q: '', page: 0, size: 10, legacy: false };
 const CB_SIZES = [10, 20, 50, 100];   // rows on a page (Kate, 11 Nov 2026: 10 to start, then 20, 50, 100; the search call itself stops at 100)
@@ -123,6 +125,29 @@ function cbShell() {
     .cbk-cnote{border:1px solid var(--border);border-radius:14px;padding:12px 14px;background:var(--bg);font-size:14.5px;line-height:1.55;overflow-wrap:anywhere}
     .cbk-empty{border:1px dashed var(--border);border-radius:14px;padding:18px;color:var(--muted);font-size:14px}
     .cbk-sum{font-size:13.5px;color:var(--muted);margin:0 0 10px}
+    .cbk-gd{font-size:13.5px;font-weight:600;margin:14px 0 8px}
+    .cbk-ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+    .cbk-ph button{position:relative;border:1px solid var(--border);border-radius:14px;padding:0;background:var(--surface2);cursor:pointer;overflow:hidden;aspect-ratio:3/4;min-height:44px;color:var(--muted);font:inherit;font-size:13px}
+    .cbk-ph img{width:100%;height:100%;object-fit:cover;display:block}
+    .cbk-ph .t{position:absolute;left:6px;bottom:6px;font-size:13px;background:var(--surface);color:var(--text);border-radius:999px;padding:1px 9px}
+    .cbk-lb{position:fixed;inset:0;z-index:600;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:10px}
+    .cbk-lb img{max-width:100%;max-height:100%;border-radius:10px;object-fit:contain}
+    .cbk-lb button{position:absolute;top:10px;right:10px;min-height:44px;min-width:44px;border-radius:999px;border:0;padding:0 16px;font:inherit;font-size:14px;background:var(--surface);color:var(--text);cursor:pointer}
+    .cbk-x{border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin:0 0 10px;background:var(--bg);font-size:14.5px;line-height:1.5}
+    .cbk-xh{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+    .cbk-xh b{font-weight:600}
+    .cbk-star{color:var(--warn);letter-spacing:2px;white-space:nowrap}
+    .cbk-xs{color:var(--muted);font-size:13.5px;margin-top:4px}
+    .cbk-xt{margin-top:6px;overflow-wrap:anywhere}
+    .cbk-x details summary{cursor:pointer;min-height:44px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;list-style:none}
+    .cbk-x details summary::-webkit-details-marker{display:none}
+    .cbk-x details summary::before{content:'\\25B8';color:var(--muted)}
+    .cbk-x details[open] summary::before{content:'\\25BE'}
+    .cbk-ah{font-weight:600;margin:12px 0 2px}
+    .cbk-ar{display:grid;grid-template-columns:minmax(120px,42%) 1fr;gap:4px 12px;padding:6px 0;border-top:1px solid var(--border);font-size:14px;overflow-wrap:anywhere}
+    .cbk-ar .q{color:var(--muted)}
+    .cbk-sig{display:block;max-width:240px;width:100%;background:#fff;border:1px solid var(--border);border-radius:8px;margin-top:8px}
+    @media (max-width:560px){.cbk-ar{grid-template-columns:1fr}.cbk-ph{grid-template-columns:repeat(2,1fr)}}
     .cbk-tw{border:1px solid var(--border);border-radius:14px}
     .cbk-pane table{font-size:14px}
     .cbk-pane td.fc,.cbk-pane th.fc{background:var(--surface)}
@@ -143,7 +168,7 @@ function cbShell() {
       .cbk-contact div:nth-child(4){display:none}
       .cbk-tiles{grid-template-columns:1fr 1fr;padding:8px 10px 4px;gap:8px}
       .cbk-tile{padding:8px 12px}.cbk-tile .v{font-size:20px}.cbk-tile .s{display:none}
-      .cbk-tabs{padding:4px 10px 0}.cbk-tabs button{padding:10px 12px}
+      .cbk-tabs{padding:4px 10px 0;flex-wrap:wrap;gap:0 2px}.cbk-tabs button{padding:10px 10px}
       .cbk-tabs .lg{display:none}.cbk-tabs .sm{display:inline}
       .cbk-pane{padding:12px 10px 22px}
       .cbk-l,.cbk-lh{grid-template-columns:minmax(0,1fr) 84px}
@@ -177,7 +202,7 @@ function cbShell() {
     </div>
     <p class="cb-meta" id="cbMeta" aria-live="polite"></p>
     <div class="cb-card"><div id="cbBody"><p class="cb-meta">Loading…</p></div></div>
-    <div class="cb-foot"><div class="cb-foot-h">Good to know</div><ul><li>One client can show two branches.</li><li>Marasy and Fratelli are closed.</li><li>Branch names are matched from the data, not named by Phorest.</li><li>The card lists every visit with a till line or a note.</li><li>Till prices start on 23 May 2021.</li><li>Photos show as a count only.</li><li>Not copied: patch tests, consultation forms, review tabs.</li><li>Email shows only when it is a real one.</li><li>DNC: her number is on an opt-out list, or marked do not contact.</li></ul></div>
+    <div class="cb-foot"><div class="cb-foot-h">Good to know</div><ul><li>One client can show two branches.</li><li>Marasy and Fratelli are closed.</li><li>Branch names are matched from the data, not named by Phorest.</li><li>The card lists every visit with a till line or a note.</li><li>Till prices start on 23 May 2021.</li><li>Photos, reviews, forms and patch tests were copied from Phorest on 3 Dec 2026.</li><li>They show as tabs on the card when she has any.</li><li>Email shows only when it is a real one.</li><li>DNC: her number is on an opt-out list, or marked do not contact.</li><li>Phorest marketing: Said no means Phorest asked her and she opted out of marketing SMS. Never answered means she was not asked, so Phorest's own opt-out says nothing. It is separate from DNC.</li></ul></div>
   </div>`;
 }
 
@@ -223,7 +248,7 @@ function cbClick(e) {
 // with who did it, the discount and what she paid, and what was written on that visit). Services is one row per service. Client note is the card note.
 // Prices come from client_book_lines (migrations/client_book_lines.sql), the till lines of that one client from 23 May 2021. Until that function exists the card still
 // opens, with the visit notes as before and a line saying prices are not available.
-const CBK = { tab: 'visits', sort: 'new', visits: [], svc: [], data: null, lines: null, err: '', row: null, seq: 0, T: null, prevOverflow: '' };
+const CBK = { tab: 'visits', sort: 'new', visits: [], svc: [], data: null, lines: null, x: null, urls: {}, err: '', row: null, seq: 0, T: null, prevOverflow: '' };
 const CB_PRICE_FROM = '2021-05-23';
 const cbMoney = n => Number(n || 0).toLocaleString('en-GB', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 const cbIso = d => String(d || '').slice(0, 10);
@@ -253,12 +278,14 @@ async function cbOpenCard(row) {
   const listRow = ((cbData && cbData.rows) || []).find(r => cbRowKey(r) === cbOpen);
   cbkSkeleton(listRow);
   try {
-    const [c, l] = await Promise.all([sb.rpc('client_book_card', { p_branch: b, p_id: id }), sb.rpc('client_book_lines', { p_branch: b, p_id: id })]);
+    const [c, l, x] = await Promise.all([sb.rpc('client_book_card', { p_branch: b, p_id: id }), sb.rpc('client_book_lines', { p_branch: b, p_id: id }),
+      sb.rpc('client_book_extras', { p_branch: b, p_id: id })]);
     if (c.error) throw c.error;
     if (seq !== CBK.seq) return;
     CBK.err = l.error ? (cbNoFn(l.error) ? 'missing' : 'failed') : '';
     if (l.error && !cbNoFn(l.error)) console.error(l.error);
     CBK.lines = l.error ? null : l.data;
+    CBK.x = x.error ? null : x.data;   // photos, reviews, forms, patch tests (missing until client_book_media.sql is applied: the card just has no such tabs)
     if (!c.data) { document.getElementById('cbkBody').innerHTML = '<p class="cb-meta" style="padding:22px 20px">This client is not in the copy any more.</p>'; return; }
     CBK.data = c.data;
     CBK.visits = cbMerge(c.data, CBK.lines);
@@ -377,7 +404,7 @@ function cbkDraw(full) {
       `<button class="cbk-tile" type="button" data-go="visits"><div class="k">Last visit</div><div class="v" style="font-size:20px">${last ? cbEsc(cbDay(last)) : 'none'}</div><div class="s">&nbsp;</div></button>` +
       `<button class="cbk-tile" type="button" data-go="services"><div class="k">Usually with</div><div class="v">${cbEsc(usual || na)}</div><div class="s">${usual ? 'most services' : '&nbsp;'}</div></button>` +
     '</div>' +
-    `<div class="cbk-tabs" id="cbkTabs" role="tablist"><button type="button" role="tab" data-tab="visits"><span class="lg">Visits and prices</span><span class="sm">Visits</span><span class="n">${cbNum(CBK.visits.length)}</span></button><button type="button" role="tab" data-tab="services">Services<span class="n">${cbNum(CBK.svc.length)}</span></button><button type="button" role="tab" data-tab="note">Client note${cbNote(c) ? '<span class="n">1</span>' : ''}</button></div>` +
+    `<div class="cbk-tabs" id="cbkTabs" role="tablist"><button type="button" role="tab" data-tab="visits"><span class="lg">Visits and prices</span><span class="sm">Visits</span><span class="n">${cbNum(CBK.visits.length)}</span></button><button type="button" role="tab" data-tab="services">Services<span class="n">${cbNum(CBK.svc.length)}</span></button><button type="button" role="tab" data-tab="note">Client note${cbNote(c) ? '<span class="n">1</span>' : ''}</button>${CBX_TABS.filter(t => cbXN(t[0])).map(t => `<button type="button" role="tab" data-tab="${t[0]}">${t[1]}<span class="n">${cbNum(cbXN(t[0]))}</span></button>`).join('')}</div>` +
     '<div class="cbk-pane" id="cbkBody" role="tabpanel"></div></div>';
   cbkShow();
   cbkTab();
@@ -410,14 +437,105 @@ function cbkTab() {
       ],
       total: rows => ({ svc: `Total of ${cbNum(rows.length)} service${rows.length === 1 ? '' : 's'}`, n: cbNum(rows.reduce((a, r) => a + r.n, 0)), tot: go(cbMoney(rows.reduce((a, r) => a + r.tot, 0))) }) });
     CBK.T.draw();
+  } else if (CBX_TABS.some(t => t[0] === CBK.tab)) {
+    cbkX(p);
   } else {
     const n = cbNote(c);
     p.innerHTML = '<h4>Client note</h4>' + (n ? `<div class="cbk-cnote">${cbText(n.notes)}${n.archived ? ' <span class="cb-pill">archived note</span>' : ''}</div>` : '<div class="cbk-empty">No note on the client card.</div>');
   }
 }
 
+// The extra tabs (Kate, 3 Dec 2026): photos, reviews, consultation forms, patch tests, each only when the client has some.
+const CBX_TABS = [['photos', 'Photos'], ['reviews', 'Reviews'], ['forms', 'Forms'], ['patch', 'Patch tests']];
+const cbXN = k => (CBK.x && Array.isArray(CBK.x[k])) ? CBK.x[k].length : 0;
+const cbStars = n => { n = Math.max(0, Math.min(5, Number(n) || 0)); return '\u2605'.repeat(n) + '\u2606'.repeat(5 - n); };
+function cbkX(p) {
+  const k = CBK.tab, list = (CBK.x && CBK.x[k]) || [];
+  if (k === 'photos') return cbkPhotos(p, list);
+  if (k === 'reviews') {
+    p.innerHTML = '<h4>Reviews</h4><p class="cbk-sum">What she wrote through Phorest after a visit.</p>' + list.map(r =>
+      `<div class="cbk-x"><div class="cbk-xh"><span class="cbk-star" role="img" aria-label="${Number(r.rating) || 0} out of 5">${cbStars(r.rating)}</span><b>${cbEsc(cbDay(r.date))}</b><span class="cb-muted">${cbEsc(r.salon || '')}${r.staff ? ' with ' + cbEsc(r.staff) : ''}</span></div>` +
+      ((r.services || []).length ? `<div class="cbk-xs">${cbEsc(r.services.join(', '))}</div>` : '') +
+      (r.text ? `<div class="cbk-xt">${cbText(r.text)}</div>` : '<div class="cbk-xs">No comment, only the stars.</div>') + '</div>').join('');
+  } else if (k === 'forms') {
+    p.innerHTML = '<h4>Consultation forms</h4><p class="cbk-sum">Forms she filled in, with her answers and signature. Tap one to open it.</p>' + list.map(f => {
+      const ans = cbkFormAnswers(f.content);
+      const rows = ans.map(a => a.h !== undefined ? `<div class="cbk-ah">${cbEsc(a.h)}</div>` : `<div class="cbk-ar"><span class="q">${cbEsc(a.q || 'Answer')}</span><span>${a.a ? cbEsc(a.a) : '<span class="cb-muted">No answer</span>'}</span></div>`).join('')
+        || '<div class="cbk-xs">The answers on this form could not be read.</div>';
+      const sig = typeof f.signature === 'string' && /^data:image\/(png|jpeg);base64,/.test(f.signature) ? `<img class="cbk-sig" alt="Her signature" src="${cbEsc(f.signature)}">` : '';
+      return `<div class="cbk-x"><details><summary><b>${cbEsc((f.title || 'Form').trim())}</b><span class="cb-pill ${f.status === 'COMPLETED' ? 'act' : ''}">${cbEsc(String(f.status || '').toLowerCase().replace('_', ' '))}</span><span>${cbEsc(cbDay(f.date))}</span>` +
+        `<span class="cb-muted">${cbEsc(f.service || '')}${f.staff ? ' with ' + cbEsc(f.staff) : ''}</span></summary>${rows}${sig}</details></div>`;
+    }).join('');
+  } else {
+    p.innerHTML = '<h4>Patch tests</h4><p class="cbk-sum">Skin tests recorded in Phorest.</p>' + list.map(t =>
+      `<div class="cbk-x"><div class="cbk-xh"><b>${cbEsc(cbDay(t.date))}</b><span class="cb-pill ${t.result === 'PASSED' ? 'act' : t.result === 'FAILED' ? 'warn' : ''}">${cbEsc(String(t.result || '').toLowerCase())}</span>` +
+      `${t.expired ? '<span class="cb-pill">expired</span>' : ''}${t.archived ? '<span class="cb-pill">archived</span>' : ''}<span class="cb-muted">${cbEsc(t.salon || '')}${t.staff ? ' with ' + cbEsc(t.staff) : ''}</span></div>` +
+      (t.what ? `<div class="cbk-xt">${cbText(t.what)}</div>` : '') + '</div>').join('');
+  }
+}
+// A form's content is a tree of sections, groups and items: an item has a label and a value, a tick list (checkboxes with selected) or options.
+function cbkFormAnswers(c) {
+  const out = [];
+  if (c && typeof c.raw === 'string') return [{ q: 'Form text', a: c.raw.slice(0, 4000) }];
+  const val = n => {
+    const sel = a => a.filter(o => o && (o.selected || o.checked)).map(o => String(o.label || o.value || '').trim()).filter(Boolean).join(', ');
+    if (Array.isArray(n.checkboxes)) return sel(n.checkboxes);
+    if (Array.isArray(n.options)) return sel(n.options);
+    if (Array.isArray(n.radios)) return sel(n.radios);
+    if (n.value === true) return 'Yes';
+    if (n.value === false) return 'No';
+    return n.value != null && typeof n.value !== 'object' ? String(n.value).trim() : '';
+  };
+  const walk = n => {
+    if (Array.isArray(n)) { n.forEach(walk); return; }
+    if (!n || typeof n !== 'object') return;
+    if (n.type === 'section') { const h = n.heading && n.heading.value; if (h) out.push({ h: String(h).trim() }); }
+    if (n.type && n.type !== 'section' && n.type !== 'group') {
+      const q = String(n.label || (n.heading && n.heading.value) || n.text || '').replace(/\s+/g, ' ').trim(), a = val(n);
+      if (q || a) out.push({ q, a });
+    }
+    if (n.groups) walk(n.groups);
+    if (n.items) walk(n.items);
+  };
+  walk(c);
+  return out;
+}
+async function cbkPhotos(p, list) {
+  const seq = CBK.seq;
+  p.innerHTML = `<h4>Photos</h4><p class="cbk-sum">${cbNum(list.length)} photo${list.length === 1 ? '' : 's'} kept from Phorest. Tap one to see it bigger.</p><div id="cbkPh"><p class="cbk-sum">Loading the pictures.</p></div>`;
+  const need = list.map(x => x.path).filter(x => x && !CBK.urls[x]);
+  if (need.length) {
+    try {
+      const { data, error } = await sb.storage.from('client-book-media').createSignedUrls(need, 3600);
+      if (error) throw error;
+      (data || []).forEach(d => { if (d.signedUrl) CBK.urls[d.path] = d.signedUrl; });
+    } catch (e) { console.error(e); }
+  }
+  const box = document.getElementById('cbkPh');
+  if (seq !== CBK.seq || CBK.tab !== 'photos' || !box) return;
+  const days = [];
+  list.forEach(x => { const d = x.date || ''; let g = days.find(y => y.d === d); if (!g) days.push(g = { d, items: [] }); g.items.push(x); });
+  box.innerHTML = days.map(g => `<div class="cbk-gd">${cbEsc(g.d ? cbDay(g.d) : 'No date')}</div><div class="cbk-ph">` + g.items.map(x => {
+    const u = x.path && CBK.urls[x.path];
+    const tag = x.before === true ? 'Before' : x.before === false ? 'After' : '';
+    return u ? `<button type="button" data-img="${cbEsc(u)}" data-alt="${cbEsc((tag ? tag + ' photo, ' : 'Photo, ') + (g.d ? cbDay(g.d) : ''))}"><img loading="lazy" alt="${cbEsc((tag || 'Client') + ' photo')}" src="${cbEsc(u)}">${tag ? `<span class="t">${tag}</span>` : ''}</button>`
+      : '<button type="button" disabled>Picture not kept</button>';
+  }).join('') + '</div>').join('');
+}
+function cbkLb(url, alt) {
+  cbkLbClose();
+  const d = document.createElement('div');
+  d.id = 'cbkLb'; d.className = 'cbk-lb'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', alt || 'Photo');
+  d.innerHTML = `<button type="button">Close</button><img alt="${cbEsc(alt || 'Photo')}" src="${cbEsc(url)}">`;
+  d.addEventListener('click', cbkLbClose);
+  document.body.appendChild(d);
+  d.querySelector('button').focus();
+}
+function cbkLbClose() { const d = document.getElementById('cbkLb'); if (d) { d.remove(); const b = document.querySelector('#cbkDlg [data-tab="photos"]'); if (b) b.focus(); } }
+
 function cbkClose() {
   const m = document.getElementById('cbkScrim'); if (!m || m.hidden) return;
+  cbkLbClose();
   m.hidden = true; document.body.style.overflow = CBK.prevOverflow || '';
   CBK.seq++; cbOpen = ''; cbMark();
   if (document.querySelector('.sx-pop')) { const p = document.querySelector('.sx-pop'); p.remove(); }
@@ -432,6 +550,7 @@ function cbkMove(step) {
 function cbkClick(e) {
   const m = document.getElementById('cbkScrim');
   if (e.target === m || e.target.closest('[data-close]')) { cbkClose(); return; }
+  const im = e.target.closest('[data-img]'); if (im) { cbkLb(im.dataset.img, im.dataset.alt); return; }
   const nv = e.target.closest('[data-nav]'); if (nv) { if (!nv.disabled) cbkMove(Number(nv.dataset.nav)); return; }
   const vs = e.target.closest('#cbkSort [data-vs]'); if (vs) { CBK.sort = vs.dataset.vs; cbkTab(); return; }
   const g = e.target.closest('[data-go]'); if (g) { CBK.tab = g.dataset.go; cbkTab(); const sc = document.getElementById('cbkSc'), tb = document.getElementById('cbkTabs'); if (sc && tb) sc.scrollTop = tb.offsetTop; return; }
@@ -439,6 +558,7 @@ function cbkClick(e) {
 }
 document.addEventListener('keydown', e => {
   const m = document.getElementById('cbkScrim'); if (!m || m.hidden) return;
+  if (document.getElementById('cbkLb')) { if (e.key === 'Escape') { e.stopPropagation(); cbkLbClose(); } else if (e.key === 'Tab') e.preventDefault(); return; }
   if (e.key === 'Escape') { if (!document.querySelector('.sx-pop')) { e.stopPropagation(); cbkClose(); } return; }
   const dlg = document.getElementById('cbkDlg');
   if (e.key === 'Tab' && dlg) {
@@ -457,6 +577,7 @@ document.addEventListener('keydown', e => {
 const cbMailTxt = r => r.email ? r.email : (r.email_status === 'no email' ? 'none' : 'shared, not theirs');
 const cbStatusTxt = r => r.archived ? 'Archived' : 'Active';
 const cbDncTxt = r => r.dnc ? 'DNC' : 'Not DNC';
+const cbMktTxt = r => r.mkt || 'Not checked';   // Said no / Said yes / Never answered / Not checked (migrations/client_book_marketing.sql)
 const cbBranchTxt = r => (r.branches || []).map(c => CB_BRANCH[c] || c).join(', ') || 'not matched';
 // What the server is asked: the sort and the column filters the Sheets menus hold (cbT.sort, cbT.f). skip leaves one column's own filter out (its tick list).
 function cbFilters(skip) {
@@ -501,6 +622,8 @@ function cbCols() {
       cell: r => r.archived ? '<span class="cb-pill warn">Archived</span>' : '<span class="cb-pill">Active</span>' },
     { k: 'dnc', l: 'DNC', t: 'txt', raw: cbDncTxt, disp: cbDncTxt,
       cell: r => r.dnc == null ? '<span class="cb-muted">unknown</span>' : r.dnc ? '<span class="cb-pill warn">DNC</span>' : '<span class="cb-muted">No</span>' },
+    { k: 'mkt', l: 'Phorest marketing', t: 'txt', raw: cbMktTxt, disp: cbMktTxt,
+      cell: r => r.mkt == null ? '<span class="cb-muted">unknown</span>' : r.mkt === 'Said no' ? '<span class="cb-pill warn">Said no</span>' : r.mkt === 'Said yes' ? '<span class="cb-pill">Said yes</span>' : `<span class="cb-muted">${cbEsc(r.mkt)}</span>` },
     { k: 'lv', l: 'Last visit', t: 'date', raw: r => r.last_visit || '', disp: r => r.last_visit ? 'Has a visit' : 'No visit',
       cell: r => r.last_visit ? cbEsc(cbDay(r.last_visit)) : '<span class="cb-muted">none</span>' },
     { k: 'pid', l: 'Phorest ID', t: 'txt', noVals: 1, raw: r => r.id, disp: r => r.id, cell: r => `<span class="cb-id">${cbEsc(r.id)}</span>` }
@@ -581,13 +704,13 @@ async function cbExport() {
   finally { cbPaint_meta(); }
   offs.forEach(o => rows.push(...pages[o]));
   const bn = CB_TOGGLE.find(x => x[0] === br);
-  const cols = [['Name', 'text'], ['Phone', 'text'], ['Email', 'text'], ['Email status', 'text'], ['Branches', 'text'], ['Status', 'text'], ['DNC', 'text'],
+  const cols = [['Name', 'text'], ['Phone', 'text'], ['Email', 'text'], ['Email status', 'text'], ['Branches', 'text'], ['Status', 'text'], ['DNC', 'text'], ['Phorest marketing', 'text'],
     ['Last visit', 'text'], ['Client note', 'text'], ['Visit notes', 'num'], ['Phorest ID', 'text']];
   const status = r => r.email_status === 'real' ? 'Real' : r.email_status === 'no email' ? 'None' : 'Shared, not theirs';
   const sheet = {
     name: 'Client Book', title: 'Client Book', subtitle: `${bn ? bn[1] : 'All branches'}${q ? ', search: ' + q : ''}${!CB.legacy && cbT && cbT.active() ? ', with the heading filters on' : ''}. ${cbNum(rows.length)} clients. Copy of Phorest taken on 21 Oct 2026.`,
     blocks: [{ cols: cols.map(c => ({ label: c[0], fmt: c[1] })), rows: rows.map(r => ({ cells: [cbName(r), r.mobile || '', r.email || '', status(r),
-      (r.branches || []).map(c => CB_BRANCH[c] || c).join(', '), r.archived ? 'Archived' : 'Active', r.dnc ? 'DNC' : 'No', r.last_visit || '', r.has_note ? 'Yes' : 'No', Number(r.visit_notes || 0), r.id] })) }]
+      (r.branches || []).map(c => CB_BRANCH[c] || c).join(', '), r.archived ? 'Archived' : 'Active', r.dnc ? 'DNC' : 'No', cbMktTxt(r), r.last_visit || '', r.has_note ? 'Yes' : 'No', Number(r.visit_notes || 0), r.id] })) }]
   };
   return { name: 'client-book' + (br !== 'all' ? '-' + br.toLowerCase() : ''), sheets: [sheet] };
 }
