@@ -4,6 +4,8 @@
 // Two calls (migrations/client_book.sql), both Level 5 only and both read only:
 //   client_book_search   a page of clients: name, phone, email, branches, and whether there is a note
 //   client_book_card     one client: contact details, the client note, every visit that has a note
+// Last visit and Phorest ID columns (instead of Notes) and "Client since" on the card (Kate, 3 Dec 2026): migrations/client_book_columns_fast.sql. The same migration holds the
+// finished client rows in client_book_base (read hourly), which is what makes the heading menus open at once instead of after 1 to 2 seconds.
 // Heading menus (Kate, 2 Dec 2026): sort and filters reach all the clients, not only the rows on screen. client_book_list takes the sort and the column
 // filters, client_book_values gives the tick list for Branch, Status and Notes (migrations/client_book_sort_filter.sql, Status added by client_book_status.sql). Until that migration is applied the
 // page falls back to client_book_search and the menus work on the rows on the page, and says so.
@@ -65,6 +67,7 @@ function cbShell() {
     .cb-pill{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11px;background:var(--surface2);color:var(--muted);margin-right:4px;white-space:nowrap}
     .cb-pill.warn{background:var(--warn-bg);color:var(--warn)}
     .cb-muted{color:var(--muted)}
+    .cb-id{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
     .cb-btn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:5px 14px;font:inherit;font-size:13px;cursor:pointer}
     .cb-btn:disabled{opacity:.4;cursor:default}
     .cb-pager{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:flex-end;padding:10px 0 2px}
@@ -363,7 +366,7 @@ function cbkDraw(full) {
   const na = CBK.err ? 'Not available' : 'none';
   document.getElementById('cbkDlg').innerHTML =
     `<div class="cbk-top"><div style="min-width:0"><h3 id="cbkTitle">${cbEsc(cbName(c))}</h3><div class="cbk-meta">${cbkStatus(c)}<span>${cbBranches(c.branches) || 'Not matched'}</span><span class="cb-muted">Phorest ID ${cbEsc(c.id)}</span></div></div>${cbkNav(ix, rows.length)}</div>` +
-    `<div class="cbk-sc" id="cbkSc"><div class="cbk-contact"><div><span>Phone</span>${c.mobile ? cbEsc(c.mobile) : '<span class="cb-muted">None on file</span>'}</div><div><span>Email</span>${email}</div><div><span>Branches</span>${cbBranches(c.branches) || '<span class="cb-muted">Not matched</span>'}</div><div><span>Copied</span>${cbEsc(cbDay(c.pulled_at))}</div></div>` +
+    `<div class="cbk-sc" id="cbkSc"><div class="cbk-contact"><div><span>Phone</span>${c.mobile ? cbEsc(c.mobile) : '<span class="cb-muted">None on file</span>'}</div><div><span>Email</span>${email}</div><div><span>Branches</span>${cbBranches(c.branches) || '<span class="cb-muted">Not matched</span>'}</div><div><span>Client since</span>${c.since ? cbEsc(cbDay(c.since)) : '<span class="cb-muted">Not recorded</span>'}</div></div>` +
     '<div class="cbk-tiles">' +
       `<button class="cbk-tile" type="button" data-go="visits"><div class="k">Visits</div><div class="v">${cbNum(CBK.visits.length)}</div><div class="s">${paidOn ? cbNum(paidOn) + ' with prices' : (CBK.err ? 'prices not available' : 'no prices found')}</div></button>` +
       `<button class="cbk-tile" type="button" data-go="services"><div class="k">Paid in all</div><div class="v">${nLines ? 'AED ' + cbMoney(spent) : na}</div><div class="s">${nLines ? (L.more ? 'newest 1,500 lines' : 'VAT included') : (CBK.err ? '&nbsp;' : 'no till lines')}</div></button>` +
@@ -448,7 +451,6 @@ document.addEventListener('keydown', e => {
 // The list is the shared Sheets table (sheet-table.js): a menu on every heading (sort, filter by condition, filter by values), one labelled card per row on a phone.
 // The search call hands back one page at a time (10 to 100 of 44,938), so the heading menus work on the rows on screen; the search box and Branch reach everyone.
 const cbMailTxt = r => r.email ? r.email : (r.email_status === 'no email' ? 'none' : 'shared, not theirs');
-const cbNotesTxt = r => [r.has_note ? 'client note' : '', r.visit_notes ? `${cbNum(r.visit_notes)} visit note${r.visit_notes === 1 ? '' : 's'}` : ''].filter(Boolean).join(' + ') || 'none';
 const cbStatusTxt = r => r.archived ? 'Archived' : 'Active';
 const cbBranchTxt = r => (r.branches || []).map(c => CB_BRANCH[c] || c).join(', ') || 'not matched';
 // What the server is asked: the sort and the column filters the Sheets menus hold (cbT.sort, cbT.f). skip leaves one column's own filter out (its tick list).
@@ -457,7 +459,7 @@ function cbFilters(skip) {
   if (cbT) Object.keys(cbT.f).forEach(k => {
     if (k === skip) return;
     const f = cbT.f[k];
-    o[k] = { op: f.op || '', a: f.a == null ? '' : String(f.a), vals: f.vals ? Array.from(f.vals) : null };
+    o[k] = { op: f.op || '', a: f.a == null ? '' : String(f.a), b: f.b == null ? '' : String(f.b), vals: f.vals ? Array.from(f.vals) : null };
   });
   return o;
 }
@@ -492,8 +494,9 @@ function cbCols() {
       cell: r => (r.branches || []).length ? cbBranches(r.branches) : '<span class="cb-muted">not matched</span>' },
     { k: 'status', l: 'Status', t: 'txt', raw: cbStatusTxt, disp: cbStatusTxt,
       cell: r => r.archived ? '<span class="cb-pill warn">Archived</span>' : '<span class="cb-pill">Active</span>' },
-    { k: 'notes', l: 'Notes', t: 'txt', raw: cbNotesTxt, disp: cbNotesTxt, sk: r => (r.has_note ? 1000 : 0) + Number(r.visit_notes || 0),
-      cell: r => (r.has_note ? '<span class="cb-pill">client note</span>' : '') + (r.visit_notes ? `<span class="cb-pill">${cbNum(r.visit_notes)} visit note${r.visit_notes === 1 ? '' : 's'}</span>` : '') }
+    { k: 'lv', l: 'Last visit', t: 'date', noVals: 1, raw: r => r.last_visit || '', disp: r => r.last_visit ? cbDay(r.last_visit) : 'none',
+      cell: r => r.last_visit ? cbEsc(cbDay(r.last_visit)) : '<span class="cb-muted">none</span>' },
+    { k: 'pid', l: 'Phorest ID', t: 'txt', noVals: 1, raw: r => r.id, disp: r => r.id, cell: r => `<span class="cb-id">${cbEsc(r.id)}</span>` }
   ];
 }
 function cbAfterDraw(T) {
@@ -572,12 +575,12 @@ async function cbExport() {
   offs.forEach(o => rows.push(...pages[o]));
   const bn = CB_TOGGLE.find(x => x[0] === br);
   const cols = [['Name', 'text'], ['Phone', 'text'], ['Email', 'text'], ['Email status', 'text'], ['Branches', 'text'], ['Status', 'text'],
-    ['Client note', 'text'], ['Visit notes', 'num'], ['Phorest ID', 'text']];
+    ['Last visit', 'text'], ['Client note', 'text'], ['Visit notes', 'num'], ['Phorest ID', 'text']];
   const status = r => r.email_status === 'real' ? 'Real' : r.email_status === 'no email' ? 'None' : 'Shared, not theirs';
   const sheet = {
     name: 'Client Book', title: 'Client Book', subtitle: `${bn ? bn[1] : 'All branches'}${q ? ', search: ' + q : ''}${!CB.legacy && cbT && cbT.active() ? ', with the heading filters on' : ''}. ${cbNum(rows.length)} clients. Copy of Phorest taken on 21 Oct 2026.`,
     blocks: [{ cols: cols.map(c => ({ label: c[0], fmt: c[1] })), rows: rows.map(r => ({ cells: [cbName(r), r.mobile || '', r.email || '', status(r),
-      (r.branches || []).map(c => CB_BRANCH[c] || c).join(', '), r.archived ? 'Archived' : 'Active', r.has_note ? 'Yes' : 'No', Number(r.visit_notes || 0), r.id] })) }]
+      (r.branches || []).map(c => CB_BRANCH[c] || c).join(', '), r.archived ? 'Archived' : 'Active', r.last_visit || '', r.has_note ? 'Yes' : 'No', Number(r.visit_notes || 0), r.id] })) }]
   };
   return { name: 'client-book' + (br !== 'all' ? '-' + br.toLowerCase() : ''), sheets: [sheet] };
 }
