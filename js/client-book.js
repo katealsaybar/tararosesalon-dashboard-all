@@ -4,6 +4,7 @@
 // Two calls (migrations/client_book.sql), both Level 5 only and both read only:
 //   client_book_search   a page of clients: name, phone, email, branches, and whether there is a note
 //   client_book_card     one client: contact details, the client note, every visit that has a note
+// DNC column (Kate, 3 Dec 2026): migrations/client_book_dnc.sql. A client is DNC when her number is on the opt-out list, a WhatsApp STOP or a coordinator's Do not contact mark.
 // Last visit and Phorest ID columns (instead of Notes) and "Client since" on the card (Kate, 3 Dec 2026): migrations/client_book_columns_fast.sql. The same migration holds the
 // finished client rows in client_book_base (read hourly), which is what makes the heading menus open at once instead of after 1 to 2 seconds.
 // Heading menus (Kate, 2 Dec 2026): sort and filters reach all the clients, not only the rows on screen. client_book_list takes the sort and the column
@@ -176,7 +177,7 @@ function cbShell() {
     </div>
     <p class="cb-meta" id="cbMeta" aria-live="polite"></p>
     <div class="cb-card"><div id="cbBody"><p class="cb-meta">Loading…</p></div></div>
-    <div class="cb-foot"><div class="cb-foot-h">Good to know</div><ul><li>One client can show two branches.</li><li>Marasy and Fratelli are closed.</li><li>Branch names are matched from the data, not named by Phorest.</li><li>The card lists every visit with a till line or a note.</li><li>Till prices start on 23 May 2021.</li><li>Photos show as a count only.</li><li>Not copied: patch tests, consultation forms, review tabs.</li><li>Email shows only when it is a real one.</li></ul></div>
+    <div class="cb-foot"><div class="cb-foot-h">Good to know</div><ul><li>One client can show two branches.</li><li>Marasy and Fratelli are closed.</li><li>Branch names are matched from the data, not named by Phorest.</li><li>The card lists every visit with a till line or a note.</li><li>Till prices start on 23 May 2021.</li><li>Photos show as a count only.</li><li>Not copied: patch tests, consultation forms, review tabs.</li><li>Email shows only when it is a real one.</li><li>DNC: her number is on an opt-out list, or marked do not contact.</li></ul></div>
   </div>`;
 }
 
@@ -455,6 +456,7 @@ document.addEventListener('keydown', e => {
 // The search call hands back one page at a time (10 to 100 of 44,938), so the heading menus work on the rows on screen; the search box and Branch reach everyone.
 const cbMailTxt = r => r.email ? r.email : (r.email_status === 'no email' ? 'none' : 'shared, not theirs');
 const cbStatusTxt = r => r.archived ? 'Archived' : 'Active';
+const cbDncTxt = r => r.dnc ? 'DNC' : 'Not DNC';
 const cbBranchTxt = r => (r.branches || []).map(c => CB_BRANCH[c] || c).join(', ') || 'not matched';
 // What the server is asked: the sort and the column filters the Sheets menus hold (cbT.sort, cbT.f). skip leaves one column's own filter out (its tick list).
 function cbFilters(skip) {
@@ -497,6 +499,8 @@ function cbCols() {
       cell: r => (r.branches || []).length ? cbBranches(r.branches) : '<span class="cb-muted">not matched</span>' },
     { k: 'status', l: 'Status', t: 'txt', raw: cbStatusTxt, disp: cbStatusTxt,
       cell: r => r.archived ? '<span class="cb-pill warn">Archived</span>' : '<span class="cb-pill">Active</span>' },
+    { k: 'dnc', l: 'DNC', t: 'txt', raw: cbDncTxt, disp: cbDncTxt,
+      cell: r => r.dnc == null ? '<span class="cb-muted">unknown</span>' : r.dnc ? '<span class="cb-pill warn">DNC</span>' : '<span class="cb-muted">No</span>' },
     { k: 'lv', l: 'Last visit', t: 'date', raw: r => r.last_visit || '', disp: r => r.last_visit ? 'Has a visit' : 'No visit',
       cell: r => r.last_visit ? cbEsc(cbDay(r.last_visit)) : '<span class="cb-muted">none</span>' },
     { k: 'pid', l: 'Phorest ID', t: 'txt', noVals: 1, raw: r => r.id, disp: r => r.id, cell: r => `<span class="cb-id">${cbEsc(r.id)}</span>` }
@@ -577,13 +581,13 @@ async function cbExport() {
   finally { cbPaint_meta(); }
   offs.forEach(o => rows.push(...pages[o]));
   const bn = CB_TOGGLE.find(x => x[0] === br);
-  const cols = [['Name', 'text'], ['Phone', 'text'], ['Email', 'text'], ['Email status', 'text'], ['Branches', 'text'], ['Status', 'text'],
+  const cols = [['Name', 'text'], ['Phone', 'text'], ['Email', 'text'], ['Email status', 'text'], ['Branches', 'text'], ['Status', 'text'], ['DNC', 'text'],
     ['Last visit', 'text'], ['Client note', 'text'], ['Visit notes', 'num'], ['Phorest ID', 'text']];
   const status = r => r.email_status === 'real' ? 'Real' : r.email_status === 'no email' ? 'None' : 'Shared, not theirs';
   const sheet = {
     name: 'Client Book', title: 'Client Book', subtitle: `${bn ? bn[1] : 'All branches'}${q ? ', search: ' + q : ''}${!CB.legacy && cbT && cbT.active() ? ', with the heading filters on' : ''}. ${cbNum(rows.length)} clients. Copy of Phorest taken on 21 Oct 2026.`,
     blocks: [{ cols: cols.map(c => ({ label: c[0], fmt: c[1] })), rows: rows.map(r => ({ cells: [cbName(r), r.mobile || '', r.email || '', status(r),
-      (r.branches || []).map(c => CB_BRANCH[c] || c).join(', '), r.archived ? 'Archived' : 'Active', r.last_visit || '', r.has_note ? 'Yes' : 'No', Number(r.visit_notes || 0), r.id] })) }]
+      (r.branches || []).map(c => CB_BRANCH[c] || c).join(', '), r.archived ? 'Archived' : 'Active', r.dnc ? 'DNC' : 'No', r.last_visit || '', r.has_note ? 'Yes' : 'No', Number(r.visit_notes || 0), r.id] })) }]
   };
   return { name: 'client-book' + (br !== 'all' ? '-' + br.toLowerCase() : ''), sheets: [sheet] };
 }
