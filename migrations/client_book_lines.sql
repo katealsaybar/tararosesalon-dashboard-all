@@ -1,5 +1,5 @@
 -- Client Book (Kate, 3 Dec 2026): the pop-up card shows what a client paid for every service on every visit, from the till lines.
--- WRITTEN, NOT APPLIED. Needs Kate's word before it runs on the dashboard database (gvijxenafoowajqktqvd).
+-- APPLIED 3 Dec 2026 to the dashboard database (gvijxenafoowajqktqvd) on Kate's word. Grants: authenticated only.
 --
 --   public.client_book_lines(p_branch text, p_id text)    the till lines of ONE Client Book client, newest first, read only
 --
