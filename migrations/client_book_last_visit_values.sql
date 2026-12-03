@@ -1,6 +1,6 @@
 -- Client Book (Kate, 3 Dec 2026): "di ko ma figure out kung papaano i filter out yung no visit whatsoever". The Last visit heading only had date conditions,
 -- and a date condition never matches a client with no date, so there was no way to pick those clients out (or to leave them out).
--- WRITTEN, NOT APPLIED. Needs Kate's word before it runs on the dashboard database (gvijxenafoowajqktqvd).
+-- APPLIED 3 Dec 2026 to the dashboard database (gvijxenafoowajqktqvd) on Kate's word. Checked read only: Has a visit 27,327 + No visit 17,622 = 44,949; grants unchanged.
 -- Last visit gets the same tick list Branch and Status have, with two values: Has a visit and No visit, each with its client count
 -- (after the other columns' filters). Untick No visit to leave them out, or tick only No visit to list them. The date conditions stay.
 --   _cb_rows           same arguments and columns; the 'lv' filter also reads a tick list (vals)
