@@ -305,14 +305,14 @@
   function inSalon(p, s) { return salonsOf(p).indexOf(s) >= 0; }
   function inScope(p) {
     if (p.blocked) return false;
+    if (isSv(cur())) return true;   // a survey goes to everyone, hair and beauty too: no salon or role filter
     if (!p.role) return S.rest;
-    if (isSv(cur())) return true;   // a survey goes to everyone: no salon or role filter
     if (!S.roles[p.role]) return false;
     if (!S.salon) return false;
     return p.role === 'call_centre' ? true : inSalon(p, S.salon);
   }
   function scope() { return info.people.filter(inScope); }
-  function autoTick() { S.tick = {}; scope().forEach(function (p) { if (p.role) S.tick[p.id] = true; }); }
+  function autoTick() { S.tick = {}; var sv0 = isSv(cur()); scope().forEach(function (p) { if (p.role || sv0) S.tick[p.id] = true; }); }
   function ticked() { return info.people.filter(function (p) { return S.tick[p.id] && inScope(p); }); }
   function hasLink(p) { return !!(sv.ids && sv.ids[p.id]); }
   function skipped() { var m = cur(); return isSv(m) && sv.ids ? ticked().filter(function (p) { return !hasLink(p); }) : []; }
@@ -332,7 +332,7 @@
     catch (e) { alert('Not saved: ' + e.message); }
     autoTickKeep(); drawAll();
   }
-  function autoTickKeep() { var old = S.tick; S.tick = {}; scope().forEach(function (p) { if (old[p.id] || (p.role && old[p.id] === undefined)) S.tick[p.id] = true; }); }
+  function autoTickKeep() { var old = S.tick, sv0 = isSv(cur()); S.tick = {}; scope().forEach(function (p) { if (old[p.id] || ((p.role || sv0) && old[p.id] === undefined)) S.tick[p.id] = true; }); }
 
   // ---- the people table (the dashboard's own TRSheet) ----
   function rowsNow() { var q = S.q.trim().toLowerCase(), l = scope(); return q ? l.filter(function (r) { return (r.name + ' ' + (RN[r.role] || 'Everyone else') + ' ' + salonLabel(r)).toLowerCase().indexOf(q) >= 0; }) : l; }
@@ -443,12 +443,12 @@
           (isSv(m) && !sv.ids ? '<p class="note">' + (sv.err ? esc(sv.err) : 'Loading survey links…') + '</p>' : '') +
           '<div class="sx-box"><table id="pTbl"></table></div><div class="sx-pg" id="pPg"></div>'
           : '<p class="empty" style="text-align:left">Pick a salon to see who is in it.</p>') +
-        '<details class="more"' + (S.rest ? ' open' : '') + '><summary>Everyone else</summary><div class="body"><button class="mini sec" id="restBtn" type="button">' + (S.rest ? 'Hide everyone else' : 'Show everyone else, not ticked') + '</button><p class="note">Hair and beauty team and anyone without a campaign role.</p></div></details>' +
+        (isSv(m) ? '' : '<details class="more"' + (S.rest ? ' open' : '') + '><summary>Everyone else</summary><div class="body"><button class="mini sec" id="restBtn" type="button">' + (S.rest ? 'Hide everyone else' : 'Show everyone else, not ticked') + '</button><p class="note">Hair and beauty team and anyone without a campaign role.</p></div></details>') +
         '<details class="more"' + (unplaced.length ? ' open' : '') + '><summary>Fix a salon or role' + (unplaced.length ? ' (' + unplaced.length + ' not in a salon yet)' : '') + '</summary><div class="body">' + fixHtml(unplaced) + '</div></details>' +
         (left ? '<p class="note">' + left + ' people are left out: they have left the team or are not salon staff.</p>' : '') + '</div>';
       if ($('chS')) $('chS').onclick = function (e) { var b = e.target.closest('[data-s]'); if (!b) return; S.salon = (S.salon === b.dataset.s && isSv(cur())) ? '' : b.dataset.s; autoTick(); if (PT) PT.page = 0; drawAll(); };
       if ($('chR')) $('chR').onclick = function (e) { var b = e.target.closest('[data-r]'); if (!b) return; S.roles[b.dataset.r] = !S.roles[b.dataset.r]; autoTick(); if (PT) PT.page = 0; drawAll(); };
-      $('restBtn').onclick = function () { S.rest = !S.rest; autoTickKeep(); drawAll(); };
+      if ($('restBtn')) $('restBtn').onclick = function () { S.rest = !S.rest; autoTickKeep(); drawAll(); };
       wireFix(el);
       if (S.salon || isSv(m)) drawPT();
       if (isSv(m)) loadSv();
