@@ -65,6 +65,32 @@ const LOGO = "https://trk-salon-os.com/assets/email-logo-tp.png";
 const PORTAL = "trk-salon-os.com/upload/";
 // The months whose payslip email also welcomes people and asks them to sign in (Kate, 30 Oct 2026: "for October 2026 send tho").
 const WELCOME_MONTHS = new Set(["2026-10"]);
+// The months whose payslip email also invites the person to the team (mirror) survey, with her own link (Kate, 1 Dec 2026). The link carries `?staff=<code>`,
+// the Tally hidden field `staff`, so each answer says who it came from and the Done / Pending tracker and the WhatsApp templates use the same value.
+// The code is the one on Kate's survey roster (the Tally Mirror Survey sheet). It is kept in the database (staff_survey_codes, joined to staff_phones by email) and the
+// WhatsApp message reads the same row, so the email and the WhatsApp always carry the same link. No names live in this file. Someone with no row there falls back to
+// their name, lower case, words joined by hyphens ("Hazel Mae Marco" is hazel-mae-marco).
+const SURVEY_MONTHS = new Set(["2026-11"]);
+// The original Team mirror form (xVM2DE): it holds the n8n webhook, and the roster sheet's links point to it too. o9M975 is the draft copy.
+const SURVEY_URL = "https://research.tararosesalon.com/r/xVM2DE";
+let surveyCache: { at: number; byEmail: Record<string, string> } | null = null;
+async function surveyCodes(): Promise<Record<string, string>> {
+  if (surveyCache && Date.now() - surveyCache.at < 60_000) return surveyCache.byEmail;
+  const [{ data: codes }, { data: phones }] = await Promise.all([
+    sb.from("staff_survey_codes").select("staff_id, code"),
+    sb.from("staff_phones").select("id, email"),
+  ]);
+  const byId: Record<string, string> = Object.fromEntries((codes || []).map((c: { staff_id: number; code: string }) => [String(c.staff_id), c.code]));
+  const byEmail: Record<string, string> = {};
+  for (const p of (phones || []) as { id: number; email: string | null }[]) if (p.email && byId[String(p.id)]) byEmail[p.email.trim().toLowerCase()] = byId[String(p.id)];
+  surveyCache = { at: Date.now(), byEmail };
+  return byEmail;
+}
+const slugOf = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+async function surveyLink(p: { name: string; email: string | null }) {
+  const code = (p.email && (await surveyCodes())[p.email.trim().toLowerCase()]) || slugOf(p.name);
+  return `${SURVEY_URL}?staff=${encodeURIComponent(code)}`;
+}
 // Team Home, for the people who have no My Numbers page: assistants, reception, the call centre team and the salon coordinators.
 const HUB_LINK = `${SITE}?next=${encodeURIComponent("/hub/")}`;
 const BUDGET_MS = 100_000;   // stop starting new emails here; the rest go on the next run or press
@@ -217,6 +243,13 @@ const SIGN_OFF_LOGO = `<p style="margin-top:22px"><img src="${LOGO}" alt="Tara R
 const CTA = (href: string, text: string) => `<p><a href="${href}" style="display:inline-block;background:#5C5557;color:#F9E8DF;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:700">${esc(text)}</a></p>`;
 const WELCOME_BOX = (title: string, body: string) => `<p style="margin:14px 0;padding:10px 14px;background:#E1F5EE;border-radius:8px"><b style="color:#0F6E56">${esc(title)}</b><br>${esc(body)}</p>`;
 
+// The team survey invitation (SURVEY_MONTHS): a box, the person's own button, and the plain-text version of the same words.
+const SURVEY_TITLE = "Team survey: what will our guests say?";
+const SURVEY_BODY = "This month we also have a short team survey. It takes about 8 minutes and asks what you think our guests will say. There are no right or wrong answers, so please answer from your own point of view.";
+const SURVEY_NOTE = "This link is just for you, so please do not forward it. You will also get a WhatsApp message from us with the same link.";
+const surveyHtml = (link: string) => `<p style="margin:14px 0 4px;padding:10px 14px;background:#FFF4E5;border-radius:8px"><b style="color:#8A5A00">${esc(SURVEY_TITLE)}</b><br>${esc(SURVEY_BODY)}</p>${CTA(link, "Open my survey")}<p style="font-size:12px;color:#9a8a87;margin-top:0">${esc(SURVEY_NOTE)}</p>`;
+const surveyText = (link: string) => `${SURVEY_TITLE}\n${SURVEY_BODY}\nOpen my survey: ${link}\n${SURVEY_NOTE}`;
+
 // What Team Home holds for each role, in plain words, for the welcome. Everyone who is not on the hair and beauty team signs in to Team Home.
 const HUB_HAS: Record<string, string> = {
   coordinator: "the guides and SOPs for your role, the price list, the HR forms, and your salon's daily target sheet",
@@ -268,7 +301,7 @@ async function branchPerfs(branches: string[], month: string): Promise<BranchPer
 }
 
 // An assistant, reception, call centre or salon coordinator email has no performance page, so it is the payslip, and in a welcome month the sign-in to Team Home.
-function plainParts(o: { first: string; mon: string; hasSlip: boolean; role: Role; welcome: boolean; branch?: EmailParts | null }): EmailParts {
+function plainParts(o: { first: string; mon: string; hasSlip: boolean; role: Role; welcome: boolean; branch?: EmailParts | null; survey?: string | null }): EmailParts {
   const has = HUB_HAS[o.role] || HUB_HAS.reception;
   const slipLine = o.hasSlip ? `Your ${o.mon} payslip is attached.` : `Your ${o.mon} payslip will follow.`;
   const welcomeBody = `Everything you need for your role is now in one place: ${has}. Please sign in once with this email address: Google, or an email link. This phone or computer remembers you after that.`;
@@ -277,6 +310,7 @@ function plainParts(o: { first: string; mon: string; hasSlip: boolean; role: Rol
     <p>${esc(slipLine)}</p>
     ${o.welcome ? WELCOME_BOX("Welcome to Team Home", welcomeBody) + CTA(HUB_LINK, "Sign in to Team Home") : ""}
     ${o.branch ? o.branch.html : ""}
+    ${o.survey ? surveyHtml(o.survey) : ""}
     <p>${o.welcome ? "Questions about your payslip, or the sign-in doesn't take?" : "Questions about your payslip?"} Just reply to this email and we'll sort it with you.</p>
     <p>Tara Rose Salons Accounts</p>
     ${SIGN_OFF_LOGO}
@@ -288,7 +322,7 @@ ${slipLine}
 ${o.welcome ? `Welcome to Team Home. ${welcomeBody}
 Sign in to Team Home: ${HUB_LINK}
 
-` : ""}${o.branch ? o.branch.text + "\n\n" : ""}${o.welcome ? "Questions about your payslip, or the sign-in doesn't take?" : "Questions about your payslip?"} Just reply to this email and we'll sort it with you.
+` : ""}${o.branch ? o.branch.text + "\n\n" : ""}${o.survey ? surveyText(o.survey) + "\n\n" : ""}${o.welcome ? "Questions about your payslip, or the sign-in doesn't take?" : "Questions about your payslip?"} Just reply to this email and we'll sort it with you.
 
 Tara Rose Salons Accounts`;
   return { html, text };
@@ -317,7 +351,7 @@ async function podiumLine(token: string, month: string): Promise<{ text: string;
 const signInLink = (token: string, month?: string) => `${SITE}?next=${encodeURIComponent(`/performance/?t=${token}${month ? `&m=${month}` : ""}`)}`;
 
 type StylistOpts = {
-  first: string; mon: string; hasSlip: boolean; welcome: boolean; link: string; nextLevel: string | null;
+  first: string; mon: string; hasSlip: boolean; welcome: boolean; link: string; nextLevel: string | null; survey?: string | null;
   wt: { win?: string; tip?: string; how?: string } | null; pod: { text: string; first: boolean } | null; target: { target: number; took: number | null } | null;
 };
 // The hair and beauty team's email: the payslip, her month target (the Target Calculator's, from perf_dashboard.month_target), her win and tip, her Podium place
@@ -346,6 +380,7 @@ function stylistParts(o: StylistOpts): EmailParts {
     ${podHtml}
     ${o.welcome ? "" : `<p>${esc(more)} ${esc(moreAsk)}</p>`}
     ${CTA(o.link, o.welcome ? "Sign in to my page" : "Sign in to see my month")}
+    ${o.survey ? surveyHtml(o.survey) : ""}
     <p>${o.welcome ? "Questions about your payslip, or the sign-in doesn't take?" : "Questions about your payslip?"} Just reply to this email. Questions about your numbers? Your salon manager can walk you through them.</p>
     <p style="font-size:12px;color:#9a8a87">This link is yours only, so please keep it to yourself.</p>
     ${SIGN_OFF_LOGO}
@@ -367,7 +402,7 @@ ${o.welcome ? `Welcome to your Tara Rose page. ${welcomeBody}
 ` : ""}${o.welcome ? "" : `${more} ${moreAsk}
 `}${o.welcome ? "Sign in to my page" : "Sign in to see my month"}: ${o.link}
 
-${o.welcome ? "Questions about your payslip, or the sign-in doesn't take?" : "Questions about your payslip?"} Just reply to this email.
+${o.survey ? surveyText(o.survey) + "\n\n" : ""}${o.welcome ? "Questions about your payslip, or the sign-in doesn't take?" : "Questions about your payslip?"} Just reply to this email.
 
 Tara Rose Salons Accounts`;
   return { html, text };
@@ -376,10 +411,11 @@ Tara Rose Salons Accounts`;
 // The email as it reads, without the payslip PDF: used for the real send (emailFor adds the PDF) and for the preview of a real person.
 async function emailParts(p: Person, month: string): Promise<EmailParts> {
   const first = p.name.split(" ")[0], mon = label(month, { month: "long" }), welcome = WELCOME_MONTHS.has(month);
+  const survey = SURVEY_MONTHS.has(month) ? await surveyLink(p) : null;
   if (p.kind === "other") {
     const bs = branchesFor(p.role, p.position);
     const branch = bs.length ? branchParts(await branchPerfs(bs, month), mon) : null;
-    return plainParts({ first, mon, hasSlip: !!p.slip, role: p.role, welcome, branch });
+    return plainParts({ first, mon, hasSlip: !!p.slip, role: p.role, welcome, branch, survey });
   }
   const { data: d } = await sb.rpc("perf_dashboard", { p_token: p.token, p_month: `${month}-01` });
   const hasNumbers = d && d.numbers && (d.numbers.total_revenue || d.numbers.clients);
@@ -387,7 +423,7 @@ async function emailParts(p: Person, month: string): Promise<EmailParts> {
   const pod = await podiumLine(p.token, month);
   const took = d && d.numbers && Number(d.numbers.total_revenue) > 0 ? Number(d.numbers.total_revenue) : null;
   const target = d && Number(d.month_target) > 0 ? { target: Number(d.month_target), took } : null;
-  return stylistParts({ first, mon, hasSlip: !!p.slip, welcome, link: signInLink(p.token, month), nextLevel: d && d.next_level ? String(d.next_level) : null, wt, pod, target });
+  return stylistParts({ first, mon, hasSlip: !!p.slip, welcome, link: signInLink(p.token, month), nextLevel: d && d.next_level ? String(d.next_level) : null, wt, pod, target, survey });
 }
 async function emailFor(p: Person, month: string) {
   const e = await emailParts(p, month);
@@ -397,10 +433,11 @@ async function emailFor(p: Person, month: string) {
 // The preview for the Upload Portal: one of the six kinds, exactly as it would be sent, with example numbers (or a real person's, when `staff` is given).
 function samplePreview(role: Role, month: string): EmailParts {
   const mon = label(month, { month: "long" }), welcome = WELCOME_MONTHS.has(month);
+  const survey = SURVEY_MONTHS.has(month) ? `${SURVEY_URL}?staff=sample-name` : null;
   if (role === "stylist" || role === "beautician") {
     const hair = role === "stylist";
     return stylistParts({
-      first: "Sample", mon, hasSlip: true, welcome, link: signInLink("00000000-0000-0000-0000-000000000000", month), nextLevel: hair ? "Senior Stylist" : null,
+      first: "Sample", mon, hasSlip: true, welcome, link: signInLink("00000000-0000-0000-0000-000000000000", month), nextLevel: hair ? "Senior Stylist" : null, survey,
       wt: {
         win: `You took ${aed(44600)} in services this month, above your target of ${aed(40000)}.`,
         tip: hair
@@ -417,7 +454,7 @@ function samplePreview(role: Role, month: string): EmailParts {
   const sample: BranchPerf[] = role === "coordinator" ? [{ branch: "SAA", ...eg(118400, 125000, 21600, 25000) }]
     : role === "call_centre" ? [{ branch: "KCA", ...eg(160200, 150000, 11900, 12000) }, { branch: "SAA", ...eg(118400, 125000, 21600, 25000) },
       { branch: "MC", ...eg(64800, 70000, null, null) }, { branch: "AQ", ...eg(38200, 45000, 5200, 6000) }] : [];
-  return plainParts({ first: "Sample", mon, hasSlip: true, role, welcome, branch: sample.length ? branchParts(sample, mon) : null });
+  return plainParts({ first: "Sample", mon, hasSlip: true, role, welcome, branch: sample.length ? branchParts(sample, mon) : null, survey });
 }
 
 // ── the welcome email ──
