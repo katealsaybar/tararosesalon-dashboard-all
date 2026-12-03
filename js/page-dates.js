@@ -20,6 +20,7 @@ window.TRS_PAGE_DATES = /*DATES*/{
   "clientmix": ["2026-10-08", "2026-11-25"],
   "retention": ["2026-11-03", "2026-11-18"],
   "clientbook": ["2026-10-22", "2026-12-03"],
+  "employeerecords": ["2026-12-03", "2026-12-03"],
   "complaints": ["2026-10-22", "2026-11-23"],
   "complaintchats": ["2026-11-12", "2026-11-18"],
   "complaintsdetail": ["2026-11-12", "2026-11-23"],

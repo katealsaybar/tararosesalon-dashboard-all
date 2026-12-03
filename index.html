@@ -3762,6 +3762,8 @@ table.tp-cmp td.bad{color:var(--bad)}
       o2:  ['js/one2ones.js?v=f764e8cc'],
       at:  ['js/attrition.js?v=a65f8b49'],
       cb:  ['js/report-export.js?v=d7b73ae8', 'js/sheet-table.js?v=ed51ca42', 'js/client-book.js?v=4f7e7130'],
+      // Employee Records (Kate, 3 Dec 2026): the Phorest staff list for the Zenoti move.
+      er:  ['js/report-export.js?v=d7b73ae8', 'js/sheet-table.js?v=ed51ca42', 'js/employee-records.js?v=1'],
       // Complaint triage batch 2 (29 Oct 2026): cmp-people.js is the people list and picker shared with Team Home's complaint ticket.
       cp:  ['js/report-export.js?v=d7b73ae8', 'js/complaints.js?v=118595a6', 'js/complaint-chats.js?v=b7e5edc7', 'js/complaints-detail.js?v=8f2511a9', 'js/cmp-people.js?v=5925547b', 'js/complaint-log.js?v=33607687'],
       // Audit 18 Oct 2026 (P1-07, step 4): Products; the Staff Cards words; the Org Chart (search reads ORG_CHART, so search asks for this group);
@@ -3951,6 +3953,7 @@ table.tp-cmp td.bad{color:var(--bad)}
     <a class="nav-sub" href="/?view=stafflevels" onclick="if(trsPlain(event)){event.preventDefault();showView('stafflevels', this)}">Stylist&rsquo;s Benchmarks</a>
     <a class="nav-sub" href="/?view=one2ones" onclick="if(trsPlain(event)){event.preventDefault();showView('one2ones', this)}">1-to-1s &amp; Goals</a>
     <a class="nav-sub" href="/?view=attrition" onclick="if(trsPlain(event)){event.preventDefault();showView('attrition', this)}">Staff Attrition</a>
+    <a class="nav-sub" href="/?view=employeerecords" onclick="if(trsPlain(event)){event.preventDefault();showView('employeerecords', this)}">Employee Records</a>
     <div class="nav-subhead">Clients</div>
     <a class="nav-sub" href="/?view=clients" onclick="if(trsPlain(event)){event.preventDefault();showView('clients', this)}">Top Clients</a>
     <a class="nav-sub" href="/?view=clientmix" onclick="if(trsPlain(event)){event.preventDefault();showView('clientmix', this)}">Client Mix</a>
@@ -4687,6 +4690,12 @@ table.tp-cmp td.bad{color:var(--bad)}
        functions. client-book.js draws it. Own controls, so the masthead filters are hidden, as on Client Mix. -->
   <div id="view-clientbook" style="display:none">
     <main id="clientBookContent" style="max-width:1100px;margin:0 auto;padding:10px 28px 48px"></main>
+  </div>
+
+  <!-- EMPLOYEE RECORDS (Kate, 3 Dec 2026): every Phorest staff record for the Zenoti move. From employee_records() (migrations/employee_records.sql), Level 5 only,
+       enforced in the function. employee-records.js draws it. Own controls, so the masthead filters are hidden, as on the Client Book. -->
+  <div id="view-employeerecords" style="display:none">
+    <main id="employeeRecordsContent" style="max-width:1500px;margin:0 auto;padding:10px 28px 48px"></main>
   </div>
 
   <!-- CLIENT COMPLAINTS (Kate, 22 Oct 2026): the historical map of complaints written into Phorest client and visit notes, per branch,
@@ -5916,7 +5925,7 @@ function showView(view, el){
   document.body.classList.toggle('stafflevels-chrome', view === 'stafflevels');
   document.body.classList.toggle('one2ones-chrome', view === 'one2ones');
   document.body.classList.toggle('staffweeks-chrome', view === 'staffweeks');
-  document.body.classList.toggle('lostclients-chrome', view === 'lostclients' || view === 'lostlists' || view === 'wvblast' || view === 'glowclub' || view === 'pkdir' || view === 'campaignblasts' || view === 'landingreview' || view === 'recruitment' || view === 'novblasts' || view === 'hairrhythm' || view === 'clients' || view === 'clientbook' || view === 'complaints' || view === 'complaintlog' || view === 'complaintchats' || view === 'complaintsdetail' || view === 'attrition');   // clientmix left it on 29 Oct 2026 (global Branch and Period filter); overyears left this list on 14 Oct 2026: it shows the global Branch filter now. dailyperf left it on 16 Oct 2026: it follows the Branch and Period filters since 15 Oct, and this class hid them while the Hide filters button stayed
+  document.body.classList.toggle('lostclients-chrome', view === 'lostclients' || view === 'lostlists' || view === 'wvblast' || view === 'glowclub' || view === 'pkdir' || view === 'campaignblasts' || view === 'landingreview' || view === 'recruitment' || view === 'novblasts' || view === 'hairrhythm' || view === 'clients' || view === 'clientbook' || view === 'employeerecords' || view === 'complaints' || view === 'complaintlog' || view === 'complaintchats' || view === 'complaintsdetail' || view === 'attrition');   // clientmix left it on 29 Oct 2026 (global Branch and Period filter); overyears left this list on 14 Oct 2026: it shows the global Branch filter now. dailyperf left it on 16 Oct 2026: it follows the Branch and Period filters since 15 Oct, and this class hid them while the Hide filters button stayed
   document.body.classList.toggle('lastvisit-chrome', view === 'lostclients');
   document.body.classList.toggle('svc-chrome', view === 'servicecal');
   document.body.classList.toggle('nvb-chrome', view === 'novblasts' || view === 'hairrhythm');   // Database Blasts keeps its usual left edge and grows to the right (css/nov-blasts.css), Kate 20 Nov 2026
@@ -5958,6 +5967,7 @@ function showView(view, el){
   if (view === 'clientmix') renderClientMix();
   if (view === 'retention') renderRetention();
   if (view === 'clientbook') renderClientBook();
+  if (view === 'employeerecords') renderEmployeeRecords();
   if (view === 'complaints') renderComplaints();
   if (view === 'complaintlog') renderComplaintLog();
   if (view === 'complaintchats') renderComplaintChats();
