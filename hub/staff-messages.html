@@ -27,7 +27,7 @@
   --pick:#1f4b47;--pick-ring:#99F6E4;--bubble:#1f4b47;--bubble-ink:#FAF8F3;--chat:#2a2b33;--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px -8px rgba(0,0,0,.35)}}
 #smApp .note{font-size:13px;color:var(--muted);margin:8px 0 0}
 #smApp .row2{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
-#smApp .tg{display:inline-block;font-size:13px;color:var(--muted);margin-left:6px}
+#smApp .tg{font-style:normal;font-size:13px;color:var(--muted);margin-left:6px}
 #smApp button,#smApp input{font:inherit;color:inherit}
 #smApp .n,#smApp .sm b,#smApp .meta b,#smApp .chip .n,#smApp .stp i{font-variant-numeric:tabular-nums}
 #smApp :focus-visible{outline:2px solid var(--pick-ring);outline-offset:2px}
@@ -483,7 +483,7 @@
     el.innerHTML = '<div class="sums"><div class="sm"><b>' + n(function (j) { return j.status === 'sent'; }) + '</b><span>Sent</span></div><div class="sm"><b>' + n(function (j) { return j.status === 'queued' || j.status === 'sending'; }) + '</b><span>Queued</span></div><div class="sm"><b>' + n(function (j) { return j.status === 'failed'; }) + '</b><span>Failed</span></div></div>' +
       (jobs.length ? jobs.slice(0, 120).map(function (j) {
         var when = j.sent_at || j.requested_at, w = new Date(when).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Dubai' });
-        return '<div class="row"><div class="nm">' + esc(j.name) + (j.is_test ? ' <span class="tg">test</span>' : '') + '<span>' + esc(j.batch === 'test' ? (j.tkey || 'plain text') : j.batch) + ' · ' + esc(w) + (j.error ? ' · ' + esc(j.error) : '') + '</span></div>' +
+        return '<div class="row"><div class="nm">' + esc(j.name) + (j.is_test ? ' <em class="tg">test</em>' : '') + '<span>' + esc(j.batch === 'test' ? (j.tkey || 'plain text') : j.batch) + ' · ' + esc(w) + (j.error ? ' · ' + esc(j.error) : '') + '</span></div>' +
           '<span class="pill ' + esc(j.status === 'sending' ? 'queued' : j.status) + '">' + esc(j.status) + '</span>' +
           (j.status === 'queued' ? '<button type="button" class="mini sec" data-cancel="' + j.id + '">Cancel</button>' : j.status === 'failed' && !j.is_test ? '<button type="button" class="mini sec" data-retry="' + j.id + '">Retry</button>' : '') + '</div>';
       }).join('') : '<p class="empty">Nothing sent yet.</p>');
