@@ -306,8 +306,9 @@
   function inScope(p) {
     if (p.blocked) return false;
     if (!p.role) return S.rest;
+    if (isSv(cur())) return true;   // a survey goes to everyone: no salon or role filter
     if (!S.roles[p.role]) return false;
-    if (!S.salon) return isSv(cur());   // a survey goes to everyone unless a salon is picked
+    if (!S.salon) return false;
     return p.role === 'call_centre' ? true : inSalon(p, S.salon);
   }
   function scope() { return info.people.filter(inScope); }
@@ -432,9 +433,9 @@
       var unplaced = info.people.filter(function (p) { return p.role && p.role !== 'call_centre' && !salonsOf(p).length && !p.blocked; });
       var left = info.people.filter(function (p) { return p.blocked; }).length;
       el.innerHTML = '<div class="card"><h2>Who gets it?</h2>' +
-        '<div class="scH">Salon</div><div class="scChips" id="chS">' + SALONS.map(function (s) { return '<button type="button" aria-pressed="' + (S.salon === s[0]) + '" data-s="' + s[0] + '">' + esc(s[1]) + ' (' + cnt(s[0]) + ')</button>'; }).join('') + '</div>' +
+        (isSv(m) ? '' : '<div class="scH">Salon</div><div class="scChips" id="chS">' + SALONS.map(function (s) { return '<button type="button" aria-pressed="' + (S.salon === s[0]) + '" data-s="' + s[0] + '">' + esc(s[1]) + ' (' + cnt(s[0]) + ')</button>'; }).join('') + '</div>' +
         '<div class="scH">Who in the salon</div><div class="scChips" id="chR">' + ROLES.map(function (r) { return '<button type="button" aria-pressed="' + !!S.roles[r[0]] + '" data-r="' + r[0] + '">' + esc(r[1]) + '</button>'; }).join('') + '</div>' +
-        (isSv(m) ? '<p class="note">Everyone is ticked. Pick a salon to send to one salon only. Tap it again to go back to everyone.</p>' : '<p class="note">The call centre comes with every salon. Each person gets a campaign message once.</p>') +
+        '<p class="note">The call centre comes with every salon. Each person gets a campaign message once.</p>') +
         ((S.salon || isSv(m)) ? '<label class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>' +
           '<input id="pQ" type="search" placeholder="Search name, role or salon" aria-label="Search people" autocomplete="off" value="' + esc(S.q) + '"></label>' +
           '<div class="ptools"><span class="cnt" id="pCnt"></span><button class="mini" id="pAll" type="button">Tick shown</button><button class="mini sec" id="pNone" type="button">Clear shown</button>' +
@@ -445,8 +446,8 @@
         '<details class="more"' + (S.rest ? ' open' : '') + '><summary>Everyone else</summary><div class="body"><button class="mini sec" id="restBtn" type="button">' + (S.rest ? 'Hide everyone else' : 'Show everyone else, not ticked') + '</button><p class="note">Hair and beauty team and anyone without a campaign role.</p></div></details>' +
         '<details class="more"' + (unplaced.length ? ' open' : '') + '><summary>Fix a salon or role' + (unplaced.length ? ' (' + unplaced.length + ' not in a salon yet)' : '') + '</summary><div class="body">' + fixHtml(unplaced) + '</div></details>' +
         (left ? '<p class="note">' + left + ' people are left out: they have left the team or are not salon staff.</p>' : '') + '</div>';
-      $('chS').onclick = function (e) { var b = e.target.closest('[data-s]'); if (!b) return; S.salon = (S.salon === b.dataset.s && isSv(cur())) ? '' : b.dataset.s; autoTick(); if (PT) PT.page = 0; drawAll(); };
-      $('chR').onclick = function (e) { var b = e.target.closest('[data-r]'); if (!b) return; S.roles[b.dataset.r] = !S.roles[b.dataset.r]; autoTick(); if (PT) PT.page = 0; drawAll(); };
+      if ($('chS')) $('chS').onclick = function (e) { var b = e.target.closest('[data-s]'); if (!b) return; S.salon = (S.salon === b.dataset.s && isSv(cur())) ? '' : b.dataset.s; autoTick(); if (PT) PT.page = 0; drawAll(); };
+      if ($('chR')) $('chR').onclick = function (e) { var b = e.target.closest('[data-r]'); if (!b) return; S.roles[b.dataset.r] = !S.roles[b.dataset.r]; autoTick(); if (PT) PT.page = 0; drawAll(); };
       $('restBtn').onclick = function () { S.rest = !S.rest; autoTickKeep(); drawAll(); };
       wireFix(el);
       if (S.salon || isSv(m)) drawPT();
@@ -503,7 +504,7 @@
     if (m.t.vars.indexOf('month') >= 0 && !S.vals.month) S.vals.month = prevMonth();
     if (!S.batch || S.batch === batchDefault(old) || /^team survey /.test(S.batch)) S.batch = batchDefault(m);
     if (old && isSv(old) !== isSv(m)) { S.step = 1; }
-    if (isSv(m)) { if (!wa) loadWa(); loadSv(); }
+    if (isSv(m)) { S.salon = ''; if (!wa) loadWa(); loadSv(); }
     autoTick();
     drawAll();
   }
