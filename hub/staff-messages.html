@@ -82,6 +82,11 @@
   // Kate, 30 Oct 2026: "remove manual typing, this is set through email parameters". The payslip WhatsApp goes out by itself with each payslip email and
   // takes its month from that email (payslip_sends.month), so there is no month box for it. Only the test to Kate needs a month, and uses this one.
   function dubaiMonth() { return new Date().toLocaleString('en-GB', { month: 'long', year: 'numeric', timeZone: 'Asia/Dubai' }); }
+  // Kate, 3 Dec 2026: the page opens on "Payslip and team survey" with last month in the Month box (the payslips go out the month after the work).
+  function prevDubaiMonth() {
+    var p = {}; new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dubai', year: 'numeric', month: 'numeric' }).formatToParts(new Date()).forEach(function (x) { p[x.type] = +x.value; });
+    return new Date(Date.UTC(p.year, p.month - 2, 1)).toLocaleString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  }
   function isAuto(t) { return !!t && t.key === 'payslip_ready'; }
   // Kate, 1 Dec 2026: the team (mirror) survey messages. Each person gets their OWN link in the text (template variable survey_link, filled per person by the
   // database from staff_survey_codes), so there is no box for it, and they have their own "who gets it" list so the payslip list above is never changed.
@@ -102,8 +107,9 @@
       : t.vars.filter(function (v) { return v !== 'first_name' && v !== 'survey_link'; }).map(function (v) {
         return '<label>' + esc(labelOf(v)) + '<input data-var="' + esc(v) + '" autocomplete="off" maxlength="120"></label>';
       }).join('') + (isSurvey(t) ? '<p class="sm-note" style="margin:0">Each person gets their own survey link in the message. The preview shows a sample link.</p>' : '');
+    if (t.key === 'survey_payslip') { var mi = main.querySelector('[data-var="month"]'); if (mi && !mi.value) mi.value = prevDubaiMonth(); }
     main.querySelectorAll('[data-var]').forEach(function (i) { i.addEventListener('input', drawPrev); });
-    var pc = document.getElementById('smPayCard'), vc = document.getElementById('smSvCard'), bi = document.getElementById('smBatch');
+    var pc =document.getElementById('smPayCard'), vc = document.getElementById('smSvCard'), bi = document.getElementById('smBatch');
     if (pc) pc.style.display = isSurvey(t) ? 'none' : '';
     if (vc) vc.style.display = isSurvey(t) ? '' : 'none';
     if (isSurvey(t)) loadSv();
@@ -276,6 +282,8 @@
     document.getElementById('smBatch').value = 'payroll ' + mo.toLowerCase();
     var sel = document.getElementById('smT');
     sel.innerHTML = tpl().map(function (t) { return '<option value="' + esc(t.key) + '">' + esc(t.label) + (t.approved ? '' : ' (waiting for Meta)') + '</option>'; }).join('');
+    var firstT = tpl().filter(function (t) { return t.key === 'survey_payslip'; })[0];
+    if (firstT) sel.value = firstT.key;
     KB.pillDD(sel);
     sel.addEventListener('change', drawFields);
     await loadGroups(); syncDraft(true); drawStatus(); drawFields(); drawPeople(); drawSave(); drawCount(); drawLog();
