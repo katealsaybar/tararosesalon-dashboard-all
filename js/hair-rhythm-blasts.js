@@ -352,13 +352,20 @@
     D = await rpc('hr_blast_get');
     try { C = await rpc('hr_blast_counts'); hasCounts = true; applyCounts(); } catch (e) { C = null; hasCounts = false; }
   }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   async function recount() {
     if (counting || !canEdit()) return;
-    var before = total(); counting = true; countNote = ''; errMsg = ''; render(true);
+    var before = total(), was = C && C.at; counting = true; countNote = ''; errMsg = ''; render(true);
     try {
-      C = await rpc('hr_blast_recount'); hasCounts = true; D = await rpc('hr_blast_get'); applyCounts();
+      try { C = await rpc('hr_blast_recount'); }
+      catch (e) {   // the recount takes about a minute and the connection can drop before it answers, although the database goes on and finishes: ask for the result until it is there (4 minutes at most)
+        console.error(e); C = null;
+        for (var n = 0; n < 40 && !(C && C.at && C.at !== was); n++) { await wait(6000); try { C = await rpc('hr_blast_counts'); } catch (e2) { C = null; } }
+        if (!(C && C.at && C.at !== was)) throw new Error('no answer yet, press Refresh counts again in a minute');
+      }
+      hasCounts = true; D = await rpc('hr_blast_get'); applyCounts();
       var now = total(); countNote = now === before ? 'Counted again: still ' + N(now) + ' messages.' : 'Counted again: ' + N(now) + ' messages now, it was ' + N(before) + '.';
-    } catch (e) { console.error(e); errMsg = 'The recount did not finish: ' + (e.message || 'try again'); }
+    } catch (e) { console.error(e); errMsg = 'The recount did not finish: ' + (e.message || 'try again'); try { C = await rpc('hr_blast_counts'); applyCounts(); } catch (e3) { /* keep what is on screen */ } }
     counting = false; render(true);
   }
   async function act(fn) {
