@@ -2457,9 +2457,18 @@
     owed: 'A status was changed but the email has not been sent. It closes by itself the moment the email is sent.', done: 'Closed in the last 2 days, with who did it.' };
   var TK_LANE = [['in', 'Needs a reply'], ['owed', 'Email owed'], ['done', 'Done lately']];
   var TK_REASON = { sent: 'Email sent', sent_by_hand: 'Answered from the inbox', no_reply_needed: 'No reply needed', already_sent: 'Already sent', stage_changed: 'Moved on' };
+  // The saved snippet can carry our own earlier email glued behind what they wrote (phone mail apps put a row of | between the two).
+  // Keep only their words. quoted = true when our earlier email was cut off; more = true when the 400-character limit cut their own message.
+  function tkSplit(raw) {
+    var s = String(raw || '').replace(/\s+/g, ' ').trim(), quoted = false;
+    var cut = [/(\|\s*){2,}/, /\b(?:hi|hello|dear)\s+[^,.|]{1,40},\s*thank you for applying to tara rose/i, /thank you for applying to tara rose/i].map(function (re) { var m = re.exec(s); return m ? m.index : -1; }).filter(function (i) { return i >= 0; });
+    if (cut.length) { s = s.slice(0, Math.min.apply(null, cut)).trim(); quoted = true; }
+    return { text: s, quoted: quoted, more: !quoted && s.length >= 395 };
+  }
   function tkCard(t) {
     var p = personById(t.applicant_id), c = t.status === 'open' ? tkLate(t) : 0, mine = !!(t.owner_email && t.owner_email === TK.me), done = t.status === 'closed';
-    var msg = t.kind === 'inbound' ? (t.snippet ? '“' + esc(t.snippet) + '”' : '<i>Their message came in with no text we could read.</i>') : '<i>' + esc(STAGE_LABEL[p.stage] || p.stage) + ' was set. The ' + esc(String(SEND_LABEL[t.email_kind] || t.email_kind).toLowerCase()) + ' email has not gone out.</i>';
+    var sp = tkSplit(t.snippet);
+    var msg = t.kind === 'inbound' ? (sp.text ? '“' + esc(sp.text) + (sp.more ? '…' : '') + '”' :'<i>Their message came in with no text we could read.</i>') : '<i>' + esc(STAGE_LABEL[p.stage] || p.stage) + ' was set. The ' + esc(String(SEND_LABEL[t.email_kind] || t.email_kind).toLowerCase()) + ' email has not gone out.</i>';
     var right = done ? '<span class="rct-pill rct-green">' + esc(TK_REASON[t.reason] || 'Closed') + '</span>' : '<span class="rct-tkage' + (c ? ' rct-tk' + c : '') + '">' + esc(tkAge(t)) + (t.kind === 'inbound' ? ' waiting' : ' owed') + '</span>';
     var acts;
     if (done) acts = '<span class="rct-pill">' + esc(t.closed_by ? firstName(t.closed_by) + ', ' + fat(t.closed_at) : fat(t.closed_at)) + '</span><button type="button" data-act="tkreopen" data-tid="' + esc(t.id) + '">Reopen</button>';
@@ -2492,9 +2501,10 @@
   function tkReplyDialog(tid) {
     var t = tkById(tid), p = t && personById(t.applicant_id); if (!t || !p) { closeDlg(); return; }
     if (!TKD || String(TKD.tid) !== String(t.id)) TKD = { tid: t.id, pid: p.id, body: '', subject: String(t.subject || '').replace(/^\s*((re|fw|fwd):\s*)+/i, '').trim() ? 'Re: ' + String(t.subject).replace(/^\s*((re|fw|fwd):\s*)+/i, '').trim() : 'Your message to Tara Rose Salons' };
-    var can = addrOk(p) && sendOn();
+    var can = addrOk(p) && sendOn(), sp = tkSplit(t.snippet);
     openDlg('Reply to ' + esc(firstName(p.name)),
-      '<div class="rct-tkquote"><b>' + esc(p.name || 'They') + ' wrote, ' + esc(fdt(t.opened_at)) + '</b><p>' + esc(t.snippet || 'No text was kept for this message. Open it in the recruitment inbox.') + '</p></div>' +
+      '<div class="rct-tkquote"><b>' + esc(p.name || 'They') + ' wrote, ' + esc(fdt(t.opened_at)) + '</b><p>' + esc(sp.text || 'No text was kept for this message. Open it in the recruitment inbox.') + (sp.more ? '…' : '') + '</p>' +
+        (sp.quoted ? '<small class="rct-tkprev">Our earlier email sat under their message. It is left out here.</small>' : '') + '</div>' +
       (!addrOk(p) ? '<p class="rct-amberbox">' + (p.bounced ? 'Their email bounced. Message them on WhatsApp instead.' : 'There is no email address on file.') + '</p>' : (!sendOn() ? '<p class="rct-hint">Sending from the page is not switched on yet.</p>' : '')) +
       '<label class="rct-field"><span>Your reply. Their name and the Recruitment Team signature are added for you.</span><textarea id="rctTkBody" rows="8" maxlength="4000">' + esc(TKD.body) + '</textarea></label>' +
       '<p class="rct-amberbox" id="rctTkSay" hidden></p>' +

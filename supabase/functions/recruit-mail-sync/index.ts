@@ -152,8 +152,10 @@ function snippet(body: string): string {
   for (const raw of String(body || '').replace(/\r/g, '').split('\n')) {
     const l = raw.trim();
     if (/^(on .{6,120}wrote:?|le .{6,120}a écrit|-{2,}\s*(original message|forwarded message)|from:\s.+@|sent from my |get outlook for)/i.test(l)) break;
+    if (/^\|+$/.test(l) || /^[_=\-]{5,}$/.test(l)) break;                       // phone mail apps put a row of | or a rule between their words and our quoted email
+    if (/^(hi|hello|dear)\s+[^,.|]{1,40},\s*thank you for applying to tara rose/i.test(l) || /^thank you for applying to tara rose/i.test(l)) break; // our own earlier email, pasted without a quote mark
     if (l.charAt(0) === '>') continue;
     if (l) keep.push(l);
   }
-  return keep.join(' ').replace(/\s+/g, ' ').trim().slice(0, 400);
+  return keep.join(' ').replace(/\s*(\|\s*){2,}.*$/, '').replace(/\s+/g, ' ').trim().slice(0, 400);
 }
