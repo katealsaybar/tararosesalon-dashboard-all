@@ -19,7 +19,7 @@
   try { var ps0 = JSON.parse(localStorage.getItem(PILL_KEY) || '{}'); if (ps0.cal === false) pills.cal = false; if (ps0.bl === false) pills.bl = false; } catch (e) {}
   function savePills() { try { localStorage.setItem(PILL_KEY, JSON.stringify(pills)); } catch (e) {} }
 
-  var D = null, tab = 'messages', view = 'blasts', cur = '', cal = { y: 2026, m: 11 }, sim = {}, fl = {}, flowScroll = '', opened = {}, more = '', draft = {}, errMsg = '', sideOpen = false, bound = false, firstOpen = true, wantBlast = '', wantTab = '', hold = 0;
+  var D = null, tab = 'messages', view = 'blasts', cur = '', cal = { y: 2026, m: 11 }, sim = {}, fl = {}, flowScroll = '', opened = {}, more = '', draft = {}, errMsg = '', sideOpen = false, bound = false, firstOpen = true, wantBlast = '', wantTab = '', hold = 0, C = null, hasCounts = false, counting = false, countNote = '';
   var TABS = ['messages', 'staff', 'before'];
   async function rpc(name, args) { var r = await sb.rpc(name, args || {}); if (r.error) throw new Error(r.error.message); return r.data; }
   function canEdit() { return !D || D.editor !== false; }
@@ -93,7 +93,9 @@
         'Read the nine messages, then switch sending on from the main number.') : '') +
       (errMsg ? '<p class="nvb-err">' + esc(errMsg) + '</p>' : '') +
       '<p class="nvb-small nvb-lines"><b>' + num(t, 'Everyone who gets a message', {}) + '</b> messages in ' + msgs().length + ' messages, one per client, first send proposed ' + esc(m.first_send || 'to be set') + '. At most <b>AED ' + N(Math.round(t * (m.rate || 0.21))) + '</b>: a message that is not delivered is not charged.</p>' +
-      '<p class="nvb-small nvb-counted">Clients counted ' + esc(m.counted || '') + ', Dubai time, from our sales records. A live count comes with sending.</p></header>';
+      '<div class="nvb-small nvb-counted hr-refresh"><span>Clients counted ' + esc(m.counted || '') + (C && C.at ? ' at ' + esc(ftime(C.at)) : '') + ', Dubai time, from our sales records.' + (hasCounts ? '' : ' A live count comes with sending.') + '</span>' +
+      (hasCounts && canEdit() ? '<button type="button" class="hr-refbtn" data-hrb="recount"' + (counting ? ' disabled aria-busy="true"' : '') + '>' + (counting ? 'Counting, about a minute' : 'Refresh counts') + '</button>' : '') +
+      (countNote ? '<span class="hr-refnote" role="status">' + esc(countNote) + '</span>' : '') + '</div></header>';
   }
   function nextHtml() {
     var unrev = msgs().filter(function (i) { return i.review === 'none'; }).length, ot = openTasks()[0], h;
@@ -280,10 +282,10 @@
   /* ---------- Before sending ---------- */
   function beforeHtml() {
     var p = pre(), ts = tasks(), open = ts.filter(function (t) { return !isDone(t.id); }), dn = ts.filter(function (t) { return isDone(t.id); }), rules = p.rules || [], ed = canEdit();
-    var row = function (t) {
-      var done = isDone(t.id), mo = more === t.id, st = done ? '<span class="chip ok">Done</span>' : t.state === 'wait' ? '<span class="chip warn">' + esc(t.wait || 'Waiting') + '</span>' : t.state === 'later' ? '<span class="chip">Later</span>' : '<span class="chip">To do</span>';
-      return '<div class="nvb-row' + (done ? ' done' : '') + '"><div class="nvb-rowtop"><div><b>' + esc(t.t) + '</b><div class="meta"><span>Owner <b>' + esc(t.owner) + '</b></span><span>By <b>' + esc(t.due) + '</b></span></div></div><div class="nvb-rowact">' + st +
-        '<button type="button" class="nvb-btn" data-hrb="more:' + esc(t.id) + '" aria-expanded="' + (mo ? 'true' : 'false') + '">' + (mo ? 'Hide' : 'Detail') + '</button>' + (ed ? '<button type="button" class="nvb-btn' + (done ? '' : ' pri') + '" data-hrb="done:' + esc(t.id) + '">' + (done ? 'Undo' : 'Mark done') + '</button>' : '') + '</div></div>' +
+    var row = function (t) {   // same row as Database Blasts (css/nov-blasts.css .nvb-row > .top): a state circle, the task with Owner and By on one quiet line, two small buttons
+      var done = isDone(t.id), mo = more === t.id, st = done ? 'done' : (t.state || 'open');
+      return '<div class="nvb-row' + (done ? ' isdone' : '') + '"><div class="top"><span class="nvb-state ' + esc(st) + '" aria-hidden="true"></span><div><div class="t">' + esc(t.t) + '</div><div class="m">Owner <b>' + esc(t.owner) + '</b> · By <b>' + esc(t.due) + '</b>' + (st === 'wait' && t.wait ? ' · <span class="w">' + esc(t.wait) + '</span>' : '') + (st === 'later' ? ' · Not due yet' : '') + '</div></div>' +
+        '<div class="acts"><button type="button" data-hrb="more:' + esc(t.id) + '" aria-expanded="' + (mo ? 'true' : 'false') + '">' + (mo ? 'Hide detail' : 'Detail') + '</button>' + (ed ? '<button type="button" data-hrb="done:' + esc(t.id) + '">' + (done ? 'Undo' : 'Mark done') + '</button>' : '') + '</div></div>' +
         (mo ? '<div class="more"><p>' + esc(t.d) + '</p></div>' : '') + '</div>';
     };
     return '<div class="nvb-pane"><h2>' + esc(p.title || 'Before sending') + '</h2><p class="lead">Kate’s list before the first message goes out. ' + plural(open.length, 'thing', 'things') + ' still to do.</p>' +
@@ -334,7 +336,31 @@
     e.preventDefault(); var el = document.getElementById(a.dataset.s); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
   function toTop() { window.scrollTo({ top: 0, behavior: 'instant' }); }
-  async function reload() { D = await rpc('hr_blast_get'); }
+  /* The counts (Kate, 4 Dec 2026: "naka static lang yung numbers"): the numbers stored with the messages are a snapshot. hr_blast_counts (migrations/hair_rhythm_counts.sql) gives the latest
+     recount, and Refresh counts (hr_blast_recount, Levels 3 and 5) makes a new one. They are laid over the stored numbers. Before that migration is applied the call fails, the stored
+     numbers stay and no Refresh button shows. */
+  function fday(iso) { try { return new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dubai', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(iso)); } catch (e) { return iso; } }
+  function ftime(iso) { try { return new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dubai', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(iso)); } catch (e) { return ''; } }
+  function applyCounts() {
+    if (!C || !C.at || !D) return;
+    msgs().forEach(function (i) { i.data.n = (C.members && C.members[i.id]) || 0; });
+    var m = item('meta'); if (!m || !m.data) return;
+    m.data.due = C.due; m.data.counted = fday(C.at);
+    (m.data.excl || []).forEach(function (x) { if (x[2]) x[1] = (C.leftout && C.leftout[x[2]]) || 0; });
+  }
+  async function reload() {
+    D = await rpc('hr_blast_get');
+    try { C = await rpc('hr_blast_counts'); hasCounts = true; applyCounts(); } catch (e) { C = null; hasCounts = false; }
+  }
+  async function recount() {
+    if (counting || !canEdit()) return;
+    var before = total(); counting = true; countNote = ''; errMsg = ''; render(true);
+    try {
+      C = await rpc('hr_blast_recount'); hasCounts = true; D = await rpc('hr_blast_get'); applyCounts();
+      var now = total(); countNote = now === before ? 'Counted again: still ' + N(now) + ' messages.' : 'Counted again: ' + N(now) + ' messages now, it was ' + N(before) + '.';
+    } catch (e) { console.error(e); errMsg = 'The recount did not finish: ' + (e.message || 'try again'); }
+    counting = false; render(true);
+  }
   async function act(fn) {
     errMsg = '';
     try { await fn(); await reload(); } catch (e) { console.error(e); errMsg = 'That did not save: ' + (e.message || 'try again'); }
@@ -363,6 +389,7 @@
       else if (k === 'post') { var ta = document.getElementById('hrbCmt'), body = ta ? ta.value : '', bid = cur; if (!String(body).trim()) { errMsg = 'Write a comment first'; render(true); return; } draft[bid] = ''; act(function () { return rpc('hr_blast_comment', { p_id: bid, p_body: body }); }); }
       else if (k === 'cdel') { act(function () { return rpc('hr_blast_comment_delete', { p_comment_id: +v }); }); }
       else if (k === 'more') { more = more === v ? '' : v; render(true); }
+      else if (k === 'recount') { recount(); }
       else if (k === 'done') { if (!canEdit()) return; var was2 = isDone(v); act(function () { return rpc('hr_blast_check', { p_id: v, p_done: !was2 }); }); }
     });
   }
