@@ -85,9 +85,10 @@
   /* ---------- the page head ---------- */
   function headHtml() {
     var m = meta(), t = total();
+    /* Kate, 4 Dec 2026: the Why wall (Why this page, Why now, If we do nothing) shows on the Messages tab only; Weekly send, Before sending and Staff notification start with their own work. */
     return '<header class="nvb-head"><div class="eyebrow">Tools · 2026</div><h1>The Hair Rhythm (Junior Campaign)</h1>' +
       '<div class="nvb-chipsrow"><span class="chip warn">Draft, nothing sent</span><span class="chip">First send 7 Dec 2026, ends by 15 Feb 2027</span><span class="chip">UAE salons</span></div>' +
-      (typeof whyWall === 'function' ? whyWall([
+      (tab === 'messages' && typeof whyWall === 'function' ? whyWall([
         ['Why this page', 'This is Blast 1, the Hair Rhythm: nine messages that go out every Monday from 7 Dec 2026 and end by 15 Feb 2027, so it has no single send day. This is where they are checked, approved, sent and read.'],
         ['Why now', 'The nine messages are approved in Meta and ' + N(t) + ' clients were due on ' + esc(m.counted || 'the last count') + '. Nothing goes out until sending is switched on.'],
         ['If we do nothing', 'Colour clients drift past day 28 with no reminder, and the junior team stays quiet between her visits.']],
@@ -315,11 +316,30 @@
     if (plan === 'two') { var a = Math.ceil(n / 2), b2 = n - a; return 'Day 1: ' + N(a) + ' messages, ' + per(a) + '. Day 2: ' + N(b2) + ' messages, ' + per(b2) + '.'; }
     return N(n) + ' messages in one day, ' + per(n) + '.';
   }
+  /* Weekly send, calmer (Kate, 4 Dec 2026: "visually exhausting"): the picked Monday comes first as a short list, the Mondays are a row of chips (date and total only), and the
+     11-week grid sits behind Compare all weeks. Messages and rules are one section. Nothing here changes a count, a call or a permission, and nothing here sends. */
+  var WLIST = [['s1', 'Colour, day 28', 'the Tone Reset'], ['s2', 'Colour, day 56', 'treatment, blow-dry'], ['s3', 'Colour, day 84', 'the Blow-dry Edit'], ['one', 'First message', 'everyone else, the other six'], ['fu', 'Weekly follow-ups', 'the 3 extra messages']];
+  var WNUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
   function weeklyHtml() {
     if (!W) { loadWeekly(); return '<div class="nvb-pane wk"><h2>Weekly send</h2><p class="slv-muted">Loading…</p></div>'; }
     if (W.err || !wkWeeks().length) return '<div class="nvb-pane wk"><h2>Weekly send</h2><p class="nvb-small">' + (W.err ? 'The weekly counts could not be read: ' + esc(W.err) : 'The weekly counts have not been made yet. Ask Kate to count them.') + '</p></div>';
     var ws = wkWeeks(), w = wkCur(), n = wkTot(w), first = ws.filter(function (x) { return !x.skip; })[0], real = !!first && w.wk === first.wk, rate = meta().rate || 0.21;
-    var chip = '<p class="wk-chip"><span class="cbl-chip' + (real ? '' : ' warn') + '">' + (real ? 'Counted ' + esc(wkD(W.asof)) : 'Projected from visits up to ' + esc(wkD(W.asof))) + '</span></p>';
+    var date = wkD(w.wk);
+    /* Kate, 4 Dec 2026: one chip per Monday, date and that week's total only; a skipped Monday is muted but can still be picked */
+    var chips = '<div class="wk-weeks wk-chips" role="group" aria-label="Pick a Monday">' + ws.map(function (x) {
+      var on = x.wk === w.wk;
+      return '<button type="button" data-hrb="week:' + esc(x.wk) + '" class="' + (on ? 'on' : '') + (x.skip ? ' skip' : '') + '" aria-pressed="' + on + '"><b>' + esc(wkD(x.wk, true)) + '</b><span>' + (x.skip ? 'Skipped' : N(wkTot(x))) + '</span></button>';
+    }).join('') + '</div>';
+    var status = '<p class="wk-chip"><span class="cbl-chip' + (real ? '' : ' warn') + '">' + (real ? 'Counted ' + esc(wkD(W.asof)) : 'Projected from visits up to ' + esc(wkD(W.asof))) + '</span></p>';
+    var why = w.why || {}, whyRows = Object.keys(why).sort(function (a, b) { return why[b] - why[a]; });
+    var leftSub = whyRows.length ? whyRows.map(function (k) { return esc(whyName(k)) + ' ' + wkNum(why[k], whyName(k) + ', ' + date, w.wk, '', k); }).join(', ') : 'booked, STOP, other';
+    var list = w.skip
+      ? '<p class="nvb-small wk-none"><b>No send on ' + esc(date) + '.</b> ' + esc(w.skip) + '. See the rules in part 2.</p>'
+      : '<ul class="wk-list" aria-label="Messages on ' + esc(date) + '">' + WLIST.map(function (c) {
+        return '<li><span class="l"><b>' + esc(c[1]) + '</b><small>' + esc(c[2]) + '</small></span><span class="v">' + wkNum(w[c[0]] || 0, c[1] + ', ' + date, w.wk, c[0]) + '</span></li>';
+      }).join('') + '<li class="tot"><span class="l"><b>Everyone who goes out</b><small>At most AED ' + N(Math.round(n * rate)) + ': a message that is not delivered is not charged.</small></span><span class="v">' + wkNum(n, 'Everyone who goes out, week of ' + date, w.wk, 'tot') + '</span></li>' +
+        '<li class="left"><span class="l"><b>Left out</b><small>' + leftSub + '</small></span><span class="v">' + wkNum(w.left || 0, 'Left out, ' + date, w.wk, '', 'all') + '</span></li></ul>';
+    /* Kate, 4 Dec 2026: the full grid, kept for comparing weeks, behind a fold that remembers if it was opened. Step numbers are plain, only Everyone who goes out is bold. */
     var cols = [['s1', 'Colour, day 28', 'the Tone Reset'], ['s2', 'Colour, day 56', 'treatment, blow-dry'], ['s3', 'Colour, day 84', 'the Blow-dry Edit'], ['one', 'First message, everyone else', 'the other six'], ['fu', 'Weekly follow-ups', 'the 3 extra messages'], ['tot', 'Everyone who goes out', 'all of the above'], ['left', 'Left out', 'booked, STOP, other']];
     var val = function (k, x) { return k === 'tot' ? wkTot(x) : x[k] || 0; };
     var thead = '<thead><tr><th scope="col">Step</th>' + ws.map(function (x) { var on = x.wk === w.wk; return '<th scope="col" class="' + (on ? 'sel' : '') + '"><button type="button" class="wk-h" data-hrb="week:' + esc(x.wk) + '" aria-pressed="' + on + '">' + esc(wkD(x.wk, true)) + '</button>' + (x.skip ? '<small class="wk-skip">Skipped</small>' : '') + '</th>'; }).join('') + '</tr></thead>';
@@ -332,22 +352,28 @@
         return '<td class="' + (on ? 'sel' : '') + '" data-hrb="week:' + esc(x.wk) + '" data-label="' + esc(wkD(x.wk, true)) + '">' + cell + '</td>';
       }).join('') + '</tr>';
     }).join('') + '</tbody>';
-    var table = '<div class="wk-tw"><table class="wk-t">' + thead + tbody + '</table></div>';
-    var why = w.why || {}, whyRows = Object.keys(why).sort(function (a, b) { return why[b] - why[a]; });
-    var leftLine = !w.skip && whyRows.length ? '<p class="nvb-small wk-left"><b>Left out this Monday:</b> ' + whyRows.map(function (k) { return esc(whyName(k)) + ' ' + wkNum(why[k], whyName(k) + ', ' + wkD(w.wk), w.wk, '', k); }).join(', ') + '.</p>' : '';
-    var s1 = rsSec('1. Who gets it', 'Which clients are in this message, and how many?', chip + '<p class="nvb-small">Tap a Monday in the table to pick it. Tap a number to see who.</p>' +
-      (w.skip ? '<div class="nvb-bigno">0</div><p class="nvb-small"><b>No send on ' + esc(wkD(w.wk)) + '.</b> ' + esc(w.skip) + ': nobody is in to answer replies. Everyone due goes out on the next Monday.</p>'
-        : '<div class="nvb-bigno">' + wkNum(n, 'Everyone who goes out, week of ' + wkD(w.wk), w.wk, 'tot') + '</div><p class="nvb-small">messages, week of ' + esc(wkD(w.wk)) + '. At most <b>AED ' + N(Math.round(n * rate)) + '</b>: a message that is not delivered is not charged.</p>') + table + leftLine,
-      w.skip ? esc(w.skip) + ' week: the clients due now wait one Monday. Nothing is lost.' : real ? 'The first Monday is the real count. Later Mondays assume nobody books and nobody visits who has not already.' : 'A projection: a colour visit that has not happened yet is not in it, and a booking not made yet does not leave it. It is counted again on the day.');
-    var ms = msgs(), ladder = '<div class="wk-tw"><table class="wk-t wk-g"><thead><tr><th scope="col">Message</th><th scope="col">When</th></tr></thead><tbody>' + ms.map(function (i, k) { var d = i.data || {}; return '<tr><th scope="row"><b>' + (k + 1) + '. ' + esc(d.short || d.title || i.id) + '</b></th><td data-label="When">' + esc(d.whens || '') + '</td></tr>'; }).join('') + '</tbody></table></div>';
-    var s2 = rsSec('2. The messages', 'Which message does she get, and what comes next?', '<p class="nvb-small">Colour clients get three, one after the other, 28 days apart. Junior regulars get one, then Blast 2. Everyone else gets one, then 3 more, one a week, then goes quiet. <b>She books at any step: it stops.</b> Open <a href="?view=hairrhythm" data-hrb="tab:messages">Messages</a> to read each one as she sees it.</p>' + ladder);
+    var grid = '<div class="wk-tw"><table class="wk-t">' + thead + tbody + '</table></div>';
+    var s1 = rsSec('1. Who gets it', 'Pick a Monday, then tap a number to see who.', status + chips + list + fold('wkgrid', 'Compare all weeks', plural(ws.length, 'Monday', 'Mondays'), grid),
+      w.skip ? '' : real ? 'The first Monday is the real count. Later Mondays assume nobody books and nobody visits who has not already.' : 'A projection: a colour visit that has not happened yet is not in it, and a booking not made yet does not leave it. It is counted again on the day.');
+    /* Kate, 4 Dec 2026: Who gets what = the old The messages and The rules in one. The three colour steps are rows, the other messages are one row. */
+    var ms = msgs(), colour = ['s1', 's2', 's3'], others = ms.filter(function (i) { return colour.indexOf(i.id) < 0; });
+    var mrow = function (i) { var d = i.data || {}; return '<tr><th scope="row"><b>' + esc(d.short || d.title || i.id) + '</b></th><td data-label="When">' + esc(d.whens || '') + '</td></tr>'; };
+    var ladder = '<div class="wk-tw"><table class="wk-t wk-g"><thead><tr><th scope="col">Message</th><th scope="col">When</th></tr></thead><tbody>' + ms.filter(function (i) { return colour.indexOf(i.id) >= 0; }).map(mrow).join('') +
+      (others.length ? '<tr><th scope="row"><b>' + esc((WNUM[others.length] || String(others.length)).replace(/^./, function (c) { return c.toUpperCase(); })) + ' other ' + (others.length === 1 ? 'message' : 'messages') + '</b><small class="wk-sub">' + esc(others.map(function (i) { return (i.data || {}).short || i.id; }).join(', ')) + '</small></th><td data-label="When">First Monday</td></tr>' : '') + '</tbody></table></div>';
+    var rules = '<div class="nvb-rules"><div><b>Colour clients: three messages at most, 28 days apart.</b> After the third, with no booking, she moves to Blast 2. <b>Junior regulars:</b> one, then Blast 2. <b>Everyone else:</b> one, then 3 more, one a week, then quiet. <b>She books at any step: it stops.</b></div><div><b>A skipped Monday pushes everyone due to the next one.</b> Nobody is in to answer replies. The follow-up weeks count Mondays that send.</div><div><b>Six months with no visit.</b> She moves to Lost Clients.</div><div><b>One campaign at a time.</b> If she is in Blonde or Extensions, she is left out here.</div><div><b>Never twice in 7 days.</b> A marketing message in the last 7 days, or a call centre reply in the last 3, leaves her out for the week.</div></div>';
+    /* Kate, 4 Dec 2026: the rules and the five steps are folds. Open on a wide screen, closed on a phone, where the page was ~5,700px tall; once she opens or closes one it stays that way. */
+    var phone = !!(window.matchMedia && window.matchMedia('(max-width:760px)').matches);
+    if (opened.wkrules === undefined) opened.wkrules = !phone;
+    if (opened.wksteps === undefined) opened.wksteps = !phone;
+    var s2 = rsSec('2. Who gets what', 'Which message does she get, and what leaves her out?', ladder + fold('wkrules', 'The rules', '5 rules', rules), 'Open <a href="?view=hairrhythm" data-hrb="tab:messages">Messages</a> to read each one as she sees it.');
+    /* Kate, 4 Dec 2026: the grey Send card is gone. One status line says sending is off and links to the list; that is the only place this tab says so. */
     var open = openTasks().length;
-    var planHtml = w.skip ? '<p class="wk-planline"><b>No send this Monday.</b></p><p class="nvb-small">' + esc(w.skip) + ': nobody is in to answer replies. Everyone due goes out on the next Monday.</p>'
+    var status3 = '<p class="wk-status"><b>Sending is off</b> · <a href="?view=hairrhythm&tab=before" data-hrb="tab:before">' + open + ' open in Before sending</a></p>';
+    var planHtml = w.skip ? '<p class="wk-planline"><b>No send this Monday.</b></p>'
       : '<div class="wk-weeks" role="group" aria-label="One day or two"><button type="button" data-hrb="plan:one" class="' + (plan === 'one' ? 'on' : '') + '" aria-pressed="' + (plan === 'one') + '">All in one day</button><button type="button" data-hrb="plan:two" class="' + (plan === 'two' ? 'on' : '') + '" aria-pressed="' + (plan === 'two') + '">Split over two days</button></div><p class="wk-planline"><b>' + esc(wkPlanLine(n)) + '</b></p><p class="nvb-small">11:30 am to 4:00 pm Dubai time, 100 every 30 minutes.</p>';
     var steps = '<ol class="nvb-flowsteps"><li><b>Count again</b><span>Finds who is due today and who has booked since.</span></li><li><b>Check who is left out</b><span>Open the Left out number in part 1 to see who.</span></li><li><b>Kate and Coach Emma say OK</b><span>Read the list once. Nothing goes out without an OK.</span></li><li><b>Send</b><span>Saved with its date, so day 56 knows day 28 went.</span></li><li><b>Read the results on Friday</b><span>Booked per 100 messaged. Target 3, floor 1.8.</span></li></ol>';
-    var s3 = rsSec('3. Sending', 'Is sending on, and how does a Monday go out?', '<div class="cbl-card cbl-when nvb-send"><h3>Send from the site</h3><p class="nvb-small">' + (w.skip ? 'No send on ' + esc(wkD(w.wk)) + '.' : 'All nine go out together on ' + esc(wkD(w.wk)) + '.') + ' It waits for <a href="?view=hairrhythm&tab=before" data-hrb="tab:before">Before sending</a> (' + open + ' open). Nothing is sent from this page yet.</p><div class="nvb-sbtns"><button type="button" class="nvb-btn pri" disabled>Send…</button></div></div>' + planHtml + (w.skip ? '' : '<h4 class="nvb-h4">Every Monday, the same five steps</h4>' + steps));
-    var s4 = rsSec('4. The rules', 'What leaves a client out of a Monday?', '<div class="nvb-rules"><div><b>Colour clients: three messages at most.</b> After the third, with no booking, she moves to Blast 2. <b>Junior regulars:</b> one, then Blast 2. <b>Everyone else:</b> one, then 3 more, then quiet.</div><div><b>A skipped Monday pushes everyone due to the next one.</b> The follow-up weeks count Mondays that send.</div><div><b>Six months with no visit.</b> She moves to Lost Clients.</div><div><b>One campaign at a time.</b> If she is in Blonde or Extensions, she is left out here.</div><div><b>Never twice in 7 days.</b> A marketing message in the last 7 days, or a call centre reply in the last 3, leaves her out for the week.</div></div>');
-    return '<div class="nvb-pane wk"><h2>Weekly send</h2><p class="lead">Every Monday all nine messages go out together. Counted on ' + esc(wkD(W.asof)) + '.</p>' + s1 + s2 + s3 + s4 + '</div>';
+    var s3 = rsSec('3. Sending', 'How does a Monday go out?', status3 + planHtml + (w.skip ? '' : fold('wksteps', 'Every Monday, the same five steps', '', steps)));
+    return '<div class="nvb-pane wk"><h2 class="wk-sr">Weekly send</h2><p class="lead">Who is due each Monday, and what goes out.</p>' + s1 + s2 + s3 + '</div>';
   }
 
   /* ---------- Before sending ---------- */
@@ -375,7 +401,8 @@
     else if (tab === 'staff' && staff()) body = staffHtml();
     else if (onRes) body = '<div class="cbl"><div class="lg-shell nvb-lgs">' + railHtml(false) + '<div class="cbl-main" id="hrbMain">' + resultsMain() + '</div></div></div>';
     else body = '<div class="cbl"><div class="cbl-shell">' + sideColHtml() + '<div class="cbl-main" id="hrbMain">' + messageMain(tp(cur)) + '</div></div></div>';
-    el.innerHTML = '<div class="nvb hrb">' + headHtml() + (onRes ? '' : nextHtml() + (wideNav ? '' : railHtml(true)) + tabsHtml()) + (wideNav ? '<div class="lg-shell nvb-lgs">' + railHtml(false) + '<div class="nvb-lgm">' + body + '</div></div>' : body) + '</div>';
+    /* Kate, 4 Dec 2026: no pinned On this page row on Weekly send. It repeated the tabs, floated over the page and only had three links; Results and Staff notification are on the Messages tab. */
+    el.innerHTML = '<div class="nvb hrb">' + headHtml() + (onRes ? '' : nextHtml() + (wideNav || tab === 'weekly' ? '' : railHtml(true)) + tabsHtml()) + (wideNav ? '<div class="lg-shell nvb-lgs">' + railHtml(false) + '<div class="nvb-lgm">' + body + '</div></div>' : body) + '</div>';
     var nm = el.querySelector('#hrbMain');
     if (nm && tab === 'messages' && !onRes) { hold = Math.max(hold, ph); nm.style.minHeight = hold + 'px'; hold = Math.max(hold, nm.scrollHeight); } else hold = 0;   // the page does not shrink and grow as she moves between messages
     buildRail();
