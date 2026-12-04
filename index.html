@@ -21,7 +21,7 @@
 <link rel="shortcut icon" href="assets/favicon.ico">
 <link rel="apple-touch-icon" href="assets/favicon-96x96.png">
 <!-- The list of dashboard pages (names, levels, address slugs, flags): read by the address handling just below and by everything after. -->
-<script src="js/pages.js?v=5d996d28"></script>
+<script src="js/pages.js?v=58393ae0"></script>
 <script src="js/page-dates.js?v=dd442686"></script>
 <script src="js/page-status.js?v=bbf18b48"></script>
 <!-- Kate, 19 Nov 2026: offers a refresh when the page someone is on was edited and pushed while it was open (js/page-refresh.js, page-versions.json). -->
@@ -3651,7 +3651,7 @@ table.tp-cmp td.bad{color:var(--bad)}
 <link rel="stylesheet" href="css/landing-review.css?v=ed697634">
 <link rel="stylesheet" href="css/recruitment.css?v=80ca2a6a">
 <link rel="stylesheet" href="css/nov-blasts.css?v=8a964146">
-<link rel="stylesheet" href="css/hair-rhythm-blasts.css?v=d4311d55">
+<link rel="stylesheet" href="css/hair-rhythm-blasts.css?v=ce073a9d">
 <link rel="stylesheet" href="css/active-deals.css?v=49d11df8">
 <link rel="stylesheet" href="css/courses-perf.css?v=ac01f679">
 <link rel="stylesheet" href="css/pk-keratin.css?v=059ceaa2">
@@ -3733,7 +3733,7 @@ table.tp-cmp td.bad{color:var(--bad)}
       // November Blasts (2 Nov 2026): one file, only that page needs it. 5 Nov 2026: plus the spreadsheet export, the Results send log saves as XLSX and CSV.
       nvb: [LGX, 'js/sheet-table.js?v=ed51ca42', 'js/nov-blasts.js?v=4376e8ab'],
       // Hair Rhythm Blasts, Blast 1 (30 Nov 2026): one file, only that page needs it.
-      hrb: ['js/hair-rhythm-blasts.js?v=dbbe6961'],
+      hrb: ['js/hair-rhythm-blasts.js?v=eee62a22'],
       // Stripe vs Phorest (9 Nov 2026): one file, reads stripe_vs_phorest(); the header's Branch and Period drive it.
       spv: ['js/stripe-phorest.js?v=a458b008'],
       // Daily reports (17 Nov 2026): one file, reads sync_runs, sync_squares and sync_latest and presses the sync-now button (Level 5 only).
@@ -3756,7 +3756,7 @@ table.tp-cmp td.bad{color:var(--bad)}
       pkhc: [LGX, 'js/sheet-table.js?v=ed51ca42', 'js/pk-hair-colour.js?v=56a82bcf'],
       qrs: [LGX, 'js/sheet-table.js?v=ed51ca42', 'js/qr-scans.js?v=7199bb7e'],
       pkbs: [LGX, 'js/sheet-table.js?v=ed51ca42', 'js/pk-back-to-school.js?v=ddba0ddb'],
-      pkdir: [LGX, 'js/sheet-table.js?v=ed51ca42', 'js/pk-directory.js?v=a22271fe'],
+      pkdir: [LGX, 'js/sheet-table.js?v=ed51ca42', 'js/pk-directory.js?v=3605364c'],
       // Discounts and Vouchers (23 Oct 2026): one file, and the spreadsheet export its Save as xlsx button uses.
       dv:  [LGX, 'js/discounts-vouchers.js?v=10c65973'],
       o2:  ['js/one2ones.js?v=f764e8cc'],
@@ -4021,7 +4021,7 @@ table.tp-cmp td.bad{color:var(--bad)}
     <a class="nav-sub" href="/?view=landingreview" onclick="if(trsPlain(event)){event.preventDefault();showView('landingreview', this)}">Landing Page Review</a>
     <!-- Kate, 9 Nov 2026: Recruitment, the applicant triage for Kate and Coach Emma only (recruitment.js; Level 5 and dashboard_users.extra_pages 'recruitment'). -->
     <a class="nav-sub" href="/?view=recruitment" onclick="if(trsPlain(event)){event.preventDefault();showView('recruitment', this)}">Recruitment</a>
-    <a class="nav-sub" href="/?view=novblasts" onclick="if(trsPlain(event)){event.preventDefault();showView('novblasts', this)}">Database Blasts, November 2026</a>
+    <!-- Kate, 4 Dec 2026: Database Blasts, November 2026 is no longer in the side menu; it is opened from the Campaigns Directory (pk-directory.js, Blasts list) and by ?view=novblasts. -->
     <!-- Kate, 9 Nov 2026: Stripe vs Phorest, the four Stripe accounts checked against Phorest (stripe-phorest.js; Level 3 and up, and Belle by her own extra page). -->
     <a class="nav-sub" href="/?view=stripedeposits" onclick="if(trsPlain(event)){event.preventDefault();showView('stripedeposits', this)}">Stripe vs Phorest</a>
     <!-- Kate, 17 Nov 2026: Daily reports, the cloud sync of the Phorest reports with its Run buttons (daily-reports.js; Level 5 only). At her ask it sits in the Operations

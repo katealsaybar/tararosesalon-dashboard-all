@@ -20,7 +20,7 @@
   function savePills() { try { localStorage.setItem(PILL_KEY, JSON.stringify(pills)); } catch (e) {} }
 
   var D = null, tab = 'messages', view = 'blasts', cur = '', cal = { y: 2026, m: 11 }, sim = {}, fl = {}, flowScroll = '', opened = {}, more = '', draft = {}, errMsg = '', sideOpen = false, bound = false, firstOpen = true, wantBlast = '', wantTab = '', hold = 0, C = null, hasCounts = false, counting = false, countNote = '';
-  var TABS = ['messages', 'staff', 'before'];
+  var TABS = ['messages', 'weekly', 'staff', 'before'];
   async function rpc(name, args) { var r = await sb.rpc(name, args || {}); if (r.error) throw new Error(r.error.message); return r.data; }
   function canEdit() { return !D || D.editor !== false; }
   function notFound() { var el = main(); if (el) el.innerHTML = '<p class="slv-muted">This page isn’t open to your account yet. Ask Kate to open it for you.</p>'; }
@@ -30,6 +30,7 @@
     if (tab && tab !== 'messages') p.push('tab=' + encodeURIComponent(tab));
     var first = D && msgs()[0], b = D ? cur : wantBlast;
     if (view === 'results') p.push('blast=RESULTS'); else if (b && (!first || b !== first.id)) p.push('blast=' + encodeURIComponent(b));
+    if (tab === 'weekly') { var fw = wkWeeks().filter(function (x) { return !x.skip; })[0], ws0 = wkSel || wantWeek; if (ws0 && (!fw || ws0 !== fw.wk)) p.push('week=' + encodeURIComponent(ws0)); if (plan === 'two') p.push('plan=two'); }
     return p;
   };
 
@@ -84,10 +85,10 @@
   /* ---------- the page head ---------- */
   function headHtml() {
     var m = meta(), t = total();
-    return '<header class="nvb-head"><div class="eyebrow">Tools · 2026 · Blast 1</div><h1>Blast 1: Hair Rhythm</h1>' +
-      '<div class="nvb-chipsrow"><span class="chip warn">Draft, nothing sent</span><span class="chip">Runs all year, no end date</span><span class="chip">UAE salons</span></div>' +
+    return '<header class="nvb-head"><div class="eyebrow">Tools · 2026</div><h1>The Hair Rhythm (Junior Campaign)</h1>' +
+      '<div class="nvb-chipsrow"><span class="chip warn">Draft, nothing sent</span><span class="chip">First send 7 Dec 2026, ends by 15 Feb 2027</span><span class="chip">UAE salons</span></div>' +
       (typeof whyWall === 'function' ? whyWall([
-        ['Why this page', 'This is Blast 1, the Hair Rhythm: nine messages that run all year, so it has no send day and no end date. This is where they are checked, approved, sent and read.'],
+        ['Why this page', 'This is Blast 1, the Hair Rhythm: nine messages that go out every Monday from 7 Dec 2026 and end by 15 Feb 2027, so it has no single send day. This is where they are checked, approved, sent and read.'],
         ['Why now', 'The nine messages are approved in Meta and ' + N(t) + ' clients were due on ' + esc(m.counted || 'the last count') + '. Nothing goes out until sending is switched on.'],
         ['If we do nothing', 'Colour clients drift past day 28 with no reminder, and the junior team stays quiet between her visits.']],
         'Read the nine messages, then switch sending on from the main number.') : '') +
@@ -108,11 +109,13 @@
     var res = view === 'results' && tab === 'messages';
     return '<aside class="lg-side' + (chips ? ' nvb-chips' : '') + '"><nav class="side-nav" data-tabs="1" id="hrbRail" aria-label="On this page"><div class="side-k">On this page</div>' +
       '<a href="?view=hairrhythm&blast=RESULTS" data-hrb="view:results" class="' + (res ? 'on' : '') + '">Results</a>' + (res ? '<div class="side-sub" id="hrbSubs"></div>' : '') +
-      '<a href="?view=hairrhythm" data-hrb="view:blasts" class="' + (res || tab === 'staff' ? '' : 'on') + '">Blast pages</a>' + (res || tab === 'staff' ? '' : '<div class="side-sub" id="hrbSubs"></div>') +
+      '<a href="?view=hairrhythm" data-hrb="view:blasts" class="' + (res || tab === 'staff' || tab === 'weekly' ? '' : 'on') + '">Blast pages</a>' + (res || tab === 'staff' || tab === 'weekly' ? '' : '<div class="side-sub" id="hrbSubs"></div>') +
+      '<a href="?view=hairrhythm&tab=weekly" data-hrb="tab:weekly" class="' + (tab === 'weekly' ? 'on' : '') + '">Weekly send</a>' + (tab === 'weekly' ? '<div class="side-sub" id="hrbSubs"></div>' : '') +
       (staff() ? '<a href="?view=hairrhythm&tab=staff" data-hrb="tab:staff" class="' + (tab === 'staff' ? 'on' : '') + '">Staff notification</a>' : '') + '</nav></aside>';
   }
   function tabsHtml() {
-    var t = [['messages', 'Messages', 'Everyone', 0]]; if (staff()) t.push(['staff', 'Staff notification', 'The team', 0]); t.push(['before', 'Before sending', 'Kate', openTasks().length]);
+    /* Staff notification is not a top tab (Kate, 4 Dec 2026): it is the pill in the left column and the link in On this page. */
+    var t = [['messages', 'Messages', 'Everyone', 0], ['weekly', 'Weekly send', 'Every Monday', 0], ['before', 'Before sending', 'Kate', openTasks().length]];
     return '<div class="nvb-tabs" role="tablist">' + t.map(function (x) {
       return '<button type="button" role="tab" class="' + (tab === x[0] ? 'on' : '') + '" data-hrb="tab:' + x[0] + '" aria-selected="' + (tab === x[0]) + '"><b>' + x[1] + '</b><span>' + x[2] + '</span>' + (x[3] ? '<i class="dot" aria-label="' + x[3] + ' open">' + x[3] + '</i>' : '') + '</button>';
     }).join('') + '</div>';
@@ -279,6 +282,74 @@
         (open.length ? '<h4 class="nvb-h4 hr-mh">Still open before a real send</h4><ul class="hr-bul">' + open.map(function (o) { return '<li>' + esc(o) + '</li>'; }).join('') + '</ul>' : '')) + '</div>';
   }
 
+  /* ---------- Weekly send (Kate, 4 Dec 2026): who is due each Monday, from hr_blast_weekly_get (migrations/hair_rhythm_weekly.sql) ----------
+     The first Monday is the real recount; later Mondays are a projection from visits up to the day it was counted. Counts only here; a number opens its names through
+     hr_blast_weekly_clients (never a phone number). Nothing on this tab sends anything. Counted by hr_blast_weekly_refresh(), run by hand (service role). */
+  var W = null, wkLoad = false, wkSel = '', plan = 'one', wantWeek = '', wantPlan = '';
+  var WSTEP = { s1: 'Colour, day 28', s2: 'Colour, day 56', s3: 'Colour, day 84', one: 'First message', fu: 'Weekly follow-up' };
+  function wkD(iso, short) { var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(iso || ''); if (!m) return iso || ''; return (+m[3]) + ' ' + MN[+m[2] - 1] + (short ? '' : ' ' + m[1]); }
+  function wkTot(w) { return (w.s1 || 0) + (w.s2 || 0) + (w.s3 || 0) + (w.one || 0) + (w.fu || 0); }
+  function wkWeeks() { return (W && W.weeks) || []; }
+  function wkCur() { var ws = wkWeeks(); return ws.filter(function (w) { return w.wk === wkSel; })[0] || ws.filter(function (w) { return !w.skip; })[0] || ws[0]; }
+  async function loadWeekly() {
+    if (wkLoad) return; wkLoad = true;
+    try { W = await rpc('hr_blast_weekly_get'); } catch (e) { console.error(e); W = { err: e.message || 'Could not read the weekly counts.', weeks: [] }; }
+    wkLoad = false; if (tab === 'weekly') render(true);
+  }
+  function wkNum(n, title, wk, step, reason) {
+    var t = N(n); if (!(typeof TRSD !== 'undefined' && n > 0 && canEdit())) return t;
+    return TRSD.num(t, {
+      title: title, cur: 'AED', sub: 'Who is in this count, from our sales records. Names only, no phone numbers.',
+      views: [{ id: 'clients', label: 'Clients', load: async function () {
+        var r = await rpc('hr_blast_weekly_clients', { p_wk: wk, p_step: step || 'tot', p_reason: reason || null });
+        var rows = (r.rows || []).map(function (x) { return { c: x.c, b: BR[x.b] || x.b, k: WSTEP[x.k] || '', w: x.r ? whyName(x.r) : 'Gets a message', lv: x.lv, s: x.s }; });
+        var cols = [{ k: 'c', l: 'Client' }, { k: 'b', l: 'Salon' }];
+        if (reason) cols.push({ k: 'w', l: 'What happens' }); else cols.push({ k: 'k', l: 'Message' });
+        cols.push({ k: 'lv', l: 'Last visit', t: 'date' }, { k: 's', l: 'Spent this year', t: 'aed' });
+        return { cols: cols, rows: rows, empty: 'Nobody is in this group.', note: r.total > rows.length ? 'Showing the first ' + N(rows.length) + ' of ' + N(r.total) + '.' : '' };
+      } }]
+    });
+  }
+  function wkPlanLine(n) {
+    var per = function (m) { var b = Math.ceil(m / 100); return (b === 1 ? '1 batch' : b + ' batches') + ' of up to 100, the last one at ' + tclock((b - 1) * 30, true); };
+    if (plan === 'two') { var a = Math.ceil(n / 2), b2 = n - a; return 'Day 1: ' + N(a) + ' messages, ' + per(a) + '. Day 2: ' + N(b2) + ' messages, ' + per(b2) + '.'; }
+    return N(n) + ' messages in one day, ' + per(n) + '.';
+  }
+  function weeklyHtml() {
+    if (!W) { loadWeekly(); return '<div class="nvb-pane wk"><h2>Weekly send</h2><p class="slv-muted">Loading…</p></div>'; }
+    if (W.err || !wkWeeks().length) return '<div class="nvb-pane wk"><h2>Weekly send</h2><p class="nvb-small">' + (W.err ? 'The weekly counts could not be read: ' + esc(W.err) : 'The weekly counts have not been made yet. Ask Kate to count them.') + '</p></div>';
+    var ws = wkWeeks(), w = wkCur(), n = wkTot(w), first = ws.filter(function (x) { return !x.skip; })[0], real = !!first && w.wk === first.wk, rate = meta().rate || 0.21;
+    var chip = '<p class="wk-chip"><span class="cbl-chip' + (real ? '' : ' warn') + '">' + (real ? 'Counted ' + esc(wkD(W.asof)) : 'Projected from visits up to ' + esc(wkD(W.asof))) + '</span></p>';
+    var cols = [['s1', 'Colour, day 28', 'the Tone Reset'], ['s2', 'Colour, day 56', 'treatment, blow-dry'], ['s3', 'Colour, day 84', 'the Blow-dry Edit'], ['one', 'First message, everyone else', 'the other six'], ['fu', 'Weekly follow-ups', 'the 3 extra messages'], ['tot', 'Everyone who goes out', 'all of the above'], ['left', 'Left out', 'booked, STOP, other']];
+    var val = function (k, x) { return k === 'tot' ? wkTot(x) : x[k] || 0; };
+    var thead = '<thead><tr><th scope="col">Step</th>' + ws.map(function (x) { var on = x.wk === w.wk; return '<th scope="col" class="' + (on ? 'sel' : '') + '"><button type="button" class="wk-h" data-hrb="week:' + esc(x.wk) + '" aria-pressed="' + on + '">' + esc(wkD(x.wk, true)) + '</button>' + (x.skip ? '<small class="wk-skip">Skipped</small>' : '') + '</th>'; }).join('') + '</tr></thead>';
+    var tbody = '<tbody>' + cols.map(function (c) {
+      return '<tr class="' + (c[0] === 'tot' ? 'tot' : c[0] === 'left' ? 'left' : '') + '"><th scope="row"><b>' + esc(c[1]) + '</b><small>' + esc(c[2]) + '</small></th>' + ws.map(function (x) {
+        var on = x.wk === w.wk, v = val(c[0], x), cell;
+        if (x.skip) cell = '<span class="wk-na">–</span>';
+        else if (c[0] === 'left') cell = wkNum(v, 'Left out, ' + wkD(x.wk), x.wk, '', 'all');
+        else cell = wkNum(v, c[1] + ', ' + wkD(x.wk), x.wk, c[0] === 'tot' ? 'tot' : c[0]);
+        return '<td class="' + (on ? 'sel' : '') + '" data-hrb="week:' + esc(x.wk) + '" data-label="' + esc(wkD(x.wk, true)) + '">' + cell + '</td>';
+      }).join('') + '</tr>';
+    }).join('') + '</tbody>';
+    var table = '<div class="wk-tw"><table class="wk-t">' + thead + tbody + '</table></div>';
+    var why = w.why || {}, whyRows = Object.keys(why).sort(function (a, b) { return why[b] - why[a]; });
+    var leftLine = !w.skip && whyRows.length ? '<p class="nvb-small wk-left"><b>Left out this Monday:</b> ' + whyRows.map(function (k) { return esc(whyName(k)) + ' ' + wkNum(why[k], whyName(k) + ', ' + wkD(w.wk), w.wk, '', k); }).join(', ') + '.</p>' : '';
+    var s1 = rsSec('1. Who gets it', 'Which clients are in this message, and how many?', chip + '<p class="nvb-small">Tap a Monday in the table to pick it. Tap a number to see who.</p>' +
+      (w.skip ? '<div class="nvb-bigno">0</div><p class="nvb-small"><b>No send on ' + esc(wkD(w.wk)) + '.</b> ' + esc(w.skip) + ': nobody is in to answer replies. Everyone due goes out on the next Monday.</p>'
+        : '<div class="nvb-bigno">' + wkNum(n, 'Everyone who goes out, week of ' + wkD(w.wk), w.wk, 'tot') + '</div><p class="nvb-small">messages, week of ' + esc(wkD(w.wk)) + '. At most <b>AED ' + N(Math.round(n * rate)) + '</b>: a message that is not delivered is not charged.</p>') + table + leftLine,
+      w.skip ? esc(w.skip) + ' week: the clients due now wait one Monday. Nothing is lost.' : real ? 'The first Monday is the real count. Later Mondays assume nobody books and nobody visits who has not already.' : 'A projection: a colour visit that has not happened yet is not in it, and a booking not made yet does not leave it. It is counted again on the day.');
+    var ms = msgs(), ladder = '<div class="wk-tw"><table class="wk-t wk-g"><thead><tr><th scope="col">Message</th><th scope="col">When</th></tr></thead><tbody>' + ms.map(function (i, k) { var d = i.data || {}; return '<tr><th scope="row"><b>' + (k + 1) + '. ' + esc(d.short || d.title || i.id) + '</b></th><td data-label="When">' + esc(d.whens || '') + '</td></tr>'; }).join('') + '</tbody></table></div>';
+    var s2 = rsSec('2. The messages', 'Which message does she get, and what comes next?', '<p class="nvb-small">Colour clients get three, one after the other, 28 days apart. Junior regulars get one, then Blast 2. Everyone else gets one, then 3 more, one a week, then goes quiet. <b>She books at any step: it stops.</b> Open <a href="?view=hairrhythm" data-hrb="tab:messages">Messages</a> to read each one as she sees it.</p>' + ladder);
+    var open = openTasks().length;
+    var planHtml = w.skip ? '<p class="wk-planline"><b>No send this Monday.</b></p><p class="nvb-small">' + esc(w.skip) + ': nobody is in to answer replies. Everyone due goes out on the next Monday.</p>'
+      : '<div class="wk-weeks" role="group" aria-label="One day or two"><button type="button" data-hrb="plan:one" class="' + (plan === 'one' ? 'on' : '') + '" aria-pressed="' + (plan === 'one') + '">All in one day</button><button type="button" data-hrb="plan:two" class="' + (plan === 'two' ? 'on' : '') + '" aria-pressed="' + (plan === 'two') + '">Split over two days</button></div><p class="wk-planline"><b>' + esc(wkPlanLine(n)) + '</b></p><p class="nvb-small">11:30 am to 4:00 pm Dubai time, 100 every 30 minutes.</p>';
+    var steps = '<ol class="nvb-flowsteps"><li><b>Count again</b><span>Finds who is due today and who has booked since.</span></li><li><b>Check who is left out</b><span>Open the Left out number in part 1 to see who.</span></li><li><b>Kate and Coach Emma say OK</b><span>Read the list once. Nothing goes out without an OK.</span></li><li><b>Send</b><span>Saved with its date, so day 56 knows day 28 went.</span></li><li><b>Read the results on Friday</b><span>Booked per 100 messaged. Target 3, floor 1.8.</span></li></ol>';
+    var s3 = rsSec('3. Sending', 'Is sending on, and how does a Monday go out?', '<div class="cbl-card cbl-when nvb-send"><h3>Send from the site</h3><p class="nvb-small">' + (w.skip ? 'No send on ' + esc(wkD(w.wk)) + '.' : 'All nine go out together on ' + esc(wkD(w.wk)) + '.') + ' It waits for <a href="?view=hairrhythm&tab=before" data-hrb="tab:before">Before sending</a> (' + open + ' open). Nothing is sent from this page yet.</p><div class="nvb-sbtns"><button type="button" class="nvb-btn pri" disabled>Send…</button></div></div>' + planHtml + (w.skip ? '' : '<h4 class="nvb-h4">Every Monday, the same five steps</h4>' + steps));
+    var s4 = rsSec('4. The rules', 'What leaves a client out of a Monday?', '<div class="nvb-rules"><div><b>Colour clients: three messages at most.</b> After the third, with no booking, she moves to Blast 2. <b>Junior regulars:</b> one, then Blast 2. <b>Everyone else:</b> one, then 3 more, then quiet.</div><div><b>A skipped Monday pushes everyone due to the next one.</b> The follow-up weeks count Mondays that send.</div><div><b>Six months with no visit.</b> She moves to Lost Clients.</div><div><b>One campaign at a time.</b> If she is in Blonde or Extensions, she is left out here.</div><div><b>Never twice in 7 days.</b> A marketing message in the last 7 days, or a call centre reply in the last 3, leaves her out for the week.</div></div>');
+    return '<div class="nvb-pane wk"><h2>Weekly send</h2><p class="lead">Every Monday all nine messages go out together. Counted on ' + esc(wkD(W.asof)) + '.</p>' + s1 + s2 + s3 + s4 + '</div>';
+  }
+
   /* ---------- Before sending ---------- */
   function beforeHtml() {
     var p = pre(), ts = tasks(), open = ts.filter(function (t) { return !isDone(t.id); }), dn = ts.filter(function (t) { return isDone(t.id); }), rules = p.rules || [], ed = canEdit();
@@ -300,6 +371,7 @@
     var thY = {}; [].forEach.call(el.querySelectorAll('.cbl-thread[data-key]'), function (t) { thY[t.getAttribute('data-key')] = t.scrollTop; });
     var onRes = view === 'results' && tab === 'messages', wideNav = tab === 'messages' && !onRes, body;
     if (tab === 'before') body = beforeHtml();
+    else if (tab === 'weekly') body = weeklyHtml();
     else if (tab === 'staff' && staff()) body = staffHtml();
     else if (onRes) body = '<div class="cbl"><div class="lg-shell nvb-lgs">' + railHtml(false) + '<div class="cbl-main" id="hrbMain">' + resultsMain() + '</div></div></div>';
     else body = '<div class="cbl"><div class="cbl-shell">' + sideColHtml() + '<div class="cbl-main" id="hrbMain">' + messageMain(tp(cur)) + '</div></div></div>';
@@ -383,6 +455,8 @@
       var a = t.getAttribute('data-hrb').split(':'), k = a[0], v = a.slice(1).join(':');
       if (k === 'view') { var was = view; view = v === 'results' ? 'results' : 'blasts'; tab = 'messages'; render(); if (was !== view) toTop(); syncUrl(); }
       else if (k === 'tab') { tab = v; render(); toTop(); syncUrl(); }
+      else if (k === 'week') { wkSel = v; render(true); syncUrl(); }
+      else if (k === 'plan') { plan = v === 'two' ? 'two' : 'one'; render(true); syncUrl(); }
       else if (k === 'goto') { tab = v; if (v === 'messages') view = 'blasts'; render(); toTop(); syncUrl(); }
       else if (k === 'msg') { var same = tab === 'messages' && view === 'blasts'; cur = v; tab = 'messages'; view = 'blasts'; pills.bl = true; sideOpen = false; render(same); if (!same) toTop(); syncUrl(); }   // stays exactly where she is when she is already on a message
       else if (k === 'pill') { if (!(v in pills)) return; pills[v] = !pills[v]; savePills(); render(true); }
@@ -409,9 +483,10 @@
   window.renderHairRhythm = async function () {
     var el = main(); if (!el) return;
     if (typeof TRS_LEVEL === 'undefined' || (TRS_LEVEL !== 3 && TRS_LEVEL !== 5) && !(typeof TRS_EXTRA !== 'undefined' && TRS_EXTRA.indexOf('campaignblasts') >= 0)) { notFound(); return; }
-    if (firstOpen) { firstOpen = false; try { var q = new URLSearchParams(location.search); wantBlast = q.get('blast') || ''; wantTab = q.get('tab') || ''; } catch (e) { wantBlast = ''; wantTab = ''; } }
+    if (firstOpen) { firstOpen = false; try { var q = new URLSearchParams(location.search); wantBlast = q.get('blast') || ''; wantTab = q.get('tab') || ''; wantWeek = q.get('week') || ''; if (q.get('plan') === 'two') plan = 'two'; } catch (e) { wantBlast = ''; wantTab = ''; wantWeek = ''; } }
+    if (wantWeek) { wkSel = wantWeek; wantWeek = ''; }
     errMsg = '';
-    if (!D) el.innerHTML = '<div class="nvb hrb"><header class="nvb-head"><h1>Blast 1: Hair Rhythm</h1></header><p class="slv-muted">Loading…</p></div>';
+    if (!D) el.innerHTML = '<div class="nvb hrb"><header class="nvb-head"><h1>The Hair Rhythm (Junior Campaign)</h1></header><p class="slv-muted">Loading…</p></div>';
     try { await reload(); } catch (e) { console.error(e); notFound(); return; }
     if (wantBlast) { if (wantBlast === 'RESULTS') view = 'results'; else if (item(wantBlast) && wantBlast !== 'meta' && wantBlast !== 'pre' && wantBlast !== 'staff') { cur = wantBlast; view = 'blasts'; } wantBlast = ''; }
     if (wantTab) { if (TABS.indexOf(wantTab) >= 0) tab = wantTab; wantTab = ''; }
