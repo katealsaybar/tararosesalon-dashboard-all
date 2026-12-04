@@ -588,7 +588,7 @@
 .nvb .nvb-pace{margin-top:14px;padding:14px 16px;border:1px solid var(--border);border-radius:14px;background:var(--surface2)}
 .nvb .nvb-pg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:10px 0}
 .nvb .nvb-pg label{display:grid;gap:4px;font-size:12.5px;color:var(--muted)}
-.nvb .nvb-pg input,.nvb .nvb-pg select{min-height:44px;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);font:600 15px inherit}
+.nvb .nvb-pg input,.nvb .nvb-pg select{width:100%;min-width:0;box-sizing:border-box;min-height:44px;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);font:600 15px inherit}
 .nvb .nvb-pg input:disabled,.nvb .nvb-pg select:disabled,.nvb .nvb-btn:disabled{opacity:.45;cursor:not-allowed}
 @media (max-width:640px){.nvb .nvb-kvs>div{grid-template-columns:1fr;gap:2px}.nvb .nvb-pg{grid-template-columns:1fr 1fr}}
 
