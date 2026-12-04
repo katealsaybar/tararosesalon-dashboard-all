@@ -64,7 +64,7 @@ window.TRS_PAGE_DATES = /*DATES*/{
   "glowclub": ["2026-10-22", "2026-11-18"],
   "dealsperf": ["2026-10-23", "2026-12-01"],
   "coursesperf": ["2026-11-26", "2026-12-01"],
-  "pkdir": ["2026-11-26", "2026-12-01"],
+  "pkdir": ["2026-11-26", "2026-12-04"],
   "discountsvouchers": ["2026-10-23", "2026-12-01"],
   "stylists": ["2026-08-12", "2026-10-18"],
   "orgchart": ["2026-09-21", "2026-11-18"]
@@ -118,7 +118,7 @@ window.TRS_PAGE_VERS = /*VERS*/{
   "landingreview": "8be7a123f5",
   "recruitment": "a090c2d074",
   "novblasts": "7fe8a7073b",
-  "hairrhythm": "89da0a0233",
+  "hairrhythm": "cc3f3a4692",
   "stripedeposits": "9b4ed277c7",
   "sitetraffic": "7a1f2405d0",
   "dailyreports": "30ae6dd73c",
@@ -132,7 +132,7 @@ window.TRS_PAGE_VERS = /*VERS*/{
   "glowclub": "2f30491eac",
   "dealsperf": "52e04f5cdd",
   "coursesperf": "daa6557e32",
-  "pkdir": "c5e968ffdf",
+  "pkdir": "15eeeb6fc1",
   "discountsvouchers": "0002463f35",
   "stylists": "c56becb713",
   "orgchart": "573d65256c"

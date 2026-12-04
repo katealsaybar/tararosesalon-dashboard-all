@@ -110,6 +110,7 @@
   "modified": "2026-11-23"
  },
  "hairrhythm": {
+  "bump": 1,
   "created": "2026-11-30",
   "fp": "89da0a0233fd",
   "modified": "2026-11-30"
@@ -202,8 +203,8 @@
  },
  "pkdir": {
   "created": "2026-11-26",
-  "fp": "c5e968ffdfae",
-  "modified": "2026-12-01"
+  "fp": "15eeeb6fc1bf",
+  "modified": "2026-12-04"
  },
  "products": {
   "created": "2026-09-28",
