@@ -6102,7 +6102,18 @@ let watchTimer = null;
 
 // Count and newest stamp in one request per feed: PostgREST puts the exact count
 // in Content-Range even when the range asked for is a single row.
+// Kate, 4 Dec 2026: Shiela corrected a checkout in Phorest, the day was re-synced, and no card appeared: the rows were replaced one
+// for one, so the count and the newest date were exactly where they had been. watch_signature() (docs/WATCH-SIGNATURE-FUNCTION.sql)
+// answers the same count and newest date plus `h`, an md5 of the last 60 days of values (created_at and id left out, so pushing identical
+// rows again changes nothing). One request instead of four. If it is missing or errors, the four plain reads below carry on as before.
 async function readWatchSig() {
+  try {
+    const { data, error } = await sb.rpc('watch_signature');
+    if (!error && data && WATCH_FEEDS.every(f => data[f.key] && typeof data[f.key].count === 'number')) {
+      return Object.fromEntries(WATCH_FEEDS.map(f => [f.key, {
+        count: data[f.key].count, stamp: data[f.key].stamp || null, h: data[f.key].h || null }]));
+    }
+  } catch (e) { /* fall through to the plain reads */ }
   const reads = await Promise.all(WATCH_FEEDS.map(async f => {
     const { data, count, error } = await sb
       .from(f.table)
@@ -6120,7 +6131,7 @@ async function readWatchSig() {
 
 function watchSigKey(sig) {
   if (!sig) return '';
-  return WATCH_FEEDS.map(f => `${f.key}:${sig[f.key].count}:${sig[f.key].stamp}`).join('|');
+  return WATCH_FEEDS.map(f => `${f.key}:${sig[f.key].count}:${sig[f.key].stamp}:${sig[f.key].h || ''}`).join('|');
 }
 
 // "2026-09-03" and "2026-09-03T11:20:14Z" both read as "3 Sep".
@@ -6152,7 +6163,11 @@ function watchChanges(from, to) {
       ? `<b>${d.toLocaleString()}</b> earlier ${d === 1 ? 'row' : 'rows'} filled in, newest date still ${watchStampLabel(b.stamp) || 'the same'}`
       : `<b>${d.toLocaleString()}</b> new ${d === 1 ? 'row' : 'rows'}`);
     else if (d < 0) bits.push(`<b>${(-d).toLocaleString()}</b> ${-d === 1 ? 'row' : 'rows'} removed`);
-    if (bits.length) out.push({ label:f.label, affects:f.affects, text:bits.join(' · '), older });
+    // Same rows, same newest date, different figures: a day already on screen was corrected and re-synced (a checkout moved to another
+    // stylist, a voucher fixed). Only when both reads carry a value fingerprint, so the plain-read fallback never claims it.
+    const corrected = !bits.length && f.stamp !== 'uploaded_at' && a.h && b.h && a.h !== b.h;
+    if (corrected) bits.push(`figures for days already in were corrected, newest date still ${watchStampLabel(b.stamp) || 'the same'}`);
+    if (bits.length) out.push({ label:f.label, affects:f.affects, text:bits.join(' · '), older: older || corrected });
   });
   return out;
 }
