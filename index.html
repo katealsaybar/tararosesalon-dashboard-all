@@ -4027,7 +4027,8 @@ table.tp-cmp td.bad{color:var(--bad)}
     <!-- Kate, 17 Nov 2026: Daily reports, the cloud sync of the Phorest reports with its Run buttons (daily-reports.js; Level 5 only). At her ask it sits in the Operations
          sub-section of Tools, first (data-nav-sub is the hint nav-layout.js uses; her saved layout lists it first in Operations). -->
     <a class="nav-sub" data-nav-sub="Operations" href="/?view=dailyreports" onclick="if(trsPlain(event)){event.preventDefault();showView('dailyreports', this)}">Daily reports</a>
-    <a class="nav-sub" data-nav-sub="Operations" href="/?view=sitetraffic" onclick="if(trsPlain(event)){event.preventDefault();showView('sitetraffic', this)}">Site Traffic</a>
+    <!-- Kate, 7 Dec 2026: Site Traffic sits in the Backend sub-section of Tools. -->
+    <a class="nav-sub" data-nav-sub="Backend" href="/?view=sitetraffic" onclick="if(trsPlain(event)){event.preventDefault();showView('sitetraffic', this)}">Site Traffic</a>
     <!-- Kate, 17 Nov 2026: Deposit Checking, deposits not yet taken off a bill (deposit-check.js; Level 3 and up, and anyone given the page in extra_pages). -->
     <a class="nav-sub" href="/?view=depositcheck" onclick="if(trsPlain(event)){event.preventDefault();showView('depositcheck', this)}">Deposit Checking</a>
     <a class="nav-sub" href="/?view=complaintlog" onclick="if(trsPlain(event)){event.preventDefault();showView('complaintlog', this)}">Log a Client Complaint</a>
