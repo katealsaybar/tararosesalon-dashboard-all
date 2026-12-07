@@ -20,10 +20,12 @@
   var PAGE = m[1].replace(/-r\d+$/, '');   // /campaigns/hair-rhythm-r1/ shares the comments of /campaigns/hair-rhythm/
   /* Revisions: a page that has more than one version lists them in <meta name="pcm-revisions"> (JSON), says which one this is in
      <meta name="pcm-revision">, and lists the comment numbers whose spot no longer exists here in <meta name="pcm-removed">. */
-  var REVS = [], REV = '', REMOVED = {};
+  var REVS = [], REV = '', REMOVED = {}, RES_REVS = null;
   try {
     var mr = document.querySelector('meta[name="pcm-revisions"]'); if (mr) REVS = JSON.parse(mr.content) || [];
     var mc = document.querySelector('meta[name="pcm-revision"]'); if (mc) REV = mc.content;
+    var mt = document.querySelector('meta[name="pcm-resolved-revs"]');   // revisions that still show the grey tick of a resolved comment; the others hide those ticks
+    if (mt) { RES_REVS = {}; mt.content.split(',').forEach(function (r) { r = r.trim(); if (r) RES_REVS[r] = true; }); }
     var mm = document.querySelector('meta[name="pcm-removed"]');
     if (mm) mm.content.split(',').forEach(function (n) { n = parseInt(n, 10); if (n) REMOVED[n] = true; });
   } catch (e) { REVS = []; REMOVED = {}; }
@@ -364,6 +366,7 @@
     measure();
     pins.forEach(function (p) {
       if (!p.ok || !S.show) return;
+      if (p.c.resolved && RES_REVS && !RES_REVS[REV]) return;   // a resolved comment's tick is only drawn on the revisions the page lists
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'pin' + (p.ghost ? ' ghost' : '') + (p.c.resolved ? ' done' : isEmma(p.c) ? ' emma' : '') + (S.cur === p.c.id ? ' sel' : '');
       b.setAttribute('data-a', 'open'); b.setAttribute('data-id', p.c.id);
