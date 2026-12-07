@@ -253,10 +253,12 @@
   // Kate, 30 Oct 2026: Bahrain is paid separately, so Bahrain staff (a +973 number) are not on this page at all.
   function staffL() { return info.staff.filter(function (p) { return !/^\+973/.test(p.phone || ''); }); }
   function teamOf(p) { return grp[p.id] || p.team || 'Other'; }
+  // Kate, 7 Dec 2026: a Phone column next to Name. The survey list does not carry the number, so it is looked up in the staff list by id.
+  function phoneOf(id) { var m = info.staff.filter(function (p) { return p.id === id; })[0]; return (m && m.phone) || '—'; }
   function plist() {
     return isSurvey(cur())
-      ? (sv.people || []).map(function (p) { return { id: p.id, name: p.name, team: teamOf(p), br: p.branch || '—', pe: !!p.payslip }; })
-      : staffL().map(function (p) { return { id: p.id, name: p.name, team: teamOf(p), br: p.branch || '—', pe: null }; });
+      ? (sv.people || []).map(function (p) { return { id: p.id, name: p.name, ph: phoneOf(p.id), team: teamOf(p), br: p.branch || '—', pe: !!p.payslip }; })
+      : staffL().map(function (p) { return { id: p.id, name: p.name, ph: p.phone || '—', team: teamOf(p), br: p.branch || '—', pe: null }; });
   }
   function tmap() { return isSurvey(cur()) ? sv.tick : draft; }
   function ticked() { var m = tmap(); return plist().filter(function (r) { return m[r.id]; }); }
@@ -288,13 +290,14 @@
   }
 
   // ---- the people table (the dashboard's own TRSheet) ----
-  function rowsNow() { var q = S.q.trim().toLowerCase(), l = plist(); return q ? l.filter(function (r) { return (r.name + ' ' + r.team + ' ' + r.br).toLowerCase().indexOf(q) >= 0; }) : l; }
+  function rowsNow() { var q = S.q.trim().toLowerCase(), l = plist(); return q ? l.filter(function (r) { return (r.name + ' ' + r.ph + ' ' + r.team + ' ' + r.br).toLowerCase().indexOf(q) >= 0; }) : l; }
   function pTable() {
     if (PT) return PT;
     var yn = function (b) { return b ? 'Yes' : 'No'; };
     PT = TRSheet.table({ id: 'p', el: '#pTbl', limit: 10, rows: rowsNow, rowCls: function (r) { return tmap()[r.id] ? 'on' : ''; }, after: function (T, rows) { TRSheet.pager('#pPg', T, rows, 'people'); pCount(); },
       cols: [
         { k: 'nm', l: 'Name', t: 'txt', raw: function (r) { return r.name; }, disp: function (r) { return r.name; }, cell: function (r) { return '<label class="nmc"><input type="checkbox" data-p="' + r.id + '"' + (tmap()[r.id] ? ' checked' : '') + '><span>' + esc(r.name) + '</span></label>'; } },
+        { k: 'ph', l: 'Phone', t: 'txt', raw: function (r) { return r.ph; }, disp: function (r) { return r.ph; }, cell: function (r) { return esc(r.ph); } },
         { k: 'tm', l: 'Team', t: 'txt', raw: function (r) { return r.team; }, disp: function (r) { return r.team; }, cell: function (r) { return esc(r.team); } },
         { k: 'br', l: 'Branch', t: 'txt', raw: function (r) { return r.br; }, disp: function (r) { return r.br; }, cell: function (r) { return esc(r.br); } },
         { k: 'pe', l: 'Payslip email', t: 'txt', hide: function () { return !isSurvey(cur()); }, raw: function (r) { return yn(r.pe); }, disp: function (r) { return yn(r.pe); }, cell: function (r) { return r.pe ? '<span class="yes">Yes</span>' : '<span class="bad">No payslip email</span>'; } },
@@ -364,7 +367,7 @@
       el.querySelectorAll('[data-f]').forEach(function (i) { i.oninput = function () { S.vals[i.dataset.f] = i.value; drawPreview(); drawDock(); }; });
     } else if (S.step === 2) {
       el.innerHTML = '<div class="card"><h2>Who gets it?</h2><label class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>' +
-        '<input id="pQ" type="search" placeholder="Search name, team or branch" aria-label="Search people" autocomplete="off" value="' + esc(S.q) + '"></label>' +
+        '<input id="pQ" type="search" placeholder="Search name, phone, team or branch" aria-label="Search people" autocomplete="off" value="' + esc(S.q) + '"></label>' +
         '<div class="ptools"><span class="cnt" id="pCnt"></span><button class="mini" id="pAll" type="button">Tick shown</button><button class="mini sec" id="pNone" type="button">Clear shown</button>' +
         '<button class="mini sec" id="pClr" type="button" hidden>Clear filters</button><button class="mini sec phone" type="button" data-sxcm="p">Sort and filter</button></div>' +
         (isSurvey(t) && !sv.people ? '<p class="note">' + (sv.err ? esc(sv.err) : 'Loading…') + '</p>' : '') +
