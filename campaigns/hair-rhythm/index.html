@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en-GB">
 <head>
-<meta name="pcm-revisions" content='[{"id":"r1","label":"Revision 1","note":"the page that was live before 2 Nov, 4 pm","path":"/campaigns/hair-rhythm-r1/"},{"id":"r2","label":"Revision 2","note":"keratin removed, new team section","path":"/campaigns/hair-rhythm-r2/"},{"id":"r3","label":"Revision 3","note":"9 Nov price changes: Root Refresh, Face Frame, Strength; Tone Reset 20 percent off (200 / 256 / 312 / 432)","path":"/campaigns/hair-rhythm-r3/"},{"id":"r4","label":"Revision 4","note":"Hanneh&#39;s 12 Nov version: Version A / B headline, how-it-works steps, Tone Reset 220 / 280 / 335 / 450","path":"/campaigns/hair-rhythm-r4/"},{"id":"r5","label":"Revision 5","note":"2 Dec: Smoothing section at the end (Keratin Frizz-Free and Keratin Supreme Straightening), Smoothing chip, Main website link, Myra is a Blow-Dry Specialist","path":"/campaigns/hair-rhythm/"}]'>
+<meta name="pcm-revisions" content='[{"id":"r1","label":"Revision 1","note":"the page that was live before 2 Nov, 4 pm","path":"/campaigns/hair-rhythm-r1/"},{"id":"r2","label":"Revision 2","note":"keratin removed, new team section","path":"/campaigns/hair-rhythm-r2/"},{"id":"r3","label":"Revision 3","note":"9 Nov price changes: Root Refresh, Face Frame, Strength; Tone Reset 20 percent off (200 / 256 / 312 / 432)","path":"/campaigns/hair-rhythm-r3/"},{"id":"r4","label":"Revision 4","note":"Hanneh&#39;s 12 Nov version: Version A / B headline, how-it-works steps, Tone Reset 220 / 280 / 335 / 450","path":"/campaigns/hair-rhythm-r4/"},{"id":"r5","label":"Revision 5","note":"2 Dec: Smoothing section at the end (Keratin Frizz-Free and Keratin Supreme Straightening), Smoothing chip, Main website link, Myra is a Blow-Dry Specialist","path":"/campaigns/hair-rhythm-r5/"},{"id":"r6","label":"Revision 6","note":"7 Dec: new blow-dry packages (The Rhythm Six with no expiry, and the unlimited Edit, Series and Routine), December can now be booked, public holidays still cannot","path":"/campaigns/hair-rhythm/"}]'>
 <meta name="pcm-revision" content="r5">
 <meta name="pcm-removed" content="3,5,17">
 <meta charset="utf-8">
@@ -218,6 +218,7 @@ a.terms--link:hover .tarr{transform:translateX(6px)}
 /* plans */
 .plangrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:38px;align-items:stretch}
 .plangrid.gcards{grid-template-columns:repeat(2,minmax(0,1fr));max-width:840px;margin-left:auto;margin-right:auto}
+.plangrid.plangrid--two{grid-template-columns:repeat(2,minmax(0,1fr));max-width:980px;margin-left:auto;margin-right:auto}
 .plancard{scroll-margin-top:calc(var(--nav-h,75px) + 70px);display:flex;flex-direction:column;min-width:0;background:#fff;border:1px solid var(--hair);border-radius:var(--r-md);overflow:hidden;scroll-margin-top:calc(var(--nav-h,75px) + 12px)}
 .plancard--hi{border:1.5px solid var(--accent-deep);box-shadow:0 18px 40px -24px rgba(61,140,127,.45)}
 .plancard__photo{margin:0;background:var(--stone-soft)}
@@ -309,7 +310,7 @@ a.terms--link:hover .tarr{transform:translateX(6px)}
 .formcard .field--hidden{display:none}
 .formcard .consent{text-align:left}
 @media (max-width:900px){
-  .plangrid,.plangrid.gcards{grid-template-columns:minmax(0,1fr);max-width:560px;margin-inline:auto}
+  .plangrid,.plangrid.gcards,.plangrid.plangrid--two{grid-template-columns:minmax(0,1fr);max-width:560px;margin-inline:auto}
   .book-grid{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:560px){
@@ -392,7 +393,7 @@ a.terms--link:hover .tarr{transform:translateX(6px)}
 </style>
 <meta name="geo.region" content="AE">
 <script type="application/ld+json">
-{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://www.tararosesalon.com/#organization", "name": "Tara Rose Salon", "url": "https://www.tararosesalon.com"}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is a junior stylist experienced enough?", "acceptedAnswer": {"@type": "Answer", "text": "She is a specialist in the appointments she does most. Every one of them is trained the Tara Rose way and supervised by senior team members on everything she offers you."}}, {"@type": "Question", "name": "How often should I come in?", "acceptedAnswer": {"@type": "Answer", "text": "Your stylist will talk you through a rhythm that suits your hair. A common one is colour, a Tone Reset at week four or five, a blow-dry or treatment around week eight, then colour again around week ten."}}, {"@type": "Question", "name": "What does it cost?", "acceptedAnswer": {"@type": "Answer", "text": "Tone Resets start at AED 220, treatments at AED 210 and blow-dry packages from AED 264. Your price depends on the service and your length, and your salon confirms the final price."}}, {"@type": "Question", "name": "How long do packages last?", "acceptedAnswer": {"@type": "Answer", "text": "The Blow-dry Edit and Series are valid for one month from purchase, Four Weeks for six weeks from your first booking and treatment courses for three months (a course of three) or six months (a course of five). Moving an appointment needs 48 hours’ notice, and prepaid sessions are not refundable. Prepaid sessions cannot be booked in December or on public holidays, and your validity is extended by those days."}}, {"@type": "Question", "name": "How do deposits and the Confidence Promise work?", "acceptedAnswer": {"@type": "Answer", "text": "Some appointments need a deposit, such as longer or higher-value services. It comes off your price on the day, moves with you if you give 48 hours’ notice, and we tell you before anything is confirmed. Every colour and treatment service is covered by the Confidence Promise, set out just above where you book."}}, {"@type": "Question", "name": "Which salons?", "acceptedAnswer": {"@type": "Answer", "text": "All four: Khalifa City A and Mamsha Al Saadiyat in Abu Dhabi, Al Quoz 1 and Motor City in Dubai."}}]}]}
+{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://www.tararosesalon.com/#organization", "name": "Tara Rose Salon", "url": "https://www.tararosesalon.com"}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is a junior stylist experienced enough?", "acceptedAnswer": {"@type": "Answer", "text": "She is a specialist in the appointments she does most. Every one of them is trained the Tara Rose way and supervised by senior team members on everything she offers you."}}, {"@type": "Question", "name": "How often should I come in?", "acceptedAnswer": {"@type": "Answer", "text": "Your stylist will talk you through a rhythm that suits your hair. A common one is colour, a Tone Reset at week four or five, a blow-dry or treatment around week eight, then colour again around week ten."}}, {"@type": "Question", "name": "What does it cost?", "acceptedAnswer": {"@type": "Answer", "text": "Tone Resets start at AED 220 and treatments at AED 210. The Rhythm Six is AED 650 for six blow-dries, and the unlimited blow-dry plans start at AED 94 a blow-dry. Your price depends on the service and your length, and your salon confirms the final price."}}, {"@type": "Question", "name": "How long do packages last?", "acceptedAnswer": {"@type": "Answer", "text": "The Rhythm Six has no expiry, so you can use all six blow-dries at your own pace. The Blow-dry Edit is valid for three months from purchase, the Series for six months and the Routine for one year, with up to three blow-dries a week. Treatment courses are valid for three months (a course of three) or six months (a course of five). Moving an appointment needs 48 hours’ notice, and prepaid sessions are not refundable. Prepaid sessions can be booked in December but not on public holidays, and your validity is extended by the public holidays that fall inside it."}}, {"@type": "Question", "name": "How do deposits and the Confidence Promise work?", "acceptedAnswer": {"@type": "Answer", "text": "Some appointments need a deposit, such as longer or higher-value services. It comes off your price on the day, moves with you if you give 48 hours’ notice, and we tell you before anything is confirmed. Every colour and treatment service is covered by the Confidence Promise, set out just above where you book."}}, {"@type": "Question", "name": "Which salons?", "acceptedAnswer": {"@type": "Answer", "text": "All four: Khalifa City A and Mamsha Al Saadiyat in Abu Dhabi, Al Quoz 1 and Motor City in Dubai."}}]}]}
 </script>
 <link rel="stylesheet" href="/css/scrollbars.css">
 <style>
@@ -446,7 +447,7 @@ html.lb-open{overflow:hidden}
 </style>
 
 <a href="#main" class="skip">Skip to content</a>
-<div class="draft-bar">Revision 4, draft for review. Prices and wording are not yet approved.<span class="r3-switch" role="group" aria-label="A-B version"><button type="button" data-ver="a" aria-pressed="true">Version A</button><button type="button" data-ver="b" aria-pressed="false">Version B</button></span></div>
+<div class="draft-bar">Revision 6, draft for review. Prices and wording are not yet approved.<span class="r3-switch" role="group" aria-label="A-B version"><button type="button" data-ver="a" aria-pressed="true">Version A</button><button type="button" data-ver="b" aria-pressed="false">Version B</button></span></div>
 
 <nav class="trs-nav nav--wf" aria-label="Primary">
   <div class="wrap navrow">
@@ -616,25 +617,36 @@ html.lb-open{overflow:hidden}
   <div class="wrap">
     <div class="sec-head center">
       <span class="eyebrow">Blow-dry packages</span>
-      <h2>Polished <em>all month.</em></h2>
-      <p class="menu-lede">Paid once and booked within the time shown on each package, and we do our best to keep you with the same stylist. You pick your length when you book.</p>
+      <h2>Polished, <em>on rhythm.</em></h2>
+      <p class="menu-lede">Choose the package that suits your rhythm. You pick your length when you book, and we do our best to keep you with the same stylist.</p>
     </div>
-    <div class="plangrid">
+    <div class="plangrid plangrid--two">
+      <article class="plancard" id="plan-six">
+        <figure class="plancard__photo"><img src="assets/img/menu-trim-finish.jpg" alt="A junior stylist finishing her client&rsquo;s loose waves with a light mist of spray" loading="lazy" decoding="async" style="object-position:50% 30%"></figure>
+        <div class="plancard__body">
+          <span class="plancard__label">No expiry</span>
+          <h3>The Rhythm Six</h3>
+          <p>Six blow-dries, paid once, at your own pace.</p>
+          <ul class="incl" aria-label="What is included"><li>Six blow-dries in one package</li><li>No expiry, use them at your own pace</li><li>The same stylist wherever we can</li></ul>
+          <div class="plancard__price" data-price="plan-six" aria-live="polite"><span>6 blow-dries</span><strong>AED 650</strong><small>Paid once, no expiry</small></div>
+          <a class="pill pill--accent js-book" href="#book" data-book="The Rhythm Six" data-svc="bundle">Book now <span class="arr">&rarr;</span></a>
+        </div>
+      </article>
       <article class="plancard" id="plan-edit">
         <figure class="plancard__photo"><img src="assets/img/menu-blowdry-a.jpg" alt="A stylist blow-drying her client&rsquo;s hair with a round brush" loading="lazy" decoding="async" style="object-position:50% 30%"></figure>
         <div class="plancard__body">
-          <span class="plancard__label">Every week</span>
+          <span class="plancard__label">3 months</span>
           <h3>The Blow-dry Edit</h3>
-          <p>For polished hair between colour visits.</p>
-          <ul class="incl" aria-label="What is included"><li>Three blow-dries, valid for 1 month</li><li>Paid once, booked within the month</li><li>The same stylist wherever we can</li></ul>
-          <div class="plancard__price" data-price="plan-edit" aria-live="polite"><span>3 blow-dries, from</span><strong>AED 264</strong><small>about AED 88 a blow-dry</small></div>
+          <p>For polished hair, week after week.</p>
+          <ul class="incl" aria-label="What is included"><li>Unlimited blow-dries, valid for 3 months from purchase</li><li>Up to three blow-dries a week</li><li>Your price is set by your length</li></ul>
+          <div class="plancard__price" data-price="plan-edit" aria-live="polite"><span>Each blow-dry, from</span><strong>AED 99</strong><small>Unlimited, up to three a week</small></div>
           <a class="pill pill--accent js-book" href="#book" data-book="The Blow-dry Edit" data-svc="bundle">Book now <span class="arr">&rarr;</span></a>
           <details class="gcard__more">
             <summary>See prices by length</summary>
             <div class="gcard__list">
               <div class="gcard__cols" aria-hidden="true"><span>Price</span><div><span>Short</span><span>Medium</span><span>Long</span><span>X-Long</span></div></div>
               <ul>
-            <li class="gsvc gsvc--row"><div class="gsvc__top"><span>Package<small>3 blow-dries</small></span></div><div class="gsvc__lens" aria-label="Package by length: Short / Fine AED 264, Medium AED 300, Long / Thick AED 336, Extra Long AED 444"><span>264</span><span>300</span><span>336</span><span>444</span></div></li>
+            <li class="gsvc gsvc--row"><div class="gsvc__top"><span>Each blow-dry<small>with the Blow-dry Edit</small></span></div><div class="gsvc__lens" aria-label="Each blow-dry by length: Short / Fine AED 99, Medium AED 113, Long / Thick AED 126, Extra Long AED 167"><span>99</span><span>113</span><span>126</span><span>167</span></div></li>
             <li class="gsvc gsvc--row"><div class="gsvc__top"><span>One blow-dry<small>booked on its own</small></span></div><div class="gsvc__lens" aria-label="One blow-dry by length: Short / Fine AED 110, Medium AED 125, Long / Thick AED 140, Extra Long AED 185"><span>110</span><span>125</span><span>140</span><span>185</span></div></li>
               </ul>
               <p class="gcard__unit">In AED.</p>
@@ -645,18 +657,18 @@ html.lb-open{overflow:hidden}
       <article class="plancard plancard--hi" id="plan-series">
         <figure class="plancard__photo"><img src="assets/img/menu-blowdry.jpg" alt="A junior stylist mid blow-dry, round brush in one hand and dryer in the other, her client relaxed in the chair" loading="lazy" decoding="async" style="object-position:50% 30%"></figure>
         <div class="plancard__body">
-          <span class="plancard__label">Every week</span>
+          <span class="plancard__label">6 months</span>
           <h3>The Blow-dry Series</h3>
           <p>For when a blow-dry is part of your week.</p>
-          <ul class="incl" aria-label="What is included"><li>Four blow-dries, valid for 1 month</li><li>Paid once, booked within the month</li><li>The same stylist wherever we can</li></ul>
-          <div class="plancard__price" data-price="plan-series" aria-live="polite"><span>4 blow-dries, from</span><strong>AED 352</strong><small>about AED 88 a blow-dry</small></div>
+          <ul class="incl" aria-label="What is included"><li>Unlimited blow-dries, valid for 6 months from purchase</li><li>Up to three blow-dries a week</li><li>Your price is set by your length</li></ul>
+          <div class="plancard__price" data-price="plan-series" aria-live="polite"><span>Each blow-dry, from</span><strong>AED 99</strong><small>Unlimited, up to three a week</small></div>
           <a class="pill pill--accent js-book" href="#book" data-book="The Blow-dry Series" data-svc="bundle">Book now <span class="arr">&rarr;</span></a>
           <details class="gcard__more">
             <summary>See prices by length</summary>
             <div class="gcard__list">
               <div class="gcard__cols" aria-hidden="true"><span>Price</span><div><span>Short</span><span>Medium</span><span>Long</span><span>X-Long</span></div></div>
               <ul>
-            <li class="gsvc gsvc--row"><div class="gsvc__top"><span>Package<small>4 blow-dries</small></span></div><div class="gsvc__lens" aria-label="Package by length: Short / Fine AED 352, Medium AED 400, Long / Thick AED 448, Extra Long AED 592"><span>352</span><span>400</span><span>448</span><span>592</span></div></li>
+            <li class="gsvc gsvc--row"><div class="gsvc__top"><span>Each blow-dry<small>with the Blow-dry Series</small></span></div><div class="gsvc__lens" aria-label="Each blow-dry by length: Short / Fine AED 99, Medium AED 113, Long / Thick AED 126, Extra Long AED 167"><span>99</span><span>113</span><span>126</span><span>167</span></div></li>
             <li class="gsvc gsvc--row"><div class="gsvc__top"><span>One blow-dry<small>booked on its own</small></span></div><div class="gsvc__lens" aria-label="One blow-dry by length: Short / Fine AED 110, Medium AED 125, Long / Thick AED 140, Extra Long AED 185"><span>110</span><span>125</span><span>140</span><span>185</span></div></li>
               </ul>
               <p class="gcard__unit">In AED.</p>
@@ -664,21 +676,21 @@ html.lb-open{overflow:hidden}
           </details>
         </div>
       </article>
-      <article class="plancard" id="plan-four-weeks">
+      <article class="plancard" id="plan-routine">
         <figure class="plancard__photo"><img src="assets/img/menu-blowdry-b.jpg" alt="A stylist blow-drying a client&rsquo;s long hair with a round brush, seen over the client&rsquo;s shoulder" loading="lazy" decoding="async" style="object-position:50% 30%"></figure>
         <div class="plancard__body">
-          <span class="plancard__label">Twice a week</span>
-          <h3>Four Weeks of Blow-dries</h3>
-          <p>A month of blow-dries already in the diary.</p>
-          <ul class="incl" aria-label="What is included"><li>Eight blow-dries, valid for 6 weeks</li><li>Two a week from your first booking</li><li>Your slots held in advance</li></ul>
-          <div class="plancard__price" data-price="plan-four-weeks" aria-live="polite"><span>8 blow-dries</span><strong>AED 705</strong><small>about AED 88 a blow-dry</small></div>
-          <a class="pill pill--accent js-book" href="#book" data-book="Four Weeks of Blow-dries" data-svc="bundle">Book now <span class="arr">&rarr;</span></a>
+          <span class="plancard__label">1 year</span>
+          <h3>The Blow-dry Routine</h3>
+          <p>A year of blow-dries, built into your routine.</p>
+          <ul class="incl" aria-label="What is included"><li>Unlimited blow-dries, valid for 1 year from purchase</li><li>Up to three blow-dries a week</li><li>Your price is set by your length</li></ul>
+          <div class="plancard__price" data-price="plan-routine" aria-live="polite"><span>Each blow-dry, from</span><strong>AED 94</strong><small>Unlimited, up to three a week</small></div>
+          <a class="pill pill--accent js-book" href="#book" data-book="The Blow-dry Routine" data-svc="bundle">Book now <span class="arr">&rarr;</span></a>
           <details class="gcard__more">
             <summary>See prices by length</summary>
             <div class="gcard__list">
               <div class="gcard__cols" aria-hidden="true"><span>Price</span><div><span>Short</span><span>Medium</span><span>Long</span><span>X-Long</span></div></div>
               <ul>
-            <li class="gsvc gsvc--row"><div class="gsvc__top"><span>Package<small>8 blow-dries</small></span></div><div class="gsvc__lens" aria-label="Package by length: Short / Fine AED 705, Medium AED 800, Long / Thick AED 895, Extra Long AED 1,185"><span>705</span><span>800</span><span>895</span><span>1,185</span></div></li>
+            <li class="gsvc gsvc--row"><div class="gsvc__top"><span>Each blow-dry<small>with the Blow-dry Routine</small></span></div><div class="gsvc__lens" aria-label="Each blow-dry by length: Short / Fine AED 94, Medium AED 106, Long / Thick AED 119, Extra Long AED 157"><span>94</span><span>106</span><span>119</span><span>157</span></div></li>
             <li class="gsvc gsvc--row"><div class="gsvc__top"><span>One blow-dry<small>booked on its own</small></span></div><div class="gsvc__lens" aria-label="One blow-dry by length: Short / Fine AED 110, Medium AED 125, Long / Thick AED 140, Extra Long AED 185"><span>110</span><span>125</span><span>140</span><span>185</span></div></li>
               </ul>
               <p class="gcard__unit">In AED.</p>
@@ -947,7 +959,7 @@ html.lb-open{overflow:hidden}
                 <option value="treatment">Treatments, one or more, with a blow-dry</option>
                 <option value="course">A treatment course, 3 or 5 sessions</option>
                 <option value="scalp">Something for my scalp, match me with a treatment</option>
-                <option value="bundle">A blow-dry package: Edit, Series or Four Weeks</option>
+                <option value="bundle">A blow-dry package: The Rhythm Six, Edit, Series or Routine</option>
                 <option value="mapping">Confidence Mapping first: a free look at my hair, and a plan, before the chair</option>
                 <option value="unsure">Something else, or not sure</option>
               </select>
@@ -996,8 +1008,8 @@ html.lb-open{overflow:hidden}
     </div>
     <details class="q"><summary>Is a junior stylist experienced enough?<span class="chev"></span></summary><div class="ans">She is a specialist in the appointments she does most. Every one of them is trained the Tara Rose way and supervised by senior team members on everything she offers you.</div></details>
     <details class="q"><summary>How often should I come in?<span class="chev"></span></summary><div class="ans">Your stylist will talk you through a rhythm that suits your hair. A common one is colour, a Tone Reset at week four or five, a blow-dry or treatment around week eight, then colour again around week ten.</div></details>
-    <details class="q"><summary>What does it cost?<span class="chev"></span></summary><div class="ans">Tone Resets start at AED 220, treatments at AED 210 and blow-dry packages from AED 264. Your price depends on the service and your length, and your salon confirms the final price.</div></details>
-    <details class="q"><summary>How long do packages last?<span class="chev"></span></summary><div class="ans">The Blow-dry Edit and Series are valid for one month from purchase, Four Weeks for six weeks from your first booking and treatment courses for three months (a course of three) or six months (a course of five). Moving an appointment needs 48 hours&rsquo; notice, and prepaid sessions are not refundable. Prepaid sessions cannot be booked in December or on public holidays, and your validity is extended by those days.</div></details>
+    <details class="q"><summary>What does it cost?<span class="chev"></span></summary><div class="ans">Tone Resets start at AED 220 and treatments at AED 210. The Rhythm Six is AED 650 for six blow-dries, and the unlimited blow-dry plans start at AED 94 a blow-dry. Your price depends on the service and your length, and your salon confirms the final price.</div></details>
+    <details class="q"><summary>How long do packages last?<span class="chev"></span></summary><div class="ans">The Rhythm Six has no expiry, so you can use all six blow-dries at your own pace. The Blow-dry Edit is valid for three months from purchase, the Series for six months and the Routine for one year, with up to three blow-dries a week. Treatment courses are valid for three months (a course of three) or six months (a course of five). Moving an appointment needs 48 hours&rsquo; notice, and prepaid sessions are not refundable. Prepaid sessions can be booked in December but not on public holidays, and your validity is extended by the public holidays that fall inside it.</div></details>
     <details class="q"><summary>How do deposits and the Confidence Promise work?<span class="chev"></span></summary><div class="ans">Some appointments need a deposit, such as longer or higher-value services. It comes off your price on the day, moves with you if you give 48 hours’ notice, and we tell you before anything is confirmed: <a href="https://www.tararosesalon.com/en/ae/deposit-policy/" target="_blank" rel="noopener" style="color:var(--accent)">our deposit policy</a>. Every colour and treatment service is covered by the Confidence Promise, set out just above where you book.</div></details>
     <details class="q"><summary>Which salons?<span class="chev"></span></summary><div class="ans">All four: Khalifa City A and Mamsha Al Saadiyat in Abu Dhabi, Al Quoz 1 and Motor City in Dubai.</div></details>
     <div id="terms" class="terms-wrap"><a class="terms terms--link" href="https://trk-salon-os.com/campaigns/hair-rhythm/terms/" target="_blank" rel="noopener"><span>Read the full offer terms</span><i class="tarr">&rarr;</i></a></div>
@@ -1261,9 +1273,10 @@ html.lb-open{overflow:hidden}
       ['Hydration & Frizz','For dry, frizzy hair. A blow-dry to finish.',[290,340,390,470]],
       ['a treatment, and I would like my stylist to recommend one','Your stylist looks at your hair and prescribes the right one.',null,'Not sure yet, my stylist recommends']]},
     bundle:{title:'Book a blow-dry package',opts:[
-      ['The Blow-dry Edit','3 blow-dries, paid once, valid 1 month.',[264,300,336,444]],
-      ['The Blow-dry Series','4 blow-dries, paid once, valid 1 month.',[352,400,448,592]],
-      ['Four Weeks of Blow-dries','8 blow-dries, two a week, valid 6 weeks, slots held.',[705,800,895,1185]]]}
+      ['The Rhythm Six','6 blow-dries, paid once, no expiry.',[650,650,650,650]],
+      ['The Blow-dry Edit','Unlimited blow-dries for 3 months, up to three a week. The price shown is for each blow-dry.',[99,113,126,167],null,true],
+      ['The Blow-dry Series','Unlimited blow-dries for 6 months, up to three a week. The price shown is for each blow-dry.',[99,113,126,167],null,true],
+      ['The Blow-dry Routine','Unlimited blow-dries for 1 year, up to three a week. The price shown is for each blow-dry.',[94,106,119,157],null,true]]}
   };
   var NM=['short','medium','long','extra long'], DN=['fine','medium density','thick','extra thick'];
   var G=[[0,0,1,2],[0,1,2,3],[1,2,3,3],[2,3,3,3]];
@@ -1342,9 +1355,10 @@ html.lb-open{overflow:hidden}
   function getBox(o){
     var items=[], pr=o[2], plan='Worked through your 8-Step Hair Plan', nm=(o[3]||o[0]).replace(' (solid colour roots)','');
     if(key==='bundle'){
-      var BD={'The Blow-dry Edit':['Three blow-dries, valid for 1 month','Paid once, booked within the month','The same stylist wherever we can'],
-        'The Blow-dry Series':['Four blow-dries, valid for 1 month','Paid once, booked within the month','The same stylist wherever we can'],
-        'Four Weeks of Blow-dries':['Eight blow-dries, valid for 6 weeks','Two a week from your first booking','Your slots held in advance']};
+      var BD={'The Rhythm Six':['Six blow-dries in one package','No expiry, use them at your own pace','The same stylist wherever we can'],
+        'The Blow-dry Edit':['Unlimited blow-dries, valid for 3 months','Up to three blow-dries a week','Your price is set by your length'],
+        'The Blow-dry Series':['Unlimited blow-dries, valid for 6 months','Up to three blow-dries a week','Your price is set by your length'],
+        'The Blow-dry Routine':['Unlimited blow-dries, valid for 1 year','Up to three blow-dries a week','Your price is set by your length']};
       items=(BD[o[0]]||[]).slice();
     } else if(key==='treatment'){
       [o].concat(st.extra.map(function(i){ return SV.treatment.opts[i]; })).forEach(function(x){ items.push({b:x[3]||x[0],s:x[1]}); });
@@ -1373,7 +1387,7 @@ html.lb-open{overflow:hidden}
     if(out!==null&&out!==l) bits.push('Priced as: '+NM[out]);
     if(key==='treatment') bits.push('Booking: '+(st.course===1?'a course of three, valid 3 months, paid once':(st.course===2?'a course of five, valid 6 months, paid once':'a single visit')));
     if(key==='treatment'&&(st.course>0||st.extra.length)) bits.push((st.extra.length?'Total':'Course price')+': to be confirmed by the salon');
-    else if(Array.isArray(pr)){ bits.push('Guide price: '+(out!==null?aed(pr[out]):'from '+aed(pr[0]))); }
+    else if(Array.isArray(pr)){ bits.push('Guide price: '+(out!==null?aed(pr[out]):'from '+aed(pr[0]))+(o[4]?' a blow-dry':'')); }
     else if(typeof pr==='string') bits.push('Guide price: '+pr.replace('from','from AED'));
     var what=o[0]; if(key==='treatment'&&st.extra.length){ what=[o[0]].concat(st.extra.map(function(i){ return SV.treatment.opts[i][0]; })).join(', ').replace(/, ([^,]*)$/,' and $1'); }
     return 'Hi Tara Rose, I would like to book '+what+' from The Hair Rhythm at '+salon+'.\n'+bits.join('\n')+'\n(ref '+ref+')';
@@ -1511,9 +1525,10 @@ html.lb-open{overflow:hidden}
   var P={
     'o-colour':{label:'Choose 1 colour maintenance service',from:[220,280,335,450],inc:'Already includes a blow-dry to finish, every time.'},
     'o-treatment':{label:'Choose 1 treatment service',from:[210,220,230,270],course:[625,660,700,805]},
-    'plan-edit':{label:'3 blow-dries',exact:[264,300,336,444],n:3},
-    'plan-series':{label:'4 blow-dries',exact:[352,400,448,592],n:4},
-    'plan-four-weeks':{label:'8 blow-dries',exact:[705,800,895,1185],n:8}
+    'plan-six':{flat:true},
+    'plan-edit':{label:'Each blow-dry',rate:[99,113,126,167],note:'Unlimited, up to three a week'},
+    'plan-series':{label:'Each blow-dry',rate:[99,113,126,167],note:'Unlimited, up to three a week'},
+    'plan-routine':{label:'Each blow-dry',rate:[94,106,119,157],note:'Unlimited, up to three a week'}
   };
   var fmt=function(v){ return 'AED '+v.toLocaleString('en-US'); };
   var boxes=[].slice.call(document.querySelectorAll('[data-price]'));
@@ -1528,9 +1543,10 @@ html.lb-open{overflow:hidden}
     document.querySelectorAll('.len-switch button').forEach(function(btn){ btn.setAttribute('aria-pressed',String(Number(btn.getAttribute('data-len'))===i)); });
     boxes.forEach(function(b){
       var id=b.getAttribute('data-price'), d=P[id]; if(!d) return;
-      if(i<0){ b.innerHTML=orig[id]; return; }
+      if(i<0||d.flat){ b.innerHTML=orig[id]; return; }
       var hair=NAMES[i]+' hair', small, big;
-      if(d.exact){ big=fmt(d.exact[i]); small='about AED '+(d.per||Math.round(d.exact[i]/d.n))+' a blow-dry'; b.querySelector('span').textContent=d.label+', '+hair; }
+      if(d.rate){ big=fmt(d.rate[i]); small=d.note; b.querySelector('span').textContent=d.label+', '+hair; }
+      else if(d.exact){ big=fmt(d.exact[i]); small='about AED '+(d.per||Math.round(d.exact[i]/d.n))+' a blow-dry'; b.querySelector('span').textContent=d.label+', '+hair; }
       else{ big=fmt(d.from[i]); small=d.course?'For a visit. Courses of three from '+fmt(d.course[i]):(d.inc?d.inc+' ':'')+'Your salon confirms the final price'; b.querySelector('span').textContent=d.label+', '+hair+', from'; }
       b.querySelector('strong').textContent=big;
       b.querySelector('small').textContent=small;
@@ -1542,6 +1558,7 @@ html.lb-open{overflow:hidden}
       var base=a.getAttribute('data-book-base'); if(i<0){ a.setAttribute('data-book',base); return; }
       var d=P[cardOf(a)], extra=', '+NAMES[i]+' hair'+(window.hrDens?' ('+window.hrDens+')':'');
       if(d&&d.exact) extra+=' ('+fmt(d.exact[i])+')';
+      if(d&&d.rate) extra+=' ('+fmt(d.rate[i])+' a blow-dry)';
       a.setAttribute('data-book',base+extra);
     });
   };

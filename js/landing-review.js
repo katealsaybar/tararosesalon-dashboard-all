@@ -22,10 +22,10 @@
       who: 'For clients who want to keep their blonde fresh all year. Version A and Version B are on the page.',
       img: '/campaigns/blonde-standard/assets/img/inline-71bb1c2697.jpg',
       earlier: '/campaigns/blonde-standard-r2/' },
-    { slug: 'hair-rhythm', name: 'Hair Rhythm (junior campaign)', tag: 'Draft for review, Revision 5', hue: 'd',
+    { slug: 'hair-rhythm', name: 'Hair Rhythm (junior campaign)', tag: 'Draft for review, Revision 6', hue: 'd',
       who: 'For clients on a regular trim, blow-dry and colour-care rhythm.',
       img: '/campaigns/hair-rhythm/assets/img/hero-junior.jpg',
-      earlier: '/campaigns/hair-rhythm-r4/' },
+      earlier: '/campaigns/hair-rhythm-r5/' },
     /* Kate, 27 Nov 2026: Tara's own website (tararosekiddofficial.com), the mockup. Not a TRS campaign page, so no WordPress import file (wp: false). */
     { slug: 'tara-rose-kidd-site', name: 'Tara Rose Kidd website', tag: 'Mockup for review', hue: 'c', wp: false,
       who: 'Tara’s own website: her story, what she teaches and where she has been featured. A mockup of tararosekiddofficial.com.',
