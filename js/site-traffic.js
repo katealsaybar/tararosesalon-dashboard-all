@@ -175,7 +175,7 @@ async function trfLoad() {
     if (seq !== trfSeq) return;
     trfBusy = false; trfErr = (e && e.message) || '';
     const b = document.getElementById('trfBody'); if (!b) return;
-    const lvl = /Level 6/.test(trfErr), missing = /site_traffic_summary|does not exist|schema cache/i.test(trfErr);
+    const lvl = /Level 6/.test(trfErr), missing = /could not find the function|schema cache|PGRST202/i.test(trfErr);
     b.innerHTML = `<p class="trf-empty"><b>${lvl ? 'Site Traffic is for Level 6 only.' : missing ? 'Nothing is being counted yet.' : 'The traffic did not load.'}</b> ${missing ? 'The counting has not been switched on. It starts the day the database part is applied.' : lvl ? '' : '<button type="button" class="cm-pill" onclick="trfLoad()">Try again</button>'}</p>`;
   }
 }

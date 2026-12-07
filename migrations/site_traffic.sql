@@ -1,6 +1,8 @@
 -- Site Traffic (Kate, 25 Nov 2026): who opens trk-salon-os.com, which pages, and for how long. Built from the local mockup docs/mockups/site-traffic.html in the cowork repo.
 -- APPLIED 25 Nov 2026 on gvijxenafoowajqktqvd (Kate said yes): site_page_views is empty, RLS on with no policy, the two write functions are open to anon and signed-in, the two read functions to signed-in Level 6 only. Tried inside a rolled-back block: a row was written and its seconds added, and site_traffic_summary refused a caller who is not Level 6.
 --
+-- FIXED 7 Dec 2026 (live, same project): site_traffic_summary read a column (who) its visits step never selected, so every call failed and the page wrongly said nothing was being counted; and both read functions ran as the caller, who has no right on the table, so they now run as security definer (the Level 6 check inside is what guards them). Tried as Kate in a rolled-back block: summary and list return rows; a caller who is not Level 6 is refused.
+--
 -- WHAT IS KEPT. One row per page opened (site_page_views): when, which page, the seconds it was open and on screen, phone or computer, where the visitor came from, and
 -- who. A visit is the rows that share a visit_id (a new visit starts after 30 minutes of quiet, decided by the tracker). Nothing else: no IP address, no user agent text,
 -- no phone, no email.
@@ -85,7 +87,7 @@ grant execute on function public.site_track_time(uuid, int) to anon, authenticat
 -- p_aud null = everyone, 'T' = team, 'C' = clients.
 create or replace function public.site_traffic_summary(p_from date, p_to date, p_aud text default null)
 returns jsonb
-language plpgsql stable
+language plpgsql stable security definer
 set search_path to 'public'
 set statement_timeout to '30s'
 as $function$
@@ -99,7 +101,7 @@ begin
   with pv as materialized (
     select * from site_page_views where opened_at >= v_f and opened_at < v_t and (p_aud is null or aud = p_aud)
   ), vis as materialized (
-    select visit_id, min(aud) as aud, min(vid) as vid, min(opened_at) as t, count(*)::int as pages, coalesce(sum(seconds), 0)::int as dur,
+    select visit_id, min(aud) as aud, min(vid) as vid, min(who) as who, min(opened_at) as t, count(*)::int as pages, coalesce(sum(seconds), 0)::int as dur,
            (array_agg(path order by seq, opened_at))[1] as first_path, min(device) as device, min(src) as src
     from pv group by visit_id
   ), q as (
@@ -139,7 +141,7 @@ create or replace function public.site_traffic_list(
   p_kind text, p_from date, p_to date, p_aud text default null, p_vid text default null, p_paths text[] default null, p_src text default null,
   p_dev text default null, p_quick boolean default false, p_entry text default null, p_visit uuid default null, p_sort text default null, p_limit int default 500)
 returns jsonb
-language plpgsql stable
+language plpgsql stable security definer
 set search_path to 'public'
 set statement_timeout to '30s'
 as $function$
