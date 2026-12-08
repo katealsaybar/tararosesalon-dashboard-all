@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en-GB">
 <head>
-<meta name="pcm-revisions" content='[{"id":"r1","label":"Revision 1","note":"the page that was live before 2 Nov, 4 pm","path":"/campaigns/hair-rhythm-r1/"},{"id":"r2","label":"Revision 2","note":"keratin removed, new team section","path":"/campaigns/hair-rhythm-r2/"},{"id":"r3","label":"Revision 3","note":"9 Nov price changes: Root Refresh, Face Frame, Strength; Tone Reset 20 percent off (200 / 256 / 312 / 432)","path":"/campaigns/hair-rhythm-r3/"},{"id":"r4","label":"Revision 4","note":"Hanneh&#39;s 12 Nov version: Version A / B headline, how-it-works steps, Tone Reset 220 / 280 / 335 / 450","path":"/campaigns/hair-rhythm-r4/"},{"id":"r5","label":"Revision 5","note":"2 Dec: Smoothing section at the end (Keratin Frizz-Free and Keratin Supreme Straightening), Smoothing chip, Main website link, Myra is a Blow-Dry Specialist","path":"/campaigns/hair-rhythm-r5/"},{"id":"r6","label":"Revision 6","note":"7 Dec: blow-dry packages replaced. The Rhythm Six (5+1 by length, no expiry) and the unlimited Edit, Series and Routine (one upfront fee by length). Terms: December can be booked, public holidays cannot. Version B is now the page and the draft bar is gone","path":"/campaigns/hair-rhythm-r6/"},{"id":"r7","label":"Revision 7","note":"8 Dec: the unlimited blow-dry plans are now Unlimited Blow-dry, 3, 6 and 12 months, medium AED 2,999 / 5,999 / 11,999. Medium prices as given, other lengths scaled from the single blow-dry rates, no weekly limit. Old names dropped. Terms updated","path":"/campaigns/hair-rhythm/"}]'>
-<meta name="pcm-revision" content="r7">
+<meta name="pcm-revisions" content='[{"id":"r1","label":"Revision 1","note":"the page that was live before 2 Nov, 4 pm","path":"/campaigns/hair-rhythm-r1/"},{"id":"r2","label":"Revision 2","note":"keratin removed, new team section","path":"/campaigns/hair-rhythm-r2/"},{"id":"r3","label":"Revision 3","note":"9 Nov price changes: Root Refresh, Face Frame, Strength; Tone Reset 20 percent off (200 / 256 / 312 / 432)","path":"/campaigns/hair-rhythm-r3/"},{"id":"r4","label":"Revision 4","note":"Hanneh&#39;s 12 Nov version: Version A / B headline, how-it-works steps, Tone Reset 220 / 280 / 335 / 450","path":"/campaigns/hair-rhythm-r4/"},{"id":"r5","label":"Revision 5","note":"2 Dec: Smoothing section at the end (Keratin Frizz-Free and Keratin Supreme Straightening), Smoothing chip, Main website link, Myra is a Blow-Dry Specialist","path":"/campaigns/hair-rhythm-r5/"},{"id":"r6","label":"Revision 6","note":"7 Dec: blow-dry packages replaced. The Rhythm Six (5+1 by length, no expiry) and the unlimited Edit, Series and Routine (one upfront fee by length). Terms: December can be booked, public holidays cannot. Version B is now the page and the draft bar is gone","path":"/campaigns/hair-rhythm-r6/"},{"id":"r7","label":"Revision 7","note":"8 Dec: the unlimited blow-dry plans are now Unlimited Blow-dry, 3, 6 and 12 months, medium AED 2,999 / 5,999 / 11,999. Medium prices as given, other lengths scaled from the single blow-dry rates, no weekly limit. Old names dropped. Terms updated","path":"/campaigns/hair-rhythm-r7/"},{"id":"r8","label":"Revision 8","note":"8 Dec: The Rhythm Six removed for now. The blow-dry packages are the three Unlimited Blow-dry plans (3, 6 and 12 months). Terms updated","path":"/campaigns/hair-rhythm/"}]'>
+<meta name="pcm-revision" content="r8">
 <meta name="pcm-resolved-revs" content="r1,r2,r3,r4">
 <meta name="pcm-removed" content="3,5,17">
 <meta charset="utf-8">
@@ -237,6 +237,10 @@ a.terms--link:hover .tarr{transform:translateX(6px)}
 .plangrid--four .gcard__more{margin-left:-10px;margin-right:-10px}
 .plangrid--four .gcard__more .gcard__unit{padding-left:10px}
 @media (max-width:1365px){.plangrid.plangrid--four{grid-template-columns:repeat(2,minmax(0,1fr));width:auto;max-width:820px;left:auto;transform:none;margin-left:auto;margin-right:auto;gap:18px}.plangrid--four .plancard h3{font-size:26px}}
+/* three cards: three across, one column when narrow */
+.plangrid.plangrid--four.plangrid--three{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:1365px){.plangrid.plangrid--four.plangrid--three{grid-template-columns:repeat(3,minmax(0,1fr));width:min(1600px,calc(100vw - 40px));max-width:none;left:50%;transform:translateX(-50%);margin-left:0;margin-right:0;gap:14px}}
+@media (max-width:1000px){.plangrid.plangrid--four.plangrid--three{grid-template-columns:minmax(0,1fr);width:auto;max-width:560px;left:auto;transform:none;margin-left:auto;margin-right:auto}}
 .plancard{scroll-margin-top:calc(var(--nav-h,75px) + 70px);display:flex;flex-direction:column;min-width:0;background:#fff;border:1px solid var(--hair);border-radius:var(--r-md);overflow:hidden;scroll-margin-top:calc(var(--nav-h,75px) + 12px)}
 .plancard--hi{border:1.5px solid var(--accent-deep);box-shadow:0 18px 40px -24px rgba(61,140,127,.45)}
 .plancard__photo{margin:0;background:var(--stone-soft)}
@@ -412,7 +416,7 @@ a.terms--link:hover .tarr{transform:translateX(6px)}
 </style>
 <meta name="geo.region" content="AE">
 <script type="application/ld+json">
-{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://www.tararosesalon.com/#organization", "name": "Tara Rose Salon", "url": "https://www.tararosesalon.com"}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is a junior stylist experienced enough?", "acceptedAnswer": {"@type": "Answer", "text": "She is a specialist in the appointments she does most. Every one of them is trained the Tara Rose way and supervised by senior team members on everything she offers you."}}, {"@type": "Question", "name": "How often should I come in?", "acceptedAnswer": {"@type": "Answer", "text": "Your stylist will talk you through a rhythm that suits your hair. A common one is colour, a Tone Reset at week four or five, a blow-dry or treatment around week eight, then colour again around week ten."}}, {"@type": "Question", "name": "What does it cost?", "acceptedAnswer": {"@type": "Answer", "text": "Tone Resets start at AED 220 and treatments at AED 210. The Rhythm Six starts at AED 500 for six blow-dries, and Unlimited Blow-dry is paid once and starts at AED 2,599 for 3 months, AED 5,299 for 6 months or AED 10,599 for 12 months. Your price depends on the service and your length, and your salon confirms the final price."}}, {"@type": "Question", "name": "How long do packages last?", "acceptedAnswer": {"@type": "Answer", "text": "The Rhythm Six has no expiry, so you can use all six blow-dries at your own pace. Unlimited Blow-dry is valid for 3, 6 or 12 months from purchase, depending on the package you choose. Treatment courses are valid for three months (a course of three) or six months (a course of five). Moving an appointment needs 48 hours’ notice, and prepaid sessions are not refundable. Prepaid sessions can be booked in December but not on public holidays, and your validity is extended by the public holidays that fall inside it."}}, {"@type": "Question", "name": "How do deposits and the Confidence Promise work?", "acceptedAnswer": {"@type": "Answer", "text": "Some appointments need a deposit, such as longer or higher-value services. It comes off your price on the day, moves with you if you give 48 hours’ notice, and we tell you before anything is confirmed. Every colour and treatment service is covered by the Confidence Promise, set out just above where you book."}}, {"@type": "Question", "name": "Which salons?", "acceptedAnswer": {"@type": "Answer", "text": "All four: Khalifa City A and Mamsha Al Saadiyat in Abu Dhabi, Al Quoz 1 and Motor City in Dubai."}}]}]}
+{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://www.tararosesalon.com/#organization", "name": "Tara Rose Salon", "url": "https://www.tararosesalon.com"}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is a junior stylist experienced enough?", "acceptedAnswer": {"@type": "Answer", "text": "She is a specialist in the appointments she does most. Every one of them is trained the Tara Rose way and supervised by senior team members on everything she offers you."}}, {"@type": "Question", "name": "How often should I come in?", "acceptedAnswer": {"@type": "Answer", "text": "Your stylist will talk you through a rhythm that suits your hair. A common one is colour, a Tone Reset at week four or five, a blow-dry or treatment around week eight, then colour again around week ten."}}, {"@type": "Question", "name": "What does it cost?", "acceptedAnswer": {"@type": "Answer", "text": "Tone Resets start at AED 220 and treatments at AED 210. Unlimited Blow-dry is paid once and starts at AED 2,599 for 3 months, AED 5,299 for 6 months or AED 10,599 for 12 months. Your price depends on the service and your length, and your salon confirms the final price."}}, {"@type": "Question", "name": "How long do packages last?", "acceptedAnswer": {"@type": "Answer", "text": "Unlimited Blow-dry is valid for 3, 6 or 12 months from purchase, depending on the package you choose. Treatment courses are valid for three months (a course of three) or six months (a course of five). Moving an appointment needs 48 hours’ notice, and prepaid sessions are not refundable. Prepaid sessions can be booked in December but not on public holidays, and your validity is extended by the public holidays that fall inside it."}}, {"@type": "Question", "name": "How do deposits and the Confidence Promise work?", "acceptedAnswer": {"@type": "Answer", "text": "Some appointments need a deposit, such as longer or higher-value services. It comes off your price on the day, moves with you if you give 48 hours’ notice, and we tell you before anything is confirmed. Every colour and treatment service is covered by the Confidence Promise, set out just above where you book."}}, {"@type": "Question", "name": "Which salons?", "acceptedAnswer": {"@type": "Answer", "text": "All four: Khalifa City A and Mamsha Al Saadiyat in Abu Dhabi, Al Quoz 1 and Motor City in Dubai."}}]}]}
 </script>
 <link rel="stylesheet" href="/css/scrollbars.css">
 <style>
@@ -622,29 +626,7 @@ html.lb-open{overflow:hidden}
       <h2>Polished, <em>on rhythm.</em></h2>
       <p class="menu-lede">Choose the package that suits your rhythm. You pick your length when you book, and we do our best to keep you with the same stylist.</p>
     </div>
-    <div class="plangrid plangrid--four">
-      <article class="plancard" id="plan-six">
-        <figure class="plancard__photo"><img src="assets/img/menu-rhythm-six.jpg" alt="A stylist blow-drying a client&rsquo;s hair with a round brush" loading="lazy" decoding="async" style="object-position:50% 40%"></figure>
-        <div class="plancard__body">
-          <span class="plancard__label">No expiry</span>
-          <h3>The Rhythm Six</h3>
-          <p>Five blow-dries, and the sixth is ours.</p>
-          <ul class="incl" aria-label="What is included"><li>Six blow-dries in one package</li><li>No expiry, use them at your own pace</li><li>The same stylist wherever we can</li><li>Paid upfront, in full</li></ul>
-          <div class="plancard__price" data-price="plan-six" aria-live="polite"><span>6 blow-dries, from</span><strong>AED 500</strong><small>Paid once, no expiry</small><small class="per">From about AED 83 a blow-dry</small></div>
-          <a class="pill pill--accent js-book" href="#book" data-book="The Rhythm Six" data-svc="bundle">Book now <span class="arr">&rarr;</span></a>
-          <details class="gcard__more">
-            <summary>See prices by length</summary>
-            <div class="gcard__list">
-              <div class="gcard__cols" aria-hidden="true"><span>Price</span><div><span>Short</span><span>Medium</span><span>Long</span><span>X-Long</span></div></div>
-              <ul>
-            <li class="gsvc gsvc--row"><div class="gsvc__top"><span>Package<small>6 blow-dries</small></span></div><div class="gsvc__lens" aria-label="Package by length: Short / Fine AED 500, Medium AED 600, Long / Thick AED 700, Extra Long AED 900"><span>500</span><span>600</span><span>700</span><span>900</span></div></li>
-            <li class="gsvc gsvc--row"><div class="gsvc__top"><span>One blow-dry<small>booked on its own</small></span></div><div class="gsvc__lens" aria-label="One blow-dry by length: Short / Fine AED 110, Medium AED 125, Long / Thick AED 140, Extra Long AED 185"><span>110</span><span>125</span><span>140</span><span>185</span></div></li>
-              </ul>
-              <p class="gcard__unit">In AED. One blow-dry is booked on its own.</p>
-            </div>
-          </details>
-        </div>
-      </article>
+    <div class="plangrid plangrid--four plangrid--three">
       <article class="plancard" id="plan-edit">
         <figure class="plancard__photo"><img src="assets/img/menu-blowdry-a.jpg" alt="A stylist blow-drying her client&rsquo;s hair with a round brush" loading="lazy" decoding="async" style="object-position:50% 30%"></figure>
         <div class="plancard__body">
@@ -972,7 +954,7 @@ html.lb-open{overflow:hidden}
                 <option value="treatment">Treatments, one or more, with a blow-dry</option>
                 <option value="course">A treatment course, 3 or 5 sessions</option>
                 <option value="scalp">Something for my scalp, match me with a treatment</option>
-                <option value="bundle">A blow-dry package: The Rhythm Six or Unlimited Blow-dry</option>
+                <option value="bundle">A blow-dry package: Unlimited Blow-dry</option>
                 <option value="mapping">Confidence Mapping first: a free look at my hair, and a plan, before the chair</option>
                 <option value="unsure">Something else, or not sure</option>
               </select>
@@ -1021,8 +1003,8 @@ html.lb-open{overflow:hidden}
     </div>
     <details class="q"><summary>Is a junior stylist experienced enough?<span class="chev"></span></summary><div class="ans">She is a specialist in the appointments she does most. Every one of them is trained the Tara Rose way and supervised by senior team members on everything she offers you.</div></details>
     <details class="q"><summary>How often should I come in?<span class="chev"></span></summary><div class="ans">Your stylist will talk you through a rhythm that suits your hair. A common one is colour, a Tone Reset at week four or five, a blow-dry or treatment around week eight, then colour again around week ten.</div></details>
-    <details class="q"><summary>What does it cost?<span class="chev"></span></summary><div class="ans">Tone Resets start at AED 220 and treatments at AED 210. The Rhythm Six starts at AED 500 for six blow-dries, and Unlimited Blow-dry is paid once and starts at AED 2,599 for 3 months, AED 5,299 for 6 months or AED 10,599 for 12 months. Your price depends on the service and your length, and your salon confirms the final price.</div></details>
-    <details class="q"><summary>How long do packages last?<span class="chev"></span></summary><div class="ans">The Rhythm Six has no expiry, so you can use all six blow-dries at your own pace. Unlimited Blow-dry is valid for 3, 6 or 12 months from purchase, depending on the package you choose. Treatment courses are valid for three months (a course of three) or six months (a course of five). Moving an appointment needs 48 hours&rsquo; notice, and prepaid sessions are not refundable. Prepaid sessions can be booked in December but not on public holidays, and your validity is extended by the public holidays that fall inside it.</div></details>
+    <details class="q"><summary>What does it cost?<span class="chev"></span></summary><div class="ans">Tone Resets start at AED 220 and treatments at AED 210. Unlimited Blow-dry is paid once and starts at AED 2,599 for 3 months, AED 5,299 for 6 months or AED 10,599 for 12 months. Your price depends on the service and your length, and your salon confirms the final price.</div></details>
+    <details class="q"><summary>How long do packages last?<span class="chev"></span></summary><div class="ans">Unlimited Blow-dry is valid for 3, 6 or 12 months from purchase, depending on the package you choose. Treatment courses are valid for three months (a course of three) or six months (a course of five). Moving an appointment needs 48 hours&rsquo; notice, and prepaid sessions are not refundable. Prepaid sessions can be booked in December but not on public holidays, and your validity is extended by the public holidays that fall inside it.</div></details>
     <details class="q"><summary>How do deposits and the Confidence Promise work?<span class="chev"></span></summary><div class="ans">Some appointments need a deposit, such as longer or higher-value services. It comes off your price on the day, moves with you if you give 48 hours’ notice, and we tell you before anything is confirmed: <a href="https://www.tararosesalon.com/en/ae/deposit-policy/" target="_blank" rel="noopener" style="color:var(--accent)">our deposit policy</a>. Every colour and treatment service is covered by the Confidence Promise, set out just above where you book.</div></details>
     <details class="q"><summary>Which salons?<span class="chev"></span></summary><div class="ans">All four: Khalifa City A and Mamsha Al Saadiyat in Abu Dhabi, Al Quoz 1 and Motor City in Dubai.</div></details>
     <div id="terms" class="terms-wrap"><a class="terms terms--link" href="https://trk-salon-os.com/campaigns/hair-rhythm/terms/" target="_blank" rel="noopener"><span>Read the full offer terms</span><i class="tarr">&rarr;</i></a></div>
@@ -1286,7 +1268,6 @@ html.lb-open{overflow:hidden}
       ['Hydration & Frizz','For dry, frizzy hair. A blow-dry to finish.',[290,340,390,470]],
       ['a treatment, and I would like my stylist to recommend one','Your stylist looks at your hair and prescribes the right one.',null,'Not sure yet, my stylist recommends']]},
     bundle:{title:'Book a blow-dry package',opts:[
-      ['The Rhythm Six','6 blow-dries, paid once, no expiry.',[500, 600, 700, 900]],
       ['Unlimited Blow-dry, 3 months','Unlimited blow-dries for 3 months, paid once.',[2599, 2999, 3399, 4399]],
       ['Unlimited Blow-dry, 6 months','Unlimited blow-dries for 6 months, paid once.',[5299, 5999, 6699, 8899]],
       ['Unlimited Blow-dry, 12 months','Unlimited blow-dries for 12 months, paid once.',[10599, 11999, 13399, 17799]]]}
@@ -1368,8 +1349,7 @@ html.lb-open{overflow:hidden}
   function getBox(o){
     var items=[], pr=o[2], plan='Worked through your 8-Step Hair Plan', nm=(o[3]||o[0]).replace(' (solid colour roots)','');
     if(key==='bundle'){
-      var BD={'The Rhythm Six':['Six blow-dries in one package','No expiry, use them at your own pace','The same stylist wherever we can','Paid upfront, in full'],
-        'Unlimited Blow-dry, 3 months':['Unlimited blow-dries, valid for 3 months','One upfront price, set by your length and thickness','The same stylist wherever we can','Payable by Stripe, or split in four with Tabby at no extra cost when paid on time'],
+      var BD={'Unlimited Blow-dry, 3 months':['Unlimited blow-dries, valid for 3 months','One upfront price, set by your length and thickness','The same stylist wherever we can','Payable by Stripe, or split in four with Tabby at no extra cost when paid on time'],
         'Unlimited Blow-dry, 6 months':['Unlimited blow-dries, valid for 6 months','One upfront price, set by your length and thickness','The same stylist wherever we can','Payable by Stripe, or split in four with Tabby at no extra cost when paid on time'],
         'Unlimited Blow-dry, 12 months':['Unlimited blow-dries, valid for 12 months','One upfront price, set by your length and thickness','The same stylist wherever we can','Payable by Stripe, or split in four with Tabby at no extra cost when paid on time']};
       items=(BD[o[0]]||[]).slice();
@@ -1538,7 +1518,6 @@ html.lb-open{overflow:hidden}
   var P={
     'o-colour':{label:'Choose 1 colour maintenance service',from:[220,280,335,450],inc:'Already includes a blow-dry to finish, every time.'},
     'o-treatment':{label:'Choose 1 treatment service',from:[210,220,230,270],course:[625,660,700,805]},
-    'plan-six':{label:'6 blow-dries',exact:[500, 600, 700, 900],note:'Paid once, no expiry',per:[83,100,117,150],perTxt:''},
     'plan-edit':{label:'Unlimited for 3 months',exact:[2599, 2999, 3399, 4399],note:'Paid once'},
     'plan-series':{label:'Unlimited for 6 months',exact:[5299, 5999, 6699, 8899],note:'Paid once'},
     'plan-routine':{label:'Unlimited for 12 months',exact:[10599, 11999, 13399, 17799],note:'Paid once'}
