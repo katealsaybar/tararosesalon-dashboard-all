@@ -308,7 +308,17 @@
     return true;   // everyone is listed, hair and beauty too: no salon or role filter (Kate, 3 Dec 2026)
   }
   function scope() { return info.people.filter(inScope); }
-  function autoTick() { S.tick = {}; scope().forEach(function (p) { S.tick[p.id] = true; }); }
+  // Who is ticked by default for a campaign message (Kate, 9 Dec 2026): coordinators, receptionists, BD specialists, juniors and the call centre, not Bahrain-only people,
+  // plus David (56), Coach Emma (28), Hanneh (29) and Mette (27) by staff_phones id. Everyone else stays listed and can be ticked by hand. The team survey still ticks everyone.
+  var CMP_ROLES = { coordinator: 1, receptionist: 1, bd_spec: 1, junior: 1, call_centre: 1 }, CMP_EXTRA = [56, 28, 29, 27];
+  function inDefault(p) {
+    if (isSv(cur())) return true;
+    if (CMP_EXTRA.indexOf(p.id) >= 0) return true;
+    var b = salonsOf(p);
+    if (b.length && b.every(function (x) { return x === 'BAH'; })) return false;
+    return !!CMP_ROLES[p.role];
+  }
+  function autoTick() { S.tick = {}; scope().forEach(function (p) { if (inDefault(p)) S.tick[p.id] = true; }); }
   function ticked() { return info.people.filter(function (p) { return S.tick[p.id] && inScope(p); }); }
   function hasLink(p) { return !!(sv.ids && sv.ids[p.id]); }
   function skipped() { var m = cur(); return isSv(m) && sv.ids ? ticked().filter(function (p) { return !hasLink(p); }) : []; }
@@ -328,7 +338,7 @@
     catch (e) { alert('Not saved: ' + e.message); }
     autoTickKeep(); drawAll();
   }
-  function autoTickKeep() { var old = S.tick; S.tick = {}; scope().forEach(function (p) { if (old[p.id] || old[p.id] === undefined) S.tick[p.id] = true; }); }
+  function autoTickKeep() { var old = S.tick; S.tick = {}; scope().forEach(function (p) { if (old[p.id] !== undefined ? old[p.id] : inDefault(p)) S.tick[p.id] = true; }); }
 
   // ---- the people table (the dashboard's own TRSheet) ----
   function rowsNow() { var q = S.q.trim().toLowerCase(), l = scope(); return q ? l.filter(function (r) { return (r.name + ' ' + (RN[r.role] || 'Everyone else') + ' ' + salonLabel(r)).toLowerCase().indexOf(q) >= 0; }) : l; }
