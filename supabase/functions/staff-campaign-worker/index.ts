@@ -58,9 +58,10 @@ function buildPayload(j: Job) {
       template: {
         name: j.template,
         languageCode: j.language,
-        // The memo is the image header; its link is the one the page uploaded. Format as respond.io documents it (check on the first approved template send).
+        // The memo is the image header; its link is the one the page uploaded. Shape fixed 9 Dec 2026: a top-level link made Meta answer #132012 (header expected IMAGE, received UNKNOWN),
+        // so nothing was delivered. respond.io wants parameters [{type image, image {link}}], the same shape nov-send-worker v3 sends.
         components: [
-          ...(j.image_url ? [{ type: 'header', format: 'image', link: j.image_url }] : []),
+          ...(j.image_url ? [{ type: 'header', format: 'image', parameters: [{ type: 'image', image: { link: j.image_url } }] }] : []),
           { type: 'body', text: j.body_text, parameters: j.params.map((p) => ({ type: 'text', text: p })) },
         ],
       },
