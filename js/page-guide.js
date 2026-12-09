@@ -155,6 +155,13 @@
       { id: 'fs-checklist', find: function () { return inFrame('findStylistFrame', '.mx-lead a'); },
         title: 'Who does what', text: 'Just want to check what a stylist does? The full checklist lists every stylist and what she does. It opens on its own page.' }
     ],
+    // Phorest Service Prices (Kate, 9 Dec 2026): the Google Sheet in a frame, plus a button that opens it in Google Sheets to comment. The frame is another site, so the guide points at the frame itself.
+    phorestprices: [
+      { id: 'psp-open', find: function (v) { return first(v, '#pspOpen'); },
+        title: 'Want to comment?', text: 'Tap Open in Google Sheets. The page here is view only, so comments go in Google Sheets.' },
+      { id: 'psp-sheet', find: function (v) { return first(v, '#pspFrameBox'); },
+        title: 'Every service, by level', text: 'Tap a tab at the bottom: All services, or one salon. Scroll across to see Junior, Stylist, Senior and Style Director.' }
+    ],
     // League standings (Kate, 3 Dec 2026): Team Home's page in a same-origin frame, one card per league with a picture, then Open PDF, Save PDF and Save PNG.
     leagues: [
       { id: 'lg-card', need: 1, find: function () { return inFrame('leaguesFrame', '.lg-card'); },
@@ -267,7 +274,7 @@
 
   function stepsFor(v) {
     var base = STEPS;
-    if (OWN[v]) base = STEPS.filter(function (x) { return x.id === 'sections' || x.id === 'search' || (x.id === 'filters' && v !== 'contentcalendar' && v !== 'leavecal' && v !== 'findstylist'); }).concat(OWN[v]);
+    if (OWN[v]) base = STEPS.filter(function (x) { return x.id === 'sections' || x.id === 'search' || (x.id === 'filters' && v !== 'contentcalendar' && v !== 'leavecal' && v !== 'findstylist' && v !== 'phorestprices'); }).concat(OWN[v]);
     var all = [];
     for (var i = 0; i < base.length; i++) { var el = base[i].find(v); if (el) all.push({ s: base[i], el: el }); }
     var drop = 0;

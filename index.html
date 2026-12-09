@@ -21,8 +21,8 @@
 <link rel="shortcut icon" href="assets/favicon.ico">
 <link rel="apple-touch-icon" href="assets/favicon-96x96.png">
 <!-- The list of dashboard pages (names, levels, address slugs, flags): read by the address handling just below and by everything after. -->
-<script src="js/pages.js?v=dd85ecf9"></script>
-<script src="js/page-dates.js?v=a05b364e"></script>
+<script src="js/pages.js?v=1ac419f0"></script>
+<script src="js/page-dates.js?v=d77d4403"></script>
 <script src="js/page-status.js?v=bbf18b48"></script>
 <!-- Kate, 19 Nov 2026: offers a refresh when the page someone is on was edited and pushed while it was open (js/page-refresh.js, page-versions.json). -->
 <script src="js/page-refresh.js?v=449920b0"></script>
@@ -3674,7 +3674,7 @@ table.tp-cmp td.bad{color:var(--bad)}
 <script src="/assets/theme-fade.js"></script>
 <script src="/assets/pill-select.js?v=759948a4"></script>
 <!-- Kate, 18 Nov 2026: the first-time guide on every report (page-guide.js, page_guide_* in Supabase). showView() calls TRSGuide.maybe(view). -->
-<script src="/js/page-guide.js?v=64b0cf07"></script>
+<script src="/js/page-guide.js?v=f9c60d64"></script>
 <script src="js/site-track.js?v=fce53cc1" defer></script>
 </head>
 <body>
@@ -4052,8 +4052,8 @@ table.tp-cmp td.bad{color:var(--bad)}
     <!-- Kate, 3 Dec 2026: League standings in Tools > Operations. The Stylist, Junior and Beautician league pages as a PDF and a PNG, made each day by the n8n workflow "League PDFs to dashboard" into the private bucket league-files.
          The Team Home page (hub/leagues, still its Numbers card) is shown in a frame with ?embed=1 (view-leagues) so the main sidebar stays. data-tool-min is the OLD level number (2 = Leadership and up), the same as its kb_sections row. -->
     <a class="nav-sub" data-tool-min="2" data-nav-sub="Operations" href="/?view=leagues" onclick="if(trsPlain(event)){event.preventDefault();showView('leagues', this)}">League standings</a>
-    <!-- Kate, 9 Dec 2026: Phorest Service Prices in Tools > Operations. A Google Sheet (view and comment only, Kate edits) of every active Phorest service with the base price and the Junior, Stylist, Senior and Style Director prices, pulled through the Phorest API on 9 Dec 2026. A link out in a new tab. data-tool-min is the OLD level number (1 = everyone signed in), like Find a Stylist. -->
-    <a class="nav-sub" data-tool-min="1" data-nav-sub="Operations" data-nav-key="l:window.open('https://docs.google.com/spreadsheets/d/1HOfeWYFNjhtrEmm52UKVehX2CG_JNN5vOsleh9b6RNM/edit?usp=drivesdk', '_blank', 'noopener')" href="https://docs.google.com/spreadsheets/d/1HOfeWYFNjhtrEmm52UKVehX2CG_JNN5vOsleh9b6RNM/edit?usp=drivesdk" target="_blank" rel="noopener">Phorest Service Prices</a>
+    <!-- Kate, 9 Dec 2026: Phorest Service Prices in Tools > Operations. The Google Sheet of every active Phorest service (base, Junior, Stylist, Senior, Style Director; view and comment only, Kate edits) shown in a frame (view-phorestprices) so the main sidebar stays. data-nav-key is the key this row had as a link out, kept so the menu she saved still finds it. data-tool-min is the OLD level number (1 = everyone signed in), like Find a Stylist. -->
+    <a class="nav-sub" data-tool-min="1" data-nav-sub="Operations" data-nav-key="l:window.open('https://docs.google.com/spreadsheets/d/1HOfeWYFNjhtrEmm52UKVehX2CG_JNN5vOsleh9b6RNM/edit?usp=drivesdk', '_blank', 'noopener')" href="/?view=phorestprices" onclick="if(trsPlain(event)){event.preventDefault();showView('phorestprices', this)}">Phorest Service Prices</a>
     <!-- Upload Portal and the two WhatsApp senders (Kate, 30 Oct 2026): Team Home pages, so links out. data-tool-min is the OLD level number, the same as their kb_sections rows
          (uploads 4, staff-campaign 5, staff-wa 5); the pages and the database still decide who may open or send. -->
     <a class="nav-sub" data-tool-min="4" data-nav-key="l:location.href='/upload/'" href="/upload/">Upload Portal</a>
@@ -4775,6 +4775,30 @@ table.tp-cmp td.bad{color:var(--bad)}
   <div id="view-leagues" style="display:none">
     <iframe id="leaguesFrame" title="League standings" scrolling="no" data-src="/hub/leagues?embed=1"
       style="width:100%;height:calc(100vh - 160px);min-height:560px;border:none;display:block;background:transparent"></iframe>
+  </div>
+
+  <!-- PHOREST SERVICE PRICES (Kate, 9 Dec 2026): the Google Sheet "Phorest All Services - Prices by Level" (pulled through the Phorest API on 9 Dec 2026) in a frame, so the main sidebar stays. Anyone with the link can view and comment, only Kate edits;
+       the frame is view only, so Open in Google Sheets is the way to comment. The Sheet is its own light page (Google has no dark mode). data-src, not src: loaded on first open only. -->
+  <div id="view-phorestprices" style="display:none">
+    <style>
+      .psp{max-width:1100px}
+      .psp-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 14px}
+      .psp h1{font-family:'Playfair Display',Georgia,serif;font-weight:500;font-size:28px;line-height:1.2;margin:0 0 2px}
+      .psp-sub{color:var(--muted);margin:0;font-size:16px;line-height:1.4}
+      .psp-open{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 20px;border-radius:999px;background:var(--accent);color:var(--accent-fg);border:1px solid var(--accent);font-size:13px;font-weight:600;letter-spacing:.04em;text-decoration:none;cursor:pointer}
+      .psp-frame{position:relative;height:calc(100vh - 230px);min-height:480px;background:#fff;border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+      .psp-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+      .psp-stamp{margin:10px 0 0;color:var(--muted2);font-size:13px}
+      @media(max-width:760px){.psp h1{font-size:24px}.psp-top{display:block}.psp-open{display:flex;width:100%;min-height:44px;margin-top:12px}.psp-frame{min-height:440px;border-radius:12px}}
+    </style>
+    <div class="psp">
+      <div class="psp-top">
+        <div><h1>Phorest Service Prices</h1><p class="psp-sub">Every service, from base to Style Director.</p></div>
+        <a class="psp-open" id="pspOpen" href="https://docs.google.com/spreadsheets/d/1HOfeWYFNjhtrEmm52UKVehX2CG_JNN5vOsleh9b6RNM/edit?usp=drivesdk" target="_blank" rel="noopener">Open in Google Sheets</a>
+      </div>
+      <div class="psp-frame" id="pspFrameBox"><iframe id="pspFrame" title="Phorest Service Prices" data-src="https://docs.google.com/spreadsheets/d/1HOfeWYFNjhtrEmm52UKVehX2CG_JNN5vOsleh9b6RNM/preview"></iframe></div>
+      <p class="psp-stamp">From Phorest, 09 Dec 2026. Comment in Google Sheets.</p>
+    </div>
   </div>
 
   <!-- TARGET CALCULATOR (Kate, 20 Nov 2026): Team Home's Target Calculator (targets/) in a same-origin frame with ?embed=1 (no header, Back button or footer), so the main sidebar stays.
@@ -5829,6 +5853,11 @@ function showView(view, el){
     }
   }
   // Kate, 3 Dec 2026: League standings. The frame loads on first opening; it takes the page's height and the dashboard's light or dark, then follows both.
+  // Kate, 9 Dec 2026: Phorest Service Prices. The Google Sheet loads in its frame on first opening only.
+  if (view === 'phorestprices') {
+    const pf = document.getElementById('pspFrame');
+    if (pf && !pf.getAttribute('src') && pf.dataset.src) pf.setAttribute('src', pf.dataset.src);
+  }
   if (view === 'leagues') {
     const lf = document.getElementById('leaguesFrame');
     if (lf && !lf.getAttribute('src') && lf.dataset.src) {
