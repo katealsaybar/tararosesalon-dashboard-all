@@ -280,7 +280,7 @@
       rsSec('What they read', 'The two messages, as they arrive on a phone. The memo above the words is the image uploaded at each send.', '<div class="hr-staffgrid">' + phones + '</div>') +
       rsSec('What goes into the blanks', '', '<div class="nvb-kvs">' + (S.vars || []).map(function (v) { return '<div><small>' + esc(v[0]) + '</small><span>' + linkify(v[1]) + '</span></div>'; }).join('') + '</div>') +
       rsSec('Sending', 'Is it on, and from where?', '<div class="nvb-sbar-top"><span class="chip">' + esc(S.state || 'Sending is off') + '</span></div><p class="nvb-small">' + esc(S.sender || '') + '</p>' +
-        (open.length ? '<h4 class="nvb-h4 hr-mh">Still open before a real send</h4><ul class="hr-bul">' + open.map(function (o) { return '<li>' + esc(o) + '</li>'; }).join('') + '</ul>' : '')) + '</div>';
+        (open.length ? '<h4 class="nvb-h4 hr-mh">Still open before a real send</h4><ul class="hr-bul">' + open.map(function (o) { return '<li>' + linkify(o) + '</li>'; }).join('') + '</ul>' : '')) + '</div>';
   }
 
   /* ---------- Weekly send (Kate, 4 Dec 2026): who is due each Monday, from hr_blast_weekly_get (migrations/hair_rhythm_weekly.sql) ----------
