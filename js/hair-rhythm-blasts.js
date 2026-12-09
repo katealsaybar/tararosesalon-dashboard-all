@@ -318,7 +318,7 @@
   }
   /* Weekly send, calmer (Kate, 4 Dec 2026: "visually exhausting"): the picked Monday comes first as a short list, the Mondays are a row of chips (date and total only), and the
      11-week grid sits behind Compare all weeks. Messages and rules are one section. Nothing here changes a count, a call or a permission, and nothing here sends. */
-  var WLIST = [['s1', 'Colour, day 28', 'the Tone Reset'], ['s2', 'Colour, day 56', 'treatment, blow-dry'], ['s3', 'Colour, day 84', 'the Blow-dry Edit'], ['one', 'First message', 'everyone else, the other six'], ['fu', 'Weekly follow-ups', 'the 3 extra messages']];
+  var WLIST = [['s1', 'Colour, day 28', 'the Tone Reset'], ['s2', 'Colour, day 56', 'treatment, blow-dry'], ['s3', 'Colour, day 84', 'the Unlimited Blow-dry'], ['one', 'First message', 'everyone else, the other six'], ['fu', 'Weekly follow-ups', 'the 3 extra messages']];
   var WNUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
   function weeklyHtml() {
     if (!W) { loadWeekly(); return '<div class="nvb-pane wk"><h2>Weekly send</h2><p class="slv-muted">Loading…</p></div>'; }
@@ -340,7 +340,7 @@
       }).join('') + '<li class="tot"><span class="l"><b>Everyone who goes out</b><small>At most AED ' + N(Math.round(n * rate)) + ': a message that is not delivered is not charged.</small></span><span class="v">' + wkNum(n, 'Everyone who goes out, week of ' + date, w.wk, 'tot') + '</span></li>' +
         '<li class="left"><span class="l"><b>Left out</b><small>' + leftSub + '</small></span><span class="v">' + wkNum(w.left || 0, 'Left out, ' + date, w.wk, '', 'all') + '</span></li></ul>';
     /* Kate, 4 Dec 2026: the full grid, kept for comparing weeks, behind a fold that remembers if it was opened. Step numbers are plain, only Everyone who goes out is bold. */
-    var cols = [['s1', 'Colour, day 28', 'the Tone Reset'], ['s2', 'Colour, day 56', 'treatment, blow-dry'], ['s3', 'Colour, day 84', 'the Blow-dry Edit'], ['one', 'First message, everyone else', 'the other six'], ['fu', 'Weekly follow-ups', 'the 3 extra messages'], ['tot', 'Everyone who goes out', 'all of the above'], ['left', 'Left out', 'booked, STOP, other']];
+    var cols = [['s1', 'Colour, day 28', 'the Tone Reset'], ['s2', 'Colour, day 56', 'treatment, blow-dry'], ['s3', 'Colour, day 84', 'the Unlimited Blow-dry'], ['one', 'First message, everyone else', 'the other six'], ['fu', 'Weekly follow-ups', 'the 3 extra messages'], ['tot', 'Everyone who goes out', 'all of the above'], ['left', 'Left out', 'booked, STOP, other']];
     var val = function (k, x) { return k === 'tot' ? wkTot(x) : x[k] || 0; };
     var thead = '<thead><tr><th scope="col">Step</th>' + ws.map(function (x) { var on = x.wk === w.wk; return '<th scope="col" class="' + (on ? 'sel' : '') + '"><button type="button" class="wk-h" data-hrb="week:' + esc(x.wk) + '" aria-pressed="' + on + '">' + esc(wkD(x.wk, true)) + '</button>' + (x.skip ? '<small class="wk-skip">Skipped</small>' : '') + '</th>'; }).join('') + '</tr></thead>';
     var tbody = '<tbody>' + cols.map(function (c) {
