@@ -265,7 +265,7 @@
     return '<div class="cbl-lane"><div class="cbl-phone-wrap"><div class="cbl-phone"><div class="cbl-screen">' +
       '<div class="cbl-status"><span>' + tclock(0) + '</span><span class="ic">5G <span class="cbl-batt"></span></span></div>' +
       '<div class="cbl-chat-head"><span class="cbl-back">‹</span><span class="cbl-av"></span><span class="cbl-who">Tara Rose Salons<small>Business account</small></span><span class="cbl-dots">⋮</span></div>' +
-      '<div class="cbl-thread"><span class="cbl-day">Today</span><div class="cbl-bub"><div class="hr-memo" role="img" aria-label="The memo, as an image">' + esc(S.memo || 'The memo, as an image') + '</div>' +
+      '<div class="cbl-thread"><span class="cbl-day">Today</span><div class="cbl-bub">' + (S.img ? '<img class="cbl-hdr" src="' + esc(S.img) + '" alt="' + esc(S.photo || 'Header photo') + '">' : '<div class="hr-memo" role="img" aria-label="The memo, as an image">' + esc(S.memo || 'The memo, as an image') + '</div>') +
       '<div class="cbl-body">' + bold(m.txt).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>') + '</div><div class="cbl-ftr">' + esc(m.foot || '') + '</div><div class="cbl-time">' + tclock(0, true) + '</div></div></div>' +
       '<div class="cbl-compose"><span class="cbl-input">Message</span><span class="cbl-mic"></span></div></div></div></div></div>';
   }
