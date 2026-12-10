@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>League · Team Home</title>
+<script>
+  try { var t = localStorage.getItem('trs-theme'); if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+</script>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-96x96.png" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="/assets/favicon-96x96.png">
+<meta name="theme-color" content="#FAF7F0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#2D2E37" media="(prefers-color-scheme: dark)">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/hub/hub.css?v=137ef180">
+<link rel="stylesheet" href="/css/scrollbars.css?v=a903788b">
+<style>
+  /* Kate, 10 Dec 2026: "logo on the tab should be our logo not blank". A bare PDF opened from a blob: address shows a plain globe
+     in the tab and no name (same as the HR forms had on 19 Nov). This page holds the league file in a frame, so the tab wears the
+     Tara Rose logo and the league's name. The file is read from the private bucket league-files, signed in, exactly as on League standings. */
+  .fv-bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:6px 0 14px}
+  .fv-bar a{color:var(--text);font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+  .fv-bar b{font-family:'Playfair Display',Georgia,serif;font-weight:500;font-size:clamp(20px,2.4vw,26px)}
+  .fv-frame{display:block;width:100%;height:calc(100vh - 230px);min-height:560px;border:1px solid var(--border);border-radius:14px;background:#fff}
+  .fv-img{display:block;max-width:100%;height:auto;border:1px solid var(--border);border-radius:14px}
+  @media (max-width:640px){.fv-frame{height:calc(100vh - 260px);min-height:480px}}
+</style>
+</head>
+<body class="kb-wait">
+<!-- Opens one league file from the private bucket league-files (?key=stylists&kind=pdf). Nothing of the files is in this repo, which is public. -->
+<div class="wrap">
+  <header class="kb-head" id="kbHead" data-title="Team Home"></header>
+  <main id="kbMain"><p class="kb-msg">Loading…</p></main>
+  <footer class="kb-foot">For the Tara Rose Salons team only. <a href="/privacy/">Privacy</a></footer>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/js/auth.js?v=3823f956"></script>
+<script src="/assets/theme-fade.js"></script>
+<script src="/hub/hub.js?v=620b4a72"></script>
+<script>
+(function () {
+  var main = document.getElementById('kbMain'), esc = KB.esc, BUCKET = 'league-files';
+  if (/\.html$/.test(location.pathname)) history.replaceState(null, '', location.pathname.replace(/\.html$/, '') + location.search);
+  function msg(t) { main.innerHTML = '<p class="kb-msg">' + t + ' <a href="/hub/leagues">Back to League standings</a></p>'; }
+  var TITLES = { stylists: 'Stylist League', juniors: 'Junior League', beauticians: 'Beautician League' };
+  KB.ready.then(async function () {
+    var q = new URLSearchParams(location.search), key = q.get('key') || '', kind = q.get('kind') === 'png' ? 'png' : 'pdf';
+    if (!TITLES[key]) { msg('That league isn’t here.'); return; }
+    if (KB.allowed.indexOf('leagues') < 0) { msg('This page isn’t open to your account.'); return; }   // also "View as" below the level that may open it
+    var r = await KB.client.storage.from(BUCKET).download('latest/' + key + '.' + kind);
+    if (r.error || !r.data) { msg('That file couldn’t be loaded.'); return; }
+    var url = URL.createObjectURL(new Blob([r.data], { type: kind === 'pdf' ? 'application/pdf' : 'image/png' })), name = TITLES[key];
+    document.title = name + ' · Team Home';
+    main.innerHTML =
+      '<div class="fv-bar"><a href="/hub/leagues">← League standings</a><b>' + esc(name) + '</b></div>' +
+      (kind === 'pdf'
+        ? '<iframe class="fv-frame" title="' + esc(name) + '" src="' + url + '"></iframe>'
+        : '<img class="fv-img" alt="' + esc(name) + '" src="' + url + '">');
+  });
+})();
+</script>
+</body>
+</html>

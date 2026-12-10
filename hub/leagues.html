@@ -87,7 +87,10 @@
     if (!l) return;
     var kind = btn.dataset.kind, open = btn.dataset.act === 'open';
     var type = kind === 'pdf' ? 'application/pdf' : 'image/png';
-    var tab = open ? window.open('', '_blank') : null;   // opened on the click, so it isn't blocked
+    // Kate, 10 Dec 2026: Open goes to /hub/league, a page that holds the file in a frame, so the tab wears the Tara Rose logo and the league's name
+    // (a bare blob: PDF shows a blank globe). Save still downloads the blob.
+    if (open) { window.open('/hub/league.html?key=' + encodeURIComponent(l.key) + '&kind=' + kind, '_blank'); return; }
+    var tab = null;
     var prev = btn.classList.contains('lg-prev'), was = btn.textContent;
     btn.disabled = true;
     if (prev) btn.style.opacity = '.55'; else btn.textContent = 'Loading…';
