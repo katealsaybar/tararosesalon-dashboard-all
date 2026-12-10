@@ -11,7 +11,7 @@
 // A send that respond.io refuses for good (4xx) is marked failed with its own words and is NOT retried; a 429 or 5xx is retried (5 minutes later, three tries). A connection that drops
 // during the send call is marked failed, never re-sent (it may have gone): no double messages.
 //
-// NOT DEPLOYED and NOT SCHEDULED when written (see the bottom of migrations/hair_rhythm_send.sql). The page's Run now button calls it too (Level 5).
+// Deployed and scheduled 10 Dec 2026 (cron hr-send-worker, every minute 7 to 12 UTC), with sending off and on dry run. The page's Run now button calls it too (Level 5).
 // The header shape and the status reading are nov-send-worker's v4, unchanged.
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 

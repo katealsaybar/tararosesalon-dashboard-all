@@ -564,3 +564,6 @@ grant execute on function public.hr_send_info(), public.hr_send_preview(date), p
 --        body := '{}'::jsonb, timeout_milliseconds := 60000); $$);          -- 07:00-12:59 UTC = 11:00 am to 4:59 pm Dubai; the window in hr_send_config does the real limiting
 --   4. five messages (sm1, b1, b2, a2, a1) hold no template name in hr_blast_items, so they send as tr_hair_rhythm_<id>. Check those five names in respond.io before a live send;
 --   5. to go live: the two switches on the page (Switch sending on, then Go live and type LIVE). Both start off: enabled false, dry_run true.
+
+-- APPLIED 10 Dec 2026 (Kate's word): this file is in the database, hr-send-worker is deployed (verify_jwt on) and scheduled as cron job hr-send-worker, '* 7-12 * * *' UTC.
+-- It went in with enabled = false and dry_run = true. Only the page switches change that.
