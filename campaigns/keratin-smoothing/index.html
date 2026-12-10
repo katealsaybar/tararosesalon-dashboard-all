@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html lang="en-GB">
 <head>
-<meta name="pcm-revisions" content='[{"id":"r1","label":"Revision 1","note":"9 Nov draft: 15 percent lower prices (920 / 1,090 / 1,190 / 1,360)","path":"/campaigns/keratin-smoothing-r1/"},{"id":"r2","label":"Revision 2","note":"Hanneh&#39;s 10 Nov version: 1,085 / 1,285 / 1,400 / 1,600, the without-smoothing section removed","path":"/campaigns/keratin-smoothing-r2/"},{"id":"r3","label":"Revision 3","note":"2 Dec: the team is complete (Helen, Myra and Xyrhy added, Myra is a Blow-Dry Specialist) and a Main website link sits in the top bar. The Hair Rhythm is linked from the top bar and after the plans","path":"/campaigns/keratin-smoothing/"}]'>
-<meta name="pcm-revision" content="r3">
+<meta name="pcm-revisions" content='[{"id":"r1","label":"Revision 1","note":"9 Nov draft: 15 percent lower prices (920 / 1,090 / 1,190 / 1,360)","path":"/campaigns/keratin-smoothing-r1/"},{"id":"r2","label":"Revision 2","note":"Hanneh&#39;s 10 Nov version: 1,085 / 1,285 / 1,400 / 1,600, the without-smoothing section removed","path":"/campaigns/keratin-smoothing-r2/"},{"id":"r3","label":"Revision 3","note":"2 Dec: the team is complete (Helen, Myra and Xyrhy added, Myra is a Blow-Dry Specialist) and a Main website link sits in the top bar. The Hair Rhythm is linked from the top bar and after the plans","path":"/campaigns/keratin-smoothing-r3/"},{"id":"r4","label":"Revision 4","note":"10 Dec: the December offer. 20% off Keratin Frizz-Free and Keratin Supreme Straightening, from AED 868, until 24 December 2026, with the offer terms on the page","path":"/campaigns/keratin-smoothing/"}]'>
+<meta name="pcm-revision" content="r4">
 <title>Keratin &amp; Smoothing By Tara Rose</title>
 <script>document.documentElement.lang="en-GB";</script>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/playfair-display-500.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/inter-300.woff2">
 <meta name="theme-color" content="#FAF8F4">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Keratin &amp; Smoothing for frizz in Dubai and Abu Dhabi humidity. Smooth hair for months, from AED 1,085 by length. Start with a WhatsApp consultation.">
 <!-- DRAFT: prices and wording not yet approved. Switch to "index,follow" on launch day. -->
 <meta name="robots" content="noindex,nofollow">
@@ -807,7 +808,7 @@ a.terms--link:hover .tarr{transform:translateX(6px)}
      "name": "How much does keratin smoothing cost in Dubai and Abu Dhabi?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "At Tara Rose it starts at AED 1,085 for short hair, AED 1,285 for medium, AED 1,400 for long and AED 1,600 for extra long. Thick hair can move you up a length, and your final price is set when your stylist sees your hair."
+      "text": "Until 24 December 2026 there is 20% off, so it starts at AED 868 for short hair, AED 1,028 for medium, AED 1,120 for long and AED 1,280 for extra long. Our standard prices are AED 1,085, 1,285, 1,400 and 1,600, and they apply again from 25 December. Thick hair can move you up a length, and your final price is set when your stylist sees your hair."
      }
     },
     {
@@ -882,10 +883,44 @@ a.terms--link:hover .tarr{transform:translateX(6px)}
 
 <main id="main">
 
+<style>
+/* DEC OFFER MOCKUP */
+.offer-strip{background:var(--accent-soft,#EEF3C7);border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+.offer-strip p{margin:0;padding:14px 0;text-align:center;font-family:var(--fb);font-size:15.5px;color:var(--ink)}
+.offer-strip a{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;color:var(--accent-text);font-weight:600;white-space:nowrap}
+.offer-strip p{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;column-gap:4px}
+@media(max-width:600px){.offer-strip p{font-size:14.5px;padding:10px 16px;text-align:center}.offer-strip p>span{display:block;width:100%}}
+.gsvc__lens .pr{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15}
+.gsvc__lens .pr s{font-size:11px;color:var(--ink-soft)}
+.gsvc__lens .pr b{font-weight:600}
+.otc{max-width:860px;margin:28px auto 0;font-family:var(--fb)}
+.otc summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px 26px;background:var(--cream,#F1ECE3);border:1px solid var(--hair);border-radius:16px;transition:background .2s}
+.otc summary::-webkit-details-marker{display:none}
+.otc summary:hover{background:var(--stone-soft,#EFEBE3)}
+.otc__t{font-family:var(--fd);font-weight:500;font-size:clamp(20px,2.4vw,26px);line-height:1.2;color:var(--ink)}
+.otc__t small{display:block;margin-bottom:5px;font-family:var(--fb);font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-text)}
+.otc__chev{flex:0 0 auto;position:relative;width:34px;height:34px;border-radius:50%;background:var(--accent);}
+.otc__chev::before,.otc__chev::after{content:"";position:absolute;background:var(--ink);border-radius:2px}
+.otc__chev::before{left:10px;right:10px;top:16px;height:2px}
+.otc__chev::after{top:10px;bottom:10px;left:16px;width:2px;transition:opacity .2s}
+.otc[open] .otc__chev::after{opacity:0}
+.otc[open] summary{border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom-color:transparent}
+.otc__body{background:#fff;border:1px solid var(--hair);border-top:0;border-radius:0 0 16px 16px;padding:8px 26px 26px}
+.otc__facts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 22px;padding:18px 0;border-bottom:1px solid var(--hair)}
+.otc__facts span{font-size:13px;line-height:1.4;color:var(--ink-soft)}
+.otc__facts b{display:block;margin-bottom:3px;font-family:var(--fd);font-weight:500;font-size:19px;color:var(--ink)}
+.otc ol{list-style:none;margin:0;padding:0;counter-reset:otc;column-count:2;column-gap:44px}
+.otc li{counter-increment:otc;position:relative;break-inside:avoid;margin:0 0 20px;padding-left:40px;font-size:14.5px;line-height:1.55;color:var(--ink)}
+.otc li::before{content:counter(otc);position:absolute;left:0;top:0;width:27px;height:27px;border-radius:50%;background:var(--accent-soft,#EEF3C7);color:var(--accent-text);font-size:12.5px;font-weight:600;display:flex;align-items:center;justify-content:center;font-variant-numeric:lining-nums}
+.otc li b{display:block;margin-bottom:3px;font-size:11.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-text)}
+.otc li a{color:var(--accent-text);text-decoration:underline;text-underline-offset:2px;display:inline-block;padding:10px 0;margin:-10px 0}
+.otc__foot{margin:6px 0 0;padding-top:16px;border-top:1px solid var(--hair);font-size:13.5px;color:var(--ink-soft)}
+@media(max-width:820px){.otc ol{column-count:1}.otc__facts{grid-template-columns:1fr}.otc summary{padding:18px 20px}.otc__body{padding:4px 20px 22px}}
+</style>
 <section class="hero-c hero-hr hero-bg hero-smooth" aria-labelledby="h1">
   <div class="wrap">
     <div class="inner">
-      <span class="pill-tag"><span class="dot"></span>Keratin &amp; Smoothing &middot; Dubai and Abu Dhabi</span>
+      <span class="pill-tag"><span class="dot"></span>December offer &middot; 20% off until 24 December</span>
       <h1 class="h-1" id="h1">Wake up with hair that is <em>already done.</em></h1>
       <p class="lede"><span class="lede-life">Humidity puts the frizz back by lunchtime. Keratin &amp; Smoothing calms it for months, so your blow-dry holds and your mornings get shorter.</span></p>
       <div class="cta-row">
@@ -893,13 +928,15 @@ a.terms--link:hover .tarr{transform:translateX(6px)}
         <a class="nav-link" href="#start" style="align-self:center">Which one do I need? &darr;</a>
       </div>
       <ul class="hero-facts" aria-label="At a glance">
-        <li>From AED 1,085, set by your hair length</li>
+        <li>20% off until 24 December: from AED 868, set by your hair length</li>
         <li>Smooth through the humidity for up to six months</li>
         <li>The Confidence Promise on every treatment</li>
       </ul>
     </div>
   </div>
 </section>
+
+<div class="offer-strip" role="note"><div class="wrap"><p><span><b>December offer.</b> 20% off Keratin Frizz-Free and Keratin Supreme Straightening, <b>from AED 868</b>, until 24 December 2026.</span><a href="#offer-terms" class="js-terms">Offer terms</a></p></div></div>
 
 <div class="trust trust--x" aria-label="Tara Rose at a glance">
   <div class="wrap">
@@ -967,16 +1004,16 @@ a.terms--link:hover .tarr{transform:translateX(6px)}
           <h3>Keratin Frizz-Free</h3>
           <p>For frizz, when you still want body and movement in your hair.</p>
           <ul class="incl" aria-label="What is included"><li>Calms frizz and puffiness</li><li>Keeps your natural body</li><li>Dries faster, blow-dries hold longer</li><li>Lasts up to six months</li></ul>
-          <div class="plancard__price" data-price="o-frizz" aria-live="polite"><span>Guide price, from</span><strong>AED 1,085</strong><small>Set by your length</small></div>
+          <div class="plancard__price" data-price="o-frizz" aria-live="polite"><span>Offer price, from</span><strong>AED 868</strong><small>Was AED 1,085, 20% off until 24 December</small></div>
           <a class="pill pill--accent js-book" href="#book" data-book="Keratin Frizz-Free" data-svc="smooth">Start my consultation <span class="arr">&rarr;</span></a>
           <details class="gcard__more">
             <summary>Prices by length</summary>
             <div class="gcard__list">
               <div class="gcard__cols" aria-hidden="true"><span>Length</span><div><span>Short</span><span>Medium</span><span>Long</span><span>X-Long</span></div></div>
               <ul>
-                <li class="gsvc gsvc--row"><div class="gsvc__top"><span>Keratin Frizz-Free</span></div><div class="gsvc__lens" aria-label="Keratin Frizz-Free by length: Short AED 1,085, Medium AED 1,285, Long AED 1,400, Extra Long AED 1,600"><span>1,085</span><span>1,285</span><span>1,400</span><span>1,600</span></div></li>
+                <li class="gsvc gsvc--row"><div class="gsvc__top"><span>Keratin Frizz-Free</span></div><div class="gsvc__lens" aria-label="Keratin Frizz-Free by length with 20% off: Short AED 868, Medium AED 1,028, Long AED 1,120, Extra Long AED 1,280"><span class="pr"><s>1,085</s><b>868</b></span><span class="pr"><s>1,285</s><b>1,028</b></span><span class="pr"><s>1,400</s><b>1,120</b></span><span class="pr"><s>1,600</s><b>1,280</b></span></div></li>
               </ul>
-              <p class="gcard__unit">In AED. Thick hair can move you up a length.</p>
+              <p class="gcard__unit">In AED, with 20% off until 24 December. Thick hair can move you up a length.</p>
             </div>
           </details>
         </div>
@@ -988,22 +1025,36 @@ a.terms--link:hover .tarr{transform:translateX(6px)}
           <h3>Keratin Supreme Straightening</h3>
           <p>For hair you want smooth and straight, without the daily straightener.</p>
           <ul class="incl" aria-label="What is included"><li>Smooths and straightens</li><li>Seals out humidity</li><li>Less heat on your hair every day</li><li>Lasts up to six months</li></ul>
-          <div class="plancard__price" data-price="o-straight" aria-live="polite"><span>Guide price, from</span><strong>AED 1,085</strong><small>Set by your length</small></div>
+          <div class="plancard__price" data-price="o-straight" aria-live="polite"><span>Offer price, from</span><strong>AED 868</strong><small>Was AED 1,085, 20% off until 24 December</small></div>
           <a class="pill pill--accent js-book" href="#book" data-book="Keratin Supreme Straightening" data-svc="smooth">Start my consultation <span class="arr">&rarr;</span></a>
           <details class="gcard__more">
             <summary>Prices by length</summary>
             <div class="gcard__list">
               <div class="gcard__cols" aria-hidden="true"><span>Length</span><div><span>Short</span><span>Medium</span><span>Long</span><span>X-Long</span></div></div>
               <ul>
-                <li class="gsvc gsvc--row"><div class="gsvc__top"><span>Keratin Supreme</span></div><div class="gsvc__lens" aria-label="Keratin Supreme Straightening by length: Short AED 1,085, Medium AED 1,285, Long AED 1,400, Extra Long AED 1,600"><span>1,085</span><span>1,285</span><span>1,400</span><span>1,600</span></div></li>
+                <li class="gsvc gsvc--row"><div class="gsvc__top"><span>Keratin Supreme</span></div><div class="gsvc__lens" aria-label="Keratin Supreme Straightening by length with 20% off: Short AED 868, Medium AED 1,028, Long AED 1,120, Extra Long AED 1,280"><span class="pr"><s>1,085</s><b>868</b></span><span class="pr"><s>1,285</s><b>1,028</b></span><span class="pr"><s>1,400</s><b>1,120</b></span><span class="pr"><s>1,600</s><b>1,280</b></span></div></li>
               </ul>
-              <p class="gcard__unit">In AED. Thick hair can move you up a length.</p>
+              <p class="gcard__unit">In AED, with 20% off until 24 December. Thick hair can move you up a length.</p>
             </div>
           </details>
         </div>
       </article>
     </div>
-    <p class="short-note">Guide prices in AED. Your final price is set when your stylist sees your hair, so start with a WhatsApp consultation.</p>
+    <p class="short-note">Offer prices in AED, 20% off our standard prices until 24 December 2026. Your final price is set when your stylist sees your hair, so start with a WhatsApp consultation.</p>
+    <details class="otc" id="offer-terms"><summary><span class="otc__t"><small>December smoothing offer</small>Terms &amp; Conditions</span><i class="otc__chev" aria-hidden="true"></i></summary><div class="otc__body"><div class="otc__facts"><span><b>20% off</b>Keratin Frizz-Free or Keratin Supreme Straightening</span><span><b>From AED 868</b>after 20% off, set by your hair length</span><span><b>Until 24 December 2026</b>your service must take place by then, one use</span></div><ol>
+<li><b>Who it is for</b> This offer is for clients who received our message. It is held in your name and is not transferable.</li>
+<li><b>The offer</b> 20% off one Keratin Frizz-Free or one Keratin Supreme Straightening service, with prices starting from AED 868 (our standard Short price of AED 1,085 less 20%). After 20% off, the same for both services: Short AED 868, Medium AED 1,028, Long AED 1,120, X-Long AED 1,280. Your stylist confirms your hair length and final price at your consultation. The offer does not include Brazilian Blowout or BTX.</li>
+<li><b>Roots add-on</b> You can add a Keratin Regrowth Touch-Up for your roots as an additional service, at the price shown on this page.</li>
+<li><b>Standard prices elsewhere</b> Prices elsewhere on tararosesalon.com, including our <a href="https://www.tararosesalon.com/en/ae/services/hair/smoothing-treatments/">smoothing treatments page</a>, are our standard prices and do not show this offer. The 20% off is applied for you when your service is booked.</li>
+<li><b>Consultation first</b> Every smoothing service starts with a personalised consultation. Your stylist will check your hair and recommend the right service. If your hair is not suitable for smoothing, the offer does not transfer to another service.</li>
+<li><b>Results</b> &ldquo;Up to 90% straighter&rdquo; and &ldquo;up to five months&rdquo; are guides, not guarantees. Results depend on your hair type, condition, history and homecare.</li>
+<li><b>One use</b> It can be used once, on one visit. A cancelled or missed appointment does not use it up.</li>
+<li><b>Only until 24 December 2026</b> The offer can only be availed until 24 December 2026, which means your service must take place on or before that date. Booking by that date is not enough. From 25 December our standard prices apply. Appointments stay subject to our usual booking, deposit, cancellation and no-show policies, and the offer does not reserve a particular stylist, date or time.</li>
+<li><b>Our salons</b> Available at all four UAE salons.</li>
+<li><b>Other offers</b> It cannot be used alongside any other promotion or voucher, and it has no cash value.</li>
+<li><b>Pricing</b> All amounts are in UAE Dirhams (AED) and include applicable value-added tax.</li>
+<li><b>General</b> Tara Rose reserves the right to reasonably amend or clarify these terms where required, provided this does not reduce anything you have already been offered.</li>
+</ol><p class="otc__foot">Questions about the offer? Ask us on WhatsApp when you start your consultation.</p></div></details>
   </div>
 </section>
 
@@ -1022,14 +1073,13 @@ a.terms--link:hover .tarr{transform:translateX(6px)}
           <h3>Smoothing, once</h3>
           <p>One Keratin &amp; Smoothing visit, paid on the day.</p>
           <ul class="incl" aria-label="What is included"><li>Frizz-Free or Supreme, matched to your hair</li><li>Smooth for up to six months</li><li>Your aftercare plan before you leave</li></ul>
-          <div class="plancard__price"><span>Guide price, from</span><strong>AED 1,085</strong><small>Set by your length</small></div>
+          <div class="plancard__price"><span>Offer price, from</span><strong>AED 868</strong><small>Was AED 1,085, 20% off until 24 December</small></div>
           <a class="pill pill--accent js-book" href="#book" data-svc="smooth" data-book="Keratin &amp; Smoothing">Start my consultation <span class="arr">&rarr;</span></a>
         </div>
       </article>
       <article class="plancard plancard--hi" id="plan-year">
         <figure class="plancard__photo"><img src="assets/img/shoot/card-smooth-year.jpg" alt="A Tara Rose stylist talking her client through aftercare, the client&rsquo;s hair now smooth" width="1200" height="960" loading="lazy" decoding="async"></figure>
         <div class="plancard__body">
-          <span class="plancard__pending">Pending approval</span>
           <span class="plancard__label">Want it to last</span>
           <h3>Smooth all year</h3>
           <p>Your smoothing now, then a Keratin Regrowth Touch-Up at three to four months: fresh smoothing on your new growth, before the frizz comes back.</p>
@@ -1219,7 +1269,7 @@ a.terms--link:hover .tarr{transform:translateX(6px)}
     <details class="q"><summary>How long does a keratin treatment last?<span class="chev"></span></summary><div class="ans">Up to around six months. It softens gradually as you wash, and a sulphate-free shampoo helps it last. Many clients add a Keratin Regrowth Touch-Up at three to four months, which smooths the new growth so they never start again from zero.</div></details>
     <details class="q"><summary>How long does a keratin smoothing appointment take?<span class="chev"></span></summary><div class="ans">Allow two to four hours. Longer and thicker hair takes longer, and your salon confirms the time for your hair when you book.</div></details>
     <details class="q"><summary>Keratin Frizz-Free or Keratin Supreme, which one is right for me?<span class="chev"></span></summary><div class="ans">Choose Frizz-Free if you want to keep body and movement, and Supreme Straightening if you want your hair sleek and straight. If you are not sure, your stylist looks at your hair on your WhatsApp consultation and tells you which one suits it.</div></details>
-    <details class="q"><summary>How much does keratin smoothing cost in Dubai and Abu Dhabi?<span class="chev"></span></summary><div class="ans">At Tara Rose it starts at AED 1,085 for short hair, AED 1,285 for medium, AED 1,400 for long and AED 1,600 for extra long. Thick hair can move you up a length, and your final price is set when your stylist sees your hair.</div></details>
+    <details class="q"><summary>How much does keratin smoothing cost in Dubai and Abu Dhabi?<span class="chev"></span></summary><div class="ans">Until 24 December 2026 there is 20% off, so it starts at AED 868 for short hair, AED 1,028 for medium, AED 1,120 for long and AED 1,280 for extra long. Our standard prices are AED 1,085, 1,285, 1,400 and 1,600, and they apply again from 25 December. Thick hair can move you up a length, and your final price is set when your stylist sees your hair.</div></details>
     <details class="q"><summary>Can I colour my hair and have keratin smoothing?<span class="chev"></span></summary><div class="ans">Yes. Colour usually comes first, so the smoothing seals it in. Tell us about your colour plans on your consultation, and your stylist sets the order and timing with you.</div></details>
     <details class="q"><summary>How do I look after my hair after smoothing?<span class="chev"></span></summary><div class="ans">Your stylist tells you how long to wait before your first wash and before tying your hair up. After that, wash with a sulphate-free shampoo and conditioner matched to your hair. Home care is not retail. It is the insurance on your hair. It protects the result you have already paid for.</div></details>
     <details class="q"><summary>Can I have keratin smoothing while pregnant?<span class="chev"></span></summary><div class="ans">Please check with your doctor first, and tell us on your consultation. We will talk you through the service and the timing so you can decide what feels right.</div></details>
@@ -1263,13 +1313,13 @@ a.terms--link:hover .tarr{transform:translateX(6px)}
       <div class="bk-sel"><select id="bkSalon"><option value="">Choose a salon</option><option value="971502811494">Khalifa City A &middot; Abu Dhabi</option><option value="971501968720">Mamsha Al Saadiyat &middot; Abu Dhabi</option><option value="971556245520">Al Quoz &middot; Dubai</option><option value="971524960903">Motor City &middot; Dubai</option></select><svg class="bk-sel__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
     </div>
 
-    <div class="bk-price" aria-live="polite"><span>Guide price</span><b id="bkPrice">&hellip;</b></div>
+    <div class="bk-price" aria-live="polite"><span>Offer price</span><b id="bkPrice">&hellip;</b></div>
     <p class="bk-price__note" id="bkPriceNote" hidden></p>
 
     <a class="bk-go" id="bkGo" href="#" target="_blank" rel="noopener">Continue on WhatsApp <span aria-hidden="true">&rarr;</span></a>
     <p class="bk-miss" id="bkMiss" role="alert" hidden></p>
     <p class="bk-small">Your smoothing, hair length and guide price go in the message.</p>
-    <p class="bk-small">Guide prices. Your final price is set when your stylist sees your hair. Longer services may need a deposit, which comes off your price on the day: <a href="https://www.tararosesalon.com/en/ae/deposit-policy/" target="_blank" rel="noopener">our deposit policy</a>.</p>
+    <p class="bk-small">Offer prices, 20% off until 24 December 2026. Your final price is set when your stylist sees your hair. Longer services may need a deposit, which comes off your price on the day: <a href="https://www.tararosesalon.com/en/ae/deposit-policy/" target="_blank" rel="noopener">our deposit policy</a>.</p>
     <p class="wa-sheet__alt"><a href="#bookForm" id="waForm">Prefer we message you? Leave your details</a></p>
   </div>
 </div>
@@ -1388,10 +1438,10 @@ a.terms--link:hover .tarr{transform:translateX(6px)}
   /* One screen: service, hair length, density, salon. Prices are guide prices by length. */
   var SV={
     smooth:{title:'Start your consultation',opts:[
-      ['Keratin Frizz-Free','Calms frizz and keeps your body and movement.',[1085,1285,1400,1600]],
-      ['Keratin Supreme Straightening','Smooths and straightens, for sleek hair without the daily straightener.',[1085,1285,1400,1600]],
-      ['Keratin & Smoothing, with a Keratin Regrowth Touch-Up','Your smoothing now, then a Keratin Regrowth Touch-Up on your new growth at three to four months. The touch-up adds AED 500 to 600, confirmed at consultation.',[1085,1285,1400,1600],'Smoothing with a Keratin Regrowth Touch-Up'],
-      ['Keratin & Smoothing, and I would like help choosing','Your stylist looks at your hair and tells you which one suits it.',[1085,1285,1400,1600],'Not sure yet, help me choose']]}
+      ['Keratin Frizz-Free','Calms frizz and keeps your body and movement.',[868,1028,1120,1280]],
+      ['Keratin Supreme Straightening','Smooths and straightens, for sleek hair without the daily straightener.',[868,1028,1120,1280]],
+      ['Keratin & Smoothing, with a Keratin Regrowth Touch-Up','Your smoothing now, then a Keratin Regrowth Touch-Up on your new growth at three to four months. The touch-up adds AED 500 to 600, confirmed at consultation.',[868,1028,1120,1280],'Smoothing with a Keratin Regrowth Touch-Up'],
+      ['Keratin & Smoothing, and I would like help choosing','Your stylist looks at your hair and tells you which one suits it.',[868,1028,1120,1280],'Not sure yet, help me choose']]}
   };
   var NM=['short','medium','long','extra long'], DN=['fine','medium density','thick','extra thick'];
   var G=[[0,0,1,2],[0,1,2,3],[1,2,3,3],[2,3,3,3]];
@@ -1431,8 +1481,8 @@ a.terms--link:hover .tarr{transform:translateX(6px)}
     bits.push('Hair length: '+(l<0?'not sure, please check':NM[l]));
     bits.push('Density: '+DN[d]);
     if(out!==null&&out!==l) bits.push('Priced as: '+NM[out]);
-    if(Array.isArray(pr)) bits.push('Guide price: '+(out!==null?aed(pr[out]):'from '+aed(pr[0])));
-    else if(typeof pr==='string') bits.push('Guide price: '+pr.replace('from','from AED'));
+    if(Array.isArray(pr)) bits.push('Offer price (20% off until 24 December): '+(out!==null?aed(pr[out]):'from '+aed(pr[0])));
+    else if(typeof pr==='string') bits.push('Offer price (20% off until 24 December): '+pr.replace('from','from AED'));
     return 'Hi Tara Rose, I would like a WhatsApp consultation for '+o[0]+' at '+salon+'.\n'+bits.join('\n')+'\n(ref '+ref+')';
   };
   var update=function(){
@@ -1542,8 +1592,8 @@ a.terms--link:hover .tarr{transform:translateX(6px)}
 (function(){
   var NAMES=['short','medium','long','extra long'];
   var P={
-    'o-frizz':{label:'Guide price',from:[1085,1285,1400,1600]},
-    'o-straight':{label:'Guide price',from:[1085,1285,1400,1600]}
+    'o-frizz':{label:'Offer price',from:[868,1028,1120,1280],was:[1085,1285,1400,1600]},
+    'o-straight':{label:'Offer price',from:[868,1028,1120,1280],was:[1085,1285,1400,1600]}
   };
   var fmt=function(v){ return 'AED '+v.toLocaleString('en-US'); };
   var boxes=[].slice.call(document.querySelectorAll('[data-price]'));
@@ -1561,7 +1611,7 @@ a.terms--link:hover .tarr{transform:translateX(6px)}
       if(i<0){ b.innerHTML=orig[id]; return; }
       var hair=NAMES[i]+' hair', small, big;
       if(d.exact){ big=fmt(d.exact[i]); small='about AED '+Math.round(d.exact[i]/d.n)+' a blow-dry'; b.querySelector('span').textContent=d.label+', '+hair; }
-      else{ big=fmt(d.from[i]); small=d.course?'A visit. Courses of three from '+fmt(d.course[i]):'Your stylist confirms it at consultation'; b.querySelector('span').textContent=d.label+', '+hair; }
+      else{ big=fmt(d.from[i]); small=d.course?'A visit. Courses of three from '+fmt(d.course[i]):(d.was?('Was '+fmt(d.was[i])+', 20% off until 24 December'):'Your stylist confirms it at consultation'); b.querySelector('span').textContent=d.label+', '+hair; }
       b.querySelector('strong').textContent=big;
       b.querySelector('small').textContent=small;
     });
@@ -1784,5 +1834,6 @@ a.terms--link:hover .tarr{transform:translateX(6px)}
 <script src="js/submit-guard.js" defer></script>
 
 <script src="/js/page-comments.js?v=d207d891" defer></script>
+<script>document.querySelectorAll(".js-terms").forEach(function(a){a.addEventListener("click",function(){var d=document.getElementById("offer-terms");if(d)d.open=true;});});</script>
 </body>
 </html>

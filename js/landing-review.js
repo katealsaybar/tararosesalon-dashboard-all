@@ -10,10 +10,10 @@
   /* One entry per landing page. slug = the folder under /campaigns/ and the key page_comments uses (a -r1 style suffix shares its page's comments).
      Every page is a draft until Kate says otherwise: nothing here says "live". */
   var PAGES = [
-    { slug: 'keratin-smoothing', name: 'Keratin & Smoothing', tag: 'Draft for review, Revision 3', hue: 'a',
+    { slug: 'keratin-smoothing', name: 'Keratin & Smoothing', tag: 'Draft for review, Revision 4', hue: 'a',
       who: 'For clients fighting frizz in Dubai and Abu Dhabi humidity. Prices by hair length.',
       img: '/campaigns/keratin-smoothing/og/keratin-smoothing.jpg',
-      earlier: '/campaigns/keratin-smoothing-r2/' },
+      earlier: '/campaigns/keratin-smoothing-r3/' },
     { slug: 'extensions', name: 'Extensions', tag: 'Draft for review, Revision 2', hue: 'b',
       who: 'For clients choosing a method and a care plan. Five methods, matched to hair type.',
       img: '/campaigns/extensions/assets/img/hero-extensions.jpg',
