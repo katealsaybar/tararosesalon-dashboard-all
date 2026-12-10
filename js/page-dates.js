@@ -51,6 +51,7 @@ window.TRS_PAGE_DATES = /*DATES*/{
   "recruitment": ["2026-11-09", "2026-12-04"],
   "novblasts": ["2026-11-02", "2026-12-04"],
   "hairrhythm": ["2026-11-30", "2026-11-30"],
+  "decnewsletter": ["2026-12-10", "2026-12-10"],
   "stripedeposits": ["2026-11-09", "2026-11-17"],
   "sitetraffic": ["2026-11-25", "2026-12-07"],
   "dailyreports": ["2026-11-17", "2026-11-17"],
@@ -65,7 +66,7 @@ window.TRS_PAGE_DATES = /*DATES*/{
   "glowclub": ["2026-10-22", "2026-11-18"],
   "dealsperf": ["2026-10-23", "2026-12-01"],
   "coursesperf": ["2026-11-26", "2026-12-01"],
-  "pkdir": ["2026-11-26", "2026-12-04"],
+  "pkdir": ["2026-11-26", "2026-12-10"],
   "discountsvouchers": ["2026-10-23", "2026-12-01"],
   "stylists": ["2026-08-12", "2026-10-18"],
   "orgchart": ["2026-09-21", "2026-11-18"]
@@ -120,6 +121,7 @@ window.TRS_PAGE_VERS = /*VERS*/{
   "recruitment": "15e6e88292",
   "novblasts": "ee55a38516",
   "hairrhythm": "cc3f3a4692",
+  "decnewsletter": "0fd1af69f7",
   "stripedeposits": "9b4ed277c7",
   "sitetraffic": "8fd2d78881",
   "dailyreports": "30ae6dd73c",
@@ -134,7 +136,7 @@ window.TRS_PAGE_VERS = /*VERS*/{
   "glowclub": "2f30491eac",
   "dealsperf": "52e04f5cdd",
   "coursesperf": "daa6557e32",
-  "pkdir": "15eeeb6fc1",
+  "pkdir": "2e508448f0",
   "discountsvouchers": "0002463f35",
   "stylists": "c56becb713",
   "orgchart": "573d65256c"

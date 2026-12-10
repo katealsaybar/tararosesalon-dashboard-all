@@ -1,0 +1,166 @@
+/* Newsletter, December 2026 (Kate, 10 Dec 2026): the Campaigns Directory page styles (css/pk-directory.css, itself the Active Deals page look), scoped to its own page, plus the few rules below for its cards. */
+/* Active Deals Performance (Kate, 23 Oct 2026). The Wellness Voucher Performance page's own look (wellness-voucher-approvals/performance/index.html),
+   scoped to #decNlContent and mapped onto the dashboard's tokens so it follows the light and dark theme. Phone: the page keeps the dashboard's own
+   side margin (nothing is added here), tiles go two a row, and every table scrolls inside its card with its first column pinned. */
+#decNlContent{--paper:var(--surface);--ink:var(--text);--ink2:var(--text);--line:var(--border);--grid:var(--border2);--sand:var(--surface2);
+  --series:#0F8A72;--c1:#0F8A72;--c2:#7C5CD4;--c3:#B87A1E;--serif:'Playfair Display',Georgia,serif;
+  --good-bg:#E4F1EA;--warn-bg:#FBF3E2;--warn-fg:#B4823A;
+  position:relative;font-size:14px;line-height:1.5;padding:10px 0 48px}
+:root[data-theme="dark"] #decNlContent{--series:#99F6E4;--c1:#2FA58B;--c2:#8C74DE;--c3:#BD852D;--good-bg:rgba(153,246,228,.12);--warn-bg:rgba(238,243,199,.12);--warn-fg:#EEF3C7}
+#decNlContent *{box-sizing:border-box}
+#decNlContent h1.ad-t{font-family:var(--serif);font-weight:600;font-size:28px;margin:0;letter-spacing:-.01em}
+#decNlContent h2{font-family:var(--serif);font-weight:600;font-size:19px;margin:0 0 2px}
+#decNlContent .ad-sub{color:var(--muted);font-size:13px;margin:2px 0 0}
+#decNlContent .ad-subh{margin:20px 0 6px;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+#decNlContent [id^="ad-"]{scroll-margin-top:150px}
+#decNlContent .ad-top{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:14px}
+#decNlContent .ad-toplinks{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:560px){
+  #decNlContent .ad-toplinks{flex:1 1 100%;display:grid;grid-template-columns:1fr 1fr;gap:8px;min-width:0}
+  #decNlContent .ad-toplinks .ad-btn{padding:9px 8px;font-size:13px;line-height:1.25;text-align:center}
+}
+#decNlContent .ad-btn{border:1px solid var(--line);background:var(--paper);color:var(--muted);font:600 13px 'Inter',system-ui,sans-serif;padding:7px 14px;border-radius:999px;cursor:pointer;text-decoration:none;display:inline-block;min-height:34px}
+#decNlContent .ad-btn:hover{color:var(--ink)}
+#decNlContent .ad-card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px;margin-bottom:16px;min-width:0}
+#decNlContent .ad-grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+#decNlContent .ad-grid2 .ad-card{margin-bottom:0}
+#decNlContent .ad-grid2>*{min-width:0}
+@media(max-width:760px){#decNlContent .ad-grid2{grid-template-columns:1fr}#decNlContent .ad-card{padding-left:12px;padding-right:12px}}
+#decNlContent details.more{margin:6px 0 0}
+#decNlContent details.more>summary{cursor:pointer;color:var(--muted);font-size:13px;padding:4px 0}
+#decNlContent details.more>p.ad-sub{margin:4px 0 0}
+#decNlContent details{margin-top:10px}
+#decNlContent summary{cursor:pointer;color:var(--muted);font-size:12px}
+/* Kate, 1 Dec 2026: a Sheets table (.sx-wrap) is left to sheet-table.css. With overflow-x:auto here its box became a scroller, the heading row stuck inside the box instead of under the masthead and sat on top of the rows (the Blasts list lost the lines under it). It still scrolls sideways when it is wider than the page (.sx-wrap.sc). */
+#decNlContent div:has(> table):not(.sx-wrap){overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
+#decNlContent div:has(> table):not(.sx-wrap) > table tr > :first-child:not([colspan]){position:sticky;left:0;z-index:2;background-color:var(--paper)}
+#decNlContent .ad-hero{display:grid;grid-template-columns:1.3fr 1fr;gap:24px;align-items:center}
+@media(max-width:760px){#decNlContent .ad-hero{grid-template-columns:1fr}}
+#decNlContent .ad-big{font-family:var(--serif);font-size:44px;font-weight:600;line-height:1.05;letter-spacing:-.02em}
+#decNlContent .ad-big small{font-family:'Inter',system-ui,sans-serif;font-size:15px;font-weight:500;color:var(--muted);letter-spacing:0}
+#decNlContent .ad-track{height:12px;background:var(--sand);border-radius:999px;overflow:hidden;margin:12px 0 6px}
+#decNlContent .ad-fill{height:100%;background:var(--series);border-radius:999px}
+#decNlContent .ad-cap{color:var(--muted);font-size:13px}
+#decNlContent .ad-zero{color:var(--muted);opacity:.4}
+#decNlContent .ad-pace{border-left:1px solid var(--line);padding-left:24px}
+@media(max-width:760px){#decNlContent .ad-pace{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:14px}}
+#decNlContent .ad-row{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:13px;color:var(--ink2)}
+#decNlContent .ad-row b{color:var(--ink);font-variant-numeric:tabular-nums;text-align:right}
+#decNlContent .ad-status{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-weight:600;font-size:12px;margin-bottom:6px}
+#decNlContent .ad-status.warn{background:var(--warn-bg);color:var(--warn-fg)}
+#decNlContent .ad-tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:16px}
+@media(max-width:560px){#decNlContent .ad-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#decNlContent .ad-tile{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
+#decNlContent .ad-tile .l{color:var(--muted);font-size:12px;font-weight:500}
+#decNlContent .ad-tile .v{font-family:var(--serif);font-size:clamp(17px,2.3vw,24px);font-weight:600;margin-top:2px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#decNlContent .ad-tile .v.txt{font-size:clamp(15px,1.7vw,18px);line-height:1.25;padding:3px 0}
+#decNlContent .ad-tile .h{color:var(--muted);font-size:12px}
+@media(max-width:900px) and (min-width:561px){#decNlContent .ad-tile .l,#decNlContent .ad-tile .h{font-size:11.5px}}
+#decNlContent .ad-chart{position:relative;margin-top:10px}
+#decNlContent .ad-chart svg{display:block;width:100%;height:auto;overflow:visible}
+#decNlContent .ax{fill:var(--muted);font-size:11px;font-family:'Inter',system-ui,sans-serif}
+#decNlContent .gl{stroke:var(--grid);stroke-width:1}
+#decNlContent .ad-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--ink2);margin-top:8px}
+#decNlContent .ad-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+#decNlContent .ad-tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;border-radius:8px;padding:7px 10px;white-space:nowrap;opacity:0;transition:opacity .1s;z-index:5}
+#decNlContent table{width:100%;border-collapse:collapse;font-size:13px}
+#decNlContent th{text-align:left;color:var(--muted);font-weight:500;font-size:12px;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+#decNlContent td{padding:7px 8px;border-bottom:1px solid var(--grid);font-variant-numeric:tabular-nums;vertical-align:top}
+#decNlContent td.n,#decNlContent th.n{text-align:right}
+#decNlContent tr.tot td{font-weight:600;border-bottom:0}
+#decNlContent td small{display:block;color:var(--muted);font-size:11.5px}
+#decNlContent .ad-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}
+#decNlContent .ad-mini{display:inline-block;width:60px;height:6px;background:var(--sand);border-radius:999px;overflow:hidden;vertical-align:middle;margin-right:8px}
+#decNlContent .ad-mini i{display:block;height:100%;background:var(--series);border-radius:999px}
+#decNlContent .ad-tag{display:inline-block;font-size:11px;font-weight:600;border-radius:999px;padding:1px 8px;white-space:nowrap;background:var(--sand);color:var(--muted)}
+#decNlContent .ad-tag.ok{background:var(--good-bg);color:var(--good)}
+#decNlContent .ad-tag.warn{background:var(--warn-bg);color:var(--warn-fg)}
+#decNlContent .ad-list{margin:8px 0 0;padding:0;list-style:none}
+#decNlContent .ad-list li{padding:9px 0;border-top:1px solid var(--grid);font-size:13px;color:var(--ink2)}
+#decNlContent .ad-list li:first-child{border-top:0}
+#decNlContent .ad-list li b{color:var(--ink);display:block;font-weight:600}
+#decNlContent .ad-ask{margin:6px 0 0 18px;padding:0;font-size:13px;color:var(--ink2)}
+#decNlContent .ad-ask li{margin:6px 0}
+#decNlContent .ad-state{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:28px;text-align:center;color:var(--muted)}
+#decNlContent .ad-empty{color:var(--muted);font-size:13px;padding:8px 0}
+
+/* Brochure slide thumbnails beside each offer (Kate, 25 Nov 2026) */
+#decNlContent .ad-of{display:flex;gap:10px;align-items:flex-start}
+#decNlContent .ad-of>div{min-width:0}
+#decNlContent .ad-pic{width:56px;padding-right:0}
+#decNlContent td.ad-nm{min-width:170px}
+#decNlContent .ad-th{flex:0 0 44px;display:block;line-height:0}
+#decNlContent .ad-th img{width:44px;height:78px;object-fit:cover;border-radius:6px;border:1px solid var(--line);display:block}
+#decNlContent li.ad-of .ad-th{flex-basis:52px}
+#decNlContent li.ad-of .ad-th img{width:52px;height:92px}
+
+/* Sheets tables (sheet-table.js) on this page, 25 Nov 2026 */
+#decNlContent .ad-phone{display:none}
+#decNlContent tr.ad-off{opacity:.45}
+#decNlContent .sx-t td small{display:block;color:var(--muted);font-size:11.5px}
+@media(max-width:760px){#decNlContent .ad-phone{display:inline-flex;align-items:center;min-height:44px;margin-bottom:8px}}
+/* Phone (375px): text 13px or more, and a figure is a 44px tap (Kate, 25 Nov 2026) */
+@media(max-width:760px){
+  #decNlContent .ad-tile .l,#decNlContent .ad-tile .h,#decNlContent .ad-subh,#decNlContent .ad-tag,#decNlContent .ad-cap,#decNlContent summary,#decNlContent .sx-t td small{font-size:13px}
+  #decNlContent .ad-pace span,#decNlContent .ad-status span{font-size:13px}
+  #decNlContent svg text{font-size:13px!important}
+  #decNlContent td .dn,#decNlContent .ad-tile .dn,#decNlContent li .dn{display:inline-flex;align-items:center;min-height:44px}
+  #decNlContent .ad-tile .dn{min-height:0}
+}
+/* Hair Colour Packages Performance (Kate, 26 Nov 2026): the Not counted list has no slide image, so a small labelled box stands in for it */
+#decNlContent .ad-th.ad-ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:56px;height:56px;box-sizing:border-box;border:1px dashed var(--line);border-radius:6px;line-height:1.15;text-align:center;font-size:13px;color:var(--muted)}
+#decNlContent .ad-th.ad-ph em{font-style:normal}
+/* Campaigns Directory only */
+#decNlContent .pd-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 10px}
+#decNlContent .pd-bar .sp{flex:1}
+#decNlContent .pd-sort{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;color:var(--muted)}
+#decNlContent .pd-sort label{font-weight:600;color:var(--ink)}
+#decNlContent a.pd-link{color:var(--ink);text-decoration:none;font-weight:600;border-bottom:1px dotted var(--muted)}
+#decNlContent a.pd-link:hover{border-bottom-style:solid}
+#decNlContent .pd-sub{display:block;font-size:13px;color:var(--muted);font-weight:400;margin-top:2px}
+#decNlContent .pd-note{margin-top:10px;font-size:13.5px;color:var(--muted)}
+#decNlContent #pdtab td[data-l="Package group"]{white-space:normal;min-width:230px;max-width:330px}
+#decNlContent #pdtab td[data-l="Match"]{white-space:normal}
+@media(max-width:760px){
+  #decNlContent #pdtab td[data-l="Package group"]{max-width:none;min-width:0}
+  #decNlContent .pd-bar{gap:8px}
+  #decNlContent .pd-sort{flex:1 1 100%;white-space:nowrap}
+  #decNlContent .pd-sort label{flex:none}
+  #decNlContent .pd-bar .sp{display:none}
+  #decNlContent .pd-bar .ad-btn{flex:1}
+}
+/* Phone: every button and every "show" line is a 44px tap (Kate, 18 Nov 2026 phone rule), added 26 Nov 2026 */
+@media(max-width:760px){
+  #decNlContent .ad-btn,#decNlContent summary{min-height:44px;display:inline-flex;align-items:center}
+  #decNlContent details>summary{display:flex}
+}
+/* The page's own parts (10 Dec 2026): the results tiles, the email details, the to-do list and the two pick-a-card blocks. 44px taps and 13px text on a phone. */
+#decNlContent .dn-bar{display:flex;justify-content:flex-end;margin:10px 0 8px}
+#decNlContent .dn-nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0 14px}
+#decNlContent .dn-nums>div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--paper);min-width:0}
+#decNlContent .dn-nums small{display:block;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+#decNlContent .dn-nums b{display:block;font-family:var(--serif);font-size:26px;font-weight:600;line-height:1.15;margin:2px 0}
+#decNlContent .dn-nums em{display:block;font-style:normal;font-size:13px;color:var(--muted)}
+#decNlContent .dn-kv{display:grid;gap:0;margin-top:10px}
+#decNlContent .dn-kv>div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;padding:9px 0;border-top:1px solid var(--grid)}
+#decNlContent .dn-kv small{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+#decNlContent .dn-tasks{list-style:none;margin:10px 0 0;padding:0}
+#decNlContent .dn-tasks li{display:grid;gap:2px;padding:10px 0;border-top:1px solid var(--grid)}
+#decNlContent .dn-tasks span{color:var(--muted);font-size:13px}
+#decNlContent .dn-mid{max-width:640px;margin:0 auto 16px;text-align:center}
+#decNlContent .dn-mid h2{margin-bottom:8px}
+#decNlContent .dn-pick{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:10px}
+#decNlContent .dn-pick .ad-btn[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+#decNlContent .dn-card{text-align:center}
+#decNlContent .dn-big{font-family:var(--serif);font-size:30px;font-weight:600;margin:6px 0}
+@media(max-width:900px){#decNlContent .dn-nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+  #decNlContent .dn-kv>div{grid-template-columns:1fr;gap:2px}
+  #decNlContent .dn-nums b{font-size:24px}
+  #decNlContent .dn-nums small,#decNlContent .dn-kv small,#decNlContent .why-wall-t{font-size:13px}
+  #decNlContent .rex-btn{min-height:44px;min-width:56px}
+  #decNlContent .dn-bar{justify-content:stretch}
+  #decNlContent .dn-bar .rex-bar{display:flex;gap:8px;width:100%}
+  #decNlContent .dn-bar .rex-btn{flex:1}
+  #decNlContent .dn-pick .ad-btn{flex:1 1 auto;justify-content:center}
+}

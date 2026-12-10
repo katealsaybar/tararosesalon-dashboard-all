@@ -79,6 +79,11 @@
   "fp": "52e04f5cdd87",
   "modified": "2026-12-01"
  },
+ "decnewsletter": {
+  "created": "2026-12-10",
+  "fp": "0fd1af69f7e7",
+  "modified": "2026-12-10"
+ },
  "depositcheck": {
   "created": "2026-11-17",
   "fp": "4e5d5fae16bf",
@@ -208,8 +213,8 @@
  },
  "pkdir": {
   "created": "2026-11-26",
-  "fp": "15eeeb6fc1bf",
-  "modified": "2026-12-04"
+  "fp": "2e508448f054",
+  "modified": "2026-12-10"
  },
  "products": {
   "created": "2026-09-28",

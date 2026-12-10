@@ -1,0 +1,238 @@
+// Newsletter, December 2026 (Kate, 10 Dec 2026): the December on rhythm email, sent from OneSignal in stages. A page in the Campaigns Directory (pages.js "inDirectory"), Level 3 and up.
+// Who got it, in which stage, what each message did, and every button and link in the email. The figures are a SNAPSHOT typed from OneSignal on 10 Dec 2026, about 2:05 pm: OneSignal
+// has no feed into the database, so nothing is read live and nothing is written. Counts only: no client name or email address is on this page or in this file (the repo is public).
+// A figure with nothing behind it on the dashboard stays plain text. OneSignal counts clicks per message, not per link, so there is no count per button.
+// Self-contained: it needs TRS_LEVEL, TRS_EXTRA, trsPageOpen, whyWall(), TRSheet (sheet-table.js), rexButtons (report-export.js), lgJump() and spy().
+(function () {
+  'use strict';
+  var READ = 'Read in OneSignal on 10 Dec 2026, about 2:05 pm';
+
+  // Stage 1 is clients who said yes in Phorest. Stage 2 never answered (consent unknown). n = emails in the group, sent = emails sent as that message.
+  var SEG = [
+    { g: 'Main email', what: 'Said yes to marketing. Regular, New, Lapsed and Beauty and nails clients.', stage: 1, n: 437, sent: 437, msg: '001', st: 'Sent 9 Dec 2026, 2:11 pm', c: 'ok' },
+    { g: 'Booked ahead', what: 'Said yes to marketing and already have a visit booked.', stage: 1, n: 225, sent: 225, msg: '002', st: 'Sent 9 Dec 2026, 3:43 pm', c: 'ok' },
+    { g: 'Beauty and nails, said yes', what: 'Said yes, but were in neither Main email nor Booked ahead.', stage: 1, n: 6, sent: 6, msg: '007', st: 'Sent 10 Dec 2026, 1:51 pm', c: 'ok' },
+    { g: 'Booked ahead, never answered', what: 'Never answered Phorest marketing and have a visit booked. Wave 1 of Stage 2.', stage: 2, n: 143, sent: 143, msg: '003', st: 'Sent 10 Dec 2026, 12:07 pm', c: 'ok' },
+    { g: 'New, never answered', what: 'Never answered Phorest marketing. First visit in the last 90 days. Wave 2.', stage: 2, n: 134, sent: 134, msg: '004', st: 'Sent 10 Dec 2026, 12:12 pm', c: 'ok' },
+    { g: 'Regular and Beauty and nails, never answered', what: 'Never answered Phorest marketing. Regular hair clients and Beauty and nails. Wave 3.', stage: 2, n: 239, sent: 239, msg: '005', st: 'Sent 10 Dec 2026, 12:17 pm', c: 'ok' },
+    { g: 'Lapsed, never answered', what: 'Never answered Phorest marketing. Furthest from a visit, the biggest group. Wave 4.', stage: 2, n: 803, sent: 803, msg: '006', st: 'Sent 10 Dec 2026, 1:05 pm', c: 'ok' },
+    { g: 'Held, name match uncertain', what: 'Never answered, and the name match is uncertain or the email is shared. Not imported, no ruling yet.', stage: 2, n: 182, sent: 0, msg: '', st: 'Held', c: 'na' },
+    { g: 'Typo or invalid address', what: 'Left out of the import. Fix the address in Phorest first.', stage: 0, n: 23, sent: 0, msg: '', st: 'Left out', c: 'na' }
+  ];
+  // What OneSignal showed per message. op = unique opens, cu = unique clicks, ct = total clicks, dl = delivered.
+  var MSG = [
+    { m: '001', g: 'Main email', sent: 437, dl: 384, b: 48, f: 5, op: 105, cu: 1, ct: 1, un: 4, at: '9 Dec 2026, 2:11 pm', iso: '2026-12-09' },
+    { m: '002', g: 'Booked ahead', sent: 225, dl: 194, b: 26, f: 5, op: 80, cu: 0, ct: 0, un: 1, at: '9 Dec 2026, 3:43 pm', iso: '2026-12-09' },
+    { m: '003', g: 'Booked ahead, never answered', sent: 143, dl: 133, b: 9, f: 1, op: 13, cu: 0, ct: 0, un: 0, at: '10 Dec 2026, 12:07 pm', iso: '2026-12-10' },
+    { m: '004', g: 'New, never answered', sent: 134, dl: 122, b: 9, f: 3, op: 18, cu: 0, ct: 0, un: 0, at: '10 Dec 2026, 12:12 pm', iso: '2026-12-10' },
+    { m: '005', g: 'Regular and Beauty and nails, never answered', sent: 239, dl: 221, b: 16, f: 1, op: 33, cu: 1, ct: 4, un: 0, at: '10 Dec 2026, 12:17 pm', iso: '2026-12-10' },
+    { m: '006', g: 'Lapsed, never answered', sent: 803, dl: 673, b: 110, f: 20, op: 64, cu: 3, ct: 8, un: 8, at: '10 Dec 2026, 1:05 pm', iso: '2026-12-10' },
+    { m: '007', g: 'Beauty and nails, said yes', sent: 6, dl: 6, b: 0, f: 0, op: 0, cu: 0, ct: 0, un: 0, at: '10 Dec 2026, 1:51 pm', iso: '2026-12-10' }
+  ];
+  // Every email on the list by how long ago she last visited (Client Book copy dated 21 Oct 2026, counted 9 Dec 2026).
+  var LAST = [
+    { l: 'Last 12 months', n: 1477, lap: 444, ah: 372, reg: 487, nw: 165, bn: 9 },
+    { l: '12 to 24 months', n: 648, lap: 635, ah: 5, reg: 8, nw: 0, bn: 0 },
+    { l: 'Over 24 months', n: 33, lap: 26, ah: 3, reg: 4, nw: 0, bn: 0 },
+    { l: 'No visit date', n: 11, lap: 2, ah: 1, reg: 6, nw: 2, bn: 0 }
+  ];
+  var EMAIL = [
+    ['Subject', 'December, on rhythm'], ['Sender', 'updates@tararosesalon.com'], ['Replies go to', 'info@tararosesalon.com'], ['Sent from', 'OneSignal'],
+    ['Messages', 'One template, December Newsletter 2026, sent as seven messages: (001) Main, (002) Booked ahead, (003) to (006) the four Stage 2 waves, (007) Beauty and nails who said yes.'],
+    ['Parts', 'A note from Tara, Gift ideas (four), Tips, New this December, Top hair, Stylists, Beauticians, Journal'],
+    ['Buttons', '22 buttons (21 different) open WhatsApp on +971 58 155 9679. Each message starts “Hi, I saw your December 2026 Newsletter,” and ends with what she wants.'],
+    ['Opens the site', 'Top menu, Full terms, Confidence Mapping, two Journal posts, the four salon pages and the footer links.'],
+    ['Unsubscribe', 'A link in the footer, handled by OneSignal.']
+  ];
+  var KIND = { wa: 'WhatsApp inquiry', web: 'Website', ig: 'Stylist Instagram', soc: 'Social', ml: 'In the email', un: 'Unsubscribe' };
+  var LINKS = [
+    ['Hair', 'web', 'Top menu', 1, 'Hair services page'], ['Treatments', 'web', 'Top menu', 1, 'Hair treatments page'], ['Journal', 'web', 'Top menu', 1, 'Journal'], ['Locations', 'web', 'Top menu', 1, 'Locations page'],
+    ['Book a visit', 'wa', 'Opening', 1, 'I’d like to book a visit.'], ['See the gift edit', 'ml', 'Opening', 1, 'Jumps to Gift ideas in the email'],
+    ['WhatsApp the Team', 'wa', 'Note and closing', 2, 'I’d like to chat to the team.'],
+    ['Gift Vouchers', 'wa', 'Gift ideas', 1, 'I’d like to buy a gift voucher.'], ['Blow-dry Packages', 'wa', 'Gift ideas', 1, 'I’d like to gift a blow-dry package.'],
+    ['Treatment Packages', 'wa', 'Gift ideas', 1, 'I’d like to gift a treatment package.'], ['Beauty Packages', 'wa', 'Gift ideas', 1, 'I’d like to know more about the Mix and Match beauty package.'],
+    ['Gift your friend', 'wa', 'Gift ideas', 1, 'I’d like to know more about the refer a friend offer.'], ['Choose her gift', 'wa', 'Gift ideas', 1, 'I’d like help choosing a gift.'],
+    ['Full terms', 'web', 'Gift ideas', 1, 'The Hair Rhythm terms page'],
+    ['Book your Tone Reset', 'wa', 'Hair Rhythm', 1, 'I’d like to book a Tone Reset from The Hair Rhythm.'], ['Start my consultation', 'wa', 'Keratin and smoothing', 1, 'I’d like to start a Keratin & Smoothing consultation.'],
+    ['Not sure which is you?', 'web', 'Stylists', 2, 'Confidence Mapping page'],
+    ['Book with Lizanie', 'wa', 'Stylists', 1, 'I’m interested to book an appointment with Lizanie.'], ['Book with Simon', 'wa', 'Stylists', 1, 'I’m interested to book an appointment with Simon.'],
+    ['Book with Vicki', 'wa', 'Stylists', 1, 'I’m interested to book an appointment with Vicki.'], ['Book with Kate', 'wa', 'Stylists', 1, 'I’m interested to book an appointment with Kate.'],
+    ['Book with Nikki', 'wa', 'Stylists', 1, 'I’m interested to book an appointment with Nikki.'], ['Book with Jeida', 'wa', 'Stylists', 1, 'I’m interested to book an appointment with Jeida.'],
+    ['Book your favourite hairstylist', 'wa', 'Stylists', 1, 'I saw Lizanie, Simon, Vicki, Kate, Nikki and Jeida in it. Can you recommend the best one for me?'],
+    ['@lizaniejacobsz_hair', 'ig', 'Stylists', 1, 'Instagram'], ['@semon.hairstyle', 'ig', 'Stylists', 1, 'Instagram'], ['@vickitaylor_hair', 'ig', 'Stylists', 1, 'Instagram'],
+    ['@katesirik', 'ig', 'Stylists', 1, 'Instagram'], ['@hairbynikki.na', 'ig', 'Stylists', 1, 'Instagram'], ['@jeida11', 'ig', 'Stylists', 1, 'Instagram'],
+    ['Book with Arni', 'wa', 'Beauticians', 1, 'I’m interested to book an appointment with Arni.'], ['Book with Mimi', 'wa', 'Beauticians', 1, 'I’m interested to book an appointment with Mimi.'],
+    ['Book with Shine', 'wa', 'Beauticians', 1, 'I’m interested to book an appointment with Shine.'],
+    ['Book your favourite beautician', 'wa', 'Beauticians', 1, 'I saw Arni, Mimi and Shine in it. Can you recommend the best one for me?'],
+    ['@nailsby_rni13', 'ig', 'Beauticians', 1, 'Instagram'], ['@beauty_bymimi15', 'ig', 'Beauticians', 1, 'Instagram'], ['@beauty_by_shineshine', 'ig', 'Beauticians', 1, 'Instagram'],
+    ['How to look after blonde in the UAE', 'web', 'Journal', 3, 'Journal post, picture, title and Read more'], ['Treatments: the Full Loop explained', 'web', 'Journal', 3, 'Journal post, picture, title and Read more'],
+    ['Al Quoz', 'web', 'Salons', 1, 'Salon page'], ['Motor City', 'web', 'Salons', 1, 'Salon page'], ['Khalifa City A', 'web', 'Salons', 1, 'Salon page'], ['Mamsha Al Saadiyat', 'web', 'Salons', 1, 'Salon page'],
+    ['Instagram, Tara Rose Salon', 'soc', 'Footer', 1, 'Instagram'], ['Facebook, Tara Rose Salon', 'soc', 'Footer', 1, 'Facebook'], ['Website', 'web', 'Footer', 1, 'Home page'], ['Unsubscribe', 'un', 'Footer', 1, 'Handled by OneSignal']
+  ].map(function (a) { return { nm: a[0], kd: KIND[a[1]], k: a[1], pt: a[2], pl: a[3], ds: a[4] }; });
+  var TASKS = [
+    ['Rule on the 182 held', 'Kate', 'Name match uncertain or a shared email. Not imported. Import, drop, or fix in Phorest first.'],
+    ['Find out why only 5 people clicked', 'Kate', '1,733 delivered, 5 clickers. OneSignal does not count per link, so count the WhatsApp chats in respond.io by their first message.'],
+    ['Look at the 218 that bounced', 'Kate', 'The lapsed wave bounced 13.7%, twice the others. Decide which to fix in Phorest and which to drop.'],
+    ['Check the 13 who unsubscribed', 'Kate', '4 from Main, 1 from Booked ahead, 8 from Lapsed. None reported spam. Lapsed is 1.18%, the highest rate.'],
+    ['Fix 23 addresses in Phorest', 'Reception', 'A list with the likely correct address is ready. 6 of them said yes.'],
+    ['Test the WhatsApp buttons', 'Kate', 'One test per button type on a phone. The number is not one of the four salon channels in respond.io, so check where the replies land.']
+  ];
+
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var n0 = function (v) { return Math.round(Number(v) || 0).toLocaleString('en-GB'); };
+  var pf = function (a, b) { return b ? (Math.round(1000 * a / b) / 10).toFixed(1) + '%' : '0.0%'; };
+  var sum = function (l, k) { return l.reduce(function (a, r) { return a + (Number(r[k]) || 0); }, 0); };
+  var plain = function (v) { return Number(v) ? n0(v) : '<span class="ad-zero">0</span>'; };
+  var col = function (k, l, t, raw, disp, cell) { return { k: k, l: l, t: t, raw: raw, disp: disp, cell: cell }; };
+  var Ts = {}, HK = 'tot', AK = 'what';
+
+  function make(id, rows, cols, extra) {
+    if (typeof TRSheet === 'undefined' || !document.getElementById(id)) return null;
+    var old = Ts[id], T = TRSheet.table(Object.assign({ id: id, el: '#' + id, rows: function () { return rows; }, cols: cols, limit: 10 }, extra || {}));
+    T.sort = old ? old.sort : null; if (old) T.f = old.f;
+    Ts[id] = T; T.draw(); return T;
+  }
+  var pg = function (id, noun) { return function (T, rows) { TRSheet.pager('#' + id + 'Pg', T, rows, noun); }; };
+  var tot = { sent: sum(MSG, 'sent'), dl: sum(MSG, 'dl'), b: sum(MSG, 'b'), f: sum(MSG, 'f'), op: sum(MSG, 'op'), cu: sum(MSG, 'cu'), ct: sum(MSG, 'ct'), un: sum(MSG, 'un') };
+
+  function tables() {
+    make('dnSeg', SEG, [
+      col('g', 'Group', 'txt', function (r) { return r.g; }, function (r) { return r.g; }, function (r) { return '<b>' + esc(r.g) + '</b><span class="pd-sub">' + esc(r.what) + '</span>'; }),
+      col('sg', 'Stage', 'txt', function (r) { return r.stage ? 'Stage ' + r.stage : 'Not in a stage'; }, function (r) { return r.stage ? 'Stage ' + r.stage : 'Not in a stage'; }, function (r) { return r.stage ? 'Stage ' + r.stage : 'Not in a stage'; }),
+      col('n', 'Emails', 'num', function (r) { return r.n; }, function (r) { return String(r.n); }, function (r) { return n0(r.n); }),
+      col('sent', 'Sent', 'num', function (r) { return r.sent; }, function (r) { return String(r.sent); }, function (r) { return plain(r.sent); }),
+      col('msg', 'Message', 'txt', function (r) { return r.msg ? '(' + r.msg + ')' : 'None'; }, function (r) { return r.msg ? '(' + r.msg + ')' : 'None'; }, function (r) { return r.msg ? '(' + r.msg + ')' : 'None'; }),
+      col('st', 'Status', 'txt', function (r) { return r.st; }, function (r) { return r.st; }, function (r) { return '<span class="ad-tag ' + (r.c === 'ok' ? 'ok' : '') + '">' + esc(r.st) + '</span>'; })],
+      { total: function (rs) { return { g: '<b>Total sent</b>', sent: n0(sum(rs, 'sent')) }; } });
+    make('dnLast', LAST, [
+      col('l', 'Last visit', 'txt', function (r) { return r.l; }, function (r) { return r.l; }, function (r) { return '<b>' + esc(r.l) + '</b>'; }),
+      col('n', 'Emails', 'num', function (r) { return r.n; }, function (r) { return String(r.n); }, function (r) { return n0(r.n); }),
+      col('p', 'Share', 'num', function (r) { return r.n; }, function (r) { return pf(r.n, 2169); }, function (r) { return pf(r.n, 2169); }),
+      col('lap', 'Lapsed', 'num', function (r) { return r.lap; }, function (r) { return String(r.lap); }, function (r) { return plain(r.lap); }),
+      col('reg', 'Regular', 'num', function (r) { return r.reg; }, function (r) { return String(r.reg); }, function (r) { return plain(r.reg); }),
+      col('ah', 'Booked ahead', 'num', function (r) { return r.ah; }, function (r) { return String(r.ah); }, function (r) { return plain(r.ah); }),
+      col('nw', 'New', 'num', function (r) { return r.nw; }, function (r) { return String(r.nw); }, function (r) { return plain(r.nw); }),
+      col('bn', 'Beauty and nails', 'num', function (r) { return r.bn; }, function (r) { return String(r.bn); }, function (r) { return plain(r.bn); })],
+      { total: function (rs) { return { l: '<b>Total</b>', n: n0(sum(rs, 'n')), p: '100.0%', lap: n0(sum(rs, 'lap')), reg: n0(sum(rs, 'reg')), ah: n0(sum(rs, 'ah')), nw: n0(sum(rs, 'nw')), bn: n0(sum(rs, 'bn')) }; } });
+    var num = function (k, l, f) { return col(k, l, 'num', function (r) { return f ? f(r) : r[k]; }, function (r) { return String(f ? f(r) : r[k]); }, function (r) { return f ? pf(f(r) * 1000, 1000) : plain(r[k]); }); };
+    make('dnMsg', MSG, [
+      col('m', 'Message', 'txt', function (r) { return '(' + r.m + ')'; }, function (r) { return '(' + r.m + ')'; }, function (r) { return '<b>(' + esc(r.m) + ')</b><span class="pd-sub">' + esc(r.g) + '</span>'; }),
+      col('at', 'Sent', 'date', function (r) { return r.iso; }, function (r) { return r.at; }, function (r) { return esc(r.at); }),
+      num('sent', 'Emails'), num('dl', 'Delivered'), num('b', 'Bounced'), num('f', 'Failed'),
+      col('br', 'Bounce rate', 'num', function (r) { return r.b / r.sent; }, function (r) { return pf(r.b, r.sent); }, function (r) { return pf(r.b, r.sent); }),
+      num('op', 'Opened'),
+      col('or', 'Open rate', 'num', function (r) { return r.op / r.dl; }, function (r) { return pf(r.op, r.dl); }, function (r) { return pf(r.op, r.dl); }),
+      num('cu', 'Clicked'), num('ct', 'Clicks'), num('un', 'Unsubscribed')],
+      { total: function (rs) { var s = sum(rs, 'sent'), d = sum(rs, 'dl'), b = sum(rs, 'b'), o = sum(rs, 'op'); return { m: '<b>Total</b>', sent: n0(s), dl: n0(d), b: n0(b), f: n0(sum(rs, 'f')), br: pf(b, s), op: n0(o), or: pf(o, d), cu: n0(sum(rs, 'cu')), ct: n0(sum(rs, 'ct')), un: n0(sum(rs, 'un')) }; } });
+    make('dnClk', LINKS, [
+      col('nm', 'Button or link', 'txt', function (r) { return r.nm; }, function (r) { return r.nm; }, function (r) { return '<b>' + esc(r.nm) + '</b><span class="pd-sub">' + esc(r.k === 'wa' ? 'Her message: ' + r.ds : r.ds) + '</span>'; }),
+      col('kd', 'Kind', 'txt', function (r) { return r.kd; }, function (r) { return r.kd; }, function (r) { return esc(r.kd); }),
+      col('pt', 'Part of the email', 'txt', function (r) { return r.pt; }, function (r) { return r.pt; }, function (r) { return esc(r.pt); }),
+      col('pl', 'Placed', 'num', function (r) { return r.pl; }, function (r) { return String(r.pl); }, function (r) { return String(r.pl); })],
+      { after: pg('dnClk', 'buttons and links') });
+  }
+
+  // ── the cards under the page ──────────────────────────────────────────────────────────────────────────
+  var HOW = {
+    tot: ['Sent and delivered', 'Sent is every email OneSignal handed on. Delivered is what reached an inbox.', function () { return n0(tot.dl) + ' of ' + n0(tot.sent); }, 'The rest bounced or failed: ' + n0(tot.b) + ' bounced, ' + n0(tot.f) + ' failed.'],
+    open: ['Open rate', 'Opened is people, counted once, as a share of delivered.', function () { return n0(tot.op) + ' of ' + n0(tot.dl) + ' is ' + pf(tot.op, tot.dl); }, 'Some mail apps open an email before she does, so this reads high.'],
+    clk: ['Clicks', 'OneSignal counts a person once for Clicked, and every tap for Clicks.', function () { return n0(tot.cu) + ' people, ' + n0(tot.ct) + ' clicks'; }, 'OneSignal counts per message, not per button. A WhatsApp chat is what shows the button.']
+  };
+  var ABOUT = {
+    what: ['What it is', 'The December on rhythm newsletter, sent from OneSignal in stages: clients who said yes first, then four waves of clients who never answered.', 'Nothing on this page sends an email.'],
+    data: ['Where the numbers come from', READ + '. Group counts are from the import file and the Client Book copy of 9 Dec 2026.', 'A snapshot, not a live feed. It does not update on its own.'],
+    who: ['Who sees it', 'Level 3 and up. Counts only: no names or email addresses are on this page.', 'The emails behind a number are in OneSignal.']
+  };
+
+  function cards() {
+    var h = document.getElementById('dnHow'), a = document.getElementById('dnAbout'); if (!h || !a) return;
+    h.innerHTML = '<div class="dn-pick" role="group" aria-label="Which figure">' + Object.keys(HOW).map(function (k) { return '<button type="button" class="ad-btn" data-dnhow="' + k + '" aria-pressed="' + (k === HK) + '">' + HOW[k][0] + '</button>'; }).join('') + '</div>'
+      + '<div class="ad-card dn-card"><b>' + HOW[HK][0] + '</b><p class="ad-sub">' + HOW[HK][1] + '</p><div class="dn-big">' + HOW[HK][2]() + '</div><p class="ad-sub">' + HOW[HK][3] + '</p></div>';
+    a.innerHTML = '<div class="dn-pick" role="group" aria-label="About this page">' + Object.keys(ABOUT).map(function (k) { return '<button type="button" class="ad-btn" data-dnabout="' + k + '" aria-pressed="' + (k === AK) + '">' + ABOUT[k][0] + '</button>'; }).join('') + '</div>'
+      + '<div class="ad-card dn-card"><b>' + ABOUT[AK][0] + '</b><p class="ad-sub">' + ABOUT[AK][1] + '</p><p class="ad-sub">' + ABOUT[AK][2] + '</p></div>';
+  }
+
+  var RAIL = [['dn-1', '1 Who gets it'], ['dn-2', '2 When she last visited'], ['dn-3', '3 The email'], ['dn-4', '4 Results'], ['dn-5', '5 What they clicked and asked about'], ['dn-6', '6 Before the next send']];
+  function rail(on) {
+    var shell = document.getElementById('dnShell'), side = document.getElementById('dnSide'); if (!shell || !side) return;
+    shell.classList.toggle('rv-norail', !on);
+    var nav = side.querySelector('.side-nav'); if (!nav) return;
+    if (on && !nav.dataset.sig) {
+      nav.dataset.sig = '1';
+      nav.innerHTML = '<div class="side-k">On this page</div>' + RAIL.map(function (r) { return '<a href="#' + r[0] + '" onclick="lgJump(event,\'' + r[0] + '\')">' + r[1] + '</a>'; }).join('');
+    }
+    if (typeof spy === 'function') spy();
+  }
+  // The tables' heading rows stick just under the masthead (and under the "On this page" chips where they show), read from the page (the same as the Campaigns Directory).
+  function offsets() {
+    var side = document.getElementById('dnSide'), nav = side && side.querySelector('.side-nav');
+    var chips = side && nav && nav.offsetParent && getComputedStyle(side).position === 'sticky' && getComputedStyle(nav).display === 'flex' ? side : null;
+    var top = chips ? parseFloat(getComputedStyle(chips).top) || 0 : (parseInt(getComputedStyle(document.documentElement).getPropertyValue('--topbar-cond-h'), 10) || 104);
+    document.documentElement.style.setProperty('--sx-top', (top + (chips ? chips.offsetHeight : 0)) + 'px');
+  }
+
+  function section(id, title, learn, watch, body) {
+    return '<section class="ad-card" id="' + id + '"><h2>' + title + '</h2><p class="ad-sub"><b>What is this?</b> ' + learn + '</p><p class="ad-sub"><b>What to watch.</b> ' + watch + '</p>' + body + '</section>';
+  }
+  var phone = function (id) { return '<button type="button" class="ad-btn ad-phone" data-sxcm="' + id + '" aria-label="Sort and filter">Sort or filter</button>'; };
+  var tbl = function (id, fn, pager) { return '<div class="dn-bar">' + (typeof rexButtons === 'function' ? rexButtons(fn) : '') + '</div><div>' + phone(id) + '<table id="' + id + '"></table></div>' + (pager ? '<div id="' + id + 'Pg"></div>' : ''); };
+
+  window.renderDecNewsletter = function () {
+    var el = document.getElementById('decNlContent'); if (!el) return;
+    var ok = typeof TRS_LEVEL !== 'undefined' && typeof trsPageOpen === 'function' && trsPageOpen('decnewsletter', TRS_LEVEL, typeof TRS_EXTRA !== 'undefined' ? TRS_EXTRA : []);
+    if (!ok) { el.innerHTML = '<div class="ad-state">This page is for Level 3 and up.</div>'; rail(false); return; }
+    var cell = function (l, v, n) { return '<div><small>' + l + '</small><b>' + v + '</b><em>' + n + '</em></div>'; };
+    var h = '<div class="ad-top"><div><h1 class="ad-t">The December newsletter has gone to ' + n0(tot.sent) + ' people. ' + n0(tot.cu) + ' have clicked. 182 are held back.</h1>'
+      + '<p class="ad-sub">' + n0(2169) + ' unique emails on the list. ' + READ + '. A snapshot, not live.</p></div></div>';
+    h += whyWall([
+      ['Why this page', 'The newsletter goes out in stages, to different groups. This is the one place to see who got it, who is held, and what it did.'],
+      ['Why now', 'All seven messages are out: Stage 1 on 9 Dec 2026, then Stage 2 and the six Beauty and nails clients on 10 Dec. This is the first read, a few hours after the last send.'],
+      ['If we do nothing', 'Nobody asks why ' + n0(tot.dl) + ' delivered emails produced ' + tot.cu + ' clickers, and the 182 held addresses never get a ruling.']]);
+    h += section('dn-1', '1 Who gets it', 'The groups the list is split into, how many emails each holds, and where each one is.',
+      n0(tot.sent) + ' went out in seven messages. 182 are held back, and 23 addresses are left out until they are fixed.', tbl('dnSeg', 'dnlExportGroups'));
+    h += section('dn-2', '2 When she last visited', 'Every email on the list, by how long ago that client last came in.',
+      n0(1477) + ' visited in the last 12 months, ' + n0(648) + ' in the 12 months before that. Lapsed is the biggest group.', tbl('dnLast', 'dnlExportLast'));
+    h += section('dn-3', '3 The email', 'What she receives, and where every button takes her.',
+      'Most buttons open WhatsApp with the ask already typed, so the chat shows what she inquired on.',
+      '<div class="dn-kv">' + EMAIL.map(function (r) { return '<div><small>' + esc(r[0]) + '</small><span>' + esc(r[1]) + '</span></div>'; }).join('') + '</div>');
+    h += section('dn-4', '4 Results', 'What each message did. A snapshot from OneSignal.',
+      n0(tot.cu) + ' people clicked (' + n0(tot.ct) + ' clicks) and ' + n0(tot.op) + ' opened. Lapsed bounced 13.7%, twice the other Stage 2 waves. ' + n0(tot.un) + ' unsubscribed and none reported spam.',
+      '<div class="dn-nums">' + cell('Sent', n0(tot.sent), 'Seven messages, 9 and 10 Dec 2026') + cell('Delivered', n0(tot.dl), pf(tot.dl, tot.sent) + ' of sent')
+      + cell('Bounced', n0(tot.b), pf(tot.b, tot.sent) + ' of sent, ' + tot.f + ' more failed') + cell('Opened', n0(tot.op), pf(tot.op, tot.dl) + ' of delivered. Mail apps can open early.')
+      + cell('Clicked', n0(tot.cu), n0(tot.ct) + ' clicks in all, ' + pf(tot.cu, tot.dl) + ' of delivered') + cell('Unsubscribed', n0(tot.un), pf(tot.un, tot.dl) + ' of delivered, 0 spam reports')
+      + cell('Started a WhatsApp chat', '–', 'Not counted yet. Look for “Hi, I saw your December 2026 Newsletter,”') + '</div>' + tbl('dnMsg', 'dnlExportMsg'));
+    h += section('dn-5', '5 What they clicked and asked about', 'Every button and link in the email. A WhatsApp button opens a chat that already says what she wants, so the chat shows what she inquired on.',
+      '21 different WhatsApp buttons, each with its own first message, so a chat that starts “I’d like to buy a gift voucher” is one inquiry on that button. OneSignal counts clicks per message, not per link, so only the chats can say which button was tapped. They are not counted yet.',
+      tbl('dnClk', 'dnlExportLinks', true));
+    h += section('dn-6', '6 Before the next send', 'One line each, with who owns it. Dates are not set yet.', 'Nothing is booked yet. The 182 held and the click question come first.',
+      '<ul class="dn-tasks">' + TASKS.map(function (t) { return '<li><b>' + esc(t[0]) + '</b><span>Owner ' + esc(t[1]) + '. ' + esc(t[2]) + '</span></li>'; }).join('') + '</ul>');
+    h += '<section class="dn-mid" id="dn-how"><h2>How it is worked out</h2><div id="dnHow"></div></section><section class="dn-mid" id="dn-about"><h2>About this page</h2><div id="dnAbout"></div></section>';
+    el.innerHTML = h;
+    cards(); tables(); rail(true); offsets();
+    if (!el.dataset.bound) {
+      el.dataset.bound = '1';
+      el.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-dnhow]'); if (b) { HK = b.dataset.dnhow; cards(); return; }
+        b = e.target.closest('[data-dnabout]'); if (b) { AK = b.dataset.dnabout; cards(); }
+      });
+    }
+  };
+  window.addEventListener('resize', function () { var v = document.getElementById('view-decnewsletter'); if (v && v.style.display !== 'none') offsets(); });
+
+  // ── the spreadsheet: one workbook, a tab per table (report-export.js, page-export.js) ───────────────────
+  var sheet = function (name, title, cols, rows) { return { name: name, title: title, subtitle: READ + '. A snapshot, not live.', blocks: [{ cols: cols, rows: rows.map(function (r) { return { cells: r }; }) }] }; };
+  var T = function (l) { return { label: l, fmt: 'text' }; }, N = function (l) { return { label: l, fmt: 'num' }; };
+  window.dnlExportMsg = function () { return { name: 'newsletter-december-2026-messages', csv: 0, sheets: [dnMsgSheet()] }; };
+  window.dnlExportGroups = function () { return { name: 'newsletter-december-2026-groups', csv: 0, sheets: [dnGroupSheet()] }; };
+  window.dnlExportLast = function () { return { name: 'newsletter-december-2026-last-visit', csv: 0, sheets: [dnLastSheet()] }; };
+  window.dnlExportLinks = function () { return { name: 'newsletter-december-2026-buttons', csv: 0, sheets: [dnLinkSheet()] }; };
+  window.dnlExport = function () { return { name: 'newsletter-december-2026', csv: 0, sheets: [dnMsgSheet(), dnGroupSheet(), dnLastSheet(), dnLinkSheet()] }; };
+  function dnMsgSheet() { return sheet('Messages', 'Newsletter, December 2026: what each message did', [T('Message'), T('Group'), T('Sent'), N('Emails'), N('Delivered'), N('Bounced'), N('Failed'), N('Opened'), N('Clicked'), N('Clicks'), N('Unsubscribed')],
+    MSG.map(function (r) { return ['(' + r.m + ')', r.g, r.at, r.sent, r.dl, r.b, r.f, r.op, r.cu, r.ct, r.un]; })); }
+  function dnGroupSheet() { return sheet('Groups', 'Newsletter, December 2026: who gets it', [T('Group'), T('Stage'), N('Emails'), N('Sent'), T('Message'), T('Status')],
+    SEG.map(function (r) { return [r.g, r.stage ? 'Stage ' + r.stage : 'Not in a stage', r.n, r.sent, r.msg ? '(' + r.msg + ')' : '', r.st]; })); }
+  function dnLastSheet() { return sheet('Last visit', 'Newsletter, December 2026: when she last visited', [T('Last visit'), N('Emails'), N('Lapsed'), N('Regular'), N('Booked ahead'), N('New'), N('Beauty and nails')],
+    LAST.map(function (r) { return [r.l, r.n, r.lap, r.reg, r.ah, r.nw, r.bn]; })); }
+  function dnLinkSheet() { return sheet('Buttons', 'Newsletter, December 2026: every button and link', [T('Button or link'), T('Kind'), T('Part of the email'), N('Placed'), T('What it asks or opens')],
+    LINKS.map(function (r) { return [r.nm, r.kd, r.pt, r.pl, r.ds]; })); }
+})();

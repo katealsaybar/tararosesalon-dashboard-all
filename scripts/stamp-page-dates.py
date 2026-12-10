@@ -98,6 +98,7 @@ OWN = {
     'landingreview': ['js/landing-review.js', 'css/landing-review.css'],
     'recruitment': ['js/recruitment.js', 'css/recruitment.css'],
     'novblasts': ['js/nov-blasts.js', 'css/nov-blasts.css'],
+    'decnewsletter': ['js/newsletter-dec.js', 'css/newsletter-dec.css'],
     'stripedeposits': ['js/stripe-phorest.js'],
     'glowclub': ['js/glow-club.js', 'css/glow-club.css'],
     'dealsperf': ['js/active-deals.js', 'css/active-deals.css'],
