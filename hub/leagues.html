@@ -154,6 +154,19 @@
       $('lwMsg').textContent = msg; undoFn = fn || null; $('lwUndo').hidden = !fn; $('lwToast').classList.add('on');
       clearTimeout(toastT); toastT = setTimeout(function () { $('lwToast').classList.remove('on'); }, 8000);
     }
+    // Kate, 10 Dec 2026: a change starts the n8n run at once (about a minute) so the PDF and PNG follow. The address is read with a Level 6 call, never kept in this public page.
+    var redoT = 0, busyUntil = 0;
+    function redoFiles() {
+      clearTimeout(redoT);
+      redoT = setTimeout(async function () {
+        try {
+          var u = await KB.client.rpc('league_refresh_url');
+          if (u.error || !u.data) return;
+          fetch(u.data, { method: 'POST', mode: 'no-cors', body: 'go' });
+          busyUntil = Date.now() + 75000; counts(); setTimeout(counts, 76000);
+        } catch (e) { /* the 2 hourly run still picks it up */ }
+      }, 2500);
+    }
     $('lwUndo').onclick = function () { var f = undoFn; undoFn = null; $('lwToast').classList.remove('on'); if (f) f(); };
     // Saves first, then redraws. A failed save leaves everything as it was and says so.
     async function save(ids, removed, msg, undoable) {
@@ -162,7 +175,7 @@
       var r = await KB.client.rpc('league_people_set', { p_rows: rows, p_removed: removed });
       if (r.error) { alert('That did not save. Try again, or tell Kate.'); refresh(); return; }
       ids.forEach(function (id) { P[id].removed = removed; });
-      refresh();
+      refresh(); redoFiles();
       toast(msg, undoable ? function () {
         // Undo puts each person back the way they were (some may have been hidden before)
         var hide = was.filter(function (w) { return w[1]; }).map(function (w) { return w[0]; }), show = was.filter(function (w) { return !w[1]; }).map(function (w) { return w[0]; });
@@ -198,7 +211,7 @@
       $('lwChips').innerHTML = [['', 'Everyone', all], ['In league', 'In league', all - h], ['Hidden', 'Hidden', h]].map(function (c) {
         return '<button type="button" class="lw-chip" data-s="' + c[0] + '" aria-pressed="' + (f === c[0]) + '">' + c[1] + '<b>' + c[2] + '</b></button>';
       }).join('') + '<button type="button" class="lw-chip lw-sf" data-sxcm="lw">Sort or filter</button>';
-      $('lwNote').textContent = h ? 'Hidden people leave the league files at the next run.' : 'Everyone shows in the league files.';
+      $('lwNote').textContent = Date.now() < busyUntil ? 'Updating the league files. Ready in about a minute.' : (h ? 'Hidden people are out of the league files.' : 'Everyone shows in the league files.');
     }
     function refresh() { counts(); if (T) T.draw(); }
     async function load() {

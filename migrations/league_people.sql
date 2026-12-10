@@ -83,3 +83,7 @@ drop trigger if exists league_people_keep_hidden on public.league_people;
 create trigger league_people_keep_hidden before update on public.league_people
   for each row execute function public.league_people_keep_hidden();
 -- and league_people_set now starts with: perform set_config('app.league_set', '1', true);
+
+-- 10 Dec 2026: the page starts the n8n run after a change. The webhook address lives here (Level 6 only), not in this public repo. Applied 10 Dec 2026.
+-- create table public.league_config (key text primary key, value text not null) with RLS and no policies; row refresh_url holds the n8n webhook;
+-- function league_refresh_url() returns it to database level 5 only.
