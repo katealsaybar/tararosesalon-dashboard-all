@@ -11,8 +11,7 @@
 <style>
 /* MOCKUP ONLY (10 Dec 2026). The December smoothing blast (20% off, from AED 868, service on or before 24 Dec 2026), in the format of the November 2026 Blasts page (js/nov-blasts.js) and the
    December win-back mockup: the same header, Why wall, On this page, Messages and Before sending tabs, and per blast the same seven numbered sections and Review and comments. Rules and cards are the
-   dashboard's own css/nov-blasts.css and css/campaign-blasts.css. The message is tr_dec_smoothing_v4, approved by Meta on channel 572200 on 10 Dec 2026. The audience is NOT counted yet, so there are
-   no client numbers; the example in Results is made up. Sample name Layla. Nothing is wired, nothing is sent. Owners and dates in Before sending are PROPOSED. */
+   dashboard's own css/nov-blasts.css and css/campaign-blasts.css. The message is tr_dec_smoothing_v4, approved by Meta on channel 572200 on 10 Dec 2026. The audience was counted read-only on 10 Dec 2026 (2,480 clients); the example in Results is made up. Sample name Layla. Nothing is wired, nothing is sent. Owners and dates in Before sending are PROPOSED. */
 :root{
   --bg:#FAF7F0;--surface:#fff;--surface2:#F4F1E9;--border:#E8E2D6;--text:#1A1A1A;--muted:#565049;--muted2:#6E6862;
   --mint:#99F6E4;--good:#3E7A5E;--good-bg:#E4F1EA;--warn:#8A5F12;--warn-bg:#FBF3E2;--bad:#A03C3C;--bad-bg:#F7E9E9;
@@ -1084,7 +1083,7 @@ html.mx-embed body{background:transparent}
 </style>
 </head>
 <body>
-<div class="mock"><span>December smoothing blast, draft. Nothing is sent from this page. The audience has not been counted yet, so there are no client numbers.</span><button type="button" id="theme">Dark</button></div>
+<div class="mock"><span>December smoothing blast, draft. Nothing is sent from this page. The audience was counted read-only on 10 Dec 2026 (sales to 9 Dec): 2,480 clients.</span><button type="button" id="theme">Dark</button></div>
 <!-- kit: no-global-filter  (blast and campaign page, Kate 17 Nov 2026: one offer to one list, there is no Branch or Period to filter) -->
 <!-- kit: no-table          (the page has no table: lists of rows, cards and a phone preview) -->
 <aside class="lg-side" id="jnside"></aside>
@@ -1117,10 +1116,12 @@ var FLOW = {
  help:{l:'Help me out',t:'Of course. We’re passing this to our call centre team, and they will reply to you here.',b:[],h:'Call centre notified in respond.io'}
 };
 var GROUPS = [['S','Smoothing','Everyone with a blow-dry or smoothing this year']];
-var EXCL = ['No usable mobile number','Number cannot receive WhatsApp','STOP, opt-out or do not contact','Failed or refused by Meta before','Smoothing in the last 60 days, or smoothing booked (Kate, 10 Dec)','Messaged in the last 3 days (the gap rule, proposed)','Bahrain, staff and walk-ins'];
+var CNT = {base:3535,total:2480,date:'10 Dec 2026',salon:[['Saadiyat',907],['Khalifa City A',926],['Motor City',357],['Al Quoz',290]]};
+function fmt(n){return Number(n).toLocaleString('en-GB')}
+var EXCL = [['No usable mobile number',46],['Number cannot receive WhatsApp, or not found in respond.io',453],['STOP, opt-out or do not contact',78],['Failed or refused by Meta before',381],['Smoothing in the last 60 days, or smoothing booked (Kate, 10 Dec)',79],['Same phone as another client (one message per phone)',18]];
 var TASKS = [
- {id:'gap',t:'Gap rule: 3 days between the four blasts, or keep 14',owner:'Kate',due:'11 Dec 2026, before the count',state:'open',d:'The November rule “not messaged in the last 14 days” would take everyone who gets smoothing out of the blow-dry blast three days later. The proposal is 3 days between these four blasts and 14 days for anything else. Without that change the four blasts shrink each other.'},
- {id:'cnt',t:'Run the counts (read-only), so the pace and the split across days are known',owner:'Kate and Claude',due:'11 Dec 2026, morning of the send',state:'open',d:'Nothing has been counted, tagged, queued or sent. The count takes in new STOP replies, new bookings and anyone who had a smoothing in the last 60 days. Expect the list to change between the count and the send.'},
+ {id:'gap',t:'Gap rule: 3 days between the four blasts, or keep 14',owner:'Kate',due:'11 Dec 2026, before the count',state:'open',d:'The November rule “not messaged in the last 14 days” would take everyone who gets smoothing out of the blow-dry blast three days later. The proposal is 3 days between these four blasts and 14 days for anything else. Without that change the four blasts shrink each other. Counted 10 Dec: 3 days keeps 2,480, 14 days takes 200 more out.'},
+ {id:'cnt',t:'Run the counts (read-only), so the pace and the split across days are known',owner:'Kate and Claude',due:'11 Dec 2026, morning of the send',state:'done',d:'Nothing has been counted, tagged, queued or sent. Counted read-only on 10 Dec 2026 from sales to 9 Dec: 2,480 clients. Nothing is tagged, queued or sent. Count again on the morning of the send, because new STOP replies, new bookings and recent smoothing change the list.'},
  {id:'meta',t:'tr_dec_smoothing_v5 (v4 plus three buttons): Meta approved it',owner:'Kate',due:'10 Dec 2026',state:'open',d:'Submitted to Meta on 10 Dec 2026 on the call centre channel and approved the same day. Kate, 10 Dec: add buttons like the November blasts, so the reply flow can start from a tap. v4 is Approved and has no buttons, and a submitted template cannot be edited, so this is a new template and a new wait. The flow copy in section 4 had its brand review on 10 Dec. Kate is deleting v4, so v5 is the template that goes.'},
  {id:'flow',t:'Build the respond.io flow in the November format',owner:'Kate and Claude',due:'11 Dec 2026, before the send',state:'open',d:'Built and published in respond.io on 10 Dec 2026 as Dec smoothing - button replies: Tell me more, Terms, Book my consultation and Help me out, each with its tag. Tested on Kate’s own number on 10 Dec and working. Templates do not carry over from the salon channels.'},
  {id:'brandrev',t:'Brand review of the flow replies',owner:'Claude',due:'11 Dec 2026',state:'open',d:'The four replies in section 4 are drafts written from the approved message and terms. No new price or fact. They go through /brand-review before anything is built.'},
@@ -1195,8 +1196,8 @@ function fold(id,head,small,inner){
 function headHtml(){
   return '<header class="nvb-head"><div class="eyebrow">Tools · 2026 · December blasts</div><h1>December smoothing: 20% off until 24 December</h1>'+
    '<div class="nvb-chipsrow"><span class="chip warn">Draft, nothing sent</span><span class="chip">Service on or before 24 Dec 2026</span><span class="chip">All four UAE salons</span><span class="chip">v5 approved</span></div>'+whyHtml()+
-   '<p class="nvb-small nvb-lines"><b>Audience not counted yet.</b> One message per client, proposed send 11 Dec 2026 from 11:30 am, the first of four December blasts. At most AED '+RATE+' a delivered message: a message that is not delivered is not charged.</p>'+
-   '<p class="nvb-small nvb-counted">Not counted yet. The count runs read-only from our sales records on the morning of the send. <button type="button" class="nvb-link" data-a="recount">Count</button></p></header>';
+   '<p class="nvb-small nvb-lines"><b>Audience: '+fmt(CNT.total)+' clients.</b> One message per client, proposed send 11 Dec 2026 from 11:30 am, the first of four December blasts. At most AED '+RATE+' a delivered message: a message that is not delivered is not charged.</p>'+
+   '<p class="nvb-small nvb-counted">Counted '+CNT.date+', read-only, from our sales records. It is counted again on the morning of the send.</p></header>';
 }
 function whyHtml(){
   return '<section class="why-wall" aria-label="Why this page"><div class="why-wall-g">'+
@@ -1244,7 +1245,7 @@ function calCard(){
 function sideColHtml(){
   var rev=T.filter(function(t){return S.rev[t.k]==='ok'||S.rev[t.k]==='changes'}).length,o=S.pills.bl,oc=S.pills.cal;
   var cal='<div class="nvb-pwrap">'+pillBtn('cal','Calendar',MN[S.cal.m]+' '+S.cal.y,oc,false)+(oc?calCard():'')+'</div>';
-  var list='<div class="cbl-tabs cbl-card">'+(o?'<p class="cbl-hint nvb-mh"><b>Audience not counted yet.</b> AED 0 spent so far.<br><b>'+rev+' of '+NP+'</b> reviewed</p><p class="cbl-hint"><a href="#" data-a="view:results">Open the whole picture</a></p>':'')+'<div>'+T.map(function(t){
+  var list='<div class="cbl-tabs cbl-card">'+(o?'<p class="cbl-hint nvb-mh"><b>Audience '+fmt(CNT.total)+' clients.</b> AED 0 spent so far.<br><b>'+rev+' of '+NP+'</b> reviewed</p><p class="cbl-hint"><a href="#" data-a="view:results">Open the whole picture</a></p>':'')+'<div>'+T.map(function(t){
     return '<div class="cbl-tab'+(S.cur===t.k&&S.view==='blasts'?' on':'')+'"><a href="#" data-a="msg:'+t.k+'" style="padding-left:12px"><span>'+esc(t.short)+'</span><small>to count, '+esc(WHENS[t.k])+'</small></a><span class="cbl-dot '+rcls(S.rev[t.k])+'" title="'+lab(S.rev[t.k])+'"></span></div>';
   }).join('')+'</div>'+(o?'<p class="cbl-hint">One message per client. Blow-dry clients are in on purpose. The blow-dry, gifting and lapsed blasts each get their own page later.</p>':'')+'</div>';
   var bl='<div class="nvb-pwrap">'+pillBtn('bl','Smoothing','to count',o,S.view==='blasts'&&!o)+(o?list:'')+'</div>';
@@ -1290,9 +1291,10 @@ function bigFlowHtml(){
   return '<div class="cbl"><div class="cbl-modal" data-a="flowx"><div class="cbl-flowbig cbl-card" role="dialog" aria-modal="true" aria-label="The flow, large"><div class="cbl-big-h"><b>'+esc(T[0].title)+'</b><button type="button" class="cbl-big-x" data-a="flowx">Close</button></div><p class="cbl-hint">Tap a button to see what she gets next. If she types a question instead, it goes to the call centre.</p><div class="cbl-fm-phones nvb-onephone">'+phoneHtml(T[0])+'</div></div></div></div>';
 }
 function leftHtml(){
-  return '<div class="nvb-left"><span class="nvb-lefth"><b>Left out</b> of everyone with a blow-dry or smoothing this year</span>'+
-   EXCL.map(function(x){return '<div class="nvb-lf"><span>'+esc(x)+'</span><b>to count</b></div>'}).join('')+
-   '<span class="nvb-small">Nothing has been counted, so there are no numbers here. Once the count has run, each line becomes a figure you can tap to see the clients.</span></div>';
+  return '<div class="nvb-left"><span class="nvb-lefth"><b>Left out</b> of the '+fmt(CNT.base)+' clients with a blow-dry or smoothing this year</span>'+
+   EXCL.map(function(x){return '<div class="nvb-lf"><span>'+esc(x[0])+'</span><b>-'+fmt(x[1])+'</b></div>'}).join('')+
+   '<div class="nvb-lf"><span>Messaged in the last 3 days (the gap rule, proposed)</span><b>0</b></div>'+
+   '<span class="nvb-small">Counted '+CNT.date+', read-only, from sales to 9 Dec 2026. Bahrain, staff and walk-ins were never in the base. Each client is counted once, in the salon of her last visit. If the gap stays at 14 days, 200 more go. 402 of the 453 are not in respond.io yet, and only 51 are off WhatsApp. 221 on the list have never been checked on WhatsApp. The list can change before the send.</span></div>';
 }
 function tplHtml(t){
   return '<div class="nvb-tplbox nvb-tplnb"><small>Template in respond.io</small><div class="nvb-tp"><code>'+esc(tname(t))+'</code><span class="nvb-tps">Approved 10 Dec</span></div>'+
@@ -1340,7 +1342,7 @@ function messageMain(t){
   var i=T.indexOf(t),pv=T[i-1],nx=T[i+1],rv=S.rev[t.k]||'none';
   var pos='<div class="cbl-pos"><a href="#" data-a="msg:'+(pv?pv.k:t.k)+'"'+(pv?'':' class="off"')+'>‹ Previous</a><span>Blast '+(i+1)+' of '+T.length+'</span><a href="#" data-a="msg:'+(nx?nx.k:t.k)+'"'+(nx?'':' class="off"')+'>Next ›</a></div>'+
    '<div class="cbl-head"><div><div class="cbl-eyebrow">December blasts · '+esc(grpName(t.g))+'. '+esc(t.when)+'</div><h2>'+esc(t.title)+'</h2></div><span class="cbl-chip '+rcls(rv)+'">'+lab(rv)+'</span></div>';
-  var s1=rsSec('1. Who gets it','Which clients are in this blast, and how many?','<div class="nvb-bigno">Not counted yet</div><p class="nvb-small">The count runs read-only before the send. After that the number opens the clients.</p>'+leftHtml()+
+  var s1=rsSec('1. Who gets it','Which clients are in this blast, and how many?','<div class="nvb-bigno">'+fmt(CNT.total)+'</div><p class="nvb-small">clients get this message. By salon: '+CNT.salon.map(function(x){return esc(x[0])+' '+fmt(x[1])}).join(', ')+'. The client names are not on this page.</p>'+leftHtml()+
     '<p>'+esc(t.who)+'</p><p><b>Blow-dry clients are in on purpose.</b> Mette flagged that the smoothing and blow-dry audiences overlap. The answer on the call was one message, one offer, one audience at a time. Smoothing goes first, and she gets the blow-dry message on its own day, never two on the same day.</p>');
   var s2=rsSec('2. The message','What does she read on her phone, and what happens when she taps?',artHtml()+'<div class="cbl-phones nvb-onephone">'+phoneHtml(t)+'</div>'+
     '<div class="nvb-after nvb-afterrow"><button type="button" class="nvb-btn" data-a="goto:nvr-5">Terms and conditions</button><button type="button" class="nvb-btn'+(S.sim[t.k]?' pri':'')+'" data-a="sim:'+t.k+'" aria-pressed="'+(S.sim[t.k]?'true':'false')+'">If she replies</button></div>');
@@ -1352,7 +1354,7 @@ function messageMain(t){
     '<div class="nvb-sbtns"><button type="button" class="nvb-btn" data-a="mock:Copied. On the real page this copies the full terms.">Copy the terms</button></div>'+
     '<p class="nvb-small">The roots add-on and VAT are still to confirm with Coach Emma (Before sending).</p>';
   var s5='<span id="nvbTerms"></span>'+rsSec('5. Terms and conditions','What are the terms that go with this blast?',terms);
-  var send='<div class="cbl-card cbl-when nvb-send"><h3>Send from the site</h3><p class="nvb-small">Not queued yet. The audience is not counted, v5 is approved, the flow is not built and sending is off.</p><div class="nvb-sbtns"><button type="button" class="nvb-btn pri" disabled>Send…</button><button type="button" class="nvb-btn" data-a="mock:A test goes to one number you type. Not wired in the mockup.">Test to one number…</button></div></div>';
+  var send='<div class="cbl-card cbl-when nvb-send"><h3>Send from the site</h3><p class="nvb-small">Not queued yet. The audience is counted ('+fmt(CNT.total)+'), v5 is approved, the reply flow is built and sending is off from this page.</p><div class="nvb-sbtns"><button type="button" class="nvb-btn pri" disabled>Send…</button><button type="button" class="nvb-btn" data-a="mock:A test goes to one number you type. Not wired in the mockup.">Test to one number…</button></div></div>';
   var s6=rsSec('6. Sending','Is sending on, how far did it get, and what can be sent again?',sendBar()+send);
   var s7=rsSec('7. When it goes out','When does it go out, and how?','<div class="nvb-kvs">'+
     '<div><small>Day one</small><span><b>11 Dec 2026, 11:30 am to 4 pm</b> (proposed). About 100 every 30 minutes, so up to about 900 a day from the main number. If the audience is bigger, the rest goes the next working day, in the same order. The count sets how many days.</span></div>'+
@@ -1369,7 +1371,7 @@ function messageMain(t){
 function resultsMain(){
   var ex=S.example,sent=ex?900:0,deliv=ex?780:0,rep=ex?64:0,book=ex?19:0,stop=ex?9:0,rate=ex?(book/sent*100):0;
   var cell=function(l,v,n){return '<div><small>'+esc(l)+'</small><b>'+v+'</b><span class="cbl-live">'+n+'</span></div>'};
-  var chips='<div class="nvb-rs-chips"><span class="cbl-chip'+(ex?' warn':'')+'">'+(ex?'Example after day one, made-up numbers':'Nothing has been sent yet')+'</span><span class="cbl-chip">Audience not counted yet</span></div>';
+  var chips='<div class="nvb-rs-chips"><span class="cbl-chip'+(ex?' warn':'')+'">'+(ex?'Example after day one, made-up numbers':'Nothing has been sent yet')+'</span><span class="cbl-chip">Audience '+fmt(CNT.total)+' clients</span></div>';
   var out='<div class="cbl-head"><div><div class="cbl-eyebrow">December blasts · Smoothing · Results</div><h2>How the December smoothing blast did</h2></div><button type="button" class="nvb-btn" data-a="example">'+(ex?'Hide the example':'Show an example')+'</button></div>'+chips+
    '<p class="nvb-rs-intro">One message per client, and a client counts once. Read live from the database and it moves while delivery statuses and bookings come in. Every count opens the clients behind it: tap a figure with a dotted underline.</p>';
   out+=rsSec('1. The campaign so far','How many went out, what came back and what it cost. What cannot be read yet says why.','<div class="nvb-rs-nums">'+
@@ -1469,7 +1471,7 @@ var gi=0,gList=[],GSTEPS=[
  {sel:'#jnside .side-nav|.side-col .side-nav|#jnrail',text:'On this page lists Results and the Blast pages, and under the open one the seven numbered sections. Tap one to jump there.'},
  {sel:'.nvb-tabs',text:'Messages is for everyone. Before sending is Kate’s list: two decisions first, then each line is marked done when it is.'},
  {sel:'#nvbSide',text:'The smoothing blast is on the left, with the calendar and the Results. Open it to read the message.'},
- {sel:'#nvr-1',text:'The audience is not counted yet. Once it is, every number opens the clients behind it.'}
+ {sel:'#nvr-1',text:'The audience is counted: 2,480 clients, with each step that left someone out. The client names are not on this page.'}
 ];
 function $q(x){return document.querySelector(x)}
 function gSeen(){try{return localStorage.getItem(GKEY)==='1'}catch(e){return false}}
