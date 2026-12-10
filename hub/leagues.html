@@ -35,6 +35,7 @@
   html.mx-embed .kb-head,html.mx-embed .kb-foot{display:none!important}
   html.mx-embed body{min-height:0;background:transparent}
   html.mx-embed .wrap{max-width:none;padding:6px 0 24px}
+  .lw-stat{margin:10px 0 0;font-size:14px;font-weight:600;color:var(--good)}
   /* Who shows (Kate, 10 Dec 2026): Level 6 hides anyone from a league. Tabs, chips, the table (sheet-table.css) and an Undo toast. */
   :root{--good:#0f766e;--good-bg:#d9f7f1;--gap:#9a3412;--gap-bg:#fdf1e8}
   :root[data-theme="dark"]{--good:#99F6E4;--good-bg:#1f4b47;--gap:#fdba74;--gap-bg:#4a3a36}
@@ -154,18 +155,40 @@
       $('lwMsg').textContent = msg; undoFn = fn || null; $('lwUndo').hidden = !fn; $('lwToast').classList.add('on');
       clearTimeout(toastT); toastT = setTimeout(function () { $('lwToast').classList.remove('on'); }, 8000);
     }
-    // Kate, 10 Dec 2026: a change starts the n8n run at once (about a minute) so the PDF and PNG follow. The address is read with a Level 6 call, never kept in this public page.
-    var redoT = 0, busyUntil = 0;
+    // Kate, 10 Dec 2026: a change starts the n8n run at once and this page watches the bucket, then swaps the new files in by itself.
+    // The address is read with a Level 6 call, never kept in this public page. n8n needs about 30 seconds to redraw the PDFs and PNGs.
+    var redoT = 0, hookP = null, pending = 0, snap = null, t0 = 0, tick = 0;
+    function hook() { return hookP || (hookP = KB.client.rpc('league_refresh_url').then(function (u) { return u.error ? null : u.data; }, function () { return null; })); }
+    hook();
+    function sig(have) { return Object.keys(have).sort().map(function (k) { return k + '@' + (have[k].updated_at || ''); }); }
+    function stat(t) { var e = $('lgStat'); if (e) { e.textContent = t; e.hidden = !t; } }
     function redoFiles() {
       clearTimeout(redoT);
+      stat('Saved. Updating the league files…');
       redoT = setTimeout(async function () {
-        try {
-          var u = await KB.client.rpc('league_refresh_url');
-          if (u.error || !u.data) return;
-          fetch(u.data, { method: 'POST', mode: 'no-cors', body: 'go' });
-          busyUntil = Date.now() + 75000; counts(); setTimeout(counts, 76000);
-        } catch (e) { /* the 2 hourly run still picks it up */ }
-      }, 2500);
+        var u = await hook();
+        if (!u) { stat('Saved. The files update at the next run.'); return; }
+        try { if (!snap) snap = sig(await latest()); } catch (e) { snap = snap || []; }
+        fetch(u, { method: 'POST', mode: 'no-cors', body: 'go' });
+        pending++; if (!t0) t0 = Date.now();
+        if (!tick) tick = setInterval(watch, 1000);
+        watch();
+      }, 600);
+    }
+    async function watch() {
+      var secs = Math.round((Date.now() - t0) / 1000);
+      if (secs > 150) { clearInterval(tick); tick = 0; pending = 0; snap = null; t0 = 0; stat('Taking longer than usual. Refresh in a minute.'); return; }
+      stat('Updating the league files… ' + secs + 's');
+      if (secs % 3) return;   // the count moves every second, the bucket is read every third
+      var have; try { have = await latest(); } catch (e) { return; }
+      var now = sig(have), changed = snap && snap.length && now.length >= snap.length && now.every(function (x) { return snap.indexOf(x) < 0; });
+      if (!changed) return;
+      pending--; snap = now;
+      if (pending > 0) return;
+      clearInterval(tick); tick = 0; t0 = 0; snap = null;
+      await drawFiles(have);
+      var p = parts(new Date().toISOString());
+      stat('League files updated ' + p.hour + ':' + p.minute + '.');
     }
     $('lwUndo').onclick = function () { var f = undoFn; undoFn = null; $('lwToast').classList.remove('on'); if (f) f(); };
     // Saves first, then redraws. A failed save leaves everything as it was and says so.
@@ -211,7 +234,7 @@
       $('lwChips').innerHTML = [['', 'Everyone', all], ['In league', 'In league', all - h], ['Hidden', 'Hidden', h]].map(function (c) {
         return '<button type="button" class="lw-chip" data-s="' + c[0] + '" aria-pressed="' + (f === c[0]) + '">' + c[1] + '<b>' + c[2] + '</b></button>';
       }).join('') + '<button type="button" class="lw-chip lw-sf" data-sxcm="lw">Sort or filter</button>';
-      $('lwNote').textContent = Date.now() < busyUntil ? 'Updating the league files. Ready in about a minute.' : (h ? 'Hidden people are out of the league files.' : 'Everyone shows in the league files.');
+      $('lwNote').textContent = h ? 'Hidden people are left out of the league files.' : 'Everyone shows in the league files.';
     }
     function refresh() { counts(); if (T) T.draw(); }
     async function load() {
@@ -248,24 +271,20 @@
   }
 
 
-  KB.ready.then(async function () {
-    if (KB.allowed.indexOf('leagues') < 0) { notFound(); return; }   // also "View as" below the level that may open it
+  async function latest() {
     var ls = await KB.client.storage.from(BUCKET).list('latest', { limit: 50 });
+    if (ls.error) throw ls.error;
     var have = {};
     (ls.data || []).forEach(function (f) { have[f.name] = f; });
+    return have;
+  }
+  // Draws the Files part. Called on load, and again when a Who shows change has rebuilt the files.
+  async function drawFiles(have) {
+    var fx = document.getElementById('lgFiles');
+    Object.keys(blobs).forEach(function (k) { URL.revokeObjectURL(blobs[k]); delete blobs[k]; });
     var shown = LEAGUES.filter(function (l) { return have[l.key + '.pdf'] || have[l.key + '.png']; });
-    main.innerHTML = KB.titleIcon('leagues', 'League standings');
-    // Level 6 (database 5) gets a second tab, Who shows. Everyone else sees the files exactly as before.
-    var canManage = KB.level >= 5, fx = main;
-    if (canManage) {
-      main.innerHTML += '<div class="lg-tabs" role="tablist"><button type="button" role="tab" id="lgTabFiles" aria-selected="true">Files</button><button type="button" role="tab" id="lgTabWho" aria-selected="false">Who shows</button></div>' +
-        '<section id="lgFiles"></section><section id="lgWho" hidden></section>' +
-        '<div class="lw-toast" id="lwToast" role="status" aria-live="polite"><span id="lwMsg"></span><button type="button" id="lwUndo">Undo</button></div>';
-      fx = document.getElementById('lgFiles');
-      wireWho();
-    }
     if (!shown.length) {
-      fx.innerHTML += '<p class="kb-meta">No league files yet. They appear after the first automatic run of the league workflow.</p>';
+      fx.innerHTML = '<p class="kb-meta">No league files yet. They appear after the first automatic run of the league workflow.</p>';
       return;
     }
     shown.forEach(function (l) {
@@ -274,7 +293,7 @@
       l.pdfBytes = have[l.key + '.pdf'] && have[l.key + '.pdf'].metadata && have[l.key + '.pdf'].metadata.size;
     });
     var newest = shown.map(function (l) { return l.updated; }).sort().pop();
-    fx.innerHTML +=
+    fx.innerHTML =
       '<p class="kb-meta">Month to date, ranked by total taken. Synced: ' + esc(stamp(newest)) + ' (UAE time). Open a league, or save it as a PDF or a picture.</p>' +
       '<div class="lg-grid">' + shown.map(function (l) {
         var hasPdf = !!have[l.key + '.pdf'], hasPng = !!have[l.key + '.png'];
@@ -288,13 +307,29 @@
             (hasPng ? '<button type="button" class="fm-btn fm-dl" data-act="dl" data-kind="png" data-key="' + l.key + '">Save PNG</button>' : '') +
           '</div></div></article>';
       }).join('') + '</div>';
-    main.addEventListener('click', function (e) { var b = e.target.closest('[data-act]'); if (b) act(b); });
     // Previews: one batch of signed links; a failed one just leaves the grey card.
     var s = await KB.client.storage.from(BUCKET).createSignedUrls(shown.filter(function (l) { return have[l.key + '.png']; }).map(function (l) { return 'latest/' + l.key + '.png'; }), LINK_SECS);
     if (s.data) s.data.forEach(function (x) {
-      var im = x.signedUrl && main.querySelector('img[data-prev="' + x.path + '"]');
+      var im = x.signedUrl && fx.querySelector('img[data-prev="' + x.path + '"]');
       if (im) im.src = x.signedUrl;
     });
+  }
+
+  KB.ready.then(async function () {
+    if (KB.allowed.indexOf('leagues') < 0) { notFound(); return; }   // also "View as" below the level that may open it
+    var have = {};
+    try { have = await latest(); } catch (e) { have = {}; }
+    // Level 6 (database 5) gets a second tab, Who shows. Everyone else sees the files exactly as before.
+    var canManage = KB.level >= 5;
+    main.innerHTML = KB.titleIcon('leagues', 'League standings') + (canManage ?
+      '<div class="lg-tabs" role="tablist"><button type="button" role="tab" id="lgTabFiles" aria-selected="true">Files</button><button type="button" role="tab" id="lgTabWho" aria-selected="false">Who shows</button></div>' +
+      '<p class="lw-stat" id="lgStat" role="status" aria-live="polite" hidden></p>' +
+      '<section id="lgFiles"></section><section id="lgWho" hidden></section>' +
+      '<div class="lw-toast" id="lwToast" role="status" aria-live="polite"><span id="lwMsg"></span><button type="button" id="lwUndo">Undo</button></div>'
+      : '<section id="lgFiles"></section>');
+    if (canManage) wireWho();
+    main.addEventListener('click', function (e) { var b = e.target.closest('[data-act]'); if (b) act(b); });
+    await drawFiles(have);
   });
 })();
 </script>
