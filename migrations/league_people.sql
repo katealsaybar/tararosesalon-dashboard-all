@@ -68,3 +68,18 @@ revoke all on function public.league_people_list() from public, anon;
 revoke all on function public.league_people_set(jsonb, boolean) from public, anon;
 grant execute on function public.league_people_list() to authenticated;
 grant execute on function public.league_people_set(jsonb, boolean) to authenticated;
+
+-- 10 Dec 2026 fix: the n8n run (Save people) upserts everyone every time and was putting hidden people back.
+-- Only league_people_set may change removed, removed_by, removed_at. Applied 10 Dec 2026.
+create or replace function public.league_people_keep_hidden()
+returns trigger language plpgsql set search_path = '' as $$
+begin
+  if coalesce(current_setting('app.league_set', true), '') <> '1' then
+    new.removed := old.removed; new.removed_by := old.removed_by; new.removed_at := old.removed_at;
+  end if;
+  return new;
+end $$;
+drop trigger if exists league_people_keep_hidden on public.league_people;
+create trigger league_people_keep_hidden before update on public.league_people
+  for each row execute function public.league_people_keep_hidden();
+-- and league_people_set now starts with: perform set_config('app.league_set', '1', true);
