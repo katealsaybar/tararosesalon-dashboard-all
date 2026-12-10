@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="/hub/hub.css?v=137ef180">
 <link rel="stylesheet" href="/css/jump-nav.css?v=e099d37d">
 <link rel="stylesheet" href="/css/scrollbars.css?v=a903788b">
+<link rel="stylesheet" href="/css/sheet-table.css?v=48ab0fb3">
 <style>
   .lg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px;margin:0 0 24px}
   .lg-card{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
@@ -34,6 +35,37 @@
   html.mx-embed .kb-head,html.mx-embed .kb-foot{display:none!important}
   html.mx-embed body{min-height:0;background:transparent}
   html.mx-embed .wrap{max-width:none;padding:6px 0 24px}
+  /* Who shows (Kate, 10 Dec 2026): Level 6 hides anyone from a league. Tabs, chips, the table (sheet-table.css) and an Undo toast. */
+  :root{--good:#0f766e;--good-bg:#d9f7f1;--gap:#9a3412;--gap-bg:#fdf1e8}
+  :root[data-theme="dark"]{--good:#99F6E4;--good-bg:#1f4b47;--gap:#fdba74;--gap-bg:#4a3a36}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--good:#99F6E4;--good-bg:#1f4b47;--gap:#fdba74;--gap-bg:#4a3a36}}
+  .lg-tabs{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--border);border-radius:999px;background:var(--surface);margin:0 0 18px}
+  .lg-tabs button{border:0;background:none;color:var(--muted);font:inherit;font-size:14px;padding:7px 18px;border-radius:999px;cursor:pointer;min-height:34px}
+  .lg-tabs button[aria-selected="true"]{background:var(--surface2);color:var(--text);font-weight:600;box-shadow:0 0 0 1px var(--border)}
+  .lw-line{margin:0 0 14px;font-size:15.5px}
+  .lw-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+  .lw-chip{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;font:inherit;font-size:13.5px;padding:6px 14px;cursor:pointer;min-height:34px}
+  .lw-chip[aria-pressed="true"]{border-color:var(--text);box-shadow:inset 0 0 0 1px var(--text);font-weight:600}
+  .lw-chip b{font-weight:600;margin-left:4px;color:var(--muted)}
+  .lw-sf{display:none}
+  .lw-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+  .lw-chk{display:inline-flex;align-items:center;justify-content:center;min-width:28px;min-height:28px;cursor:pointer}
+  .lw-chk input{width:18px;height:18px;accent-color:var(--good);cursor:pointer;margin:0}
+  #lwTbl tr.is-gone td{color:var(--muted2);background:var(--surface2)}
+  .lw-tag{display:inline-block;font-size:13px;border-radius:999px;padding:2px 10px;border:1px solid var(--border)}
+  .lw-tag.in{background:var(--good-bg);color:var(--good);border-color:transparent}
+  .lw-tag.out{background:var(--gap-bg);color:var(--gap);border-color:transparent}
+  .lw-note{margin:12px 2px 0;font-size:13.5px;color:var(--muted)}
+  .lw-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--text);color:var(--bg);border-radius:999px;padding:10px 12px 10px 20px;display:none;align-items:center;gap:14px;font-size:14px;box-shadow:0 12px 32px rgba(0,0,0,.3);z-index:700;max-width:calc(100vw - 20px)}
+  .lw-toast.on{display:flex}
+  .lw-toast button{border:0;background:var(--bg);color:var(--text);border-radius:999px;padding:7px 16px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;min-height:34px}
+  @media(max-width:760px){
+    .lw-sf{display:inline-block}
+    .lg-tabs{display:flex;width:100%}.lg-tabs button{flex:1}
+    .lg-tabs button,.lw-chip,.lw-toast button{min-height:44px}
+    .lw-chk{min-width:44px;min-height:44px}.lw-chk input{width:22px;height:22px}
+    .lw-toast{left:10px;right:10px;transform:none;border-radius:16px}
+  }
 </style>
 </head>
 <body class="kb-wait">
@@ -51,6 +83,8 @@
 <script src="/assets/theme-fade.js"></script>
 <script src="/hub/hub.js?v=620b4a72"></script>
 <script src="/js/visits.js?v=e33b3a0d"></script>
+<script src="/assets/pill-select.js?v=759948a4"></script>
+<script src="/js/sheet-table.js?v=ed51ca42"></script>
 <script>
 (function () {
   var main = document.getElementById('kbMain'), esc = KB.esc;
@@ -110,6 +144,97 @@
     if (prev) btn.style.opacity = ''; else btn.textContent = was;
   }
 
+  // ---- Who shows (Kate, 10 Dec 2026): Level 6 only. Hide anyone from a league, put them back. The n8n run reads the hidden people and leaves them out of the files. ----
+  var LGN = { stylists: 'Stylist', juniors: 'Junior', beauticians: 'Beautician' };
+  function wireWho() {
+    var P = [], T = null, loaded = false, undoFn = null, toastT = 0;
+    var $ = function (q) { return document.getElementById(q); };
+    var aed = function (n) { return 'AED ' + (+n || 0).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+    function toast(msg, fn) {
+      $('lwMsg').textContent = msg; undoFn = fn || null; $('lwUndo').hidden = !fn; $('lwToast').classList.add('on');
+      clearTimeout(toastT); toastT = setTimeout(function () { $('lwToast').classList.remove('on'); }, 8000);
+    }
+    $('lwUndo').onclick = function () { var f = undoFn; undoFn = null; $('lwToast').classList.remove('on'); if (f) f(); };
+    // Saves first, then redraws. A failed save leaves everything as it was and says so.
+    async function save(ids, removed, msg, undoable) {
+      var was = ids.map(function (id) { return [id, !!P[id].removed]; });
+      var rows = ids.map(function (id) { return { league: P[id].league, name: P[id].name, salon: P[id].salon }; });
+      var r = await KB.client.rpc('league_people_set', { p_rows: rows, p_removed: removed });
+      if (r.error) { alert('That did not save. Try again, or tell Kate.'); refresh(); return; }
+      ids.forEach(function (id) { P[id].removed = removed; });
+      refresh();
+      toast(msg, undoable ? function () {
+        // Undo puts each person back the way they were (some may have been hidden before)
+        var hide = was.filter(function (w) { return w[1]; }).map(function (w) { return w[0]; }), show = was.filter(function (w) { return !w[1]; }).map(function (w) { return w[0]; });
+        (async function () { if (hide.length) await save(hide, true, '', false); if (show.length) await save(show, false, '', false); $('lwToast').classList.remove('on'); })();
+      } : null);
+    }
+    function setRemoved(ids, removed) {
+      var n = ids.length, who = n === 1 ? P[ids[0]].name + ' from the ' + LGN[P[ids[0]].league] + ' League' : n + ' people';
+      return save(ids, removed, (removed ? 'Hidden: ' : 'Back in: ') + who + '.', true);
+    }
+    function cols() {
+      return [
+        { k: 'in', l: 'In league', t: 'txt', hd: function () { return '<label class="lw-chk" title="Tick or untick everyone shown"><input type="checkbox" id="lwAll" aria-label="Everyone shown"></label>'; },
+          raw: function (r) { return r.removed ? 'No' : 'Yes'; }, disp: function (r) { return r.removed ? 'No' : 'Yes'; },
+          cell: function (r) { return '<label class="lw-chk"><input type="checkbox" data-id="' + r.id + '" aria-label="' + esc(r.name) + ' in the ' + LGN[r.league] + ' League"' + (r.removed ? '' : ' checked') + '></label>'; } },
+        { k: 'name', l: 'Name', t: 'txt', raw: function (r) { return r.name; }, disp: function (r) { return r.name; }, cell: function (r) { return esc(r.name); } },
+        { k: 'salon', l: 'Salon', t: 'txt', raw: function (r) { return r.salon; }, disp: function (r) { return r.salon; }, cell: function (r) { return esc(r.salon); } },
+        { k: 'league', l: 'League', t: 'txt', raw: function (r) { return LGN[r.league]; }, disp: function (r) { return LGN[r.league]; }, cell: function (r) { return LGN[r.league]; } },
+        { k: 'taken', l: 'Taken this month', t: 'num', raw: function (r) { return +r.taken || 0; }, disp: function (r) { return aed(r.taken); }, cell: function (r) { return aed(r.taken); } },
+        { k: 'status', l: 'Status', t: 'txt', raw: function (r) { return r.removed ? 'Hidden' : 'In league'; }, disp: function (r) { return r.removed ? 'Hidden' : 'In league'; },
+          cell: function (r) { return '<span class="lw-tag ' + (r.removed ? 'out' : 'in') + '">' + (r.removed ? 'Hidden' : 'In league') + '</span>'; } }
+      ];
+    }
+    function syncAll(rows) {
+      var a = $('lwAll'); if (!a) return;
+      var n = rows.filter(function (r) { return !r.removed; }).length;
+      a.checked = rows.length > 0 && n === rows.length; a.indeterminate = n > 0 && n < rows.length; a.disabled = rows.length === 0;
+    }
+    function counts() {
+      if (!T) return;
+      var h = P.filter(function (r) { return r.removed; }).length, all = P.length;
+      var f = T.f.status && T.f.status.vals && T.f.status.vals.size === 1 ? Array.from(T.f.status.vals)[0] : '';
+      $('lwChips').innerHTML = [['', 'Everyone', all], ['In league', 'In league', all - h], ['Hidden', 'Hidden', h]].map(function (c) {
+        return '<button type="button" class="lw-chip" data-s="' + c[0] + '" aria-pressed="' + (f === c[0]) + '">' + c[1] + '<b>' + c[2] + '</b></button>';
+      }).join('') + '<button type="button" class="lw-chip lw-sf" data-sxcm="lw">Sort or filter</button>';
+      $('lwNote').textContent = h ? 'Hidden people leave the league files at the next run.' : 'Everyone shows in the league files.';
+    }
+    function refresh() { counts(); if (T) T.draw(); }
+    async function load() {
+      var box = $('lgWho');
+      box.innerHTML = '<p class="kb-meta">Loading…</p>';
+      var r = await KB.client.rpc('league_people_list');
+      if (r.error) { box.innerHTML = '<p class="kb-meta">That list couldn’t be loaded. Try again, or tell Kate.</p>'; return; }
+      P = (r.data || []).map(function (x, i) { x.id = i; return x; });
+      if (!P.length) { box.innerHTML = '<p class="kb-meta">Nobody listed yet. The list fills after the next league run.</p>'; return; }
+      box.innerHTML = '<p class="lw-line">Untick anyone to hide them from the league.</p><div class="lw-chips" id="lwChips"></div>' +
+        '<div class="lw-card"><table id="lwTbl"></table></div><div class="sx-pg" id="lwPg"></div><p class="lw-note" id="lwNote"></p>';
+      T = TRSheet.table({ id: 'lw', el: '#lwTbl', rows: function () { return P; }, cols: cols(), limit: 10, rowCls: function (r) { return r.removed ? 'is-gone' : ''; },
+        after: function (t, rows) { TRSheet.pager('#lwPg', t, rows, 'people'); syncAll(rows); } });
+      var draw0 = T.draw; T.draw = function () { draw0(); counts(); };
+      $('lwChips').onclick = function (e) {
+        var b = e.target.closest('[data-s]'); if (!b) return;
+        if (!b.dataset.s) delete T.f.status; else T.f.status = { vals: new Set([b.dataset.s]) };
+        T.page = 0; refresh();
+      };
+      $('lwTbl').addEventListener('change', function (e) {
+        var t = e.target;
+        if (t.id === 'lwAll') { var ids = T.rows().map(function (r) { return r.id; }); if (ids.length) setRemoved(ids, !t.checked); return; }
+        if (t.dataset && t.dataset.id != null) setRemoved([+t.dataset.id], !t.checked);
+      });
+      refresh();
+    }
+    function tab(which) {
+      $('lgFiles').hidden = which !== 'files'; $('lgWho').hidden = which !== 'who';
+      $('lgTabFiles').setAttribute('aria-selected', which === 'files'); $('lgTabWho').setAttribute('aria-selected', which === 'who');
+      if (which === 'who' && !loaded) { loaded = true; load(); }
+    }
+    $('lgTabFiles').onclick = function () { tab('files'); };
+    $('lgTabWho').onclick = function () { tab('who'); };
+  }
+
+
   KB.ready.then(async function () {
     if (KB.allowed.indexOf('leagues') < 0) { notFound(); return; }   // also "View as" below the level that may open it
     var ls = await KB.client.storage.from(BUCKET).list('latest', { limit: 50 });
@@ -117,8 +242,17 @@
     (ls.data || []).forEach(function (f) { have[f.name] = f; });
     var shown = LEAGUES.filter(function (l) { return have[l.key + '.pdf'] || have[l.key + '.png']; });
     main.innerHTML = KB.titleIcon('leagues', 'League standings');
+    // Level 6 (database 5) gets a second tab, Who shows. Everyone else sees the files exactly as before.
+    var canManage = KB.level >= 5, fx = main;
+    if (canManage) {
+      main.innerHTML += '<div class="lg-tabs" role="tablist"><button type="button" role="tab" id="lgTabFiles" aria-selected="true">Files</button><button type="button" role="tab" id="lgTabWho" aria-selected="false">Who shows</button></div>' +
+        '<section id="lgFiles"></section><section id="lgWho" hidden></section>' +
+        '<div class="lw-toast" id="lwToast" role="status" aria-live="polite"><span id="lwMsg"></span><button type="button" id="lwUndo">Undo</button></div>';
+      fx = document.getElementById('lgFiles');
+      wireWho();
+    }
     if (!shown.length) {
-      main.innerHTML += '<p class="kb-meta">No league files yet. They appear after the first automatic run of the league workflow.</p>';
+      fx.innerHTML += '<p class="kb-meta">No league files yet. They appear after the first automatic run of the league workflow.</p>';
       return;
     }
     shown.forEach(function (l) {
@@ -127,7 +261,7 @@
       l.pdfBytes = have[l.key + '.pdf'] && have[l.key + '.pdf'].metadata && have[l.key + '.pdf'].metadata.size;
     });
     var newest = shown.map(function (l) { return l.updated; }).sort().pop();
-    main.innerHTML +=
+    fx.innerHTML +=
       '<p class="kb-meta">Month to date, ranked by total taken. Synced: ' + esc(stamp(newest)) + ' (UAE time). Open a league, or save it as a PDF or a picture.</p>' +
       '<div class="lg-grid">' + shown.map(function (l) {
         var hasPdf = !!have[l.key + '.pdf'], hasPng = !!have[l.key + '.png'];
