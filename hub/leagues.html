@@ -157,34 +157,40 @@
     }
     // Kate, 10 Dec 2026: a change starts the n8n run at once and this page watches the bucket, then swaps the new files in by itself.
     // The address is read with a Level 6 call, never kept in this public page. n8n needs about 30 seconds to redraw the PDFs and PNGs.
-    var redoT = 0, hookP = null, pending = 0, snap = null, t0 = 0, tick = 0;
+    var redoT = 0, hookP = null, pending = [], want = {}, snap = null, t0 = 0, tick = 0;
     function hook() { return hookP || (hookP = KB.client.rpc('league_refresh_url').then(function (u) { return u.error ? null : u.data; }, function () { return null; })); }
     hook();
-    function sig(have) { return Object.keys(have).sort().map(function (k) { return k + '@' + (have[k].updated_at || ''); }); }
+    function sig(have) { var o = {}; Object.keys(have).forEach(function (k) { o[k] = have[k].updated_at || ''; }); return o; }
     function stat(t) { var e = $('lgStat'); if (e) { e.textContent = t; e.hidden = !t; } }
-    function redoFiles() {
+    // Only the leagues that changed are drawn again (?l=stylists,juniors), so one league takes about 10 seconds, not 30.
+    function redoFiles(lgs) {
+      (lgs || []).forEach(function (k) { want[k] = 1; });
       clearTimeout(redoT);
       stat('Saved. Updating the league files…');
       redoT = setTimeout(async function () {
         var u = await hook();
         if (!u) { stat('Saved. The files update at the next run.'); return; }
-        try { if (!snap) snap = sig(await latest()); } catch (e) { snap = snap || []; }
-        fetch(u, { method: 'POST', mode: 'no-cors', body: 'go' });
-        pending++; if (!t0) t0 = Date.now();
+        var keys = Object.keys(want); want = {};
+        try { if (!snap) snap = sig(await latest()); } catch (e) { snap = snap || {}; }
+        fetch(u + (keys.length ? '?l=' + keys.join(',') : ''), { method: 'POST', mode: 'no-cors', body: 'go' });
+        pending.push(keys.length ? keys : Object.keys(LGN)); if (!t0) t0 = Date.now();
         if (!tick) tick = setInterval(watch, 1000);
         watch();
       }, 600);
     }
     async function watch() {
       var secs = Math.round((Date.now() - t0) / 1000);
-      if (secs > 150) { clearInterval(tick); tick = 0; pending = 0; snap = null; t0 = 0; stat('Taking longer than usual. Refresh in a minute.'); return; }
+      if (secs > 150) { clearInterval(tick); tick = 0; pending = []; snap = null; t0 = 0; stat('Taking longer than usual. Refresh in a minute.'); return; }
       stat('Updating the league files… ' + secs + 's');
       if (secs % 3) return;   // the count moves every second, the bucket is read every third
       var have; try { have = await latest(); } catch (e) { return; }
-      var now = sig(have), changed = snap && snap.length && now.length >= snap.length && now.every(function (x) { return snap.indexOf(x) < 0; });
+      // done when every file of the leagues asked for carries a new time
+      var now = sig(have), changed = snap && pending.length && pending[0].every(function (k) {
+        return ['pdf', 'png'].every(function (x) { var f = k + '.' + x; return !(f in snap) ? f in now : now[f] !== snap[f]; });
+      });
       if (!changed) return;
-      pending--; snap = now;
-      if (pending > 0) return;
+      pending.shift(); snap = now;
+      if (pending.length) return;
       clearInterval(tick); tick = 0; t0 = 0; snap = null;
       await drawFiles(have);
       var p = parts(new Date().toISOString());
@@ -198,7 +204,7 @@
       var r = await KB.client.rpc('league_people_set', { p_rows: rows, p_removed: removed });
       if (r.error) { alert('That did not save. Try again, or tell Kate.'); refresh(); return; }
       ids.forEach(function (id) { P[id].removed = removed; });
-      refresh(); redoFiles();
+      refresh(); redoFiles(ids.map(function (id) { return P[id].league; }));
       toast(msg, undoable ? function () {
         // Undo puts each person back the way they were (some may have been hidden before)
         var hide = was.filter(function (w) { return w[1]; }).map(function (w) { return w[0]; }), show = was.filter(function (w) { return !w[1]; }).map(function (w) { return w[0]; });

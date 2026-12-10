@@ -126,7 +126,7 @@ window.TRS_PAGE_VERS = /*VERS*/{
   "targetcalc": "c184549581",
   "findstylist": "3ac1e07195",
   "phorestprices": "702b570979",
-  "leagues": "a2aa91aa81",
+  "leagues": "4e91104c0e",
   "qrmaker": "2da38e8ad6",
   "qrscans": "f472908de0",
   "leavecal": "4aa9fca716",
