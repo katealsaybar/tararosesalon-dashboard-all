@@ -119,6 +119,34 @@
 .wk-status{margin:0 0 12px;font-size:15px}
 .wk-status a,.wk .nvb-rs-note a{color:var(--text);text-decoration:underline}
 .wk-planline{margin:0 0 2px;font-size:16px}
+/* the send switch and the picked Monday's send (Kate, 10 Dec 2026). Own prefix .hr-s, solid colours only */
+.hr-send{display:grid;gap:10px;margin:0 0 18px;padding:0 0 16px;border-bottom:1px solid var(--border)}
+.hr-sws{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:flex-end}
+.hr-sw{display:grid;gap:6px;min-width:0}
+.hr-sw small{font-size:13px;color:var(--muted);font-weight:600}
+.hr-sw .wk-weeks{margin:0}
+.hr-sw .wk-weeks button{min-width:84px}
+.hr-sw .wk-weeks button:disabled{opacity:.5;cursor:default}
+.hr-send p{margin:0;max-width:78ch}
+.hr-wsend{display:grid;gap:10px;margin:18px 0 4px;padding:16px 0 0;border-top:1px solid var(--border)}
+.hr-wsend h4{margin:0}
+.hr-wsend .nvb-btn,.hr-send .nvb-btn{cursor:pointer;color:var(--text);font-family:inherit;min-height:38px;padding:0 18px;font-size:14px}
+.hr-wsend .nvb-sc{grid-auto-rows:1fr}
+.hr-wsend .nvb-btn.pri,.hr-send .nvb-btn.pri{background:var(--text);color:var(--bg);border-color:var(--text)}
+.hr-blocks{border-radius:10px;padding:10px 14px;background:var(--nv-bad-bg,#F7E9E9);color:var(--nv-bad,#A03C3C);font-size:14.5px}
+.hr-blocks ul{margin:6px 0 0;padding-left:18px}
+.hr-blocks li{margin:2px 0}
+.nvb-sm label.nvb-sl{display:block}
+.hr-wsend .nvb-sc>div b span{font-size:inherit;color:inherit}
+.hr-wsend .nvb-sc>div>span,.hrb .nvb-sm .nvb-sr small{font-size:13px}
+@media(max-width:760px){
+  .hr-sws{gap:12px}
+  .hr-sw,.hr-sw .wk-weeks{width:100%}
+  .hr-sw .wk-weeks button{flex:1 1 0;min-height:44px}
+  .hr-wsend .nvb-sbtns .nvb-btn,.hr-send .nvb-sbtns .nvb-btn{flex:1 1 100%;min-height:44px}
+  .hr-wsend .nvb-sc{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hrb .nvb-sm input[type=text],.hrb .nvb-sm input[type=tel],.hrb .nvb-sm select,.hrb .nvb-sm .cbl-big-x{min-height:44px;box-sizing:border-box}
+}
 .wk .cbl-live,.wk .cbl-chip,.wk .chip,.wk-list small,.wk-sub{font-size:13px!important}
 @media(max-width:760px){
   .wk .nvb-row .acts button,.wk .nvb-btn{min-height:44px;padding:0 16px}

@@ -3,8 +3,9 @@
    its own). The mockup it follows is docs/mockups/hair-rhythm-blasts.html in the cowork repo.
    Phase 1: the messages exactly as the client reads them, Coach Emma's Approve and comments, and Kate's Before sending list. Reads and writes only through hr_blast_*
    (migrations/hair_rhythm_blasts.sql), which check the level again (old Levels 3 and 5 edit, a person opened for Campaign Blasts reads). All the words and the 20 Nov 2026 counts live
-   in the database (hr_blast_items), none here. Nothing on this page sends a message, and the counts are a stored snapshot, not a live count: the live count, the send and the
-   results (they read 0 until a first send) are the next phase. Needs only sb (the Supabase client), TRS_LEVEL, TRS_EXTRA and whyWall. */
+   in the database (hr_blast_items), none here. The counts are a stored snapshot laid over by the live recount.
+   Phase 2 (Kate, 10 Dec 2026): the send switch on Weekly send, hr_send_* (migrations/hair_rhythm_send.sql) and the edge function hr-send-worker. Off and dry run by default; until that
+   migration is applied hr_send_info fails, SND stays null and the page reads Sending is off, as before. Needs only sb (the Supabase client), TRS_LEVEL, TRS_EXTRA and whyWall. */
 (function () {
   function main() { return document.getElementById('hrBlastsContent'); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -209,9 +210,13 @@
     }).join('') + '</div><p class="nvb-small">Try it on the phone above: tap a button, then a row.</p>';
   }
   function sendCard() {
-    return '<div class="cbl-card nvb-sbar"><div class="nvb-sbar-top"><h3>Sending from the site</h3><span class="chip">Sending is off</span></div>' +
-      '<p class="nvb-small">Sending from this page is the next build. For now the messages are read, approved and checked here, and the call centre sends nothing from it. ' + esc(meta().send_note || '') + '</p>' +
-      '<p class="nvb-small nvb-gate">The gate will pause everything if STOP replies pass 2% or failed messages pass 5% of what has been sent (judged once 50 have gone). So far: <b>0</b> sent, <b>0</b> failed (0%), <b>0</b> STOP (0%).</p></div>';
+    if (!SND) return '<div class="cbl-card nvb-sbar"><div class="nvb-sbar-top"><h3>Sending from the site</h3><span class="chip">Sending is off</span></div>' +
+      '<p class="nvb-small">Sending is not set up yet. For now the messages are read, approved and checked here, and nothing goes out. ' + esc(meta().send_note || '') + '</p></div>';
+    var st = sndState(), g = SND.gate || {}, d = g.sent || 0, f = g.failed || 0, so = g.stop || 0;
+    return '<div class="cbl-card nvb-sbar"><div class="nvb-sbar-top"><h3>Sending from the site</h3><span class="chip ' + st[0] + '">' + esc(st[1]) + '</span></div>' +
+      '<p class="nvb-small">Messages are not sent one by one. Every Monday everyone due goes out together, from <a href="?view=hairrhythm&tab=weekly" data-hrb="tab:weekly">Weekly send</a>. The switch is there, in part 3.</p>' +
+      '<p class="nvb-small nvb-gate">The gate pauses everything if STOP replies pass ' + SND.stop_pct + '% or failed messages pass ' + SND.fail_pct + '% of what has been sent (judged once ' + SND.gate_min + ' have gone). So far: <b>' +
+      N(d) + '</b> sent, <b>' + N(f) + '</b> failed (' + pctOf(f, d) + '), <b>' + N(so) + '</b> STOP (' + pctOf(so, d) + ').</p></div>';
   }
   function reviewHtml(i) {
     var rv = i.review || 'none', cm = i.comments || [], ed = canEdit();
@@ -366,14 +371,204 @@
     if (opened.wkrules === undefined) opened.wkrules = !phone;
     if (opened.wksteps === undefined) opened.wksteps = !phone;
     var s2 = rsSec('2. Who gets what', 'Which message does she get, and what leaves her out?', ladder + fold('wkrules', 'The rules', '5 rules', rules), 'Open <a href="?view=hairrhythm" data-hrb="tab:messages">Messages</a> to read each one as she sees it.');
-    /* Kate, 4 Dec 2026: the grey Send card is gone. One status line says sending is off and links to the list; that is the only place this tab says so. */
+    /* Kate, 4 Dec 2026: the grey Send card is gone. One status line says whether sending is on and links to the list. Kate, 10 Dec 2026: the switch itself sits under that line (Level 5). */
     var open = openTasks().length;
-    var status3 = '<p class="wk-status"><b>Sending is off</b> · <a href="?view=hairrhythm&tab=before" data-hrb="tab:before">' + open + ' open in Before sending</a></p>';
+    var status3 = '<p class="wk-status" role="status"><b>' + esc(sndState()[1]) + '</b> · <a href="?view=hairrhythm&tab=before" data-hrb="tab:before">' + open + ' open in Before sending</a></p>' + sendSwitchHtml();
     var planHtml = w.skip ? '<p class="wk-planline"><b>No send this Monday.</b></p>'
       : '<div class="wk-weeks" role="group" aria-label="One day or two"><button type="button" data-hrb="plan:one" class="' + (plan === 'one' ? 'on' : '') + '" aria-pressed="' + (plan === 'one') + '">All in one day</button><button type="button" data-hrb="plan:two" class="' + (plan === 'two' ? 'on' : '') + '" aria-pressed="' + (plan === 'two') + '">Split over two days</button></div><p class="wk-planline"><b>' + esc(wkPlanLine(n)) + '</b></p><p class="nvb-small">11:30 am to 4:00 pm Dubai time, 100 every 30 minutes.</p>';
     var steps = '<ol class="nvb-flowsteps"><li><b>Count again</b><span>Finds who is due today and who has booked since.</span></li><li><b>Check who is left out</b><span>Open the Left out number in part 1 to see who.</span></li><li><b>Kate and Coach Emma say OK</b><span>Read the list once. Nothing goes out without an OK.</span></li><li><b>Send</b><span>Saved with its date, so day 56 knows day 28 went.</span></li><li><b>Read the results on Friday</b><span>Booked per 100 messaged. Target 3, floor 1.8.</span></li></ol>';
-    var s3 = rsSec('3. Sending', 'How does a Monday go out?', status3 + planHtml + (w.skip ? '' : fold('wksteps', 'Every Monday, the same five steps', '', steps)));
+    var s3 = rsSec('3. Sending', 'How does a Monday go out?', status3 + planHtml + weekSendHtml(w, n) + (w.skip ? '' : fold('wksteps', 'Every Monday, the same five steps', '', steps)));
     return '<div class="nvb-pane wk"><h2 class="wk-sr">Weekly send</h2><p class="lead">Who is due each Monday, and what goes out.</p>' + s1 + s2 + s3 + '</div>';
+  }
+
+  /* ---------- Send from the site (Kate, 10 Dec 2026: "where do I toggle sending on") ----------
+     The twin of the November sender (js/nov-blasts.js, Send from the site), for a Monday instead of a blast. Everything that decides who is sent to, and whether a live send is
+     allowed at all (switched on, dry run off, counted today, Before sending all done, every message approved, the typed words), is in the database (migrations/hair_rhythm_send.sql);
+     this is the switch, the pop-ups and the counts. Everyone on the page reads the state; only Level 5 (SND.can) gets the controls, and the database refuses anyone else. */
+  var SND = null, sndM = null, sndTyped = '', sndPhone = '', sndMsg = '', sndPrev = null, sndErr = '', sndBusy = false, sndTest = null, sndTimer = null, sndCounting = false;
+  function canSend() { return !!SND && SND.can === true; }
+  function fmtClock(min) { var h = Math.floor(min / 60) % 24, m = min % 60; return ((h % 12) || 12) + ':' + String(m).padStart(2, '0') + ' ' + (h >= 12 ? 'pm' : 'am'); }
+  function pctOf(a, n) { return n ? (Math.round(a * 1000 / n) / 10) + '%' : '0%'; }
+  function sndState() { return !SND ? ['', 'Sending is off'] : SND.paused ? ['bad', 'Sending is paused'] : !SND.enabled ? ['', 'Sending is off'] : SND.dry_run ? ['warn', 'Sending is on, dry run'] : ['good', 'Sending is on, live']; }
+  function sndWeek(wk) { return SND && SND.weeks ? (SND.weeks[wk] || null) : null; }
+  function activeRun(x) { return !!x && (x.state === 'running' || x.state === 'paused') && !!x.counts && x.counts.queued > 0; }
+  function kick() { try { var r = sb.functions.invoke('hr-send-worker', { body: {} }); if (r && r.then) r.then(function () {}, function () {}); } catch (e) { /* the schedule picks it up */ } }
+  async function loadSend() { try { SND = await rpc('hr_send_info'); } catch (e) { SND = null; } }   // fails until the migration is applied: the page then reads Sending is off
+  function seg(label, opts) {   // the page's own one-row switch (.wk-weeks), as One day or two
+    return '<div class="hr-sw"><small>' + esc(label) + '</small><div class="wk-weeks" role="group" aria-label="' + esc(label) + '">' + opts.map(function (o) {
+      return '<button type="button" data-hrb="snd:' + o[0] + '" class="' + (o[2] ? 'on' : '') + '" aria-pressed="' + (o[2] ? 'true' : 'false') + '"' + (sndBusy ? ' disabled' : '') + '>' + esc(o[1]) + '</button>';
+    }).join('') + '</div></div>';
+  }
+  function sendSwitchHtml() {
+    if (!SND) return '<p class="nvb-small">Sending is not set up yet, so there is no switch here.</p>';
+    if (!canSend()) return '<p class="nvb-small">Only Kate can switch sending on.</p>';
+    var g = SND.gate || {}, d = g.sent || 0, f = g.failed || 0, so = g.stop || 0;
+    return '<div class="hr-send">' +
+      '<div class="hr-sws">' + seg('Sending', [['off', 'Off', !SND.enabled], ['on', 'On', !!SND.enabled]]) + seg('Mode', [['dry', 'Dry run', !!SND.dry_run], ['golive', 'Live', !SND.dry_run]]) + '</div>' +
+      '<p class="nvb-small">' + (SND.dry_run ? 'Dry run: nothing goes to any client. It only runs the queue and the pace.' : '<b class="nvb-err">Live: a send from here reaches real clients.</b>') + ' From ' + esc(SND.channel) + ', ' + SND.slot_cap + ' every ' + SND.slot_minutes + ' minutes, ' + esc(fmtClock(SND.min_from)) + ' to ' + esc(fmtClock(SND.min_to)) + ' Dubai time.</p>' +
+      (SND.paused ? '<p class="nvb-err nvb-small" role="alert"><b>' + esc(SND.paused_reason || 'Paused') + '.</b> Look at the STOP and failed counts before you resume.</p>' : '') +
+      (sndErr && !sndM ? '<p class="nvb-err nvb-small" role="alert">' + esc(sndErr) + '</p>' : '') +
+      fold('wkmore', 'More controls', 'pause, run now, the gate',
+        '<p class="nvb-small nvb-gate">The gate pauses everything if STOP replies pass ' + SND.stop_pct + '% or failed messages pass ' + SND.fail_pct + '% of what has been sent (judged once ' + SND.gate_min + ' have gone). So far: <b>' +
+        N(d) + '</b> sent, <b>' + N(f) + '</b> failed (' + pctOf(f, d) + '), <b>' + N(so) + '</b> STOP (' + pctOf(so, d) + ').</p>' +
+        '<div class="nvb-sbtns">' + (SND.paused ? '<button type="button" class="nvb-btn pri" data-hrb="snd:resume">Resume</button>' : '<button type="button" class="nvb-btn" data-hrb="snd:pause">Pause all</button>') +
+        '<button type="button" class="nvb-btn" data-hrb="snd:run">Run now</button></div>') + '</div>';
+  }
+  function sndNum(n, title, wk, kind) {
+    var t = N(n); if (!(typeof TRSD !== 'undefined' && n > 0 && canEdit())) return t;
+    return TRSD.num(t, {
+      title: title, sub: 'The messages in this count. Names only, no phone numbers.',
+      views: [{ id: 'clients', label: 'Clients', load: async function () {
+        var r = await rpc('hr_send_clients', { p_wk: wk, p_kind: kind }), names = {}; msgs().forEach(function (b) { names[b.id] = b.data.short || b.data.title; });
+        var rows = (r.rows || []).map(function (x) { return { c: x.c, b: BR[x.b] || x.b, g: names[x.g] || x.g, w: x.w, y: x.y || '', at: x.at ? fat(x.at) : '' }; });
+        return { cols: [{ k: 'c', l: 'Client' }, { k: 'b', l: 'Salon' }, { k: 'g', l: 'Message' }, { k: 'w', l: 'What happened' }, { k: 'y', l: 'Why' }, { k: 'at', l: 'Sent' }], rows: rows,
+          empty: 'Nobody is in this count.', note: r.total > rows.length ? 'Showing the first ' + N(rows.length) + ' of ' + N(r.total) + '.' : '' };
+      } }]
+    });
+  }
+  /* the picked Monday: count again, send, test, and how far it got */
+  function weekSendHtml(w, n) {
+    if (!canSend() || !w || w.skip) return '';
+    var x = sndWeek(w.wk), c = x && x.counts || {}, act = activeRun(x), day = wkD(w.wk, true), today = SND.today, fresh = SND.counted === today;
+    var h = '<div class="hr-wsend"><h4 class="nvb-h4">Send ' + esc(day) + '</h4>';
+    if (x) {
+      var total = x.queued_n || 0, done = (c.sent || 0) + (c.failed || 0) + (c.skipped || 0) + (c.cancelled || 0);
+      h += '<div class="nvb-sstate"><span class="chip ' + (x.state === 'running' ? 'good' : x.state === 'paused' ? 'warn' : '') + '">' + esc({ running: act ? 'Running' : 'Finished', paused: 'Paused', cancelled: 'Cancelled' }[x.state] || x.state) + '</span><span class="chip ' + (x.dry ? 'warn' : 'bad') + '">' + (x.dry ? 'Dry run' : 'Live') + '</span>' +
+        '<span class="nvb-small">Queued ' + esc(fat(x.at)) + ' by ' + esc(x.by || '') + (x.plan === 'two' ? ', over two days' : '') + '</span></div>' +
+        '<div class="nvb-prog" role="img" aria-label="' + done + ' of ' + total + ' done"><i style="width:' + (total ? Math.min(100, Math.round(done * 100 / total)) : 0) + '%"></i></div>' +
+        '<div class="nvb-sc"><div><b>' + sndNum(c.queued || 0, 'Still waiting, ' + day, w.wk, 'queued') + '</b><span>Waiting</span></div><div><b>' + sndNum(c.sent || 0, 'Sent, ' + day, w.wk, 'sent') + '</b><span>Sent</span></div>' +
+        '<div><b>' + (x.dry ? '–' : sndNum(c.delivered || 0, 'Delivered or read, ' + day, w.wk, 'delivered')) + '</b><span>Delivered or read</span></div><div class="' + (c.failed ? 'bad' : '') + '"><b>' + sndNum(c.failed || 0, 'Failed, ' + day, w.wk, 'failed') + '</b><span>Failed</span></div>' +
+        '<div class="' + (c.stop ? 'bad' : '') + '"><b>' + (x.dry ? '–' : sndNum(c.stop || 0, 'Wrote STOP, ' + day, w.wk, 'stop')) + '</b><span>STOP</span></div></div>' +
+        (x.dry ? '<p class="nvb-small">A dry run: the messages went through the queue and the pace, but nothing was posted, so delivered and STOP stay empty.</p>' : '');
+    } else h += '<p class="nvb-small">' + (fresh ? 'Counted today. ' : 'Count again first: the list was last counted ' + esc(wkD(SND.counted)) + '. ') + 'Nothing is queued for this Monday.</p>';
+    h += '<div class="nvb-sbtns"><button type="button" class="nvb-btn" data-hrb="snd:count"' + (sndCounting || act ? ' disabled' : '') + (sndCounting ? ' aria-busy="true"' : '') + '>' + (sndCounting ? 'Counting, about a minute' : 'Count again') + '</button>' +
+      (act ? '<button type="button" class="nvb-btn" data-hrb="snd:cancel:' + esc(w.wk) + '">Cancel what has not gone</button>' : '<button type="button" class="nvb-btn pri" data-hrb="snd:open:' + esc(w.wk) + '"' + (n > 0 ? '' : ' disabled') + '>' + (SND.dry_run ? 'Dry run ' : 'Send ') + esc(day) + '…</button>') +
+      '<button type="button" class="nvb-btn" data-hrb="snd:test">Test one number…</button></div></div>';
+    return h;
+  }
+  function sndRow(l, v) { return '<div class="nvb-sr"><span>' + l + '</span><b>' + v + '</b></div>'; }
+  function sndOk() {
+    if (!sndM || !SND) return false;
+    if (sndM.kind === 'live') return sndTyped.trim().toUpperCase() === 'LIVE' && !sndBusy;
+    if (sndM.kind === 'test') return sndPhone.replace(/\D/g, '').length >= 9 && !(sndTest && sndTest.busy);
+    var pv = sndPrev, live = !SND.dry_run;
+    return !!pv && !pv.err && pv.ok > 0 && !sndBusy && (!live || (!(pv.blocks || []).length && sndTyped.trim().replace(/\s+/g, ' ').toUpperCase() === pv.confirm));
+  }
+  function sndModalHtml() {
+    if (!sndM || !SND) return '';
+    var m = sndM, head, body, foot;
+    if (m.kind === 'live') {
+      head = 'Go live?';
+      body = '<p>Right now every send from here is a <b>dry run</b>: nothing reaches a client. Going live means the next Monday you send goes out as real WhatsApp messages to real clients, from ' + esc(SND.channel) + '.</p>' +
+        '<label class="nvb-sl" for="hrbSndTyped">Type <b>LIVE</b> to confirm</label><input id="hrbSndTyped" type="text" autocomplete="off" autocapitalize="characters">' +
+        (sndErr ? '<p class="nvb-err nvb-small" role="alert">' + esc(sndErr) + '</p>' : '');
+      foot = '<button type="button" class="nvb-btn pri" id="hrbSndGo" data-hrb="snd:golive2"' + (sndOk() ? '' : ' disabled') + '>Go live</button>';
+    } else if (m.kind === 'test') {
+      var r = sndTest && sndTest.r;
+      head = 'Test one number';
+      body = '<p>Sends <b>one</b> message, the real template, to the number you type, from ' + esc(SND.channel) + '. ' + (SND.dry_run ? 'Dry run is on, so nothing is sent: it only goes through the queue.' : '<b>Dry run is off: this really sends.</b>') + '</p>' +
+        '<label class="nvb-sl" for="hrbSndMsg">Message</label><select id="hrbSndMsg">' + msgs().map(function (i) { return '<option value="' + esc(i.id) + '"' + (i.id === sndMsg ? ' selected' : '') + '>' + esc(i.data.short || i.data.title || i.id) + '</option>'; }).join('') + '</select>' +
+        '<label class="nvb-sl" for="hrbSndPhone">Number, with country code</label><input id="hrbSndPhone" type="tel" inputmode="tel" placeholder="+971 50 000 0000" autocomplete="off">' +
+        (sndTest ? '<p class="nvb-small nvb-tres" role="status">' + (sndTest.err ? '<span class="nvb-err">' + esc(sndTest.err) + '</span>' : sndTest.busy ? 'Queued, waiting for the sender…' : r ? 'Status: <b>' + esc(r.status) + '</b>' + (r.dry ? ' (dry run, nothing was posted)' : '') + (r.delivery ? ', ' + esc(r.delivery) : '') + (r.error ? '. ' + esc(r.error) : '') : '') + '</p>' : '');
+      foot = '<button type="button" class="nvb-btn pri" id="hrbSndGo" data-hrb="snd:dotest"' + (sndOk() ? '' : ' disabled') + '>Send the test</button>';
+    } else {
+      var pv = sndPrev, live = !SND.dry_run, good = pv && !pv.err, n = good ? pv.ok : null, rate = meta().rate || 0.21, blocks = good ? (pv.blocks || []) : [], dropped = '';
+      if (good) { var dk = Object.keys(pv.skip || {}); dropped = dk.length ? ' · dropped now: ' + dk.map(function (k) { return pv.skip[k] + ' ' + esc(k.toLowerCase()); }).join(', ') : ' · nobody dropped'; }
+      head = (live ? 'Send ' : 'Dry run ') + esc(wkD(m.wk));
+      body = '<div class="nvb-sbanner ' + (live ? 'bad' : 'warn') + '">' + (live ? 'LIVE: this sends real WhatsApp messages to real clients.' : 'Dry run: nothing goes to any client. It only runs the queue and the pace.') + '</div>' +
+        '<div class="nvb-srows">' + sndRow('Monday', esc(wkD(m.wk))) +
+        sndRow('After the re-check', pv ? (pv.err ? '<span class="nvb-err">Could not check: ' + esc(pv.err) + '</span>' : N(pv.ok) + ' of ' + N(pv.total) + ' will be queued<small>' + dropped + '</small>') : 'Checking appointments from today and the opt-out lists…') +
+        sndRow('One day or two', plan === 'two' ? 'Split over two days<small> · the second half waits until the next day, ' + esc(fmtClock(SND.min_from)) + '</small>' : 'All in one day') +
+        sndRow('Cost, at most', n == null ? '…' : 'AED ' + N(Math.round(n * rate)) + '<small> · an undelivered message is not charged</small>') +
+        sndRow('Pace', SND.slot_cap + ' every ' + SND.slot_minutes + ' minutes<small> · ' + esc(fmtClock(SND.min_from)) + ' to ' + esc(fmtClock(SND.min_to)) + ' Dubai time</small>') +
+        sndRow('From', esc(SND.channel)) + '</div>' +
+        (live && blocks.length ? '<div class="hr-blocks" role="alert"><b>Not ready for a live send</b><ul>' + blocks.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul></div>' : '') +
+        (live && good && !blocks.length ? '<label class="nvb-sl" for="hrbSndTyped">Type <b>' + esc(pv.confirm) + '</b> to confirm</label><input id="hrbSndTyped" type="text" autocomplete="off" autocapitalize="characters">' : '') +
+        '<p class="nvb-small">Anyone with an appointment booked from today on, on an opt-out list, written to in the last 24 hours, or whose last message failed, is dropped again now and once more just before her message goes.</p>' +
+        (sndErr ? '<p class="nvb-err nvb-small" role="alert">' + esc(sndErr) + '</p>' : '');
+      foot = '<button type="button" class="nvb-btn pri" id="hrbSndGo" data-hrb="snd:go"' + (sndOk() ? '' : ' disabled') + '>' + (live ? 'Send ' : 'Dry run ') + (n == null ? '' : N(n) + ' messages') + '</button>';
+    }
+    return '<div class="cbl"><div class="cbl-modal" data-hrb="sndx"><div class="cbl-bigcal cbl-card nvb-sm" role="dialog" aria-modal="true" aria-label="' + esc(head) + '"><div class="cbl-big-h"><b>' + head + '</b><button type="button" class="cbl-big-x" data-hrb="sndx">Close</button></div>' +
+      '<div class="nvb-sbody">' + body + '</div><div class="nvb-sfoot"><button type="button" class="nvb-btn" data-hrb="sndx">Cancel</button>' + foot + '</div></div></div></div>';
+  }
+  function sndBindInputs() {
+    var ti = document.getElementById('hrbSndTyped'), pi = document.getElementById('hrbSndPhone'), mi = document.getElementById('hrbSndMsg');
+    function gate() { var bt = document.getElementById('hrbSndGo'); if (bt) bt.disabled = !sndOk(); }
+    if (ti) { ti.value = sndTyped; ti.oninput = function () { sndTyped = ti.value; gate(); }; }
+    if (pi) { pi.value = sndPhone; pi.oninput = function () { sndPhone = pi.value; gate(); }; }
+    if (mi) mi.onchange = function () { sndMsg = mi.value; };
+  }
+  // a call that changes the sending state: draw busy, run it, take the new state from the answer (or read it again), draw
+  async function sndCall(fn, args, after) {
+    sndErr = ''; sndBusy = true; render(true);
+    try { var r = await rpc(fn, args); if (r && r.weeks && r.dry_run != null) SND = r; else await loadSend(); if (after) after(r); }
+    catch (e) { console.error(e); sndErr = e.message || 'That did not work, try again'; }
+    sndBusy = false; render(true);
+  }
+  function sndAfterQueue() { kick(); setTimeout(function () { loadSend().then(function () { if (main() && main().offsetParent !== null && !sndM) render(true); }); }, 4000); }
+  async function sndCount() {   // step 1 of every Monday. About a minute; the connection can drop before the answer, although the database finishes, so ask until the count is today's
+    if (sndCounting) return; sndCounting = true; sndErr = ''; render(true);
+    try {
+      try { SND = await rpc('hr_send_count'); }
+      catch (e) {
+        if (/still queued|Level 5/i.test(e.message || '')) throw e;
+        console.error(e);
+        for (var i = 0; i < 40; i++) { await wait(6000); await loadSend(); if (SND && SND.counted === SND.today) break; }
+        if (!(SND && SND.counted === SND.today)) throw new Error('The count did not finish. Press Count again in a minute');
+      }
+      W = null; await loadWeekly();
+    } catch (e2) { console.error(e2); sndErr = e2.message || 'The count did not finish'; }
+    sndCounting = false; render(true);
+  }
+  async function sndDoTest() {
+    var id = sndMsg || (msgs()[0] || {}).id; if (!id) return;
+    sndTest = { busy: true }; render(true);
+    try {
+      var jid = await rpc('hr_send_test', { p_msg: id, p_phone: sndPhone, p_first: null });
+      kick();
+      for (var i = 0; i < 8; i++) {
+        await wait(3000);
+        if (!sndM || sndM.kind !== 'test') return;
+        var r = await rpc('hr_send_test_get', { p_id: jid });
+        sndTest = { id: jid, r: r }; render(true);
+        if (r && r.status !== 'queued' && r.status !== 'sending') return;
+        kick();
+      }
+    } catch (e) { console.error(e); sndTest = { err: e.message || 'The test did not go' }; }
+    render(true);
+  }
+  function sndAct(v) {
+    if (!canSend()) return;
+    var a = v.split(':'), w = a[0], id = a.slice(1).join(':');
+    if (w === 'on') { if (SND.enabled) return; if (!SND.dry_run && !confirm('Switch sending on? Live mode is on, so the next Monday you send reaches real clients.')) return; sndCall('hr_send_config_set', { p_patch: { enabled: true } }); }
+    else if (w === 'off') { if (SND.enabled) sndCall('hr_send_config_set', { p_patch: { enabled: false } }); }
+    else if (w === 'dry') { if (!SND.dry_run) sndCall('hr_send_config_set', { p_patch: { dry_run: true } }); }
+    else if (w === 'golive') { if (!SND.dry_run) return; sndM = { kind: 'live' }; sndTyped = ''; sndErr = ''; render(true); }
+    else if (w === 'golive2') { if (!sndOk()) return; var lt = sndTyped; sndM = null; sndTyped = ''; sndCall('hr_send_config_set', { p_patch: { dry_run: false }, p_confirm: lt }); }
+    else if (w === 'pause') { sndCall('hr_send_pause'); }
+    else if (w === 'resume') { if (confirm('Resume sending? The gate starts counting again from now, so look at the STOP and failed counts first.')) sndCall('hr_send_resume'); }
+    else if (w === 'run') { kick(); setTimeout(function () { loadSend().then(function () { if (main() && !sndM) render(true); }); }, 2500); }
+    else if (w === 'count') { sndCount(); }
+    else if (w === 'cancel') { if (confirm('Cancel the messages for this Monday that have not gone yet? The ones already sent stay sent.')) sndCall('hr_send_cancel', { p_wk: id }); }
+    else if (w === 'test') { sndM = { kind: 'test' }; if (!sndMsg) sndMsg = (msgs()[0] || {}).id || ''; sndTest = null; sndErr = ''; render(true); }
+    else if (w === 'dotest') { if (sndOk()) sndDoTest(); }
+    else if (w === 'open') {
+      sndM = { kind: 'send', wk: id }; sndTyped = ''; sndPrev = null; sndErr = ''; render(true);
+      rpc('hr_send_preview', { p_wk: id }).then(function (r) { if (sndM && sndM.wk === id) { sndPrev = r; render(true); } }).catch(function (e) { console.error(e); if (sndM && sndM.wk === id) { sndPrev = { err: e.message || 'try again' }; render(true); } });
+    }
+    else if (w === 'go') {
+      if (!sndOk()) return;
+      var wk = sndM.wk, typ = sndTyped; sndM = null; sndTyped = '';
+      sndCall('hr_send_enqueue', { p_wk: wk, p_plan: plan, p_confirm: typ }, sndAfterQueue);
+    }
+  }
+  // the counts move while a Monday goes out: read them again every 15 seconds while one is queued, this page is open and no pop-up is up
+  function sndStartPoll() {
+    if (sndTimer) return;
+    sndTimer = setInterval(function () {
+      if (!SND || sndM || sndBusy || sndCounting || !main() || main().offsetParent === null || document.visibilityState !== 'visible') return;
+      if (Object.keys(SND.weeks || {}).some(function (k) { return activeRun(SND.weeks[k]); })) loadSend().then(function () { if (!sndM) render(true); });
+    }, 15000);
   }
 
   /* ---------- Before sending ---------- */
@@ -402,10 +597,10 @@
     else if (onRes) body = '<div class="cbl"><div class="lg-shell nvb-lgs">' + railHtml(false) + '<div class="cbl-main" id="hrbMain">' + resultsMain() + '</div></div></div>';
     else body = '<div class="cbl"><div class="cbl-shell">' + sideColHtml() + '<div class="cbl-main" id="hrbMain">' + messageMain(tp(cur)) + '</div></div></div>';
     /* Kate, 4 Dec 2026: no pinned On this page row on Weekly send. It repeated the tabs, floated over the page and only had three links; Results and Staff notification are on the Messages tab. */
-    el.innerHTML = '<div class="nvb hrb">' + headHtml() + (onRes ? '' : nextHtml() + (wideNav || tab === 'weekly' ? '' : railHtml(true)) + tabsHtml()) + (wideNav ? '<div class="lg-shell nvb-lgs">' + railHtml(false) + '<div class="nvb-lgm">' + body + '</div></div>' : body) + '</div>';
+    el.innerHTML = '<div class="nvb hrb">' + headHtml() + (onRes ? '' : nextHtml() + (wideNav || tab === 'weekly' ? '' : railHtml(true)) + tabsHtml()) + (wideNav ? '<div class="lg-shell nvb-lgs">' + railHtml(false) + '<div class="nvb-lgm">' + body + '</div></div>' : body) + sndModalHtml() + '</div>';
     var nm = el.querySelector('#hrbMain');
     if (nm && tab === 'messages' && !onRes) { hold = Math.max(hold, ph); nm.style.minHeight = hold + 'px'; hold = Math.max(hold, nm.scrollHeight); } else hold = 0;   // the page does not shrink and grow as she moves between messages
-    buildRail();
+    buildRail(); sndBindInputs();
     var cta = document.getElementById('hrbCmt'); if (cta) { cta.value = draft[cur] || ''; cta.oninput = function () { draft[cur] = cta.value; }; }
     [].forEach.call(el.querySelectorAll('.cbl-thread[data-key]'), function (t) { t.scrollTop = thY[t.getAttribute('data-key')] || 0; });
     if (flowScroll) {   // after a tap, bring her latest choice to the top of the phone so the answer shows beneath it
@@ -450,6 +645,7 @@
   async function reload() {
     D = await rpc('hr_blast_get');
     try { C = await rpc('hr_blast_counts'); hasCounts = true; applyCounts(); } catch (e) { C = null; hasCounts = false; }
+    await loadSend();
   }
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   async function recount() {
@@ -498,11 +694,14 @@
       else if (k === 'cdel') { act(function () { return rpc('hr_blast_comment_delete', { p_comment_id: +v }); }); }
       else if (k === 'more') { more = more === v ? '' : v; render(true); }
       else if (k === 'recount') { recount(); }
+      else if (k === 'snd') { sndAct(v); }
+      else if (k === 'sndx') { if (t.tagName === 'BUTTON' || e.target === t) { sndM = null; sndTyped = ''; sndErr = ''; sndTest = null; render(true); } }   // the backdrop itself or a Close button, never a click inside the pop-up
       else if (k === 'done') { if (!canEdit()) return; var was2 = isDone(v); act(function () { return rpc('hr_blast_check', { p_id: v, p_done: !was2 }); }); }
     });
   }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && sndM && main() && main().offsetParent !== null) { sndM = null; sndTyped = ''; sndErr = ''; sndTest = null; render(true); } });
   document.addEventListener('visibilitychange', function () {   // come back to the tab and see what others chose
-    if (document.visibilityState !== 'visible' || !D || !main() || main().offsetParent === null) return;
+    if (document.visibilityState !== 'visible' || sndM || !D || !main() || main().offsetParent === null) return;
     reload().then(function () { render(true); }).catch(function () { /* keep what is on screen */ });
   });
 
@@ -518,6 +717,6 @@
     if (wantBlast) { if (wantBlast === 'RESULTS') view = 'results'; else if (item(wantBlast) && wantBlast !== 'meta' && wantBlast !== 'pre' && wantBlast !== 'staff') { cur = wantBlast; view = 'blasts'; } wantBlast = ''; }
     if (wantTab) { if (TABS.indexOf(wantTab) >= 0) tab = wantTab; wantTab = ''; }
     if (!cur || !item(cur) || cur === 'meta' || cur === 'pre' || cur === 'staff') cur = (msgs()[0] || {}).id || '';
-    bind(); render(); syncUrl();
+    bind(); render(); syncUrl(); sndStartPoll();
   };
 })();
