@@ -84,6 +84,11 @@
   "fp": "0fd1af69f7e7",
   "modified": "2026-12-10"
  },
+ "decsmoothing": {
+  "created": "2026-12-10",
+  "fp": "30581d725c80",
+  "modified": "2026-12-10"
+ },
  "depositcheck": {
   "created": "2026-11-17",
   "fp": "4e5d5fae16bf",
@@ -213,7 +218,7 @@
  },
  "pkdir": {
   "created": "2026-11-26",
-  "fp": "2e508448f054",
+  "fp": "b08361fa7195",
   "modified": "2026-12-10"
  },
  "products": {

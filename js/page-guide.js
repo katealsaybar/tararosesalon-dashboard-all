@@ -171,6 +171,13 @@
       { id: 'lg-synced', need: 1, find: function () { return inFrame('leaguesFrame', '.lg-meta'); },
         title: 'When it was made', text: 'Synced is the time the numbers were last pulled from the track sheet, in UAE time. It refreshes by itself every morning.' }
     ],
+    // Database Blasts, December: Smoothing (Kate, 10 Dec 2026): hub/dec-smoothing-blast in a same-origin frame.
+    decsmoothing: [
+      { id: 'ds-tabs', need: 1, find: function () { return inFrame('decSmoothingFrame', '.nvb-tabs'); },
+        title: 'Messages or Before sending', text: 'Messages is the blast as the client sees it. Before sending is the short list of what is still open, with an owner and a date on each.' },
+      { id: 'ds-flow', need: 1, find: function () { return inFrame('decSmoothingFrame', '.cbl-flowbar'); },
+        title: 'Tap the buttons like she would', text: 'In the phone, tap Tell me more, Book my consultation or Help me out to see each reply. See the flow bigger opens the same phone full size. Start again resets it.' }
+    ],
     servicecal: [
       { id: 'svc-rail', find: function () { return inShadow('serviceCalContent', '#rail'); },
         title: 'Jump to a section', text: 'On a computer this list sits on the left, on a phone it is a row of chips under the header. Tap Client types, Shifts and overtime, The calendar or About this page to jump there. The one you are reading lights up.' },

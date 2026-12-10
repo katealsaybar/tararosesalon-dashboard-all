@@ -21,8 +21,8 @@
 <link rel="shortcut icon" href="assets/favicon.ico">
 <link rel="apple-touch-icon" href="assets/favicon-96x96.png">
 <!-- The list of dashboard pages (names, levels, address slugs, flags): read by the address handling just below and by everything after. -->
-<script src="js/pages.js?v=d45ab1a9"></script>
-<script src="js/page-dates.js?v=82d2f62e"></script>
+<script src="js/pages.js?v=e1b49780"></script>
+<script src="js/page-dates.js?v=57db7b2f"></script>
 <script src="js/page-status.js?v=fcee9735"></script>
 <!-- Kate, 19 Nov 2026: offers a refresh when the page someone is on was edited and pushed while it was open (js/page-refresh.js, page-versions.json). -->
 <script src="js/page-refresh.js?v=449920b0"></script>
@@ -3675,7 +3675,7 @@ table.tp-cmp td.bad{color:var(--bad)}
 <script src="/assets/theme-fade.js"></script>
 <script src="/assets/pill-select.js?v=759948a4"></script>
 <!-- Kate, 18 Nov 2026: the first-time guide on every report (page-guide.js, page_guide_* in Supabase). showView() calls TRSGuide.maybe(view). -->
-<script src="/js/page-guide.js?v=f9c60d64"></script>
+<script src="/js/page-guide.js?v=3fbe139e"></script>
 <script src="js/site-track.js?v=fce53cc1" defer></script>
 </head>
 <body>
@@ -3757,7 +3757,7 @@ table.tp-cmp td.bad{color:var(--bad)}
       pkhc: [LGX, 'js/sheet-table.js?v=ed51ca42', 'js/pk-hair-colour.js?v=56a82bcf'],
       qrs: [LGX, 'js/sheet-table.js?v=ed51ca42', 'js/qr-scans.js?v=7199bb7e'],
       pkbs: [LGX, 'js/sheet-table.js?v=ed51ca42', 'js/pk-back-to-school.js?v=ddba0ddb'],
-      pkdir: [LGX, 'js/sheet-table.js?v=ed51ca42', 'js/pk-directory.js?v=50a23ce4'],
+      pkdir: [LGX, 'js/sheet-table.js?v=ed51ca42', 'js/pk-directory.js?v=2bf4b96d'],
       // Newsletter, December 2026 (Kate, 10 Dec 2026): one file, a snapshot from OneSignal; its tables are Sheets tables and its XLSX and CSV buttons use the spreadsheet writer.
       dnl: [LGX, 'js/report-export.js?v=d7b73ae8', 'js/sheet-table.js?v=ed51ca42', 'js/newsletter-dec.js?v=2221f07c'],
       // Discounts and Vouchers (23 Oct 2026): one file, and the spreadsheet export its Save as xlsx button uses.
@@ -4922,6 +4922,13 @@ table.tp-cmp td.bad{color:var(--bad)}
     </div>
   </div>
 
+  <!-- DATABASE BLASTS, DECEMBER: SMOOTHING (Kate, 10 Dec 2026): the December smoothing WhatsApp blast (20% off until 24 Dec 2026) in the November blasts format, hub/dec-smoothing-blast.html in a same-origin frame with ?embed=1 so the main sidebar stays.
+       Typed draft, no database and nothing sent from it. A campaign page opened from the Campaigns Directory (pages.js Level 3 and up, no Branch or Period). The frame takes the page's height and the dashboard's light or dark. data-src, not src: loaded on first open only. -->
+  <div id="view-decsmoothing" style="display:none">
+    <iframe id="decSmoothingFrame" title="Database Blasts, December: Smoothing" scrolling="no" data-src="/hub/dec-smoothing-blast?embed=1"
+      style="width:100%;height:calc(100vh - 160px);min-height:560px;border:none;display:block;background:transparent"></iframe>
+  </div>
+
   <!-- NEWSLETTER, DECEMBER 2026 (Kate, 10 Dec 2026): who got the December email, what each OneSignal message did, and every button in it. A campaign page opened from the Campaigns Directory (pages.js inDirectory),
        Level 3 and up, no Branch or Period of its own. A typed snapshot of OneSignal, no database. js/newsletter-dec.js draws it. -->
   <div id="view-decnewsletter" style="display:none">
@@ -5886,6 +5893,23 @@ function showView(view, el){
       lf.setAttribute('src', lf.dataset.src);
     }
   }
+  // Kate, 10 Dec 2026: December smoothing blast. The frame loads on first opening; it takes the page's height and the dashboard's light or dark, then follows both.
+  if (view === 'decsmoothing') {
+    const df = document.getElementById('decSmoothingFrame');
+    if (df && !df.getAttribute('src') && df.dataset.src) {
+      df.addEventListener('load', () => {
+        try {
+          const d = df.contentDocument, root = d.documentElement;
+          const paint = () => { const t = document.documentElement.getAttribute('data-theme'); if (t) root.setAttribute('data-theme', t); else root.removeAttribute('data-theme'); };
+          const fit = () => { if (d.body) df.style.height = Math.max(560, d.body.scrollHeight) + 'px'; };
+          paint(); fit();
+          new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+          new d.defaultView.ResizeObserver(fit).observe(d.body);
+        } catch (e) {}
+      });
+      df.setAttribute('src', df.dataset.src);
+    }
+  }
   // Kate, 25 Nov 2026: QR Code Maker. The frame loads on first opening; it takes the page's height (so the dashboard is the only scrollbar) and the dashboard's light or dark, then follows both.
   if (view === 'qrmaker') {
     const qf = document.getElementById('qrMakerFrame');
@@ -5995,13 +6019,13 @@ function showView(view, el){
   document.body.classList.toggle('stafflevels-chrome', view === 'stafflevels');
   document.body.classList.toggle('one2ones-chrome', view === 'one2ones');
   document.body.classList.toggle('staffweeks-chrome', view === 'staffweeks');
-  document.body.classList.toggle('lostclients-chrome', view === 'lostclients' || view === 'lostlists' || view === 'wvblast' || view === 'glowclub' || view === 'pkdir' || view === 'campaignblasts' || view === 'landingreview' || view === 'recruitment' || view === 'novblasts' || view === 'decnewsletter' || view === 'hairrhythm' || view === 'clients' || view === 'clientbook' || view === 'employeerecords' || view === 'complaints' || view === 'complaintlog' || view === 'complaintchats' || view === 'complaintsdetail' || view === 'attrition');   // clientmix left it on 29 Oct 2026 (global Branch and Period filter); overyears left this list on 14 Oct 2026: it shows the global Branch filter now. dailyperf left it on 16 Oct 2026: it follows the Branch and Period filters since 15 Oct, and this class hid them while the Hide filters button stayed
+  document.body.classList.toggle('lostclients-chrome', view === 'lostclients' || view === 'lostlists' || view === 'wvblast' || view === 'glowclub' || view === 'pkdir' || view === 'campaignblasts' || view === 'landingreview' || view === 'recruitment' || view === 'novblasts' || view === 'decnewsletter' || view === 'decsmoothing' || view === 'hairrhythm' || view === 'clients' || view === 'clientbook' || view === 'employeerecords' || view === 'complaints' || view === 'complaintlog' || view === 'complaintchats' || view === 'complaintsdetail' || view === 'attrition');   // clientmix left it on 29 Oct 2026 (global Branch and Period filter); overyears left this list on 14 Oct 2026: it shows the global Branch filter now. dailyperf left it on 16 Oct 2026: it follows the Branch and Period filters since 15 Oct, and this class hid them while the Hide filters button stayed
   document.body.classList.toggle('lastvisit-chrome', view === 'lostclients');
   document.body.classList.toggle('svc-chrome', view === 'servicecal');
   document.body.classList.toggle('nvb-chrome', view === 'novblasts' || view === 'hairrhythm');   // Database Blasts keeps its usual left edge and grows to the right (css/nov-blasts.css), Kate 20 Nov 2026
   if (view !== 'recruitment') document.body.classList.remove('rct-wide');   // Recruitment's Pipeline layout widens the shell; every other page keeps the usual column
   document.body.classList.toggle('complaints-chrome', view === 'complaints' || view === 'complaintsdetail' || view === 'complaintlog');   // Client Complaints follows the masthead's Branch and Period chips (Kate, 22 Oct 2026); it opens on All time
-  document.body.classList.toggle('upd-quiet', view === 'lostclients' || view === 'lostlists' || view === 'wvblast' || view === 'glowclub' || view === 'campaignblasts' || view === 'landingreview' || view === 'recruitment' || view === 'novblasts' || view === 'decnewsletter' || view === 'hairrhythm');
+  document.body.classList.toggle('upd-quiet', view === 'lostclients' || view === 'lostlists' || view === 'wvblast' || view === 'glowclub' || view === 'campaignblasts' || view === 'landingreview' || view === 'recruitment' || view === 'novblasts' || view === 'decnewsletter' || view === 'decsmoothing' || view === 'hairrhythm');
   document.body.classList.toggle('googleads-chrome', view === 'googleads');
   document.body.classList.toggle('metaads-chrome', view === 'metaads');
   document.body.classList.toggle('marketingspend-chrome', view === 'marketingspend');

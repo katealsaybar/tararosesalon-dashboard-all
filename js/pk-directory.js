@@ -24,6 +24,7 @@ const PKD_LISTS = [
     { view: 'campaignblasts', name: 'Campaign Blasts, November', what: 'Each November WhatsApp blast as it looks on the phone, when it goes, and Coach Emma’s review.', ran: 'November 2026', key: '2026-11-01' },
     { view: 'novblasts', name: 'Database Blasts, November 2026', what: 'The November database blasts to the client list, by segment and send day.', ran: 'November 2026', key: '2026-11-01' },
     { view: 'hairrhythm', name: 'The Hair Rhythm (Junior Campaign)', what: 'The junior campaign’s nine always-on WhatsApp messages as they look on the phone, who gets each one, Coach Emma’s review and Kate’s list before sending.', ran: '7 Dec 2026 to 15 Feb 2027', key: '2026-12-07' },
+    { view: 'decsmoothing', name: 'Database Blasts, December: Smoothing', what: 'The December smoothing WhatsApp blast: 20% off until 24 Dec 2026, the message as it looks on the phone, the three button replies, and what is left to do before it goes.', ran: 'From 11 Dec 2026', key: '2026-12-11' },
     { view: 'decnewsletter', name: 'Newsletter, December 2026', what: 'The December email sent from OneSignal in stages: who got it, what each message did, and every button in it. A snapshot read on 10 Dec 2026.', ran: '9 to 10 Dec 2026', key: '2026-12-09' }] },
   { id: 'pd-packages', tbl: 'pdtab', title: 'Packages', rail: 'Packages', packages: true },
   { id: 'pd-courses', tbl: 'pdc', title: 'Courses', rail: 'Courses', what: 'Courses are sold once and used over several visits: Glow Club, and every course on the Phorest Courses list.', rows: [
