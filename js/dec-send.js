@@ -6,7 +6,7 @@
   'use strict';
   var SALONS = [['SAA', 'Saadiyat'], ['KCA', 'Khalifa City A'], ['MC', 'Motor City'], ['AQ', 'Al Quoz']];
   var GROUPS = [['smoothing', 'Smoothing'], ['lapsed', 'Lapsed'], ['regular', 'Regular blow-dry'], ['single', 'One blow-dry']];
-  var DS = { aud: null, audBusy: false, info: null, na: false, loading: false, busy: false, err: '', sal: null, grp: null, prev: null, ask: null, typed: '', test: null, note: '', timer: null };
+  var DS = { aud: null, audBusy: false, info: null, na: false, loading: false, busy: false, err: '', sal: null, grp: null, prev: null, ask: null, typed: '', test: null, note: '', timer: null, some: false, more: false };
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function n(x) { return Number(x || 0).toLocaleString('en-GB'); }
@@ -29,10 +29,9 @@
     arm();
     if (DS.info && !DS.na && !DS.aud) loadAud();
   }
-  function arm() {   // look again every 20 seconds while something is waiting or the window is open
+  function arm() {   // look again every 20 seconds while the card is on the page (the status banner stays true)
     if (DS.timer) clearTimeout(DS.timer);
-    var i = DS.info, waiting = i && (i.cells || []).some(function (c) { return c.queued > 0; });
-    if (i && (waiting || (i.dry_cells || []).length) && !DS.na) DS.timer = setTimeout(function () { if (document.getElementById('dsSnd')) load(true); else arm(); }, 20000);
+    if (DS.info && !DS.na) DS.timer = setTimeout(function () { if (document.getElementById('dsSnd')) load(true); else arm(); }, 20000);
   }
   async function loadAud() {
     if (DS.audBusy) return; DS.audBusy = true;
@@ -49,7 +48,34 @@
   }
 
   function chip(label, cls) { return '<span class="chip' + (cls ? ' ' + cls : '') + '">' + esc(label) + '</span>'; }
-  function btn(act, label, extra) { return '<button type="button" class="nvb-btn' + ((extra && extra.pri) ? ' pri' : '') + '" data-ds="' + act + '"' + ((extra && extra.off) ? ' disabled' : '') + '>' + esc(label) + '</button>'; }
+  function btn(act, label, extra) { return '<button type="button" class="nvb-btn' + ((extra && extra.pri) ? ' pri' : '') + ((extra && extra.red) ? ' ds-red' : '') + '" data-ds="' + act + '"' + ((extra && extra.off) ? ' disabled' : '') + '>' + esc(label) + '</button>'; }
+
+  // The big status line at the top of the card, in plain words. Read only: it works from what dec_send_info already returns.
+  function sums() {
+    var t = { sent: 0, queued: 0, failed: 0, skipped: 0, stop: 0 };
+    ((DS.info && DS.info.cells) || []).forEach(function (c) { t.sent += Number(c.sent || 0); t.queued += Number(c.queued || 0); t.failed += Number(c.failed || 0); t.skipped += Number(c.skipped || 0); t.stop += Number(c.stop || 0); });
+    return t;
+  }
+  function dubaiTime(ts) { try { return new Date(ts).toLocaleTimeString('en-GB', { timeZone: 'Asia/Dubai', hour: 'numeric', minute: '2-digit', hour12: true }).toLowerCase(); } catch (e) { return ''; } }
+  function statusHtml() {
+    var i = DS.info, t = sums(), dm = Number(i.dubai_min || 0), sm = Number(i.slot_minutes || 30), word, cls = '', sub = '';
+    var dry = ((i.dry_cells || []).reduce(function (a, c) { return a + Number(c.n || 0); }, 0));
+    if (i.paused) { word = 'PAUSED'; cls = 'bad'; sub = i.paused_reason ? esc(i.paused_reason) : 'Nothing goes until you resume.'; }
+    else if (i.dry_run) { word = 'DRY RUN: nothing goes to any client'; cls = 'warn'; sub = dry ? n(dry) + ' dry rows in the queue.' : ''; }
+    else if (!i.enabled) { word = 'SENDING IS OFF'; cls = 'warn'; sub = t.queued ? n(t.queued) + ' waiting, they go when sending is switched on.' : ''; }
+    else if (!t.queued) { word = 'NOT SENDING: nothing queued'; }
+    else if (dm < i.min_from) { word = 'OUTSIDE HOURS: starts ' + hm(i.min_from); cls = 'warn'; sub = n(t.queued) + ' waiting.'; }
+    else if (dm >= i.min_to) { word = 'OUTSIDE HOURS: starts tomorrow ' + hm(i.min_from); cls = 'warn'; sub = n(t.queued) + ' waiting.'; }
+    else {
+      var nx = Math.floor(dm / sm) * sm + sm;
+      word = 'RUNNING: ' + n(t.sent) + ' sent, ' + n(t.queued) + ' waiting, ' + (nx < i.min_to ? 'next batch at ' + hm(nx) + ' Dubai' : 'last batch of the day running');
+      cls = 'ok';
+    }
+    var last = i.last_sent ? ' · last message sent at ' + esc(dubaiTime(i.last_sent)) : '';
+    return '<div class="ds-st ' + cls + '" role="status" aria-live="polite"><b>' + word + '</b>' + (sub ? '<span>' + sub + '</span>' : '') +
+      '<span>' + n(t.sent) + ' sent · ' + n(t.queued) + ' waiting · ' + n(t.failed) + ' failed · ' + n(t.skipped) + ' skipped · ' + n(t.stop) + ' STOP' + last + '</span></div>';
+  }
+  function totalGo() { var a = DS.aud; if (!a) return null; var g = 0; (a.cells || []).forEach(function (c) { g += Number(c.go || 0); }); return g; }
   function pickRow(kind, list, cur, allLabel) {
     var h = '<button type="button" class="ds-pk' + (cur ? '' : ' on') + '" data-ds="pick:' + kind + ':" aria-pressed="' + (cur ? 'false' : 'true') + '">' + esc(allLabel) + '</button>';
     list.forEach(function (x) { h += '<button type="button" class="ds-pk' + (cur === x[0] ? ' on' : '') + '" data-ds="pick:' + kind + ':' + x[0] + '" aria-pressed="' + (cur === x[0] ? 'true' : 'false') + '">' + esc(x[1]) + '</button>'; });
@@ -141,41 +167,40 @@
     var i = DS.info;
     if (!i) return h + '<p class="nvb-small">' + (DS.err ? 'It did not load: ' + esc(DS.err) : 'Loading…') + '</p></div>';
     var live = !i.dry_run, on = i.enabled;
-    h += '<div class="nvb-sbar-top">' + chip(on ? 'Sending is on' : 'Sending is off', on ? 'ok' : '') + chip(live ? 'LIVE: real messages' : 'Dry run: nothing goes to any client', live ? 'warn' : '') +
-      (i.paused ? chip('Paused', 'warn') : '') + chip(i.flow_ok ? 'Reply flow checked' : 'Reply flow not checked yet', i.flow_ok ? 'ok' : 'warn') + '</div>';
-    h += '<p class="nvb-small">Template ' + esc(i.tpl) + ' from the main number (channel 572200). About ' + n(i.slot_cap) + ' every ' + n(i.slot_minutes) + ' minutes, ' + hm(i.min_from) + ' to ' + hm(i.min_to) + ' Dubai time. ' +
-      'A failed message is never retried, nobody is written to twice, and anyone booked, opted out or messaged in the last 24 hours is left out again just before it goes.</p>';
-    if (i.paused && i.paused_reason) h += '<p class="nvb-small ds-warn">' + esc(i.paused_reason) + '</p>';
-    var g = i.gate || {}, gs = Number(g.sent || 0), gf = Number(g.failed || 0), gp = Number(g.stop || 0);
-    h += '<p class="nvb-small nvb-gate">The gate pauses everything if STOP replies pass ' + n(i.stop_pct) + '% or failed messages pass ' + n(i.fail_pct) + '% of what has been sent (judged once ' + n(i.gate_min) + ' have gone). So far: <b>' + n(gs) + '</b> sent, <b>' + n(gf) + '</b> failed' + (gs ? ' (' + (gf * 100 / gs).toFixed(1) + '%)' : '') + ', <b>' + n(gp) + '</b> STOP' + (gs ? ' (' + (gp * 100 / gs).toFixed(1) + '%)' : '') + '.</p>';
+    h = '<div class="cbl-card cbl-when nvb-send ds-snd" id="dsSnd"><h3>Send from the site</h3>' + statusHtml();
+    h += '<p class="nvb-small">About ' + n(i.slot_cap) + ' every ' + n(i.slot_minutes) + ' minutes, ' + hm(i.min_from) + ' to ' + hm(i.min_to) + ' Dubai. A failed message is never retried and nobody gets two.</p>';
 
     h += audienceHtml();
-    h += '<div class="ds-wave"><h4>1. Pick a wave</h4><p class="nvb-small">Each salon and group can go on its own. Leave both on All to queue everyone left.</p>' +
-      '<div class="ds-pks" role="group" aria-label="Salon">' + pickRow('sal', SALONS, DS.sal, 'All salons') + '</div>' +
-      '<div class="ds-pks" role="group" aria-label="Group">' + pickRow('grp', GROUPS, DS.grp, 'All groups') + '</div>' +
-      '<div class="nvb-sbtns">' + btn('prev', 'Dry run: who would get it', { off: DS.busy }) + btn('queue', live ? 'Send this wave…' : 'Queue as a dry run', { pri: true, off: DS.busy || (live && (i.blocks || []).length > 0) }) + '</div>' +
-      (live && (i.blocks || []).length ? '<p class="nvb-small ds-warn">Still to do before a wave can go: ' + (i.blocks || []).map(esc).join('; ').toLowerCase() + '.</p>' : '') + '</div>';
+    var tg = totalGo(), some = !!(DS.sal || DS.grp);
+    var label = live ? (some ? 'Send ' + waveName() + ' only…' : 'Send to everyone' + (tg != null ? ' (' + n(tg) + ')' : '') + '…') : (some ? 'Queue this wave as a dry run' : 'Queue everyone as a dry run');
+    h += '<div class="ds-wave"><h4>Send</h4>' +
+      '<div class="nvb-sbtns">' + btn('queue', label, { pri: true, off: DS.busy || (live && (i.blocks || []).length > 0) }) + '</div>' +
+      (live && (i.blocks || []).length ? '<p class="nvb-small ds-warn">Still to do before it can go: ' + (i.blocks || []).map(esc).join('; ').toLowerCase() + '.</p>' : '') +
+      '<div class="nvb-sbtns">' + btn('prev', 'Dry run: who would get it', { off: DS.busy }) + btn('some', DS.some ? 'Send everyone instead' : 'Send only some (optional)') + '</div>';
+    if (DS.some) h += '<div class="ds-pks" role="group" aria-label="Salon">' + pickRow('sal', SALONS, DS.sal, 'All salons') + '</div>' +
+      '<div class="ds-pks" role="group" aria-label="Group">' + pickRow('grp', GROUPS, DS.grp, 'All groups') + '</div>';
+    h += '</div>';
     h += previewHtml();
     if (DS.ask) h += askHtml();
 
-    h += '<div class="ds-wave"><h4>2. Switches</h4><div class="nvb-sbtns">' +
+    var g = i.gate || {}, gs = Number(g.sent || 0), gf = Number(g.failed || 0), gp = Number(g.stop || 0);
+    h += '<div class="ds-wave"><h4>Controls</h4><div class="nvb-sbtns">' +
+      (i.paused ? btn('resume', 'Resume', { pri: true, off: DS.busy }) : btn('pause', 'Pause all', { red: true, off: DS.busy })) +
+      btn('cancel', 'Cancel what is waiting' + (some ? ' (this wave)' : ''), { off: DS.busy }) + '</div>' +
+      '<div class="nvb-sbtns">' +
       btn('onoff', on ? 'Switch sending off' : 'Switch sending on', { off: DS.busy }) +
       (live ? btn('dry', 'Back to dry run', { off: DS.busy }) : btn('golive', 'Go live…', { off: DS.busy })) +
       btn('flow', i.flow_ok ? 'Reply flow: undo the tick' : 'I checked the reply flow', { off: DS.busy }) +
-      btn('close', i.close_after ? 'Close each chat after sending: ON' : 'Close each chat after sending: off', { off: DS.busy }) +
-      (i.paused ? btn('resume', 'Resume', { off: DS.busy }) : btn('pause', 'Pause all', { off: DS.busy })) +
-      btn('cancel', 'Cancel what is waiting' + (DS.sal || DS.grp ? ' (this wave)' : ''), { off: DS.busy }) +
-      btn('run', 'Run now', { off: DS.busy }) + '</div>' +
-      '<p class="nvb-small">Run now only asks the sender to look at the queue. A real message still waits for: sending on, live, not paused, inside the hours, and room in the 30 minutes.</p></div>';
+      btn('close', i.close_after ? 'Close each chat after sending: ON' : 'Close each chat after sending: off', { off: DS.busy }) + '</div>' +
+      '<p class="nvb-small">The gate pauses everything if STOP replies pass ' + n(i.stop_pct) + '% or failures pass ' + n(i.fail_pct) + '% (judged once ' + n(i.gate_min) + ' have gone). So far ' + n(gs) + ' sent, ' + n(gf) + ' failed' + (gs ? ' (' + (gf * 100 / gs).toFixed(1) + '%)' : '') + ', ' + n(gp) + ' STOP' + (gs ? ' (' + (gp * 100 / gs).toFixed(1) + '%)' : '') + '.</p>' +
+      '<div class="nvb-sbtns">' + btn('more', DS.more ? 'Hide more' : 'More') + '</div>';
+    if (DS.more) h += '<div class="nvb-sbtns">' + btn('run', 'Run now', { off: DS.busy }) + btn('test', 'Test to Kate’s number', { off: DS.busy || !i.test_set }) + '</div>' +
+      '<p class="nvb-small">Run now only asks the sender to look at the queue; a message still waits for sending on, live, not paused, the hours and room in the 30 minutes. A test goes to Kate’s saved number only' + (i.test_set ? '' : ' (none saved)') + '.</p>' + (DS.test ? '<p class="nvb-small">' + esc(DS.test) + '</p>' : '');
+    h += '</div>';
 
-    h += '<div class="ds-wave"><h4>3. Test</h4><p class="nvb-small">' + (i.test_set ? 'One test goes to Kate’s own saved number only, never to a client. A real test needs Go live (dry run off); with sending still off, only the test goes.' : 'No test number is saved yet.') + '</p>' +
-      '<div class="nvb-sbtns">' + btn('test', 'Test to Kate’s number', { off: DS.busy || !i.test_set }) + '</div>' + (DS.test ? '<p class="nvb-small">' + esc(DS.test) + '</p>' : '') + '</div>';
-
-    h += '<div class="ds-wave"><h4>4. Where it is</h4>' + progressHtml();
+    h += '<div class="ds-wave"><h4>Where it is</h4>' + progressHtml();
     var er = i.errors || [];
     if (er.length) h += '<p class="nvb-small">Why some did not go: ' + er.map(function (e) { return esc(e.e) + ' ' + n(e.n); }).join('; ') + '.</p>';
-    var dc = i.dry_cells || [];
-    if (dc.length) h += '<p class="nvb-small">Dry run rows in the queue: ' + n(dc.reduce(function (a, c) { return a + Number(c.n || 0); }, 0)) + ' (nothing was posted).</p>';
     h += '</div>';
     if (DS.err) h += '<p class="nvb-small ds-warn" role="alert">' + esc(DS.err) + '</p>';
     if (DS.note) h += '<p class="nvb-small" role="status">' + esc(DS.note) + '</p>';
@@ -215,6 +240,8 @@
     var i = DS.info; if (!i) return;
     var p = v.split(':');
     if (p[0] === 'pick') { if (p[1] === 'sal') DS.sal = p[2] || null; else DS.grp = p[2] || null; DS.prev = null; DS.ask = null; redraw(); return; }
+    if (p[0] === 'some') { DS.some = !DS.some; if (!DS.some) { DS.sal = null; DS.grp = null; } DS.prev = null; DS.ask = null; redraw(); return; }
+    if (p[0] === 'more') { DS.more = !DS.more; redraw(); return; }
     if (p[0] === 'prev') { DS.busy = true; DS.err = ''; redraw(); rpc('dec_send_preview', { p_salon: DS.sal, p_grp: DS.grp }).then(function (r) { DS.prev = r; }).catch(function (e) { DS.err = String(e.message || e); }).then(function () { DS.busy = false; redraw(); }); return; }
     if (p[0] === 'queue') {
       DS.note = ''; DS.err = '';
