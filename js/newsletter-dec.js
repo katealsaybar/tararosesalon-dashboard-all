@@ -10,6 +10,9 @@
   // WhatsApp chats the email started (Kate, 11 Dec 2026: "we have to fix this", then "Tag in respond.io"). The respond.io workflow "December 2026 newsletter - tag WhatsApp chats"
   // (published 11 Dec 2026, 12:23 pm) adds the tag nl-dec-2026 to a chat that opens with the email's message; the edge function nl-chat-count returns counts only, per button.
   // This is the one live figure on the page. Chats before the workflow went live carry no tag and are not in it.
+  // Replies to the email itself (Kate, 11 Dec 2026: "who replied to the marketing email itself"). Replies go to info@tararosesalon.com, and nothing reads that inbox for the page,
+  // so this is a SNAPSHOT counted by hand from the inbox, like the OneSignal figures: threads whose subject is "Re: December, on rhythm", spam and trash included, auto-replies included.
+  var REPLY = { n: 0, at: '11 Dec 2026, about 1 pm' };
   var WA = { st: 'load', n: 0, by: {}, at: '', thru: '' }, WA_FROM = '9 Dec 2026';
   // Two ways a chat is found (Kate, 11 Dec 2026: "idagdag mo na rin yung API scan"): the respond.io tag, live, when her message opens a chat; and a daily read
   // of the chats after 4 pm (edge function nl-chat-scan), which also finds a chat that was already open and the days before the tag existed.
@@ -211,8 +214,8 @@
     return '<section class="ad-card" id="' + id + '"><h2>' + title + '</h2><p class="ad-sub"><b>What is this?</b> ' + learn + '</p><p class="ad-sub"><b>What to watch.</b> ' + watch + '</p>' + body + '</section>';
   }
   var phone = function (id) { return '<button type="button" class="ad-btn ad-phone" data-sxcm="' + id + '" aria-label="Sort and filter">Sort or filter</button>'; };
-  // Visual or Table on every table section (Kate, 11 Dec 2026: "visual | table toggle buttons pls"). The visual is bars from the same rows as the table. A bar answers on
-  // hover or tap with one plain sentence (the .dn-hovc card). Both views are drawn; the one not chosen is hidden, and the table is drawn again when it is chosen.
+  // Visual or Table on every table section (Kate, 11 Dec 2026: "visual | table toggle buttons pls"). The visual is bars from the same rows as the table. A bar lifts, glows and
+  // answers on hover or tap through the shared js/bar-hover.js (the row carries data-bh and its own sentence in data-tip), so this page draws no card of its own. Both views are drawn; the one not chosen is hidden, and the table is drawn again when it is chosen.
   var VW = { dnSeg: 'visual', dnLast: 'visual', dnMsg: 'visual', dnClk: 'visual' };
   var seg = function (id) { return '<div class="dn-seg" role="group" aria-label="View">' + [['visual', 'Visual'], ['table', 'Table']].map(function (m) { return '<button type="button" data-dnview="' + id + ':' + m[0] + '" aria-pressed="' + (VW[id] === m[0]) + '">' + m[1] + '</button>'; }).join('') + '</div>'; };
   var tbl = function (id, fn, pager, vis) {
@@ -221,9 +224,9 @@
       + '<div class="dn-view" id="' + id + 'W"' + (VW[id] === 'table' ? '' : ' hidden') + '><div>' + phone(id) + '<table id="' + id + '"></table></div>' + (pager ? '<div id="' + id + 'Pg"></div>' : '') + '</div>';
   };
   function vleg(items) { return '<div class="dn-vleg">' + items.map(function (a) { return '<span><i class="' + a[0] + '"></i>' + a[1] + '</span>'; }).join('') + '</div>'; }
-  function vbar(pct, segs) { return '<div class="dn-vbar" style="width:' + Math.max(pct, 2).toFixed(2) + '%">' + segs.filter(function (a) { return a[0] > 0; }).map(function (a) { return '<i class="' + a[1] + '" style="flex:' + a[0] + ' 1 0"></i>'; }).join('') + '</div>'; }
+  function vbar(pct, segs) { return '<div class="dn-vbar" data-bh-fill style="width:' + Math.max(pct, 2).toFixed(2) + '%">' + segs.filter(function (a) { return a[0] > 0; }).map(function (a) { return '<i class="' + a[1] + '" style="flex:' + a[0] + ' 1 0"></i>'; }).join('') + '</div>'; }
   function vrow(label, sub, track, fig, sub2, tip) {
-    return '<div class="dn-vrow" tabindex="0" data-tip="' + esc(tip) + '"><div class="dn-vl"><b>' + label + '</b>' + (sub ? '<span>' + sub + '</span>' : '') + '</div><div class="dn-vt">' + track + '</div><div class="dn-vf"><b>' + fig + '</b>' + (sub2 ? '<span>' + sub2 + '</span>' : '') + '</div></div>';
+    return '<div class="dn-vrow" tabindex="0" data-bh data-bh-multi data-tip="' + esc(tip) + '"><div class="dn-vl"><b>' + label + '</b>' + (sub ? '<span>' + sub + '</span>' : '') + '</div><div class="dn-vt">' + track + '</div><div class="dn-vf"><b>' + fig + '</b>' + (sub2 ? '<span>' + sub2 + '</span>' : '') + '</div></div>';
   }
   function visSeg() {
     var max = Math.max.apply(null, SEG.map(function (r) { return r.n; }));
@@ -259,19 +262,6 @@
     }).join('');
   }
 
-  // The answer card for a bar. Follows the pointer on a computer, opens under the row on a tap and closes after 5 seconds (or Esc, or the next tap).
-  var tipRow = null, tipT = 0;
-  function tipHide() { clearTimeout(tipT); tipRow = null; var c = document.getElementById('dnHovc'); if (c) { c.hidden = true; c.classList.remove('tap'); } }
-  function tipShow(row, x, y, tap) {
-    var c = document.getElementById('dnHovc'); if (!c) return;
-    if (tipRow !== row) { c.textContent = row.getAttribute('data-tip'); tipRow = row; }
-    c.hidden = false; c.classList.toggle('tap', !!tap);
-    var vw = document.documentElement.clientWidth, vh = window.innerHeight, rb = row.getBoundingClientRect(), w, h, l, t;
-    if (tap) { c.style.width = (vw - 20) + 'px'; h = c.offsetHeight; l = 10; t = rb.bottom + 6; if (t + h > vh - 8) t = Math.max(8, rb.top - h - 6); }
-    else { c.style.width = ''; w = c.offsetWidth; h = c.offsetHeight; l = Math.min(Math.max(8, x + 14), vw - w - 8); t = y + 18; if (t + h > vh - 8) t = y - h - 14; }
-    c.style.left = l + 'px'; c.style.top = t + 'px';
-  }
-
   window.renderDecNewsletter = function () {
     var el = document.getElementById('decNlContent'); if (!el) return;
     var ok = typeof TRS_LEVEL !== 'undefined' && typeof trsPageOpen === 'function' && trsPageOpen('decnewsletter', TRS_LEVEL, typeof TRS_EXTRA !== 'undefined' ? TRS_EXTRA : []);
@@ -300,13 +290,13 @@
       '<div class="dn-nums">' + cell('Sent', n0(tot.sent), 'Seven messages, 9 and 10 Dec 2026') + cell('Delivered', n0(tot.dl), pf(tot.dl, tot.sent) + ' of sent')
       + cell('Bounced', n0(tot.b), pf(tot.b, tot.sent) + ' of sent, ' + tot.f + ' more failed') + cell('Opened', n0(tot.op), pf(tot.op, tot.dl) + ' of delivered. Mail apps can open early.')
       + cell('Clicked', n0(tot.cu), n0(tot.ct) + ' clicks in all, ' + pf(tot.cu, tot.dl) + ' of delivered') + cell('Unsubscribed', n0(tot.un), pf(tot.un, tot.dl) + ' of delivered, 0 spam reports')
+      + cell('Replied to the email', n0(REPLY.n), 'Replies to “December, on rhythm” in the info@ inbox, counted ' + REPLY.at + ' (a snapshot). Auto-replies count.')
       + '<div><small>Started a WhatsApp chat</small><b id="dnWaN">' + waCell()[0] + '</b><em id="dnWaNote">' + waCell()[1] + '</em></div></div>' + tbl('dnMsg', 'dnlExportMsg', false, visMsg()));
     h += section('dn-5', '5 What they clicked and asked about', 'Every button and link in the email. A WhatsApp button opens a chat that already says what she wants, so the chat shows what she inquired on.',
       '21 different WhatsApp buttons, each with its own first message, so a chat that starts “I’d like to buy a gift voucher” is one inquiry on that button. OneSignal counts clicks per message, not per link, so only the chats can say which button was tapped. <span id="dnWaLine">Counting the chats.</span>',
       tbl('dnClk', 'dnlExportLinks', true, visClk()));
     h += section('dn-6', '6 Before the next send', 'One line each, with who owns it. Dates are not set yet.', 'Nothing is booked yet. The 182 held and the click question come first.',
       '<ul class="dn-tasks">' + TASKS.map(function (t) { return '<li><b>' + esc(t[0]) + '</b><span>Owner ' + esc(t[1]) + '. ' + esc(t[2]) + '</span></li>'; }).join('') + '</ul>');
-    h += '<div class="dn-hovc" id="dnHovc" hidden role="status"></div>';
     h += '<section class="dn-mid" id="dn-how"><h2>How it is worked out</h2><div id="dnHow"></div></section><section class="dn-mid" id="dn-about"><h2>About this page</h2><div id="dnAbout"></div></section>';
     el.innerHTML = h;
     cards(); tables(); rail(true); offsets(); waPaint(); waLoad();
@@ -318,20 +308,11 @@
           var p = b.dataset.dnview.split(':'), vid = p[0], vv = document.getElementById(vid + 'V'), vw = document.getElementById(vid + 'W');
           VW[vid] = p[1]; Array.prototype.forEach.call(b.parentNode.querySelectorAll('button'), function (x) { x.setAttribute('aria-pressed', String(x === b)); });
           if (vv) vv.hidden = p[1] !== 'visual'; if (vw) vw.hidden = p[1] !== 'table';
-          tipHide(); if (p[1] === 'table' && Ts[vid]) { Ts[vid].draw(); if (vid === 'dnClk') waPaint(); } return;
+          if (p[1] === 'table' && Ts[vid]) { Ts[vid].draw(); if (vid === 'dnClk') waPaint(); } return;
         }
-        var row = e.target.closest('.dn-vrow');
-        if (row && !(window.matchMedia && matchMedia('(hover:hover)').matches)) { var open = tipRow === row; tipHide(); if (!open) { tipShow(row, 0, 0, true); tipT = setTimeout(tipHide, 5000); } return; }
         b = e.target.closest('[data-dnhow]'); if (b) { HK = b.dataset.dnhow; cards(); return; }
         b = e.target.closest('[data-dnabout]'); if (b) { AK = b.dataset.dnabout; cards(); }
       });
-      if (window.matchMedia && matchMedia('(hover:hover)').matches) {
-        el.addEventListener('mousemove', function (e) { var r = e.target.closest && e.target.closest('.dn-vrow'); if (r) tipShow(r, e.clientX, e.clientY, false); else tipHide(); });
-        el.addEventListener('mouseleave', tipHide);
-      }
-      el.addEventListener('focusin', function (e) { var r = e.target.closest && e.target.closest('.dn-vrow'); if (r && !r.matches(':hover')) { var b = r.getBoundingClientRect(); tipShow(r, b.left + 24, b.top + b.height / 2, false); } });
-      el.addEventListener('focusout', tipHide);
-      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') tipHide(); });
     }
   };
   window.addEventListener('resize', function () { var v = document.getElementById('view-decnewsletter'); if (v && v.style.display !== 'none') offsets(); });
