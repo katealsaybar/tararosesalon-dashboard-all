@@ -6,6 +6,7 @@
 (function () {
   'use strict';
   var READ = 'Read in OneSignal on 11 Dec 2026, about 11:55 am';
+  var MAIL = '/assets/newsletters/dec-2026-email.html';
 
   // Stage 1 is clients who said yes in Phorest. Stage 2 never answered (consent unknown). n = emails in the group, sent = emails sent as that message.
   var SEG = [
@@ -194,7 +195,12 @@
       n0(1477) + ' visited in the last 12 months, ' + n0(648) + ' in the 12 months before that. Lapsed is the biggest group.', tbl('dnLast', 'dnlExportLast'));
     h += section('dn-3', '3 The email', 'What she receives, and where every button takes her.',
       'Most buttons open WhatsApp with the ask already typed, so the chat shows what she inquired on.',
-      '<div class="dn-kv">' + EMAIL.map(function (r) { return '<div><small>' + esc(r[0]) + '</small><span>' + esc(r[1]) + '</span></div>'; }).join('') + '</div>');
+      '<div class="dn-kv">' + EMAIL.map(function (r) { return '<div><small>' + esc(r[0]) + '</small><span>' + esc(r[1]) + '</span></div>'; }).join('') + '</div>'
+      // The email itself, as sent (Kate, 11 Dec 2026: "wala rin yung sample ng sent email, what it looks like, and all the pressable buttons in it"). The OneSignal template, unchanged
+      // but for her unsubscribe link, in a frame. It holds no script. Every button is the real one.
+      + '<div class="dn-mail"><div class="dn-mailbar"><div><b>The email as sent</b><span>Scroll inside it. Every button is the real one: a WhatsApp button opens a chat with the call centre with her message typed, so only press Send when you are testing.</span></div>'
+      + '<a class="ad-btn" href="' + MAIL + '" target="_blank" rel="noopener">Open full size</a></div>'
+      + '<iframe class="dn-mailframe" title="December 2026 newsletter, as sent" src="' + MAIL + '" loading="lazy"></iframe></div>');
     h += section('dn-4', '4 Results', 'What each message did. A snapshot from OneSignal.',
       n0(tot.cu) + ' people clicked (' + n0(tot.ct) + ' clicks) and ' + n0(tot.op) + ' opened. Lapsed bounced 13.7%, twice the other Stage 2 waves. ' + n0(tot.un) + ' unsubscribed and none reported spam.',
       '<div class="dn-nums">' + cell('Sent', n0(tot.sent), 'Seven messages, 9 and 10 Dec 2026') + cell('Delivered', n0(tot.dl), pf(tot.dl, tot.sent) + ' of sent')

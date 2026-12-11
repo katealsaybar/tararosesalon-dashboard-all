@@ -164,3 +164,15 @@
   #decNlContent .dn-bar .rex-btn{flex:1}
   #decNlContent .dn-pick .ad-btn{flex:1 1 auto;justify-content:center}
 }
+/* The email as sent, in its own frame (Kate, 11 Dec 2026). The email is 620px wide, so the frame is centred at that width and goes full width on a phone. */
+#decNlContent .dn-mail{margin-top:16px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--sand)}
+#decNlContent .dn-mailbar{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--paper)}
+#decNlContent .dn-mailbar b{display:block;font-size:14px}
+#decNlContent .dn-mailbar span{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+#decNlContent .dn-mailbar .ad-btn{flex:0 0 auto;white-space:nowrap}
+#decNlContent .dn-mailframe{display:block;width:100%;max-width:660px;height:720px;margin:0 auto;border:0;background:#fff}
+@media(max-width:560px){
+  #decNlContent .dn-mailbar{flex-direction:column;align-items:stretch}
+  #decNlContent .dn-mailbar .ad-btn{text-align:center}
+  #decNlContent .dn-mailframe{height:560px}
+}
