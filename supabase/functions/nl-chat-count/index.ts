@@ -5,6 +5,7 @@
 // how many chats, and how many per button (the words after "and"). No name, number or message text of a client leaves this function.
 // Found 11 Dec 2026: the tag filter needs field: null; for a tag no contact carries, respond.io ignores the filter and lists everyone, hence the check on each contact's own tags.
 // Staff contacts (staff_phones) are left out, so a team test of a button is not counted. Proven 11 Dec 2026 with a test chat: tagged, then left out as staff.
+// Since 11 Dec 2026 the count also adds the contacts the daily read found (nl_chat_hits), and read_through says the last day that read finished for.
 // Signed-in dashboard users only (verify_jwt on, and the caller must be a real user, not the public key). Secret: RESPOND_TOKEN.
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 
@@ -110,8 +111,22 @@ Deno.serve(async (req) => {
     }
     await sleep(150);
   }
+  // The daily read (nl-chat-scan, after 4 pm Dubai) finds what the tag misses: a chat that was already open, and 9 to 11 Dec before the tag existed.
+  // One client is one chat, whichever way she was found; a tagged contact is counted above, so only the others are added here.
+  const taggedIds = new Set(contacts.map((c) => Number(c.id)));
+  const { data: hits } = await admin.from('nl_chat_hits').select('contact_id,first_at,last_at,asks');
+  const { data: scan } = await admin.from('nl_chat_scan').select('done_day,finished_at,to_day').eq('id', 1).maybeSingle();
+  let scanned = 0;
+  for (const h of hits || []) {
+    const id = Number(h.contact_id);
+    if (staffIds.has(id) || taggedIds.has(id)) continue;
+    scanned++; chats++;
+    for (const a of new Set<string>(h.asks || [])) by[a] = (by[a] || 0) + 1;
+    const f = Date.parse(h.first_at), l = Date.parse(h.last_at);
+    first = first ? Math.min(first, f) : f; last = Math.max(last, l);
+  }
   return json({
-    tag: TAG, tagged, staff: tagged - contacts.length, chats: chats + unread, read: chats,
+    tag: TAG, tagged, staff: tagged - contacts.length, chats: chats + unread, read: chats, scanned, read_through: scan?.done_day || null,
     by: Object.entries(by).map(([ask, n]) => ({ ask, n })).sort((a, b) => b.n - a.n),
     first: first ? new Date(first).toISOString() : null, last: last ? new Date(last).toISOString() : null, at: new Date().toISOString(),
   });

@@ -10,19 +10,23 @@
   // WhatsApp chats the email started (Kate, 11 Dec 2026: "we have to fix this", then "Tag in respond.io"). The respond.io workflow "December 2026 newsletter - tag WhatsApp chats"
   // (published 11 Dec 2026, 12:23 pm) adds the tag nl-dec-2026 to a chat that opens with the email's message; the edge function nl-chat-count returns counts only, per button.
   // This is the one live figure on the page. Chats before the workflow went live carry no tag and are not in it.
-  var WA = { st: 'load', n: 0, by: {}, at: '' }, WA_FROM = '11 Dec 2026, 12:23 pm';
+  var WA = { st: 'load', n: 0, by: {}, at: '', thru: '' }, WA_FROM = '9 Dec 2026';
+  // Two ways a chat is found (Kate, 11 Dec 2026: "idagdag mo na rin yung API scan"): the respond.io tag, live, when her message opens a chat; and a daily read
+  // of the chats after 4 pm (edge function nl-chat-scan), which also finds a chat that was already open and the days before the tag existed.
+  var waDay = function (d) { var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(d || ''); return m ? Number(m[3]) + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][Number(m[2]) - 1] + ' ' + m[1] : ''; };
+  var waRead = function () { return WA.thru ? 'Chats read up to ' + waDay(WA.thru) + ', 4 pm; newer ones show at once only if her message opened the chat.' : 'The first full read of the chats runs today after 4 pm; until then only chats tagged since 11 Dec, 12:23 pm show.'; };
   var waKey = function (t) { return String(t || '').replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ').trim().toLowerCase().replace(/^i am /, "i'm "); };
   // The email's message can run on after the words listed here ("... with Simon. Can you tell me more?"), so a button owns every chat whose words start with its own.
   var waFor = function (r) { if (r.k !== 'wa') return 0; var k = waKey(r.ds), n = 0, a; for (a in WA.by) if (a.indexOf(k) === 0) n += WA.by[a]; return n; };
   function waCell() {
-    if (WA.st === 'load') return ['…', 'Counting the chats tagged in respond.io.'];
+    if (WA.st === 'load') return ['…', 'Counting the chats in respond.io.'];
     if (WA.st === 'err') return ['–', 'Could not read respond.io just now. Reload to try again.'];
-    return [n0(WA.n), 'Chats tagged nl-dec-2026 in respond.io since ' + WA_FROM + '. Earlier chats and team tests are not counted.'];
+    return [n0(WA.n), 'Clients who sent the email’s message since ' + WA_FROM + '. ' + waRead() + ' Team tests are not counted.'];
   }
   function waPaint() {
     var c = waCell(), b = document.getElementById('dnWaN'), e = document.getElementById('dnWaNote'), t = document.getElementById('dnWaLine');
     if (b) b.textContent = c[0]; if (e) e.textContent = c[1];
-    if (t) t.textContent = WA.st === 'ok' ? (WA.n ? n0(WA.n) + (WA.n === 1 ? ' chat has' : ' chats have') + ' started from the email since ' + WA_FROM + '. The Chats column shows which button.' : 'No chat has started from the email since ' + WA_FROM + ', when counting began.') : (WA.st === 'err' ? 'The chat count could not be read just now.' : 'Counting the chats.');
+    if (t) t.textContent = WA.st === 'ok' ? (WA.n ? n0(WA.n) + (WA.n === 1 ? ' chat has' : ' chats have') + ' started from the email since ' + WA_FROM + '. The Chats column shows which button. ' + waRead() : 'No chat from the email has been found yet. ' + waRead()) : (WA.st === 'err' ? 'The chat count could not be read just now.' : 'Counting the chats.');
     if (Ts.dnClk && WA.st === 'ok') { try { Ts.dnClk.draw(); } catch (e2) { /* the table redraws on the next visit */ } }
   }
   function waLoad() {
@@ -32,7 +36,7 @@
     c.functions.invoke('nl-chat-count', { body: {} }).then(function (r) {
       WA.busy = 0;
       if (r.error || !r.data || r.data.error) { WA.st = 'err'; waPaint(); return; }
-      WA.st = 'ok'; WA.n = Number(r.data.chats) || 0; WA.by = {};
+      WA.st = 'ok'; WA.n = Number(r.data.chats) || 0; WA.by = {}; WA.thru = r.data.read_through || '';
       (r.data.by || []).forEach(function (x) { WA.by[waKey(x.ask)] = Number(x.n) || 0; });
       waPaint();
     }, function () { WA.busy = 0; WA.st = 'err'; waPaint(); });
@@ -106,7 +110,7 @@
     ['Look at the 218 that bounced', 'Kate', 'The lapsed wave bounced 13.7%, twice the others. Decide which to fix in Phorest and which to drop.'],
     ['Check the 13 who unsubscribed', 'Kate', '4 from Main, 1 from Booked ahead, 8 from Lapsed. None reported spam. Lapsed is 1.18%, the highest rate.'],
     ['Fix 23 addresses in Phorest', 'Reception', 'A list with the likely correct address is ready. 6 of them said yes.'],
-    ['Test the WhatsApp buttons', 'Kate', 'One test per button type on a phone. The chats land on the call centre number in respond.io, and a workflow tags each one nl-dec-2026 for the count on this page.']
+    ['Test the WhatsApp buttons', 'Kate', 'One test per button type on a phone. The chats land on the call centre number in respond.io, and the count on this page comes from a respond.io tag (nl-dec-2026) plus a daily read of the chats after 4 pm.']
   ];
 
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
