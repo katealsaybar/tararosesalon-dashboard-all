@@ -61,9 +61,11 @@
   function dubaiTime(ts) { try { return new Date(ts).toLocaleTimeString('en-GB', { timeZone: 'Asia/Dubai', hour: 'numeric', minute: '2-digit', hour12: true }).toLowerCase(); } catch (e) { return ''; } }
   function dubaiStamp(ts) { try { return new Date(ts).toLocaleString('en-GB', { timeZone: 'Asia/Dubai', weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true }).replace(/ (am|pm)$/i, function (m) { return m.toLowerCase(); }); } catch (e) { return ''; } }
   // A figure that opens the clients behind it, in the shared list window (drill.js). Zero stays plain text. Names, salon, group, status and the reason only.
-  function drillSpec(metric, title, reason) {
+  function drillSpec(metric, title, reason, f) {
+    f = f || {};
     return { title: 'December smoothing: ' + title, sub: 'Read from the send queue just now. Names only, no numbers.', views: [{ id: 'clients', label: 'Clients', load: async function () {
-      var r = await rpc('dec_send_drill', reason != null ? { p_metric: metric, p_reason: reason } : { p_metric: metric });
+      var a = { p_metric: metric }; if (reason != null) a.p_reason = reason; if (f.salon) a.p_salon = f.salon; if (f.grp) a.p_grp = f.grp; if (f.day) a.p_day = f.day;
+      var r = await rpc('dec_send_drill', a);
       var sn = {}, gn = {}; SALONS.forEach(function (x) { sn[x[0]] = x[1]; }); GROUPS.forEach(function (x) { gn[x[0]] = x[1]; });
       var rows = (r.rows || []).map(function (x) { return { c: x.c || '', s: sn[x.s] || x.s || '', g: gn[x.g] || x.g || '', st: x.st || '', at: x.at ? dubaiStamp(x.at) : '', e: x.e || '' }; });
       return { cols: [{ k: 'c', l: 'Client' }, { k: 's', l: 'Salon' }, { k: 'g', l: 'Group' }, { k: 'st', l: 'Status' }, { k: 'at', l: 'Sent, Dubai time' }, { k: 'e', l: 'Why' }], rows: rows,
@@ -361,7 +363,7 @@
     if (DR.timer) clearTimeout(DR.timer);
     DR.timer = setTimeout(function () { if (document.getElementById('decRs')) loadRes(); }, 60000);   // looks again every minute while Results is on screen
   }
-  function rn(v, metric, title) { var t = n(v); return (window.TRSD && Number(v) > 0 && DR.res && DR.res.drill && metric) ? window.TRSD.num(t, drillSpec(metric, title)) : t; }
+  function rn(v, metric, title, f) { var t = n(v); return (window.TRSD && Number(v) > 0 && DR.res && DR.res.drill && metric) ? window.TRSD.num(t, drillSpec(metric, title, null, f)) : t; }
   function pct(a, b) { return b > 0 ? (a * 100 / b) : 0; }
   function one(x) { return (Math.round(x * 10) / 10).toFixed(1); }
   var SMOOTH_AVG = 1000;   // about AED 1,000 a smoothing after 20% off (868 / 1,028 / 1,120 / 1,280 by length); an estimate, and the page says so
@@ -380,12 +382,14 @@
     return '<div class="nvb-rs-bar nvb-hrow" tabindex="0" data-tip="' + esc(t) + '"><span>' + esc(name) + '</span><div class="nvb-rs-track" role="img" aria-label="' + esc(t) + '"><i class="d" style="width:' + w(d) + '%"></i><i class="x" style="width:' + w(f) + '%"></i><i class="w" style="width:' + w(u) + '%"></i></div><span>' + n(sentN) + ' accepted</span></div>';
   }
   var BARLEG = '<div class="nvb-rs-leg"><span><b class="d"></b>Delivered or read</span><span><b class="x"></b>Failed</span><span><b class="w"></b>Not confirmed yet</span></div>';
-  function dlvCols(first, nameOf) {
-    return [{ l: first, v: nameOf }, { l: 'Accepted', n: 1, v: function (e) { return Number(e.sent || 0); }, h: function (e) { return n(e.sent); } },
-      { l: 'Read', n: 1, v: function (e) { return Number(e.read || 0); }, h: function (e) { return n(e.read); } },
-      { l: 'Delivered only', n: 1, v: function (e) { return Number(e.delivered || 0); }, h: function (e) { return n(e.delivered); } },
-      { l: 'Not confirmed', n: 1, v: function (e) { return Number(e.unconfirmed || 0); }, h: function (e) { return n(e.unconfirmed); } },
-      { l: 'Failed', n: 1, v: function (e) { return Number(e.failed || 0); }, h: function (e) { return '<span class="f">' + n(e.failed) + '</span>'; } }];
+  // A table cell opens its own clients: fOf(row) names the salon or the day, label(row) is the words for the window title.
+  function dlvCols(first, nameOf, fOf, label) {
+    var c = function (metric, title) { return function (e) { return rn(Number(e[metric === 'sent_all' ? 'sent' : metric === 'delivered_only' ? 'delivered' : metric === 'failed_dlv' ? 'failed' : metric] || 0), metric, title + ', ' + label(e), fOf(e)); }; };
+    return [{ l: first, v: nameOf }, { l: 'Accepted', n: 1, v: function (e) { return Number(e.sent || 0); }, h: c('sent_all', 'Accepted') },
+      { l: 'Read', n: 1, v: function (e) { return Number(e.read || 0); }, h: c('read', 'Read') },
+      { l: 'Delivered only', n: 1, v: function (e) { return Number(e.delivered || 0); }, h: c('delivered_only', 'Delivered, not read yet') },
+      { l: 'Not confirmed', n: 1, v: function (e) { return Number(e.unconfirmed || 0); }, h: c('unconfirmed', 'Not confirmed yet') },
+      { l: 'Failed', n: 1, v: function (e) { return Number(e.failed || 0); }, h: function (e) { return '<span class="f">' + c('failed_dlv', 'Did not arrive')(e) + '</span>'; } }];
   }
   window.decResultsHtml = function () {
     if (!DR.res && !DR.loading && !DR.err) loadRes();
@@ -401,9 +405,9 @@
       '<p class="nvb-rs-intro">One message per client, and a client counts once. Read live from the database every minute: it moves while delivery statuses and bookings come in. Tap a figure with a dotted underline to see the clients behind it' + (r.drill ? '.' : ' (names open for Level 5 only).') + '</p>';
 
     // 1. The campaign so far
-    var M1 = [['Accepted by respond.io', n(sent), 'one message per client'],
+    var M1 = [['Accepted by respond.io', rn(sent, 'sent_all', 'Accepted by respond.io'), 'one message per client'],
       ['Delivered or read', rn(reached, 'reached', 'Delivered or read'), one(pct(reached, sent)) + '% of accepted' + (unc ? ', ' + n(unc) + ' not confirmed yet' : '')],
-      ['Did not arrive', rn(failed, 'failed_any', 'Did not arrive'), one(pct(failed, sent)) + '% of accepted. Mostly Meta’s marketing limit: not charged'],
+      ['Did not arrive', rn(failed, 'failed_dlv', 'Did not arrive'), one(pct(failed, sent)) + '% of accepted. Mostly Meta’s marketing limit: not charged'],
       ['Wrote back', n(wrote), wroteNote],
       ['Booked a smoothing', n(booked), 'a smoothing booked from today on'],
       ['STOP', rn(stop, 'stop', 'Wrote STOP'), one(pct(stop, sent)) + '% of accepted. Limit ' + esc(String((r.gate || {}).stop_pct || 2)) + '%'],
@@ -417,8 +421,8 @@
     var why = (r.reasons || []).slice(0, 5).map(function (x) { return '<li>' + n(x.n) + ' · ' + esc(String(x.reason || 'No reason given')) + '</li>'; }).join('');
     var bar = salons.map(function (e) { return rbar(SN[e.salon] || e.salon || 'Unknown', e); }).join('');
     var dbar = days.map(function (e) { return rbar(dmy(e.d), e); }).join('');
-    var inner2 = '<div class="nvb-rs-nums">' + cell('Read', rn(read, 'reached', 'Read'), one(pct(read, sent)) + '% of accepted') + cell('Delivered, not read yet', n(dlv), one(pct(dlv, sent)) + '% arrived') + cell('Not confirmed yet', n(unc), 'accepted, no delivery report yet') + cell('Failed', '<span class="f">' + rn(failed, 'failed_any', 'Did not arrive') + '</span>', one(pct(failed, sent)) + '% of accepted, never counted as delivered') + '</div>';
-    inner2 += rvOn('s2') === 'table' ? '<h4 class="nvb-h4">By salon</h4>' + tbl('rs-s2a', dlvCols('Salon', function (e) { return SN[e.salon] || e.salon || 'Unknown'; }), salons, null) + '<h4 class="nvb-h4">By day sent</h4>' + (days.length ? tbl('rs-s2b', dlvCols('Day', function (e) { return dmy(e.d); }), days, null) : '<p class="nvb-small">Day figures wait for migrations/dec_results_days.sql.</p>')
+    var inner2 = '<div class="nvb-rs-nums">' + cell('Read', rn(read, 'read', 'Read'), one(pct(read, sent)) + '% of accepted') + cell('Delivered, not read yet', rn(dlv, 'delivered_only', 'Delivered, not read yet'), one(pct(dlv, sent)) + '% arrived') + cell('Not confirmed yet', rn(unc, 'unconfirmed', 'Not confirmed yet'), 'accepted, no delivery report yet') + cell('Failed', '<span class="f">' + rn(failed, 'failed_dlv', 'Did not arrive') + '</span>', one(pct(failed, sent)) + '% of accepted, never counted as delivered') + '</div>';
+    inner2 += rvOn('s2') === 'table' ? '<h4 class="nvb-h4">By salon</h4>' + tbl('rs-s2a', dlvCols('Salon', function (e) { return SN[e.salon] || e.salon || 'Unknown'; }, function (e) { return { salon: e.salon }; }, function (e) { return SN[e.salon] || e.salon || 'Unknown'; }), salons, null) + '<h4 class="nvb-h4">By day sent</h4>' + (days.length ? tbl('rs-s2b', dlvCols('Day', function (e) { return dmy(e.d); }, function (e) { return { day: e.d }; }, function (e) { return dmy(e.d); }), days, null) : '<p class="nvb-small">Day figures wait for migrations/dec_results_days.sql.</p>')
       : '<div class="nvb-rs-two"><div><h4>By salon</h4><div class="nvb-rs-bars">' + bar + '</div></div><div><h4>By day sent</h4><div class="nvb-rs-bars">' + (dbar || '<p class="nvb-small">Waiting for the day figures.</p>') + '</div></div></div>' + BARLEG;
     out += rsSec('2. Did the message arrive?', 'Whether the messages reached the phones: read, delivered, not confirmed yet, or failed.', inner2 + (why ? '<h4 class="nvb-h4">Why they did not arrive</h4><ul class="nvb-small">' + why + '</ul>' : ''),
       'From respond.io’s delivery report for each message, read again every few minutes while the statuses arrive; Meta keeps updating a status for 24 hours. A client who wrote back still counts by what happened to the message.', rvToggle('s2'));
@@ -436,8 +440,9 @@
       'Cost is an estimate: the booked value uses about AED ' + n(SMOOTH_AVG) + ' a smoothing after 20% off. Bookings are a daily snapshot, so today’s show tomorrow morning.', rvToggle('s4'));
 
     // 5. By group (the audience groups; one message each)
-    var gcols = [{ l: 'Group', v: function (e) { return GN[e.grp] || e.grp; } }, { l: 'Messaged', n: 1, v: function (e) { return Number(e.sent || 0); }, h: function (e) { return n(e.sent); } }, { l: 'Reached', n: 1, v: function (e) { return Number(e.read || 0) + Number(e.delivered || 0); }, h: function (e) { return n(Number(e.read || 0) + Number(e.delivered || 0)); } },
-      { l: 'Did not arrive', n: 1, v: function (e) { return Number(e.failed || 0); }, h: function (e) { return n(e.failed); } }, { l: 'Booked a smoothing', n: 1, v: function (e) { return Number(e.booked_smooth || 0); }, h: function (e) { return n(e.booked_smooth); } }, { l: 'Paid AED', n: 1, v: function (e) { return Math.round(Number(e.smooth_paid_aed || 0)); }, h: function (e) { return n(Math.round(Number(e.smooth_paid_aed || 0))); } }];
+    var gfor = function (e) { return e.grp != null && e.grp !== '' && !e.salon ? { grp: e.grp } : { salon: e.salon }; }, gname = function (e) { return e.salon && !e.grp ? (SN[e.salon] || e.salon) : (GN[e.grp] || e.grp); };
+    var gcols = [{ l: 'Group', v: function (e) { return GN[e.grp] || e.grp; } }, { l: 'Messaged', n: 1, v: function (e) { return Number(e.sent || 0); }, h: function (e) { return rn(Number(e.sent || 0), 'sent_all', 'Messaged, ' + gname(e), gfor(e)); } }, { l: 'Reached', n: 1, v: function (e) { return Number(e.read || 0) + Number(e.delivered || 0); }, h: function (e) { return rn(Number(e.read || 0) + Number(e.delivered || 0), 'reached', 'Reached, ' + gname(e), gfor(e)); } },
+      { l: 'Did not arrive', n: 1, v: function (e) { return Number(e.failed || 0); }, h: function (e) { return rn(Number(e.failed || 0), 'failed_dlv', 'Did not arrive, ' + gname(e), gfor(e)); } }, { l: 'Booked a smoothing', n: 1, v: function (e) { return Number(e.booked_smooth || 0); }, h: function (e) { return n(e.booked_smooth); } }, { l: 'Paid AED', n: 1, v: function (e) { return Math.round(Number(e.smooth_paid_aed || 0)); }, h: function (e) { return n(Math.round(Number(e.smooth_paid_aed || 0))); } }];
     var gcard = function (e) { var rc = pct(Number(e.read || 0) + Number(e.delivered || 0), Number(e.sent || 0)), bk = Number(e.booked_smooth || 0), nm = GN[e.grp] || e.grp;
       return '<div class="nvb-gr"><div class="nvb-glab">' + esc(nm) + '<small>' + n(e.sent) + ' messaged · ' + n(bk) + ' booked a smoothing</small></div><div class="nvb-gls"><div class="nvb-gl"><div class="nvb-gt" role="img" aria-label="' + esc(nm) + ': ' + one(rc) + ' in 100 reached"><i class="d" style="width:' + Math.min(rc, 100) + '%"></i></div><b>' + one(rc) + '</b></div></div></div>'; };
     out += rsSec('5. By group', 'Which clients answered best: smoothing, lapsed, regular blow-dry or one blow-dry?', groups.length ? (rvOn('s5') === 'table' ? tbl('rs-s5', gcols, groups, null) : '<div class="nvb-gp">' + groups.map(gcard).join('') + '</div>') : '<p class="nvb-small">Nothing has gone out yet.</p>',
@@ -449,8 +454,8 @@
       'Bars: how many in 100 messaged were reached (delivered or read).', rvToggle('s6'));
 
     // 7. By day sent
-    var dcols = [{ l: 'Day sent', v: function (e) { return e.d; }, h: function (e) { return esc(dmy(e.d)); } }, { l: 'Accepted', n: 1, v: function (e) { return Number(e.sent || 0); }, h: function (e) { return n(e.sent); } }, { l: 'Reached', n: 1, v: function (e) { return Number(e.reached || 0); }, h: function (e) { return n(e.reached); } },
-      { l: 'Not confirmed', n: 1, v: function (e) { return Number(e.unconfirmed || 0); }, h: function (e) { return n(e.unconfirmed); } }, { l: 'Failed', n: 1, v: function (e) { return Number(e.failed || 0); }, h: function (e) { return n(e.failed); } }, { l: 'STOP', n: 1, v: function (e) { return Number(e.stop || 0); }, h: function (e) { return n(e.stop); } }];
+    var dcols = [{ l: 'Day sent', v: function (e) { return e.d; }, h: function (e) { return esc(dmy(e.d)); } }, { l: 'Accepted', n: 1, v: function (e) { return Number(e.sent || 0); }, h: function (e) { return rn(Number(e.sent || 0), 'sent_all', 'Accepted, ' + dmy(e.d), { day: e.d }); } }, { l: 'Reached', n: 1, v: function (e) { return Number(e.reached || 0); }, h: function (e) { return rn(Number(e.reached || 0), 'reached', 'Reached, ' + dmy(e.d), { day: e.d }); } },
+      { l: 'Not confirmed', n: 1, v: function (e) { return Number(e.unconfirmed || 0); }, h: function (e) { return rn(Number(e.unconfirmed || 0), 'unconfirmed', 'Not confirmed yet, ' + dmy(e.d), { day: e.d }); } }, { l: 'Failed', n: 1, v: function (e) { return Number(e.failed || 0); }, h: function (e) { return rn(Number(e.failed || 0), 'failed_dlv', 'Did not arrive, ' + dmy(e.d), { day: e.d }); } }, { l: 'STOP', n: 1, v: function (e) { return Number(e.stop || 0); }, h: function (e) { return rn(Number(e.stop || 0), 'stop', 'Wrote STOP, ' + dmy(e.d), { day: e.d }); } }];
     out += rsSec('7. By day sent', 'Which day did it go out, and how did each day do?', days.length ? (rvOn('s7') === 'table' ? tbl('rs-s7', dcols, days, null) : '<div class="nvb-rs-bars">' + dbar + '</div>' + BARLEG) : wait('By day sent', DR.daysErr ? 'Needs migrations/dec_results_days.sql applied. Not applied yet.' : 'Nothing has gone out yet.'), '', rvToggle('s7'));
 
     // 8. Send times
@@ -460,7 +465,7 @@
       'Each bar is a half hour. Sending paces itself, so the bars should look level.', rvToggle('s8'));
 
     // 9. Send log
-    out += rsSec('9. Send log', 'Who was sent the message, and what happened to each?', '<div class="nvb-rs-nums">' + cell('Everyone sent the message', rn(sent, 'sent_ok', 'Everyone sent the message'), r.drill ? 'opens the list with names, salon, group and status' : 'names open for Level 5 only') + cell('Did not go out', rn(Number(r.not_gone || 0), 'notgone', 'Did not go out'), 'failed, skipped or cancelled before sending') + '</div>',
+    out += rsSec('9. Send log', 'Who was sent the message, and what happened to each?', '<div class="nvb-rs-nums">' + cell('Everyone sent the message', rn(sent, 'sent_all', 'Everyone sent the message'), r.drill ? 'opens the list with names, salon, group and status' : 'names open for Level 5 only') + cell('Did not go out', rn(Number(r.not_gone || 0), 'notgone', 'Did not go out'), 'failed, skipped or cancelled before sending') + '</div>',
       'A client appears once. The list holds names and statuses only, never a phone number on screen.');
 
     // After the nine (unnumbered, named in the note): Booked per 100 messaged, Every enquiry, Enquiries by day, The gate.
