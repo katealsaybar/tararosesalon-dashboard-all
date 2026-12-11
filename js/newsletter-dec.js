@@ -1,11 +1,11 @@
 // Newsletter, December 2026 (Kate, 10 Dec 2026): the December on rhythm email, sent from OneSignal in stages. A page in the Campaigns Directory (pages.js "inDirectory"), Level 3 and up.
-// Who got it, in which stage, what each message did, and every button and link in the email. The figures are a SNAPSHOT typed from OneSignal on 10 Dec 2026, about 2:05 pm: OneSignal
+// Who got it, in which stage, what each message did, and every button and link in the email. The figures are a SNAPSHOT typed from OneSignal on 11 Dec 2026, about 11:55 am: OneSignal
 // has no feed into the database, so nothing is read live and nothing is written. Counts only: no client name or email address is on this page or in this file (the repo is public).
 // A figure with nothing behind it on the dashboard stays plain text. OneSignal counts clicks per message, not per link, so there is no count per button.
 // Self-contained: it needs TRS_LEVEL, TRS_EXTRA, trsPageOpen, whyWall(), TRSheet (sheet-table.js), rexButtons (report-export.js), lgJump() and spy().
 (function () {
   'use strict';
-  var READ = 'Read in OneSignal on 10 Dec 2026, about 2:05 pm';
+  var READ = 'Read in OneSignal on 11 Dec 2026, about 11:55 am';
 
   // Stage 1 is clients who said yes in Phorest. Stage 2 never answered (consent unknown). n = emails in the group, sent = emails sent as that message.
   var SEG = [
@@ -21,13 +21,13 @@
   ];
   // What OneSignal showed per message. op = unique opens, cu = unique clicks, ct = total clicks, dl = delivered.
   var MSG = [
-    { m: '001', g: 'Main email', sent: 437, dl: 384, b: 48, f: 5, op: 105, cu: 1, ct: 1, un: 4, at: '9 Dec 2026, 2:11 pm', iso: '2026-12-09' },
-    { m: '002', g: 'Booked ahead', sent: 225, dl: 194, b: 26, f: 5, op: 80, cu: 0, ct: 0, un: 1, at: '9 Dec 2026, 3:43 pm', iso: '2026-12-09' },
-    { m: '003', g: 'Booked ahead, never answered', sent: 143, dl: 133, b: 9, f: 1, op: 13, cu: 0, ct: 0, un: 0, at: '10 Dec 2026, 12:07 pm', iso: '2026-12-10' },
-    { m: '004', g: 'New, never answered', sent: 134, dl: 122, b: 9, f: 3, op: 18, cu: 0, ct: 0, un: 0, at: '10 Dec 2026, 12:12 pm', iso: '2026-12-10' },
-    { m: '005', g: 'Regular and Beauty and nails, never answered', sent: 239, dl: 221, b: 16, f: 1, op: 33, cu: 1, ct: 4, un: 0, at: '10 Dec 2026, 12:17 pm', iso: '2026-12-10' },
-    { m: '006', g: 'Lapsed, never answered', sent: 803, dl: 673, b: 110, f: 20, op: 64, cu: 3, ct: 8, un: 8, at: '10 Dec 2026, 1:05 pm', iso: '2026-12-10' },
-    { m: '007', g: 'Beauty and nails, said yes', sent: 6, dl: 6, b: 0, f: 0, op: 0, cu: 0, ct: 0, un: 0, at: '10 Dec 2026, 1:51 pm', iso: '2026-12-10' }
+    { m: '001', g: 'Main email', sent: 437, dl: 384, b: 48, f: 5, op: 113, cu: 1, ct: 1, un: 4, at: '9 Dec 2026, 2:11 pm', iso: '2026-12-09' },
+    { m: '002', g: 'Booked ahead', sent: 225, dl: 194, b: 26, f: 5, op: 85, cu: 0, ct: 0, un: 2, at: '9 Dec 2026, 3:43 pm', iso: '2026-12-09' },
+    { m: '003', g: 'Booked ahead, never answered', sent: 143, dl: 133, b: 9, f: 1, op: 40, cu: 0, ct: 0, un: 0, at: '10 Dec 2026, 12:07 pm', iso: '2026-12-10' },
+    { m: '004', g: 'New, never answered', sent: 134, dl: 122, b: 9, f: 3, op: 41, cu: 0, ct: 0, un: 1, at: '10 Dec 2026, 12:12 pm', iso: '2026-12-10' },
+    { m: '005', g: 'Regular and Beauty and nails, never answered', sent: 239, dl: 221, b: 16, f: 2, op: 74, cu: 1, ct: 4, un: 0, at: '10 Dec 2026, 12:17 pm', iso: '2026-12-10' },
+    { m: '006', g: 'Lapsed, never answered', sent: 803, dl: 673, b: 110, f: 20, op: 192, cu: 4, ct: 9, un: 17, at: '10 Dec 2026, 1:05 pm', iso: '2026-12-10' },
+    { m: '007', g: 'Beauty and nails, said yes', sent: 6, dl: 6, b: 0, f: 0, op: 2, cu: 0, ct: 0, un: 0, at: '10 Dec 2026, 1:51 pm', iso: '2026-12-10' }
   ];
   // Every email on the list by how long ago she last visited (Client Book copy dated 21 Oct 2026, counted 9 Dec 2026).
   var LAST = [
@@ -71,7 +71,7 @@
   ].map(function (a) { return { nm: a[0], kd: KIND[a[1]], k: a[1], pt: a[2], pl: a[3], ds: a[4] }; });
   var TASKS = [
     ['Rule on the 182 held', 'Kate', 'Name match uncertain or a shared email. Not imported. Import, drop, or fix in Phorest first.'],
-    ['Find out why only 5 people clicked', 'Kate', '1,733 delivered, 5 clickers. OneSignal does not count per link, so count the WhatsApp chats in respond.io by their first message.'],
+    ['Find out why only 6 people clicked', 'Kate', '1,733 delivered, 6 clickers. OneSignal does not count per link, so count the WhatsApp chats in respond.io by their first message.'],
     ['Look at the 218 that bounced', 'Kate', 'The lapsed wave bounced 13.7%, twice the others. Decide which to fix in Phorest and which to drop.'],
     ['Check the 13 who unsubscribed', 'Kate', '4 from Main, 1 from Booked ahead, 8 from Lapsed. None reported spam. Lapsed is 1.18%, the highest rate.'],
     ['Fix 23 addresses in Phorest', 'Reception', 'A list with the likely correct address is ready. 6 of them said yes.'],
@@ -186,7 +186,7 @@
       + '<p class="ad-sub">' + n0(2169) + ' unique emails on the list. ' + READ + '. A snapshot, not live.</p></div></div>';
     h += whyWall([
       ['Why this page', 'The newsletter goes out in stages, to different groups. This is the one place to see who got it, who is held, and what it did.'],
-      ['Why now', 'All seven messages are out: Stage 1 on 9 Dec 2026, then Stage 2 and the six Beauty and nails clients on 10 Dec. This is the first read, a few hours after the last send.'],
+      ['Why now', 'All seven messages are out: Stage 1 on 9 Dec 2026, then Stage 2 and the six Beauty and nails clients on 10 Dec. This is the second read, about a day after the last send, and opens are still coming in.'],
       ['If we do nothing', 'Nobody asks why ' + n0(tot.dl) + ' delivered emails produced ' + tot.cu + ' clickers, and the 182 held addresses never get a ruling.']]);
     h += section('dn-1', '1 Who gets it', 'The groups the list is split into, how many emails each holds, and where each one is.',
       n0(tot.sent) + ' went out in seven messages. 182 are held back, and 23 addresses are left out until they are fixed.', tbl('dnSeg', 'dnlExportGroups'));
