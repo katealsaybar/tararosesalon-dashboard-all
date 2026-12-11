@@ -637,9 +637,10 @@ button:disabled{cursor:default}
 .nvb .nvb-pace{margin-top:14px;padding:14px 16px;border:1px solid var(--border);border-radius:14px;background:var(--surface2)}
 .nvb .nvb-pg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:10px 0}
 .nvb .nvb-pg label{display:grid;gap:4px;font-size:12.5px;color:var(--muted)}
-.nvb .nvb-pg input{min-height:44px;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);font:600 15px inherit}
-.nvb .nvb-pg input{width:100%;min-width:0;box-sizing:border-box}
-.nvb .nvb-pg input:disabled,.nvb .nvb-btn:disabled{opacity:.45;cursor:not-allowed}
+.nvb .nvb-pg input,.nvb .nvb-pg select{min-height:44px;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);font:600 15px inherit}
+.nvb .nvb-pg input,.nvb .nvb-pg select{width:100%;min-width:0;box-sizing:border-box}
+.nvb .nvb-pace .nvb-sbtns{align-items:center}
+.nvb .nvb-pg input:disabled,.nvb .nvb-pg select:disabled,.nvb .nvb-btn:disabled{opacity:.45;cursor:not-allowed}
 @media (max-width:640px){.nvb .nvb-kvs>div{grid-template-columns:1fr;gap:2px}
 .nvb .nvb-pg{grid-template-columns:1fr 1fr}}
 .nvb .nvb-rs-late{margin-top:10px;grid-template-columns:repeat(var(--n,2),minmax(0,1fr))}
@@ -1165,7 +1166,7 @@ html.mx-embed body{background:transparent}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/auth.js?v=3823f956"></script>
-<script src="/js/dec-send.js?v=0e830108"></script>
+<script src="/js/dec-send.js?v=57d9e657"></script>
 <script src="/js/drill.js?v=e7355c06"></script>
 <script>
 /* Stands in for the database. On the real page the words come from the templates table, the numbers from the audience function. */
@@ -1573,6 +1574,7 @@ function sendBar(){
    '<div class="nvb-sbtns"><button type="button" class="nvb-btn" data-a="mock:Sending can only be switched on after the templates are approved.">Switch sending on</button><button type="button" class="nvb-btn" data-a="mock:Go live asks you to type LIVE. Not wired in the mockup.">Go live…</button><button type="button" class="nvb-btn" data-a="mock:Nothing is sending.">Pause all</button><button type="button" class="nvb-btn" data-a="mock:Nothing is queued.">Run now</button></div></div>';
 }
 function paceHtml(){
+  if(window.decSendPaceHtml)return decSendPaceHtml();   // the real box (js/dec-send.js), Level 5 only; the lines below are the old mockup, kept for a page opened without that file
   return '<div class="nvb-pace"><h4 class="nvb-h4">Pace</h4><p class="nvb-small">How many messages go out, how often and inside which hours (Dubai time). It applies to messages that have not gone yet.</p>'+
    '<div class="nvb-pg"><label>Messages<input type="number" value="100" readonly></label><label>Every<input type="text" value="30 minutes" readonly></label><label>Window starts<input type="text" value="11:30 am" readonly></label><label>Window ends<input type="text" value="4:00 pm" readonly></label></div>'+
    '<p class="nvb-small">Up to <b>900</b> a day per salon number. Still to send: <b>0</b>, nothing is waiting.</p><div class="nvb-sbtns"><button type="button" class="nvb-btn" data-a="mock:Pace is saved on the real page.">Save pace</button></div></div>';

@@ -6,7 +6,7 @@
   'use strict';
   var SALONS = [['SAA', 'Saadiyat'], ['KCA', 'Khalifa City A'], ['MC', 'Motor City'], ['AQ', 'Al Quoz']];
   var GROUPS = [['smoothing', 'Smoothing'], ['lapsed', 'Lapsed'], ['regular', 'Regular blow-dry'], ['single', 'One blow-dry']];
-  var DS = { aud: null, audBusy: false, info: null, na: false, loading: false, busy: false, err: '', sal: null, grp: null, prev: null, ask: null, typed: '', test: null, note: '', timer: null, fold: {} };
+  var DS = { aud: null, audBusy: false, info: null, na: false, loading: false, busy: false, err: '', sal: null, grp: null, prev: null, ask: null, typed: '', test: null, note: '', timer: null, fold: {}, pace: null, paceMsg: '', paceErr: '' };
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function n(x) { return Number(x || 0).toLocaleString('en-GB'); }
@@ -18,13 +18,14 @@
   function grpName(c) { for (var i = 0; i < GROUPS.length; i++) if (GROUPS[i][0] === c) return GROUPS[i][1]; return 'All groups'; }
   function waveName() { return salName(DS.sal) + (DS.sal ? '' : '') + ', ' + grpName(DS.grp).toLowerCase(); }
 
+  function isTyping() { var a = document.activeElement; return !!(a && (a.id === 'dsTyped' || /^dsP(cap|min|from|to)$/.test(a.id || ''))); }   // the 20 second refresh never redraws under her cursor
   async function load(quiet) {
     if (DS.loading) return;
     DS.loading = true;
     try { DS.info = await rpc('dec_send_info'); DS.na = false; DS.err = ''; }
     catch (e) { var m = String(e.message || e); if (/Level 5/i.test(m)) DS.na = true; else if (!DS.info) { DS.na = false; DS.err = m; } }
     DS.loading = false;
-    var typing = document.activeElement && document.activeElement.id === 'dsTyped';
+    var typing = isTyping();
     if (!quiet) redraw(); else if (DS.info && !typing) redraw();
     arm();
     if (DS.info && !DS.na && !DS.aud) loadAud();
@@ -37,7 +38,7 @@
     if (DS.audBusy) return; DS.audBusy = true;
     try { DS.aud = await rpc('dec_send_audience'); } catch (e) { if (!DS.aud) DS.err = String(e.message || e); }
     DS.audBusy = false;
-    var typing = document.activeElement && document.activeElement.id === 'dsTyped';
+    var typing = isTyping();
     if (!typing) redraw();
   }
   async function call(fn, args, after) {
@@ -263,6 +264,48 @@
     return h + modalHtml() + '</div>';
   };
 
+  /* The Pace box, under "When it goes out" (Kate, 11 Dec 2026: the same box as the November page, and it saves). Level 5 only: the database checks it.
+     The window is in Dubai minutes of the day. The worker's timer runs 11:00 am to 4:59 pm Dubai, so the window is picked inside those hours. */
+  var EVERY = [10, 15, 20, 30, 45, 60], WIN_LO = 660, WIN_HI = 1020;
+  function paceCur() { var i = DS.info; return DS.pace || { cap: i.slot_cap, mins: i.slot_minutes, from: i.min_from, to: i.min_to }; }
+  function paceOk(p) { return p.cap >= 1 && p.cap <= 1000 && p.cap === Math.floor(p.cap) && p.mins >= 5 && p.mins <= 120 && p.from >= WIN_LO && p.to <= WIN_HI && p.to > p.from; }
+  function paceSum(p) {
+    if (!paceOk(p)) return 'Check the pace: messages from 1 to 1,000, and the window has to end after it starts.';
+    var day = (Math.floor((p.to - 1) / p.mins) - Math.floor(p.from / p.mins) + 1) * p.cap, left = sums().queued;   // the batches that touch the window, as dec_send_claim counts them
+    return 'Up to <b>' + n(day) + '</b> a day. Still to send: <b>' + n(left) + '</b>' + (left > 0 && day > 0 ? ', about ' + (left <= day ? 'one day' : Math.ceil(left / day) + ' days') + ' at this pace' : ', nothing is waiting') + '.';
+  }
+  function paceRead() {
+    var g = function (id) { var e = document.getElementById(id); return e ? Number(e.value) : NaN; };
+    return { cap: g('dsPcap'), mins: g('dsPmin'), from: g('dsPfrom'), to: g('dsPto') };
+  }
+  window.decSendPaceHtml = function () {
+    var i = DS.info; if (!i || DS.na) return '';
+    var p = paceCur();
+    var times = function (sel, lo, hi) { var o = '', seen = false; for (var m = lo; m <= hi; m += 30) { if (m === sel) seen = true; o += '<option value="' + m + '"' + (m === sel ? ' selected' : '') + '>' + hm(m) + '</option>'; } return (seen || isNaN(sel) ? '' : '<option value="' + sel + '" selected>' + hm(sel) + '</option>') + o; };
+    var ev = EVERY.indexOf(p.mins) < 0 && !isNaN(p.mins) ? EVERY.concat([p.mins]).sort(function (a, b) { return a - b; }) : EVERY;
+    var ms = ev.map(function (m) { return '<option value="' + m + '"' + (m === p.mins ? ' selected' : '') + '>' + m + ' minutes</option>'; }).join('');
+    return '<div class="nvb-pace" id="dsPace"><h4 class="nvb-h4">Pace</h4><p class="nvb-small">How many messages go out, how often and inside which hours (Dubai time, between 11:00 am and 5:00 pm). It applies to messages that have not gone yet.</p>' +
+      '<div class="nvb-pg"><label>Messages<input id="dsPcap" type="number" inputmode="numeric" min="1" max="1000" step="10" value="' + (isNaN(p.cap) ? '' : p.cap) + '"></label>' +
+      '<label>Every<select id="dsPmin">' + ms + '</select></label>' +
+      '<label>Window starts<select id="dsPfrom">' + times(p.from, WIN_LO, WIN_HI - 30) + '</select></label>' +
+      '<label>Window ends<select id="dsPto">' + times(p.to, WIN_LO + 30, WIN_HI) + '</select></label></div>' +
+      '<p class="nvb-small" id="dsPsum">' + paceSum(p) + '</p>' +
+      (DS.paceErr ? '<p class="nvb-err nvb-small" role="alert">' + esc(DS.paceErr) + '</p>' : '') +
+      '<div class="nvb-sbtns"><button type="button" class="nvb-btn" data-ds="pace"' + (DS.busy ? ' disabled' : '') + '>Save pace</button>' +
+      (DS.paceMsg ? '<span class="nvb-small" role="status">' + esc(DS.paceMsg) + '</span>' : '') + '</div></div>';
+  };
+  async function savePace() {
+    var p = paceRead();
+    if (!paceOk(p)) { DS.pace = p; DS.paceMsg = ''; DS.paceErr = 'Check the pace: messages from 1 to 1,000 (whole number), and the window has to end after it starts.'; redraw(); return; }
+    if (DS.busy) return; DS.busy = true; DS.paceErr = ''; DS.paceMsg = ''; DS.pace = p; redraw();
+    try {
+      var r = await rpc('dec_send_config_set', { p_patch: { slot_cap: p.cap, slot_minutes: p.mins, min_from: p.from, min_to: p.to } });
+      if (r && r.cells && r.dry_run != null) DS.info = r; else await load(true);
+      DS.pace = null; DS.paceMsg = 'Saved: ' + n(p.cap) + ' every ' + n(p.mins) + ' minutes, ' + hm(p.from) + ' to ' + hm(p.to) + '.';
+    } catch (e) { DS.paceErr = 'Not saved: ' + String(e.message || e); }
+    DS.busy = false; redraw(); arm();
+  }
+
   window.decSendReload = function () { DS.err = ''; DS.aud = null; DS.info = null; DS.na = false; DS.prev = null; DS.ask = null; redraw(); };   // looks again from the start
 
   async function doTest() {
@@ -295,6 +338,7 @@
   function act(v) {
     var i = DS.info; if (!i) return;
     var p = v.split(':');
+    if (p[0] === 'pace') { savePace(); return; }
     if (p[0] === 'pick') { if (p[1] === 'sal') DS.sal = p[2] || null; else DS.grp = p[2] || null; DS.prev = null; DS.ask = null; redraw(); return; }
     if (p[0] === 'queue') {
       DS.note = ''; DS.err = ''; DS.typed = '';
@@ -326,7 +370,10 @@
     if (p[0] === 'run') { DS.busy = true; redraw(); runNow().then(function () { DS.busy = false; redraw(); }); return; }
   }
   document.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('[data-ds]'); if (t && !t.disabled) { e.preventDefault(); act(t.getAttribute('data-ds')); } });
+  function paceEdit(e) { if (e.target && /^dsP(cap|min|from|to)$/.test(e.target.id || '')) { DS.pace = paceRead(); DS.paceMsg = ''; DS.paceErr = ''; var s = document.getElementById('dsPsum'); if (s) s.innerHTML = paceSum(DS.pace); } }
+  document.addEventListener('change', paceEdit);
   document.addEventListener('input', function (e) {
+    paceEdit(e);
     if (e.target && e.target.id === 'dsTyped') {
       DS.typed = e.target.value;
       var go = document.querySelector('#dsSnd [data-ds="askgo"]');
