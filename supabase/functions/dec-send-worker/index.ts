@@ -136,7 +136,15 @@ async function sendOne(sb: ReturnType<typeof createClient>, j: Job): Promise<'se
     await finish('sent', null, { p_message_id: mid, p_contact_id: cid });
     // Only when Kate has switched it on (dec_send_config.close_after, off by default): close this chat so a tap on a button opens it again and starts the reply workflow.
     // The message has already gone; a failure here changes nothing about it and is not retried.
-    if (j.close_after) { try { await rio('POST', `/contact/id:${cid}/conversation/status`, { status: 'close' }); } catch (_) { /* the message went, nothing to undo */ } }
+    // respond.io leaves the chat OPEN after a template sent through the API, and the reply workflow starts on "Conversation Opened", so a tap in an open chat starts nothing (found in the 11 Dec test).
+    // A short wait lets the message register first. A failure is written on the sent row (error) so the page can show it; the message itself is never touched or resent.
+    if (j.close_after) {
+      try {
+        await sleep(1500);
+        const cl = await rio('POST', `/contact/id:${cid}/conversation/status`, { status: 'close' });
+        if (!cl.ok) await sb.from('dec_send_jobs').update({ error: `Sent, but the chat was not closed: ${cl.status} ${await errText(cl)}`.slice(0, 280) }).eq('id', j.id);
+      } catch (e) { await sb.from('dec_send_jobs').update({ error: `Sent, but the chat was not closed: ${String(e)}`.slice(0, 280) }).eq('id', j.id).then(() => {}, () => {}); }
+    }
     return 'sent';
   } catch (e) {
     // During the send call we cannot know whether the message went: failed for a person to check in respond.io, never re-sent on its own.
