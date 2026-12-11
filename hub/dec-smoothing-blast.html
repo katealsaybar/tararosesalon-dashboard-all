@@ -1080,7 +1080,32 @@ html,body{overflow-anchor:none}
 .cbl-flowbig .cbl-big-x{min-height:44px;min-width:44px}
 html.mx-embed #theme,html.mx-embed #jnside,html.mx-embed .guide-again,html.mx-embed .pageguide{display:none!important}
 html.mx-embed body{background:transparent}
+
+/* Section 1 figures: every number opens the rule behind it (11 Dec 2026). */
+.nvb .fd{cursor:pointer;border-bottom:1.5px dotted var(--muted2,var(--muted));padding-bottom:1px}
+@media(hover:hover){.nvb .fd:hover{border-bottom-style:solid}}
+.nvb .fd:focus-visible{outline:2px solid var(--text);outline-offset:2px;border-radius:3px}
+.nvb .ds-mx{margin-top:14px;display:grid;font-size:14px}
+.nvb .ds-r{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(5,minmax(0,1fr));gap:8px;padding:8px 0;border-bottom:1px solid color-mix(in srgb,var(--border) 55%,transparent);align-items:baseline}
+.nvb .ds-r>b{font-family:inherit;font-weight:600;font-size:14px}
+.nvb .ds-r>span,.nvb .ds-c{text-align:right;font-variant-numeric:tabular-nums}
+.nvb .ds-h{color:var(--muted2);font-size:13px;border-bottom:1px solid var(--border)}
+.nvb .ds-f{border-bottom:0;font-weight:600}
+.nvb .ds-f .fd{font-weight:600}
+.nvb .ds-how{display:grid;gap:6px;margin-top:12px}
+.nvb .ds-how .nvb-small{margin:0}
+@media(max-width:620px){
+  .nvb .ds-h{display:none}
+  .nvb .ds-r{grid-template-columns:minmax(0,1fr);gap:0;padding:10px 0 6px}
+  .nvb .ds-r>b{padding-bottom:2px}
+  .nvb .ds-c{display:flex;justify-content:space-between;align-items:center;text-align:right;min-height:44px}
+  .nvb .ds-c::before{content:attr(data-l);color:var(--muted);text-align:left;font-weight:400;font-size:14px}
+  .nvb .ds-c .fd{display:inline-flex;align-items:center;justify-content:flex-end;min-width:44px;min-height:44px;border-bottom:0;text-decoration:underline dotted;text-underline-offset:4px}
+  .nvb .nvb-lf .fd{display:inline-flex;align-items:center;justify-content:flex-end;min-width:44px;min-height:44px;border-bottom:0;text-decoration:underline dotted;text-underline-offset:4px}
+  .nvb .nvb-bigno .fd{display:inline-flex;align-items:center;min-height:44px;border-bottom:0;text-decoration:underline dotted;text-underline-offset:6px}
+}
 </style>
+<link rel="stylesheet" href="/css/drill.css?v=31477e83">
 </head>
 <body>
 <div class="mock"><span>December smoothing blast, draft. Nothing is sent from this page. The audience was counted read-only on 10 Dec 2026 (sales to 9 Dec): 2,480 clients.</span><button type="button" id="theme">Dark</button></div>
@@ -1096,6 +1121,7 @@ html.mx-embed body{background:transparent}
 <div class="hrb-modal" id="modal" role="dialog" aria-modal="true"><div class="box" id="modalBox"></div></div>
 <div class="toast" id="toast"></div>
 
+<script src="/js/drill.js?v=e7355c06"></script>
 <script>
 /* Stands in for the database. On the real page the words come from the templates table, the numbers from the audience function. */
 var FOOT = 'T&Cs apply. If you’d rather not hear from us, reply STOP';
@@ -1118,7 +1144,186 @@ var FLOW = {
 var GROUPS = [['S','Smoothing','Everyone with a blow-dry or smoothing this year']];
 var CNT = {base:3535,total:2480,date:'10 Dec 2026',salon:[['Saadiyat',907],['Khalifa City A',926],['Motor City',357],['Al Quoz',290]]};
 function fmt(n){return Number(n).toLocaleString('en-GB')}
-var EXCL = [['No usable mobile number',46],['Number cannot receive WhatsApp, or not found in respond.io',453],['STOP, opt-out or do not contact',78],['Failed or refused by Meta before',381],['Smoothing in the last 60 days, or smoothing booked (Kate, 10 Dec)',79],['Same phone as another client (one message per phone)',18]];
+/* Section 1 figures (Kate, 11 Dec 2026: "gawin mo nang clickable yung numbers", "hatiin mo ... by branch and by lapsed, smoothing, blowdry").
+   Every number opens the rule behind it, level after level, to the last step. Counts only: no client names, phones or ids are on this public page.
+   CUBE = what the read-only count of 10 Dec 2026 found, one row per mix of facts: [salon, what she had, outcome, group, booked ahead, messaged in 14 days, WhatsApp never checked, clients]. */
+var CUBE = [["AQ","bd","dup","",0,0,0,2],["AQ","bd","final","lapsed",0,0,0,47],["AQ","bd","final","lapsed",0,0,1,3],["AQ","bd","final","lapsed",0,1,0,10],["AQ","bd","final","regular",0,0,0,29],["AQ","bd","final","regular",0,0,1,1],["AQ","bd","final","regular",0,1,0,2],["AQ","bd","final","regular",1,0,0,42],["AQ","bd","final","single",0,0,0,51],["AQ","bd","final","single",0,0,1,31],["AQ","bd","final","single",0,1,0,6],["AQ","bd","final","single",1,0,0,36],["AQ","bd","final","single",1,0,1,5],["AQ","bd","meta","",0,0,0,38],["AQ","bd","mobile","",0,0,0,6],["AQ","bd","optout","",0,0,0,25],["AQ","bd","sm_booked","",0,0,0,2],["AQ","bd","wa_nf","",0,0,0,39],["AQ","bd","wa_off","",0,0,0,5],["AQ","both","final","smoothing",0,0,0,4],["AQ","both","final","smoothing",1,0,0,9],["AQ","both","meta","",0,0,0,1],["AQ","both","optout","",0,0,0,2],["AQ","both","sm_booked","",0,0,0,1],["AQ","both","sm_sales","",0,0,0,3],["AQ","sm","final","smoothing",0,0,0,9],["AQ","sm","final","smoothing",0,1,0,3],["AQ","sm","final","smoothing",1,0,0,2],["AQ","sm","meta","",0,0,0,3],["AQ","sm","mobile","",0,0,0,2],["AQ","sm","optout","",0,0,0,6],["AQ","sm","sm_booked","",0,0,0,2],["AQ","sm","sm_sales","",0,0,0,10],["AQ","sm","wa_nf","",0,0,0,1],["KCA","bd","dup","",0,0,0,7],["KCA","bd","final","lapsed",0,0,0,196],["KCA","bd","final","lapsed",0,0,1,6],["KCA","bd","final","lapsed",0,1,0,42],["KCA","bd","final","lapsed",1,0,0,4],["KCA","bd","final","regular",0,0,0,162],["KCA","bd","final","regular",0,0,1,3],["KCA","bd","final","regular",0,1,0,11],["KCA","bd","final","regular",1,0,0,113],["KCA","bd","final","regular",1,0,1,3],["KCA","bd","final","regular",1,1,0,1],["KCA","bd","final","single",0,0,0,193],["KCA","bd","final","single",0,0,1,34],["KCA","bd","final","single",0,1,0,14],["KCA","bd","final","single",1,0,0,80],["KCA","bd","final","single",1,0,1,9],["KCA","bd","meta","",0,0,0,139],["KCA","bd","mobile","",0,0,0,9],["KCA","bd","optout","",0,0,0,18],["KCA","bd","wa_nf","",0,0,0,190],["KCA","bd","wa_off","",0,0,0,24],["KCA","both","final","smoothing",0,0,0,16],["KCA","both","final","smoothing",0,1,0,2],["KCA","both","final","smoothing",1,0,0,5],["KCA","both","meta","",0,0,0,2],["KCA","both","sm_booked","",0,0,0,2],["KCA","both","sm_sales","",0,0,0,11],["KCA","both","wa_nf","",0,0,0,5],["KCA","both","wa_off","",0,0,0,1],["KCA","sm","final","smoothing",0,0,0,27],["KCA","sm","final","smoothing",0,1,0,2],["KCA","sm","final","smoothing",1,0,0,2],["KCA","sm","final","smoothing",1,1,0,1],["KCA","sm","meta","",0,0,0,8],["KCA","sm","optout","",0,0,0,1],["KCA","sm","sm_sales","",0,0,0,13],["KCA","sm","wa_nf","",0,0,0,7],["MC","bd","dup","",0,0,0,4],["MC","bd","final","lapsed",0,0,0,57],["MC","bd","final","lapsed",0,0,1,4],["MC","bd","final","lapsed",0,1,0,16],["MC","bd","final","regular",0,0,0,46],["MC","bd","final","regular",0,0,1,1],["MC","bd","final","regular",1,0,0,55],["MC","bd","final","regular",1,0,1,1],["MC","bd","final","single",0,0,0,80],["MC","bd","final","single",0,0,1,35],["MC","bd","final","single",0,1,0,2],["MC","bd","final","single",1,0,0,26],["MC","bd","final","single",1,0,1,13],["MC","bd","meta","",0,0,0,44],["MC","bd","mobile","",0,0,0,26],["MC","bd","optout","",0,0,0,13],["MC","bd","wa_nf","",0,0,0,29],["MC","bd","wa_off","",0,0,0,2],["MC","both","final","smoothing",0,0,0,5],["MC","both","final","smoothing",0,1,0,1],["MC","both","final","smoothing",1,0,0,2],["MC","both","meta","",0,0,0,1],["MC","both","sm_sales","",0,0,0,6],["MC","sm","final","smoothing",0,0,0,10],["MC","sm","final","smoothing",1,0,0,3],["MC","sm","meta","",0,0,0,1],["MC","sm","sm_sales","",0,0,0,9],["MC","sm","wa_nf","",0,0,0,1],["SAA","bd","dup","",0,0,0,5],["SAA","bd","final","lapsed",0,0,0,189],["SAA","bd","final","lapsed",0,0,1,3],["SAA","bd","final","lapsed",0,1,0,49],["SAA","bd","final","lapsed",1,0,0,1],["SAA","bd","final","lapsed",1,1,0,1],["SAA","bd","final","regular",0,0,0,168],["SAA","bd","final","regular",0,0,1,7],["SAA","bd","final","regular",0,1,0,4],["SAA","bd","final","regular",1,0,0,114],["SAA","bd","final","regular",1,0,1,4],["SAA","bd","final","regular",1,1,0,1],["SAA","bd","final","single",0,0,0,158],["SAA","bd","final","single",0,0,1,51],["SAA","bd","final","single",0,1,0,25],["SAA","bd","final","single",1,0,0,72],["SAA","bd","final","single",1,0,1,7],["SAA","bd","final","single",1,1,0,3],["SAA","bd","meta","",0,0,0,134],["SAA","bd","mobile","",0,0,0,3],["SAA","bd","optout","",0,0,0,13],["SAA","bd","wa_nf","",0,0,0,128],["SAA","bd","wa_off","",0,0,0,18],["SAA","both","final","smoothing",0,0,0,12],["SAA","both","final","smoothing",1,0,0,8],["SAA","both","meta","",0,0,0,3],["SAA","both","sm_sales","",0,0,0,7],["SAA","sm","final","smoothing",0,0,0,22],["SAA","sm","final","smoothing",0,1,0,4],["SAA","sm","final","smoothing",1,0,0,4],["SAA","sm","meta","",0,0,0,7],["SAA","sm","sm_sales","",0,0,0,13],["SAA","sm","wa_nf","",0,0,0,2],["SAA","sm","wa_off","",0,0,0,1]];
+var SAL = [['SAA','Saadiyat'],['KCA','Khalifa City A'],['MC','Motor City'],['AQ','Al Quoz']];
+var GRP = [
+ {id:'smoothing',l:'Smoothing',rule:'Had a smoothing in 2026, more than 60 days ago. She goes here first, even if she is also a blow-dry or lapsed client.'},
+ {id:'lapsed',l:'Lapsed',rule:'No smoothing in 2026, and her last visit (any service) was 18 weeks or more ago.'},
+ {id:'regular',l:'Regular blow-dry',rule:'No smoothing in 2026, seen in the last 18 weeks, and two or more blow-dry visits in 2026.'},
+ {id:'single',l:'One blow-dry',rule:'No smoothing in 2026, seen in the last 18 weeks, and one blow-dry visit in 2026.'}];
+var MIXL = {bd:'Blow-dry only',sm:'Smoothing only',both:'Blow-dry and smoothing'};
+var STEPS = [
+ {id:'mobile',l:'No usable mobile number',rule:'No valid mobile number on her file, so there is nowhere to send it.',subs:[['mobile','No usable mobile number']]},
+ {id:'wa',l:'Number cannot receive WhatsApp, or not found in respond.io',rule:'respond.io says the number is not on WhatsApp, or the number was not found in respond.io (the November rule).',subs:[['wa_off','respond.io says the number is not on WhatsApp'],['wa_nf','The number was not found in respond.io']]},
+ {id:'optout',l:'STOP, opt-out or do not contact',rule:'She said STOP, opted out, is blocked, or is marked do not contact or wrong number.',subs:[['optout','Said STOP, opted out, blocked or do not contact']]},
+ {id:'meta',l:'Failed or refused by Meta before',rule:'Meta refused or could not deliver an earlier message to her number (131049, 130472 or undeliverable).',subs:[['meta','Meta refused an earlier message']]},
+ {id:'sm',l:'Smoothing in the last 60 days, or smoothing booked (Kate, 10 Dec)',rule:'A smoothing lasts 3 to 5 months, so a client who had one in the last 60 days, or has one booked, is left out.',subs:[['sm_sales','Had a smoothing in the last 60 days'],['sm_booked','Has a smoothing booked']]},
+ {id:'dup',l:'Same phone as another client (one message per phone)',rule:'Two clients share one phone number (a family). The one seen most recently gets the message.',subs:[['dup','Shares a phone with a client who gets the message']]}];
+var FREG = {}, fseq = 0, fAcked = false;
+function FIG(text, mk) {
+  if (!mk) return text;
+  var id = 'f' + (++fseq); FREG[id] = mk;
+  return '<span class="fd" role="button" tabindex="0" data-sf="' + id + '" title="See why">' + text + '</span>';
+}
+function cs(f) { var n = 0; CUBE.forEach(function (r) { if (f(r)) n += r[7]; }); return n; }
+function isFin(r) { return r[2] === 'final'; }
+function inSal(s) { return function (r) { return !s || r[0] === s; }; }
+function salName(s) { var n = 'All four salons'; SAL.forEach(function (x) { if (x[0] === s) n = x[1]; }); return n; }
+function grpOf(g) { var o = null; GRP.forEach(function (x) { if (x.id === g) o = x; }); return o; }
+function stageIn(ids) { return function (r) { return ids.indexOf(r[2]) > -1; }; }
+function stepIds(st) { return st.subs.map(function (s) { return s[0]; }); }
+function stepOf(id) { var o = null; STEPS.forEach(function (x) { if (x.id === id) o = x; }); return o; }
+function stepN(id, sal) { var st = stepOf(id), f = stageIn(stepIds(st)), g = inSal(sal); return cs(function (r) { return f(r) && g(r); }); }
+function baseN(sal) { return cs(inSal(sal)); }
+function finN(sal, grp) { var g = inSal(sal); return cs(function (r) { return isFin(r) && g(r) && (!grp || r[3] === grp); }); }
+function LAST() { return 'This is the last step: counts only. Client names are not on this public page.'; }
+function res(cols, rows, foot, sub, note) { return { cols: cols, rows: rows, foot: foot, sub: sub, note: note }; }
+function win(sk, title, r) { return { sk: sk, title: title, views: [{ id: 'v', label: title, res: r }] }; }
+function wins(sk, title, views) { return { sk: sk, title: title, views: views }; }
+function want(n, sp) { return n > 0 ? sp : null; }
+function cell(row, k, n, sp) { row[k] = n; if (n > 0 && sp) { row._dn = row._dn || {}; row._dn[k] = sp; } return row; }
+
+/* last steps */
+function specMix(sk, title, sub, f) {
+  var rows = [], tot = 0;
+  ['bd', 'sm', 'both'].forEach(function (m) { var n = cs(function (r) { return f(r) && r[1] === m; }); tot += n; rows.push({ w: MIXL[m], n: n }); });
+  return win(sk, title + ': ' + fmt(tot), res([{ k: 'w', l: 'What she had this year' }, { k: 'n', l: 'Clients', t: 'num' }], rows, { w: 'Total', n: tot }, sub, LAST()));
+}
+function specFlags(sk, title, sub, f) {
+  var a = cs(function (r) { return f(r) && r[5] === 1; }), b = cs(function (r) { return f(r) && r[6] === 1; }), t = cs(f);
+  var rows = [{ w: 'Messaged in the last 14 days (leaves the list if the gap stays at 14 days)', n: a }, { w: 'WhatsApp status never checked in respond.io', n: b }, { w: 'Neither', n: t - a - b }];
+  return win(sk, title + ' (what we know): ' + fmt(t), res([{ k: 'w', l: 'What we know about her' }, { k: 'n', l: 'Clients', t: 'num' }], rows, { w: 'Total', n: t }, sub, LAST()));
+}
+function specOutcome(sk, title, sub, f) {
+  var rows = [{ w: 'Gets the message', n: cs(function (r) { return f(r) && isFin(r); }) }];
+  STEPS.forEach(function (st) { var g = stageIn(stepIds(st)); rows.push({ w: 'Left out: ' + st.l, n: cs(function (r) { return f(r) && g(r); }) }); });
+  var tot = rows.reduce(function (a, x) { return a + x.n; }, 0);
+  return win(sk, title + ': ' + fmt(tot), res([{ k: 'w', l: 'What happened to her' }, { k: 'n', l: 'Clients', t: 'num' }], rows, { w: 'Total', n: tot }, sub, LAST()));
+}
+function specLastTable(sk, title, sub, f) {
+  var cols = [{ k: 's', l: 'Salon' }].concat(GRP.map(function (g) { return { k: g.id, l: g.l, t: 'num' }; })).concat([{ k: 't', l: 'Total', t: 'num' }]);
+  var rows = SAL.map(function (s) { var o = { s: s[1] }, t = 0; GRP.forEach(function (g) { var n = cs(function (r) { return isFin(r) && r[0] === s[0] && r[3] === g.id && f(r); }); o[g.id] = n; t += n; }); o.t = t; return o; });
+  var foot = { s: 'Total', t: 0 }; GRP.forEach(function (g) { foot[g.id] = rows.reduce(function (a, o) { return a + o[g.id]; }, 0); foot.t += foot[g.id]; });
+  return win(sk, title + ': ' + fmt(foot.t), res(cols, rows, foot, sub, LAST()));
+}
+
+/* clients who get it, by booked ahead, then what we know */
+function specBooked(sal, grp) {
+  var g = inSal(sal), gg = grpOf(grp), f = function (r) { return isFin(r) && g(r) && (!grp || r[3] === grp); };
+  var title = salName(sal) + ', ' + (gg ? gg.l : 'all groups'), sk = 'who-' + (sal || 'all') + '-' + (grp || 'all');
+  var rows = [], tot = 0;
+  [[1, 'Has an appointment booked from today'], [0, 'No appointment booked']].forEach(function (b) {
+    var ff = function (r) { return f(r) && r[4] === b[0]; }, n = cs(ff); tot += n;
+    rows.push(cell({ w: b[1] }, 'n', n, specFlags(sk + '-b' + b[0], title + ', ' + b[1].toLowerCase(), gg ? gg.rule : 'Clients who get the message.', ff)));
+  });
+  var foot = cell({ w: 'Total' }, 'n', tot, specFlags(sk + '-all', title, gg ? gg.rule : 'Clients who get the message.', f));
+  return win(sk, title + ': ' + fmt(tot), res([{ k: 'w', l: 'Booked ahead' }, { k: 'n', l: 'Clients', t: 'num' }], rows, foot, gg ? gg.rule : 'Everyone who gets the message, in all four salons.'));
+}
+function specGroup(grp) {
+  var gg = grpOf(grp), rows = [], tot = 0;
+  SAL.forEach(function (s) { var n = finN(s[0], grp); tot += n; rows.push(cell({ s: s[1] }, 'n', n, specBooked(s[0], grp))); });
+  return win('group-' + grp, gg.l + ': ' + fmt(tot), res([{ k: 's', l: 'Salon' }, { k: 'n', l: 'Clients', t: 'num' }], rows, cell({ s: 'Total' }, 'n', tot, specBooked(null, grp)), gg.rule));
+}
+function matrixRes() {
+  var cols = [{ k: 's', l: 'Salon' }].concat(GRP.map(function (g) { return { k: g.id, l: g.l, t: 'num' }; })).concat([{ k: 't', l: 'Total', t: 'num' }]);
+  var rows = SAL.map(function (s) {
+    var o = { s: s[1] };
+    GRP.forEach(function (g) { cell(o, g.id, finN(s[0], g.id), specBooked(s[0], g.id)); });
+    return cell(o, 't', finN(s[0], null), specSalon(s[0]));
+  });
+  var foot = { s: 'Total' }; GRP.forEach(function (g) { cell(foot, g.id, finN(null, g.id), specGroup(g.id)); }); cell(foot, 't', finN(null, null), specBooked(null, null));
+  return res(cols, rows, foot, 'Each client sits in one group only, the first that fits: Smoothing, then Lapsed, then Regular blow-dry, then One blow-dry.');
+}
+function funnelRes(sal) {
+  var rows = [], g = inSal(sal), fin = finN(sal, null), sk = 'step-' + (sal || 'all');
+  rows.push(cell({ w: 'Everyone with a blow-dry or smoothing this year, 1 Jan to 9 Dec 2026' }, 'n', baseN(sal), specBaseCell(sal, null)));
+  STEPS.forEach(function (st) { var n = stepN(st.id, sal); rows.push(cell({ w: 'Left out: ' + st.l }, 'n', -n, null)); if (n > 0) { rows[rows.length - 1]._dn = { n: sal ? specMix(sk + '-' + st.id, st.l, st.rule, function (r) { return stageIn(stepIds(st))(r) && g(r); }) : specStep(st.id) }; } });
+  rows.push(cell({ w: 'Gets the message' }, 'n', fin, specBooked(sal, null)));
+  return res([{ k: 'w', l: 'Step' }, { k: 'n', l: 'Clients', t: 'num' }], rows, null, 'Counted on 10 Dec 2026, read-only, from sales to 9 Dec 2026. The steps run in this order.');
+}
+function specSalon(sal) {
+  var t = salName(sal), rows = [], tot = 0;
+  GRP.forEach(function (g) { var n = finN(sal, g.id); tot += n; rows.push(cell({ w: g.l }, 'n', n, specBooked(sal, g.id))); });
+  var byGroup = res([{ k: 'w', l: 'Group' }, { k: 'n', l: 'Clients', t: 'num' }], rows, cell({ w: 'Total' }, 'n', tot, specBooked(sal, null)), 'Each client sits in one group only, the first that fits.');
+  return wins('salon-' + sal, t + ': ' + fmt(tot), [{ id: 'g', label: 'By group', res: byGroup }, { id: 's', label: 'Step by step', res: funnelRes(sal) }]);
+}
+function specTotal() {
+  return wins('who-gets-it', 'Who gets it: ' + fmt(finN(null, null)), [{ id: 'm', label: 'By salon and group', res: matrixRes() }, { id: 's', label: 'Step by step', res: funnelRes(null) }]);
+}
+function specBaseCell(sal, mix) {
+  var g = inSal(sal), f = function (r) { return g(r) && (!mix || r[1] === mix); };
+  return specOutcome('base-' + (sal || 'all') + '-' + (mix || 'all'), salName(sal) + ', ' + (mix ? MIXL[mix].toLowerCase() : 'blow-dry or smoothing this year'), 'Every client in this cell is in the count of blow-dry or smoothing clients. This shows what happened to each.', f);
+}
+function specBase() {
+  var cols = [{ k: 's', l: 'Salon' }, { k: 'bd', l: MIXL.bd, t: 'num' }, { k: 'sm', l: MIXL.sm, t: 'num' }, { k: 'both', l: MIXL.both, t: 'num' }, { k: 't', l: 'Total', t: 'num' }];
+  var rows = SAL.map(function (s) { var o = { s: s[1] }; ['bd', 'sm', 'both'].forEach(function (m) { cell(o, m, cs(function (r) { return r[0] === s[0] && r[1] === m; }), specBaseCell(s[0], m)); }); return cell(o, 't', baseN(s[0]), specBaseCell(s[0], null)); });
+  var foot = { s: 'Total' }; ['bd', 'sm', 'both'].forEach(function (m) { cell(foot, m, cs(function (r) { return r[1] === m; }), specBaseCell(null, m)); }); cell(foot, 't', baseN(null), specBaseCell(null, null));
+  return win('base', 'Blow-dry or smoothing this year: ' + fmt(baseN(null)), res(cols, rows, foot, 'Clients with a blow-dry or a smoothing between 1 Jan and 9 Dec 2026 at Saadiyat, Khalifa City A, Motor City or Al Quoz. Bahrain, staff and walk-ins are not in it. Each client is counted once, in the salon of her last visit.'));
+}
+function specStep(id, only) {
+  var st = stepOf(id), subs = only ? st.subs.filter(function (s) { return s[0] === only; }) : st.subs, multi = subs.length > 1;
+  var cols = [{ k: 's', l: 'Salon' }].concat(subs.map(function (s) { return { k: s[0], l: s[1], t: 'num' }; })).concat(multi ? [{ k: 't', l: 'Total', t: 'num' }] : []);
+  function mk(sal, s) { return specMix('step-' + id + '-' + s[0] + '-' + (sal || 'all'), s[1] + ', ' + salName(sal), st.rule, function (r) { return r[2] === s[0] && (!sal || r[0] === sal); }); }
+  function mkT(sal) { return specMix('step-' + id + '-' + (sal || 'all'), st.l + ', ' + salName(sal), st.rule, function (r) { return stageIn(subs.map(function (s) { return s[0]; }))(r) && (!sal || r[0] === sal); }); }
+  var rows = SAL.map(function (x) { var o = { s: x[1] }, t = 0; subs.forEach(function (s) { var n = cs(function (r) { return r[2] === s[0] && r[0] === x[0]; }); t += n; cell(o, s[0], n, mk(x[0], s)); }); if (multi) cell(o, 't', t, mkT(x[0])); return o; });
+  var foot = { s: 'Total' }, ft = 0; subs.forEach(function (s) { var n = cs(function (r) { return r[2] === s[0]; }); ft += n; cell(foot, s[0], n, mk(null, s)); }); if (multi) cell(foot, 't', ft, mkT(null));
+  return win('step-' + id + (only ? '-' + only : ''), (only ? subs[0][1] : st.l) + ': ' + fmt(ft), res(cols, rows, foot, st.rule));
+}
+function specLastInfo(kind) {
+  var isR = kind === 'r14';
+  return specLastTable(isR ? 'info-14d' : 'info-unchecked', isR ? 'Messaged in the last 14 days' : 'WhatsApp status never checked',
+    isR ? 'Clients who get the message but had a marketing message or a reply from us in the last 14 days. If the gap between blasts stays at 14 days, they leave the list. With a 3 day gap, none of them leave: nobody was messaged in the last 3 days.'
+        : 'Clients who get the message but were never looked up in respond.io, so we do not yet know if the number is on WhatsApp. Some may fail when sent.',
+    function (r) { return isR ? r[5] === 1 : r[6] === 1; });
+}
+
+/* the figures on the page */
+function matrixHtml() {
+  var h = '<div class="ds-mx"><div class="ds-r ds-h"><span>Salon</span>' + GRP.map(function (g) { return '<span>' + esc(g.l) + '</span>'; }).join('') + '<span>Total</span></div>';
+  SAL.forEach(function (s) {
+    h += '<div class="ds-r"><b>' + esc(s[1]) + '</b>' + GRP.map(function (g) { return '<span class="ds-c" data-l="' + esc(g.l) + '">' + FIG(fmt(finN(s[0], g.id)), function () { return specBooked(s[0], g.id); }) + '</span>'; }).join('') +
+      '<span class="ds-c ds-t" data-l="Total">' + FIG(fmt(finN(s[0], null)), function () { return specSalon(s[0]); }) + '</span></div>';
+  });
+  h += '<div class="ds-r ds-f"><b>Total</b>' + GRP.map(function (g) { return '<span class="ds-c" data-l="' + esc(g.l) + '">' + FIG(fmt(finN(null, g.id)), function () { return specGroup(g.id); }) + '</span>'; }).join('') +
+    '<span class="ds-c ds-t" data-l="Total">' + FIG(fmt(finN(null, null)), function () { return specBooked(null, null); }) + '</span></div></div>';
+  h += '<div class="ds-how"><span class="nvb-small"><b>How the split works.</b> Each client sits in one group only, the first that fits, so nobody is counted twice.</span>' +
+    GRP.map(function (g) { return '<span class="nvb-small"><b>' + esc(g.l) + '.</b> ' + esc(g.rule) + '</span>'; }).join('') + '</div>';
+  return h;
+}
+function leftHtml() {
+  var h = '<div class="nvb-left"><div class="nvb-lf"><span><b>Everyone with a blow-dry or smoothing this year</b></span><b>' + FIG(fmt(baseN(null)), specBase) + '</b></div><span class="nvb-lefth"><b>Left out</b></span>';
+  STEPS.forEach(function (st) { h += '<div class="nvb-lf"><span>' + esc(st.l) + '</span><b>' + FIG('-' + fmt(stepN(st.id, null)), function () { return specStep(st.id); }) + '</b></div>'; });
+  h += '<div class="nvb-lf"><span>Of the number lost to WhatsApp: not found in respond.io</span><b>' + FIG(fmt(cs(function (r) { return r[2] === 'wa_nf'; })), function () { return specStep('wa', 'wa_nf'); }) + '</b></div>' +
+    '<div class="nvb-lf"><span>Of the number lost to WhatsApp: respond.io says not on WhatsApp</span><b>' + FIG(fmt(cs(function (r) { return r[2] === 'wa_off'; })), function () { return specStep('wa', 'wa_off'); }) + '</b></div>' +
+    '<span class="nvb-lefth"><b>Good to know</b> about the ' + fmt(CNT.total) + ' who get it</span>' +
+    '<div class="nvb-lf"><span>Messaged in the last 3 days (the gap rule, proposed)</span><b>0</b></div>' +
+    '<div class="nvb-lf"><span>Messaged in the last 14 days (would leave if the gap stays at 14)</span><b>' + FIG(fmt(cs(function (r) { return isFin(r) && r[5] === 1; })), function () { return specLastInfo('r14'); }) + '</b></div>' +
+    '<div class="nvb-lf"><span>WhatsApp status never checked</span><b>' + FIG(fmt(cs(function (r) { return isFin(r) && r[6] === 1; })), function () { return specLastInfo('unk'); }) + '</b></div>' +
+    '<span class="nvb-small">Counted ' + CNT.date + ', read-only, from sales to 9 Dec 2026. Each client is counted once, in the salon of her last visit. Tap a number to see why it is that number. The list can change before the send.</span></div>';
+  return h;
+}
+
+/* a figure opens in the dashboard (over the whole page), or in this page when it is opened on its own */
+function dnConv(sp) {
+  function row(x) { var o = {}; Object.keys(x).forEach(function (k) { o[k] = x[k]; }); if (x._dn) { o._dn = {}; Object.keys(x._dn).forEach(function (k) { o._dn[k] = dnConv(x._dn[k]); }); } return o; }
+  return { title: String(sp.title || ''), cur: '', sk: sp.sk || '', views: (sp.views || []).map(function (v) { return { id: v.id, label: v.label, load: function () { var r = v.res, o = {}; Object.keys(r).forEach(function (k) { o[k] = r[k]; }); o.rows = (r.rows || []).map(row); if (r.foot) o.foot = row(r.foot); return Promise.resolve(o); } }; }) };
+}
+function openSplit(id) {
+  var mk = FREG[id]; if (!mk) return;
+  var sp = mk(), own = function () { if (window.TRSD) window.TRSD.open(dnConv(sp)); };
+  if (window.parent !== window) {
+    fAcked = false;
+    try { window.parent.postMessage({ type: 'frame-drill', spec: sp }, location.origin); } catch (e) { own(); return; }
+    setTimeout(function () { if (!fAcked) own(); }, 600);
+  } else own();
+}
+window.addEventListener('message', function (e) { if (e.origin === location.origin && e.data && e.data.type === 'frame-drill-ok') fAcked = true; });
+document.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('[data-sf]'); if (t) { e.preventDefault(); openSplit(t.getAttribute('data-sf')); } });
+document.addEventListener('keydown', function (e) { if (e.key !== 'Enter' && e.key !== ' ') return; var t = e.target.closest && e.target.closest('[data-sf]'); if (t) { e.preventDefault(); openSplit(t.getAttribute('data-sf')); } });
+
 var TASKS = [
  {id:'gap',t:'Gap rule: 3 days between the four blasts, or keep 14',owner:'Kate',due:'11 Dec 2026, before the count',state:'open',d:'The November rule “not messaged in the last 14 days” would take everyone who gets smoothing out of the blow-dry blast three days later. The proposal is 3 days between these four blasts and 14 days for anything else. Without that change the four blasts shrink each other. Counted 10 Dec: 3 days keeps 2,480, 14 days takes 200 more out.'},
  {id:'cnt',t:'Run the counts (read-only), so the pace and the split across days are known',owner:'Kate and Claude',due:'11 Dec 2026, morning of the send',state:'done',d:'Nothing has been counted, tagged, queued or sent. Counted read-only on 10 Dec 2026 from sales to 9 Dec: 2,480 clients. Nothing is tagged, queued or sent. Count again on the morning of the send, because new STOP replies, new bookings and recent smoothing change the list.'},
@@ -1196,7 +1401,7 @@ function fold(id,head,small,inner){
 function headHtml(){
   return '<header class="nvb-head"><div class="eyebrow">Tools · 2026 · December blasts</div><h1>December smoothing: 20% off until 24 December</h1>'+
    '<div class="nvb-chipsrow"><span class="chip warn">Draft, nothing sent</span><span class="chip">Service on or before 24 Dec 2026</span><span class="chip">All four UAE salons</span><span class="chip">v5 approved</span></div>'+whyHtml()+
-   '<p class="nvb-small nvb-lines"><b>Audience: '+fmt(CNT.total)+' clients.</b> One message per client, proposed send 11 Dec 2026 from 11:30 am, the first of four December blasts. At most AED '+RATE+' a delivered message: a message that is not delivered is not charged.</p>'+
+   '<p class="nvb-small nvb-lines"><b>Audience: '+FIG(fmt(CNT.total),specTotal)+' clients.</b> One message per client, proposed send 11 Dec 2026 from 11:30 am, the first of four December blasts. At most AED '+RATE+' a delivered message: a message that is not delivered is not charged.</p>'+
    '<p class="nvb-small nvb-counted">Counted '+CNT.date+', read-only, from our sales records. It is counted again on the morning of the send.</p></header>';
 }
 function whyHtml(){
@@ -1245,7 +1450,7 @@ function calCard(){
 function sideColHtml(){
   var rev=T.filter(function(t){return S.rev[t.k]==='ok'||S.rev[t.k]==='changes'}).length,o=S.pills.bl,oc=S.pills.cal;
   var cal='<div class="nvb-pwrap">'+pillBtn('cal','Calendar',MN[S.cal.m]+' '+S.cal.y,oc,false)+(oc?calCard():'')+'</div>';
-  var list='<div class="cbl-tabs cbl-card">'+(o?'<p class="cbl-hint nvb-mh"><b>Audience '+fmt(CNT.total)+' clients.</b> AED 0 spent so far.<br><b>'+rev+' of '+NP+'</b> reviewed</p><p class="cbl-hint"><a href="#" data-a="view:results">Open the whole picture</a></p>':'')+'<div>'+T.map(function(t){
+  var list='<div class="cbl-tabs cbl-card">'+(o?'<p class="cbl-hint nvb-mh"><b>Audience '+FIG(fmt(CNT.total),specTotal)+' clients.</b> AED 0 spent so far.<br><b>'+rev+' of '+NP+'</b> reviewed</p><p class="cbl-hint"><a href="#" data-a="view:results">Open the whole picture</a></p>':'')+'<div>'+T.map(function(t){
     return '<div class="cbl-tab'+(S.cur===t.k&&S.view==='blasts'?' on':'')+'"><a href="#" data-a="msg:'+t.k+'" style="padding-left:12px"><span>'+esc(t.short)+'</span><small>to count, '+esc(WHENS[t.k])+'</small></a><span class="cbl-dot '+rcls(S.rev[t.k])+'" title="'+lab(S.rev[t.k])+'"></span></div>';
   }).join('')+'</div>'+(o?'<p class="cbl-hint">One message per client. Blow-dry clients are in on purpose. The blow-dry, gifting and lapsed blasts each get their own page later.</p>':'')+'</div>';
   var bl='<div class="nvb-pwrap">'+pillBtn('bl','Smoothing','to count',o,S.view==='blasts'&&!o)+(o?list:'')+'</div>';
@@ -1289,12 +1494,6 @@ function phoneHtml(t){
 function bigFlowHtml(){
   if(!S.bigflow)return '';
   return '<div class="cbl"><div class="cbl-modal" data-a="flowx"><div class="cbl-flowbig cbl-card" role="dialog" aria-modal="true" aria-label="The flow, large"><div class="cbl-big-h"><b>'+esc(T[0].title)+'</b><button type="button" class="cbl-big-x" data-a="flowx">Close</button></div><p class="cbl-hint">Tap a button to see what she gets next. If she types a question instead, it goes to the call centre.</p><div class="cbl-fm-phones nvb-onephone">'+phoneHtml(T[0])+'</div></div></div></div>';
-}
-function leftHtml(){
-  return '<div class="nvb-left"><span class="nvb-lefth"><b>Left out</b> of the '+fmt(CNT.base)+' clients with a blow-dry or smoothing this year</span>'+
-   EXCL.map(function(x){return '<div class="nvb-lf"><span>'+esc(x[0])+'</span><b>-'+fmt(x[1])+'</b></div>'}).join('')+
-   '<div class="nvb-lf"><span>Messaged in the last 3 days (the gap rule, proposed)</span><b>0</b></div>'+
-   '<span class="nvb-small">Counted '+CNT.date+', read-only, from sales to 9 Dec 2026. Bahrain, staff and walk-ins were never in the base. Each client is counted once, in the salon of her last visit. If the gap stays at 14 days, 200 more go. 402 of the 453 are not in respond.io yet, and only 51 are off WhatsApp. 221 on the list have never been checked on WhatsApp. The list can change before the send.</span></div>';
 }
 function tplHtml(t){
   return '<div class="nvb-tplbox nvb-tplnb"><small>Template in respond.io</small><div class="nvb-tp"><code>'+esc(tname(t))+'</code><span class="nvb-tps">Approved 10 Dec</span></div>'+
@@ -1342,7 +1541,7 @@ function messageMain(t){
   var i=T.indexOf(t),pv=T[i-1],nx=T[i+1],rv=S.rev[t.k]||'none';
   var pos='<div class="cbl-pos"><a href="#" data-a="msg:'+(pv?pv.k:t.k)+'"'+(pv?'':' class="off"')+'>‹ Previous</a><span>Blast '+(i+1)+' of '+T.length+'</span><a href="#" data-a="msg:'+(nx?nx.k:t.k)+'"'+(nx?'':' class="off"')+'>Next ›</a></div>'+
    '<div class="cbl-head"><div><div class="cbl-eyebrow">December blasts · '+esc(grpName(t.g))+'. '+esc(t.when)+'</div><h2>'+esc(t.title)+'</h2></div><span class="cbl-chip '+rcls(rv)+'">'+lab(rv)+'</span></div>';
-  var s1=rsSec('1. Who gets it','Which clients are in this blast, and how many?','<div class="nvb-bigno">'+fmt(CNT.total)+'</div><p class="nvb-small">clients get this message. By salon: '+CNT.salon.map(function(x){return esc(x[0])+' '+fmt(x[1])}).join(', ')+'. The client names are not on this page.</p>'+leftHtml()+
+  var s1=rsSec('1. Who gets it','Which clients are in this blast, and how many?','<div class="nvb-bigno">'+FIG(fmt(CNT.total),specTotal)+'</div><p class="nvb-small">clients get this message, split by salon and group. Tap any number to see why it is that number. Client names are not on this page.</p>'+matrixHtml()+leftHtml()+
     '<p>'+esc(t.who)+'</p><p><b>Blow-dry clients are in on purpose.</b> Mette flagged that the smoothing and blow-dry audiences overlap. The answer on the call was one message, one offer, one audience at a time. Smoothing goes first, and she gets the blow-dry message on its own day, never two on the same day.</p>');
   var s2=rsSec('2. The message','What does she read on her phone, and what happens when she taps?',artHtml()+'<div class="cbl-phones nvb-onephone">'+phoneHtml(t)+'</div>'+
     '<div class="nvb-after nvb-afterrow"><button type="button" class="nvb-btn" data-a="goto:nvr-5">Terms and conditions</button><button type="button" class="nvb-btn'+(S.sim[t.k]?' pri':'')+'" data-a="sim:'+t.k+'" aria-pressed="'+(S.sim[t.k]?'true':'false')+'">If she replies</button></div>');

@@ -22,7 +22,7 @@
 <link rel="apple-touch-icon" href="assets/favicon-96x96.png">
 <!-- The list of dashboard pages (names, levels, address slugs, flags): read by the address handling just below and by everything after. -->
 <script src="js/pages.js?v=e1b49780"></script>
-<script src="js/page-dates.js?v=f067e717"></script>
+<script src="js/page-dates.js?v=b67a0b31"></script>
 <script src="js/page-status.js?v=fcee9735"></script>
 <!-- Kate, 19 Nov 2026: offers a refresh when the page someone is on was edited and pushed while it was open (js/page-refresh.js, page-versions.json). -->
 <script src="js/page-refresh.js?v=449920b0"></script>
@@ -4615,6 +4615,14 @@ table.tp-cmp td.bad{color:var(--bad)}
     if (e.data && e.data.type === 'perf-drill' && e.origin === location.origin && e.data.spec && window.TRSD) {
       const sp = e.data.spec;
       window.TRSD.open({ title: String(sp.title || ''), cur: sp.cur || '', sk: sp.sk || '', views: (sp.views || []).map(v => ({ id: v.id, label: v.label, load: async () => v.res })) });
+    }
+    // Kate, 11 Dec 2026: the figures on a framed hub page (December smoothing blast, Who gets it) open lists that open lists. The frame sends the finished tree of windows
+    // (plain data, counts only, a row's _dn holds the window its figure opens) and the dashboard opens it over the whole page, with Back, Esc and the xlsx and csv buttons.
+    if (e.data && e.data.type === 'frame-drill' && e.origin === location.origin && e.data.spec && window.TRSD) {
+      const fdRow = x => { const o = Object.assign({}, x); if (x._dn) { o._dn = {}; Object.keys(x._dn).forEach(k => { o._dn[k] = fdSpec(x._dn[k]); }); } return o; };
+      const fdSpec = sp => ({ title: String(sp.title || ''), cur: '', sk: String(sp.sk || ''), views: (sp.views || []).map(v => ({ id: v.id, label: v.label, load: async () => { const r = Object.assign({}, v.res); r.rows = (v.res.rows || []).map(fdRow); if (v.res.foot) r.foot = fdRow(v.res.foot); return r; } })) });
+      window.TRSD.open(fdSpec(e.data.spec));
+      if (e.source) e.source.postMessage({ type: 'frame-drill-ok' }, location.origin);
     }
   });
   // Kate, 28 Sep 2026: the grid took ~2s to appear because the frame only started
