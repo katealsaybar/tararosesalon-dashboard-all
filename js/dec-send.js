@@ -266,13 +266,15 @@
 
   /* The Pace box, under "When it goes out" (Kate, 11 Dec 2026: the same box as the November page, and it saves). Level 5 only: the database checks it.
      The window is in Dubai minutes of the day. The worker's timer runs 11:00 am to 4:59 pm Dubai, so the window is picked inside those hours. */
-  var EVERY = [10, 15, 20, 30, 45, 60], WIN_LO = 660, WIN_HI = 1020;
+  var EVERY = [10, 15, 20, 30, 45, 60], WIN_LO = 660, WIN_HI = 1020, PER_MIN = 13;
   function paceCur() { var i = DS.info; return DS.pace || { cap: i.slot_cap, mins: i.slot_minutes, from: i.min_from, to: i.min_to }; }
   function paceOk(p) { return p.cap >= 1 && p.cap <= 1000 && p.cap === Math.floor(p.cap) && p.mins >= 5 && p.mins <= 120 && p.from >= WIN_LO && p.to <= WIN_HI && p.to > p.from; }
   function paceSum(p) {
     if (!paceOk(p)) return 'Check the pace: messages from 1 to 1,000, and the window has to end after it starts.';
-    var day = (Math.floor((p.to - 1) / p.mins) - Math.floor(p.from / p.mins) + 1) * p.cap, left = sums().queued;   // the batches that touch the window, as dec_send_claim counts them
-    return 'Up to <b>' + n(day) + '</b> a day. Still to send: <b>' + n(left) + '</b>' + (left > 0 && day > 0 ? ', about ' + (left <= day ? 'one day' : Math.ceil(left / day) + ' days') + ' at this pace' : ', nothing is waiting') + '.';
+    var real = Math.min(p.cap, PER_MIN * p.mins);   // the sender takes PER_MIN a minute (dec_send_config.per_run, 13 since 11 Dec 2026), so a bigger number typed here does not go faster
+    var day = (Math.floor((p.to - 1) / p.mins) - Math.floor(p.from / p.mins) + 1) * real, left = sums().queued;   // the batches that touch the window, as dec_send_claim counts them
+    return 'Up to <b>' + n(day) + '</b> a day. Still to send: <b>' + n(left) + '</b>' + (left > 0 && day > 0 ? ', about ' + (left <= day ? 'one day' : Math.ceil(left / day) + ' days') + ' at this pace' : ', nothing is waiting') + '.' +
+      (p.cap > real ? ' The sender takes about ' + PER_MIN + ' a minute, so about ' + n(real) + ' every ' + n(p.mins) + ' minutes is the most that goes.' : '');
   }
   function paceRead() {
     var g = function (id) { var e = document.getElementById(id); return e ? Number(e.value) : NaN; };
