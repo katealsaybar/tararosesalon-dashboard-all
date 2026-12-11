@@ -12,6 +12,7 @@
 --   dec_send_jobs    one row per client message: queued -> sending -> sent / failed / skipped / cancelled, plus what respond.io says later (delivery, error code) and a STOP.
 --                    dry = a dry run row: it goes through the whole queue and the pace and is marked sent, but nothing is posted to respond.io.
 --
+-- Two switches Kate flips on the page (defaults are her words of 11 Dec 2026): include_booked ON (the 627 booked-ahead clients are in) and gap_rule ON (clients messaged in the last 14 days are out).
 -- Waves: Kate launches by salon and group (the funnel table on the page): dec_send_enqueue(salon, group) queues only that part. Each client is queued once, whatever order the waves
 -- go in (one live message per phone, ever).
 -- Re-checked at queue time and again when each message is claimed: an appointment booked from today on, the opt-out lists, a message in the last 24 hours (any blast), a number whose
@@ -22,7 +23,7 @@
 -- Tables have RLS on and no policy. Every UPDATE or DELETE has a WHERE (the API role loads safeupdate).
 --
 -- ROLLBACK (all of it): drop table public.dec_send_jobs, public.dec_send_config;
---   drop function public.dec_send_guard(), public.dec_send_candidates(text, text), public.dec_send_info(), public.dec_send_preview(text, text), public.dec_send_enqueue(text, text, text),
+--   drop function public.dec_send_guard(), public.dec_send_candidates(text, text, boolean, boolean), public.dec_send_audience(), public.dec_send_info(), public.dec_send_preview(text, text), public.dec_send_enqueue(text, text, text),
 --     public.dec_send_pause(), public.dec_send_resume(), public.dec_send_cancel(text, text), public.dec_send_test(), public.dec_send_test_get(bigint), public.dec_send_config_set(jsonb, text),
 --     public.dec_send_gate(), public.dec_send_claim(int), public.dec_send_finish(bigint, text, text, text, bigint, int), public.dec_send_status_todo(int),
 --     public.dec_send_status_save(bigint, text, text, boolean);
@@ -35,6 +36,8 @@ create table if not exists public.dec_send_config (
   paused_reason text,
   paused_at timestamptz,
   flow_ok boolean not null default false,                    -- Kate has checked the reply flow and the open or closed chats (see the page); a live queue is refused until it is true
+  include_booked boolean not null default true,              -- Kate, 11 Dec 2026 ("627 booked"): the clients with an appointment booked from the day the list was built are IN. OFF leaves them out.
+  gap_rule boolean not null default true,                    -- Kate, 11 Dec 2026 ("lagyan ng gap", "yes 14-day exclusion"): clients messaged in the last 14 days are left out. OFF lets them in.
   close_after boolean not null default false,                -- after each live message goes, ask respond.io to close that chat, so a tap on a button opens it again and starts the reply workflow (OFF until Kate decides)
   gate_from bigint not null default 0,
   channel_id bigint not null default 572200,
@@ -119,14 +122,15 @@ $$;
 
 -- ── who would be queued, and why anyone would not ──────────────────────────────────────────
 -- The saved list (dec_blast_list, left_out null), narrowed to a salon and a group when given. The first reason that stops each client, or null. Never returned to the page with a number.
-create or replace function public.dec_send_candidates(p_salon text default null, p_grp text default null)
+create or replace function public.dec_send_candidates(p_salon text default null, p_grp text default null, p_gap boolean default null, p_booked boolean default null)
 returns table (k text, client text, salon text, grp text, phone text, first_name text, reason text)
 language sql stable security definer set search_path = public set statement_timeout = '60s' as $$
   with td as (select (now() at time zone 'Asia/Dubai')::date as d),
+  cf as (select coalesce(p_gap, c.gap_rule) as gap, coalesce(p_booked, c.include_booked) as booked from dec_send_config c where c.id = 1),
   l as (
-    select x.client_key, x.client_name, x.salon, x.grp, x.phone, x.first_name, x.name_ok
-    from dec_blast_list x
-    where x.blast_id = 'dec-smoothing' and x.left_out is null and (p_salon is null or x.salon = p_salon) and (p_grp is null or x.grp = p_grp)
+    select x.client_key, x.client_name, x.salon, x.grp, x.phone, x.first_name, x.name_ok, x.msg14
+    from dec_blast_list x, cf
+    where x.blast_id = 'dec-smoothing' and (x.left_out is null or (cf.booked and x.left_out = 'booked ahead')) and (p_salon is null or x.salon = p_salon) and (p_grp is null or x.grp = p_grp)
   ),
   bk as (select distinct stl_key_fold(b.client_key) as k from client_bookings b, td where b.date >= td.d),
   ex as (select distinct stl_key_fold(e.client_key) as k from lost_excluded e where e.reason in ('Do not contact', 'Wrong number')),
@@ -140,7 +144,7 @@ language sql stable security definer set search_path = public set statement_time
       when exists (select 1 from lost_send_optout o where o.phone = e.phone) or coalesce(e.opted_out, false) or coalesce(e.is_blocked, false)
            or exists (select 1 from unnest(coalesce(e.tags, '{}'::text[])) t where lower(t) in ('dnd', 'do not contact', 'lost-optout'))
            or stl_key_fold(e.client_key) in (select ex.k from ex) then 'Opted out or do not contact'
-      when stl_key_fold(e.client_key) in (select bk.k from bk) then 'Has an appointment booked'
+      when not (select booked from cf) and stl_key_fold(e.client_key) in (select bk.k from bk) then 'Has an appointment booked'
       when exists (select 1 from dec_send_jobs j where not j.dry and not j.is_test and j.status in ('queued', 'sending', 'sent') and j.phone = e.phone) then 'Already queued or sent'
       when exists (select 1 from dec_send_jobs j where not j.dry and not j.is_test and j.status = 'failed' and j.phone = e.phone and j.requested_at > now() - interval '24 hours')
         then 'A message failed in the last 24 hours, not retried'
@@ -150,6 +154,12 @@ language sql stable security definer set search_path = public set statement_time
            or exists (select 1 from nov_send_jobs j where j.phone = e.phone and j.status = 'sent' and not j.dry and not j.is_test and j.sent_at > now() - interval '24 hours')
            or exists (select 1 from lost_send_jobs j where j.phone = e.phone and j.status = 'sent' and not j.is_test and j.sent_at > now() - interval '24 hours')
         then 'Messaged in the last 24 hours'
+      when (select gap from cf) and (e.msg14 or e.last_out >= now() - interval '14 days'
+           or exists (select 1 from dec_send_jobs j where j.phone = e.phone and j.status = 'sent' and not j.dry and not j.is_test and j.sent_at > now() - interval '14 days')
+           or exists (select 1 from hr_send_jobs j where j.phone = e.phone and j.status = 'sent' and not j.dry and not j.is_test and j.sent_at > now() - interval '14 days')
+           or exists (select 1 from nov_send_jobs j where j.phone = e.phone and j.status = 'sent' and not j.dry and not j.is_test and j.sent_at > now() - interval '14 days')
+           or exists (select 1 from lost_send_jobs j where j.phone = e.phone and j.status = 'sent' and not j.is_test and j.sent_at > now() - interval '14 days'))
+        then 'Messaged in the last 14 days (gap rule)'
       when not e.name_ok or length(e.first_name) < 2 or length(e.first_name) > 30 or e.first_name ~ '[0-9@/\\]' then 'No usable first name'
     end
   from e
@@ -180,7 +190,7 @@ begin
          count(*) filter (where stop) as s into g
     from dec_send_jobs where not dry and not is_test and id > cfg.gate_from and status in ('sent', 'failed');
   return jsonb_build_object(
-    'enabled', cfg.enabled, 'dry_run', cfg.dry_run, 'paused', cfg.paused, 'paused_reason', cfg.paused_reason, 'paused_at', cfg.paused_at, 'flow_ok', cfg.flow_ok, 'close_after', cfg.close_after,
+    'enabled', cfg.enabled, 'dry_run', cfg.dry_run, 'paused', cfg.paused, 'paused_reason', cfg.paused_reason, 'paused_at', cfg.paused_at, 'flow_ok', cfg.flow_ok, 'close_after', cfg.close_after, 'include_booked', cfg.include_booked, 'gap_rule', cfg.gap_rule,
     'test_set', cfg.test_phone is not null, 'channel', cfg.channel_label, 'tpl', cfg.tpl,
     'slot_cap', cfg.slot_cap, 'slot_minutes', cfg.slot_minutes, 'min_from', cfg.min_from, 'min_to', cfg.min_to,
     'stop_pct', cfg.stop_pct, 'fail_pct', cfg.fail_pct, 'gate_min', cfg.gate_min,
@@ -305,7 +315,7 @@ begin
   return (select jsonb_build_object('status', status, 'error', error, 'dry', dry, 'delivery', delivery, 'err_code', err_code) from dec_send_jobs where id = p_id and is_test);
 end $$;
 
--- The switches and the pace. Pass only what changes: {"enabled": true} {"dry_run": false} {"flow_ok": true} {"close_after": true} {"slot_cap": 100}. Going live (dry_run false) needs the typed word LIVE.
+-- The switches and the pace. Pass only what changes: {"enabled": true} {"dry_run": false} {"flow_ok": true} {"close_after": true} {"include_booked": false} {"gap_rule": false} {"slot_cap": 100}. Going live (dry_run false) needs the typed word LIVE.
 create or replace function public.dec_send_config_set(p_patch jsonb, p_confirm text default null) returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare who text := dec_send_guard();
@@ -316,6 +326,8 @@ begin
     dry_run = coalesce((p_patch ->> 'dry_run')::boolean, dry_run),
     flow_ok = coalesce((p_patch ->> 'flow_ok')::boolean, flow_ok),
     close_after = coalesce((p_patch ->> 'close_after')::boolean, close_after),
+    include_booked = coalesce((p_patch ->> 'include_booked')::boolean, include_booked),
+    gap_rule = coalesce((p_patch ->> 'gap_rule')::boolean, gap_rule),
     slot_cap = coalesce((p_patch ->> 'slot_cap')::int, slot_cap),
     slot_minutes = coalesce((p_patch ->> 'slot_minutes')::int, slot_minutes),
     min_from = coalesce((p_patch ->> 'min_from')::int, min_from),
@@ -323,6 +335,27 @@ begin
     updated_at = now(), updated_by = who
   where id = 1;
   return dec_send_info();
+end $$;
+
+
+-- The audience under the switches, counts only, by salon and group: base (the saved list under the booked-ahead switch), what the 14-day gap removes (shown even while the gap is
+-- off, so Kate sees what turning it on does), what the other checks remove, and who goes now. One call, a few seconds.
+create or replace function public.dec_send_audience() returns jsonb
+language plpgsql stable security definer set search_path = public set statement_timeout = '90s' as $$
+declare cfg dec_send_config; cells jsonb; tot jsonb;
+begin
+  perform dec_send_guard();
+  select * into cfg from dec_send_config where id = 1;
+  with c as materialized (select * from dec_send_candidates(null, null, true, null)),
+  b as (select x.salon, x.grp, count(*) filter (where x.left_out is null) as std, count(*) filter (where x.left_out = 'booked ahead') as booked
+        from dec_blast_list x where x.blast_id = 'dec-smoothing' group by 1, 2),
+  a as (select c.salon, c.grp, count(*) as base, count(*) filter (where c.reason is null) as ok,
+               count(*) filter (where c.reason like 'Messaged in the last 14 days%') as gap, count(*) filter (where c.reason is not null and c.reason not like 'Messaged in the last 14 days%') as other
+        from c group by 1, 2)
+  select coalesce(jsonb_agg(jsonb_build_object('s', b.salon, 'g', b.grp, 'std', b.std, 'booked', b.booked, 'base', coalesce(a.base, 0), 'gap', coalesce(a.gap, 0), 'other', coalesce(a.other, 0),
+           'go', case when cfg.gap_rule then coalesce(a.ok, 0) else coalesce(a.ok, 0) + coalesce(a.gap, 0) end)), '[]'::jsonb)
+    into cells from b left join a on a.salon = b.salon and a.grp = b.grp;
+  return jsonb_build_object('include_booked', cfg.include_booked, 'gap_rule', cfg.gap_rule, 'cells', cells);
 end $$;
 
 -- ── worker functions (service role only) ─────────────────────────────────────────────────────
@@ -356,9 +389,11 @@ begin
   n := least(coalesce(p_n, cfg.per_run), cfg.per_run);
   live_ok := cfg.enabled and not cfg.dry_run and not cfg.paused and mins >= cfg.min_from and mins < cfg.min_to;
   if live_ok then
+    if not cfg.include_booked then
     update dec_send_jobs j set status = 'skipped', error = 'Booked since it was queued'
       where j.status = 'queued' and not j.dry and not j.is_test
         and stl_key_fold(j.client_key) in (select stl_key_fold(b.client_key) from client_bookings b where b.date >= today);
+    end if;
     update dec_send_jobs j set status = 'skipped', error = 'On an opt-out list since it was queued'
       where j.status = 'queued' and not j.dry and not j.is_test
         and (exists (select 1 from lost_send_optout o where o.phone = j.phone)
@@ -437,12 +472,12 @@ begin
 end $$;
 
 -- Supabase grants new functions to anon and authenticated by default; take that away, then give back only what the page needs (Level 5 is checked inside each).
-revoke all on function public.dec_send_guard(), public.dec_send_render(text, text), public.dec_send_candidates(text, text), public.dec_send_blocks(),
+revoke all on function public.dec_send_guard(), public.dec_send_render(text, text), public.dec_send_candidates(text, text, boolean, boolean), public.dec_send_blocks(), public.dec_send_audience(),
   public.dec_send_info(), public.dec_send_preview(text, text), public.dec_send_enqueue(text, text, text), public.dec_send_pause(), public.dec_send_resume(),
   public.dec_send_cancel(text, text), public.dec_send_test(), public.dec_send_test_get(bigint), public.dec_send_config_set(jsonb, text),
   public.dec_send_gate(), public.dec_send_claim(int), public.dec_send_finish(bigint, text, text, text, bigint, int), public.dec_send_status_todo(int),
   public.dec_send_status_save(bigint, text, text, boolean) from public, anon, authenticated;
-grant execute on function public.dec_send_info(), public.dec_send_preview(text, text), public.dec_send_enqueue(text, text, text), public.dec_send_pause(), public.dec_send_resume(),
+grant execute on function public.dec_send_info(), public.dec_send_audience(), public.dec_send_preview(text, text), public.dec_send_enqueue(text, text, text), public.dec_send_pause(), public.dec_send_resume(),
   public.dec_send_cancel(text, text), public.dec_send_test(), public.dec_send_test_get(bigint), public.dec_send_config_set(jsonb, text) to authenticated;
 
 -- NOT done by this file (by hand, on Kate's word):

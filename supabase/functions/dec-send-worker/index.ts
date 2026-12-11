@@ -10,9 +10,9 @@
 // Before each live send it asks respond.io: is she a contact, is she blocked, has she written STOP. If so she is skipped, and a STOP goes on the shared opt-out list.
 // A send that respond.io refuses for good (4xx) is marked failed with its own words and is NOT retried; a 429 or 5xx is retried (5 minutes later, three tries). A connection that drops
 // during the send call is marked failed, never re-sent (it may have gone): no double messages. Meta's per-user marketing cap (131049) arrives later as a failed delivery: never resent.
-// The conversation is left as respond.io leaves it after a template send: this function does not open or close any chat.
+// The conversation is left as respond.io leaves it after a template send, unless dec_send_config.close_after is switched on (off by default): then each chat is closed after its message goes.
 //
-// NOT deployed and NOT scheduled when this file was written. The header shape and the status reading are nov-send-worker's v4, unchanged.
+// Deployed 11 Dec 2026 (Kate's word), verify_jwt on, with sending off and on dry run. The header shape and the status reading are nov-send-worker's v4, unchanged.
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 
 const TOK = Deno.env.get('RESPOND_TOKEN') || '';

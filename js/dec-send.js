@@ -6,7 +6,7 @@
   'use strict';
   var SALONS = [['SAA', 'Saadiyat'], ['KCA', 'Khalifa City A'], ['MC', 'Motor City'], ['AQ', 'Al Quoz']];
   var GROUPS = [['smoothing', 'Smoothing'], ['lapsed', 'Lapsed'], ['regular', 'Regular blow-dry'], ['single', 'One blow-dry']];
-  var DS = { info: null, na: false, loading: false, busy: false, err: '', sal: null, grp: null, prev: null, ask: null, typed: '', test: null, note: '', timer: null };
+  var DS = { aud: null, audBusy: false, info: null, na: false, loading: false, busy: false, err: '', sal: null, grp: null, prev: null, ask: null, typed: '', test: null, note: '', timer: null };
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function n(x) { return Number(x || 0).toLocaleString('en-GB'); }
@@ -27,11 +27,19 @@
     var typing = document.activeElement && document.activeElement.id === 'dsTyped';
     if (!quiet) redraw(); else if (DS.info && !typing) redraw();
     arm();
+    if (DS.info && !DS.na && !DS.aud) loadAud();
   }
   function arm() {   // look again every 20 seconds while something is waiting or the window is open
     if (DS.timer) clearTimeout(DS.timer);
     var i = DS.info, waiting = i && (i.cells || []).some(function (c) { return c.queued > 0; });
     if (i && (waiting || (i.dry_cells || []).length) && !DS.na) DS.timer = setTimeout(function () { if (document.getElementById('dsSnd')) load(true); else arm(); }, 20000);
+  }
+  async function loadAud() {
+    if (DS.audBusy) return; DS.audBusy = true;
+    try { DS.aud = await rpc('dec_send_audience'); } catch (e) { if (!DS.aud) DS.err = String(e.message || e); }
+    DS.audBusy = false;
+    var typing = document.activeElement && document.activeElement.id === 'dsTyped';
+    if (!typing) redraw();
   }
   async function call(fn, args, after) {
     if (DS.busy) return; DS.busy = true; DS.err = ''; redraw();
@@ -64,6 +72,40 @@
       h += '</div>';
     });
     return h + '</div>';
+  }
+  function audienceHtml() {
+    var i = DS.info, a = DS.aud;
+    if (!a) return '<div class="ds-wave"><h4>Who goes</h4><p class="nvb-small">Counting the audience…</p></div>';
+    var T = { std: 0, booked: 0, base: 0, gap: 0, other: 0, go: 0 };
+    (a.cells || []).forEach(function (c) { ['std', 'booked', 'base', 'gap', 'other', 'go'].forEach(function (k) { T[k] += Number(c[k] || 0); }); });
+    var bk = !!a.include_booked, gp = !!a.gap_rule;
+    var h = '<div class="ds-wave"><h4>Who goes</h4><div class="ds-aud-big"><b>' + n(T.go) + '</b> clients would get it if a wave of everyone were queued now.</div>' +
+      '<p class="nvb-small">The saved list has ' + n(T.std + T.booked) + ' (' + n(T.std) + ' plus ' + n(T.booked) + ' with a booking from the day it was built). Booked ahead are <b>' + (bk ? 'in' : 'out') + '</b>. ' +
+      'The 14-day gap rule is <b>' + (gp ? 'on' : 'off') + '</b>: it ' + (gp ? 'removes ' : 'would remove ') + '<b>' + n(T.gap) + '</b> who were messaged in the last 14 days. ' +
+      'The last checks (opted out, not on WhatsApp, messaged in the last 24 hours, no usable name) remove <b>' + n(T.other) + '</b>.</p>' +
+      '<div class="nvb-sbtns">' + btn('booked', bk ? 'Booked ahead: IN (' + n(T.booked) + '). Tap to leave out' : 'Booked ahead: OUT. Tap to include ' + n(T.booked), { off: DS.busy }) +
+      btn('gap', gp ? '14-day gap rule: ON. Tap to switch off' : '14-day gap rule: OFF. Tap to switch on', { off: DS.busy }) + '</div>';
+    h += '<div class="ds-prog ds-aud" role="table" aria-label="Who goes, by salon and group"><div class="ds-pr ds-ph" role="row"><span>Salon</span>';
+    GROUPS.forEach(function (g) { h += '<span>' + esc(g[1]) + '</span>'; });
+    h += '<span>Total</span></div>';
+    function cellTxt(go, gap) { return n(go) + (gap ? ' <small>(gap ' + n(gap) + ')</small>' : ''); }
+    SALONS.forEach(function (s) {
+      var row = '', tg = 0, tgap = 0;
+      GROUPS.forEach(function (g) {
+        var c = (a.cells || []).filter(function (x) { return x.s === s[0] && x.g === g[0]; })[0] || { go: 0, gap: 0 };
+        tg += Number(c.go || 0); tgap += Number(c.gap || 0);
+        row += '<span data-l="' + esc(g[1]) + '">' + cellTxt(c.go, c.gap) + '</span>';
+      });
+      h += '<div class="ds-pr" role="row"><span><b>' + esc(s[1]) + '</b></span>' + row + '<span data-l="Total"><b>' + cellTxt(tg, tgap) + '</b></span></div>';
+    });
+    var frow = '';
+    GROUPS.forEach(function (g) {
+      var go = 0, gap = 0; (a.cells || []).forEach(function (x) { if (x.g === g[0]) { go += Number(x.go || 0); gap += Number(x.gap || 0); } });
+      frow += '<span data-l="' + esc(g[1]) + '">' + cellTxt(go, gap) + '</span>';
+    });
+    h += '<div class="ds-pr ds-pt" role="row"><span><b>All salons</b></span>' + frow + '<span data-l="Total"><b>' + cellTxt(T.go, T.gap) + '</b></span></div></div>';
+    h += '<p class="nvb-small">Each cell is who goes now. "gap" is how many of that cell the 14-day rule ' + (gp ? 'removed' : 'would remove') + '.</p></div>';
+    return h;
   }
   function previewHtml() {
     var p = DS.prev; if (!p) return '';
@@ -107,6 +149,7 @@
     var g = i.gate || {}, gs = Number(g.sent || 0), gf = Number(g.failed || 0), gp = Number(g.stop || 0);
     h += '<p class="nvb-small nvb-gate">The gate pauses everything if STOP replies pass ' + n(i.stop_pct) + '% or failed messages pass ' + n(i.fail_pct) + '% of what has been sent (judged once ' + n(i.gate_min) + ' have gone). So far: <b>' + n(gs) + '</b> sent, <b>' + n(gf) + '</b> failed' + (gs ? ' (' + (gf * 100 / gs).toFixed(1) + '%)' : '') + ', <b>' + n(gp) + '</b> STOP' + (gs ? ' (' + (gp * 100 / gs).toFixed(1) + '%)' : '') + '.</p>';
 
+    h += audienceHtml();
     h += '<div class="ds-wave"><h4>1. Pick a wave</h4><p class="nvb-small">Each salon and group can go on its own. Leave both on All to queue everyone left.</p>' +
       '<div class="ds-pks" role="group" aria-label="Salon">' + pickRow('sal', SALONS, DS.sal, 'All salons') + '</div>' +
       '<div class="ds-pks" role="group" aria-label="Group">' + pickRow('grp', GROUPS, DS.grp, 'All groups') + '</div>' +
@@ -139,7 +182,7 @@
     return h + '</div>';
   };
 
-  window.decSendReload = function () { DS.err = ''; DS.info = null; DS.na = false; DS.prev = null; DS.ask = null; redraw(); };   // looks again from the start
+  window.decSendReload = function () { DS.err = ''; DS.aud = null; DS.info = null; DS.na = false; DS.prev = null; DS.ask = null; redraw(); };   // looks again from the start
 
   async function doTest() {
     DS.test = 'Sending the test…'; DS.busy = true; redraw();
@@ -196,6 +239,8 @@
     if (p[0] === 'onoff') { call('dec_send_config_set', { p_patch: { enabled: !i.enabled } }); return; }
     if (p[0] === 'flow') { call('dec_send_config_set', { p_patch: { flow_ok: !i.flow_ok } }); return; }
     if (p[0] === 'close') { call('dec_send_config_set', { p_patch: { close_after: !i.close_after } }); return; }
+    if (p[0] === 'booked') { call('dec_send_config_set', { p_patch: { include_booked: !i.include_booked } }, function () { DS.prev = null; DS.aud = null; loadAud(); }); return; }
+    if (p[0] === 'gap') { call('dec_send_config_set', { p_patch: { gap_rule: !i.gap_rule } }, function () { DS.prev = null; DS.aud = null; loadAud(); }); return; }
     if (p[0] === 'pause') { call('dec_send_pause'); return; }
     if (p[0] === 'resume') { if (window.confirm('Resume sending? The gate starts counting again from now, so look at the STOP and failed counts first.')) call('dec_send_resume'); return; }
     if (p[0] === 'cancel') { if (window.confirm('Cancel the messages that have not gone yet' + (DS.sal || DS.grp ? ' for this wave' : '') + '? The ones already sent stay sent.')) call('dec_send_cancel', { p_salon: DS.sal, p_grp: DS.grp }, function (r) { DS.note = n(r.cancelled) + ' waiting messages cancelled.'; }); return; }
