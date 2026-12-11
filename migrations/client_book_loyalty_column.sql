@@ -2,7 +2,8 @@
 -- Needs migrations/client_book_loyalty.sql (the table phorest_client_loyalty, loaded by phorest data export/new clients/sync_client_loyalty.py).
 -- Built from the live definitions of 11 Dec 2026, which matched client_book_marketing.sql, with one more column:
 --   loy      the points (null when the client has no card row), sortable
---   loy_txt  a band for the tick list and the heading filter: No card, 0 points, 1 to 499, 500 to 999, 1,000 to 1,999, 2,000 and over
+--   loy_txt  a band for the tick list and the heading filter, cut from the real spread on 11 Dec 2026 (UAE 44,723 clients, 18,600 with points, one negative, top 371,040):
+--            Not checked (no row, Bahrain until it is pulled), 0 or less, 1 to 999, 1,000 to 4,999, 5,000 to 9,999, 10,000 to 49,999, 50,000 to 99,999, 100,000 and over
 --   loy_rk   the band's order, so the tick list reads from low to high instead of alphabetically
 -- client_book_base / _cb_rows / client_book_list / client_book_values rebuilt with it. Hourly refresh job (client-book-base-hourly) untouched.
 -- Safe to run twice.
@@ -57,9 +58,10 @@ with hn as (
       and right(regexp_replace(coalesce(e.mobile_norm, ''), '\D', '', 'g'), 9) in (select p9 from dp where length(p9) = 9)) as dnc,
     coalesce(mk.t, 'Not checked') as mkt,
     ly.pts as loy,
-    case when ly.pts is null then 'No card' when ly.pts = 0 then '0 points' when ly.pts < 500 then '1 to 499' when ly.pts < 1000 then '500 to 999'
-         when ly.pts < 2000 then '1,000 to 1,999' else '2,000 and over' end as loy_txt,
-    case when ly.pts is null then 0 when ly.pts = 0 then 1 when ly.pts < 500 then 2 when ly.pts < 1000 then 3 when ly.pts < 2000 then 4 else 5 end as loy_rk,
+    case when ly.pts is null then 'Not checked' when ly.pts <= 0 then '0 or less' when ly.pts < 1000 then '1 to 999' when ly.pts < 5000 then '1,000 to 4,999'
+         when ly.pts < 10000 then '5,000 to 9,999' when ly.pts < 50000 then '10,000 to 49,999' when ly.pts < 100000 then '50,000 to 99,999' else '100,000 and over' end as loy_txt,
+    case when ly.pts is null then 0 when ly.pts <= 0 then 1 when ly.pts < 1000 then 2 when ly.pts < 5000 then 3 when ly.pts < 10000 then 4 when ly.pts < 50000 then 5
+         when ly.pts < 100000 then 6 else 7 end as loy_rk,
     lower(coalesce(e.first_name, '') || ' ' || coalesce(e.last_name, '')) as search_name,
     regexp_replace(coalesce(e.mobile_norm, ''), '\D', '', 'g') as mobile_digits
   from public.phorest_client_emails e

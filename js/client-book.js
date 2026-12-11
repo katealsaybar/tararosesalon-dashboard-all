@@ -579,7 +579,7 @@ const cbStatusTxt = r => r.archived ? 'Archived' : 'Active';
 const cbDncTxt = r => r.dnc ? 'DNC' : 'Not DNC';
 const cbMktTxt = r => r.mkt || 'Not checked';   // Said no / Said yes / Never answered / Not checked (migrations/client_book_marketing.sql)
 // Phorest loyalty card points (migrations/client_book_loyalty_column.sql). The heading filter works on these bands, the same ones the server ticks; the sort is on the number.
-const cbLoyBand = r => r.loy == null ? 'No card' : r.loy === 0 ? '0 points' : r.loy < 500 ? '1 to 499' : r.loy < 1000 ? '500 to 999' : r.loy < 2000 ? '1,000 to 1,999' : '2,000 and over';
+const cbLoyBand = r => r.loy == null ? 'Not checked' : r.loy <= 0 ? '0 or less' : r.loy < 1000 ? '1 to 999' : r.loy < 5000 ? '1,000 to 4,999' : r.loy < 10000 ? '5,000 to 9,999' : r.loy < 50000 ? '10,000 to 49,999' : r.loy < 100000 ? '50,000 to 99,999' : '100,000 and over';
 const cbBranchTxt = r => (r.branches || []).map(c => CB_BRANCH[c] || c).join(', ') || 'not matched';
 // What the server is asked: the sort and the column filters the Sheets menus hold (cbT.sort, cbT.f). skip leaves one column's own filter out (its tick list).
 function cbFilters(skip) {
@@ -627,7 +627,7 @@ function cbCols() {
     { k: 'mkt', l: 'Phorest marketing', t: 'txt', raw: cbMktTxt, disp: cbMktTxt,
       cell: r => r.mkt == null ? '<span class="cb-muted">unknown</span>' : r.mkt === 'Said no' ? '<span class="cb-pill warn">Said no</span>' : r.mkt === 'Said yes' ? '<span class="cb-pill">Said yes</span>' : `<span class="cb-muted">${cbEsc(r.mkt)}</span>` },
     { k: 'loy', l: 'Loyalty points', t: 'txt', raw: cbLoyBand, disp: cbLoyBand,
-      cell: r => r.loy == null ? '<span class="cb-muted">no card</span>' : r.loy === 0 ? '<span class="cb-muted">0</span>' : `<b>${cbNum(r.loy)}</b>` },
+      cell: r => r.loy == null ? '<span class="cb-muted">not checked</span>' : r.loy === 0 ? '<span class="cb-muted">0</span>' : `<b>${cbNum(r.loy)}</b>` },
     { k: 'lv', l: 'Last visit', t: 'date', raw: r => r.last_visit || '', disp: r => r.last_visit ? 'Has a visit' : 'No visit',
       cell: r => r.last_visit ? cbEsc(cbDay(r.last_visit)) : '<span class="cb-muted">none</span>' },
     { k: 'pid', l: 'Phorest ID', t: 'txt', noVals: 1, raw: r => r.id, disp: r => r.id, cell: r => `<span class="cb-id">${cbEsc(r.id)}</span>` }
