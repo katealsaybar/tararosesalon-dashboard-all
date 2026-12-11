@@ -10,9 +10,27 @@
   // WhatsApp chats the email started (Kate, 11 Dec 2026: "we have to fix this", then "Tag in respond.io"). The respond.io workflow "December 2026 newsletter - tag WhatsApp chats"
   // (published 11 Dec 2026, 12:23 pm) adds the tag nl-dec-2026 to a chat that opens with the email's message; the edge function nl-chat-count returns counts only, per button.
   // This is the one live figure on the page. Chats before the workflow went live carry no tag and are not in it.
-  // Replies to the email itself (Kate, 11 Dec 2026: "who replied to the marketing email itself"). Replies go to info@tararosesalon.com, and nothing reads that inbox for the page,
-  // so this is a SNAPSHOT counted by hand from the inbox, like the OneSignal figures: threads whose subject is "Re: December, on rhythm", spam and trash included, auto-replies included.
-  var REPLY = { n: 0, at: '11 Dec 2026, about 1 pm' };
+  // Replies to the email itself (Kate, 11 Dec 2026: "who replied to the marketing email itself", then "connected naman sya sa info email, it should show up"). Replies go to
+  // info@tararosesalon.com. The edge function nl-reply-count reads that inbox (Gmail, read only) and returns counts only: people who replied, and automatic replies apart. It needs a
+  // one-time sign-in as info@ (scripts/get-info-gmail-read-token.py). Until that is done the tile shows RP_SNAP, a count typed by hand from the inbox, and says so.
+  var RP_SNAP = { n: 0, at: '11 Dec 2026, about 1 pm' }, RP = { st: 'load', n: 0, auto: 0, why: '' };
+  function rpCell() {
+    if (RP.st === 'load') return ['…', 'Reading the info@ inbox.'];
+    if (RP.st === 'ok') return [n0(RP.n), 'People who replied to “December, on rhythm” since 9 Dec 2026, read from the info@ inbox just now. ' + (RP.auto ? n0(RP.auto) + (RP.auto === 1 ? ' automatic reply is' : ' automatic replies are') + ' not counted. ' : '') + 'Counts only, no names.'];
+    return [n0(RP_SNAP.n), 'Counted by hand from the info@ inbox on ' + RP_SNAP.at + ', not live yet. ' + (RP.st === 'off' ? 'It turns live after a one-time sign-in to info@.' : 'The live read failed just now. Reload to try again.')];
+  }
+  function rpPaint() { var c = rpCell(), b = document.getElementById('dnRpN'), e = document.getElementById('dnRpNote'); if (b) b.textContent = c[0]; if (e) e.textContent = c[1]; }
+  function rpLoad() {
+    if (RP.busy) return; RP.busy = 1;
+    var c = (window.TRSAuth && TRSAuth.client && TRSAuth.client()) || window.sb;
+    if (!c || !c.functions) { RP.st = 'err'; RP.busy = 0; rpPaint(); return; }
+    c.functions.invoke('nl-reply-count', { body: {} }).then(function (r) {
+      RP.busy = 0;
+      if (r.error || !r.data) { RP.st = 'err'; rpPaint(); return; }
+      if (r.data.ok !== true) { RP.st = /not set up/i.test(String(r.data.error || '')) ? 'off' : 'err'; rpPaint(); return; }
+      RP.st = 'ok'; RP.n = Number(r.data.people) || 0; RP.auto = Number(r.data.auto) || 0; rpPaint();
+    }, function () { RP.busy = 0; RP.st = 'err'; rpPaint(); });
+  }
   var WA = { st: 'load', n: 0, by: {}, at: '', thru: '' }, WA_FROM = '9 Dec 2026';
   // Two ways a chat is found (Kate, 11 Dec 2026: "idagdag mo na rin yung API scan"): the respond.io tag, live, when her message opens a chat; and a daily read
   // of the chats after 4 pm (edge function nl-chat-scan), which also finds a chat that was already open and the days before the tag existed.
@@ -290,7 +308,7 @@
       '<div class="dn-nums">' + cell('Sent', n0(tot.sent), 'Seven messages, 9 and 10 Dec 2026') + cell('Delivered', n0(tot.dl), pf(tot.dl, tot.sent) + ' of sent')
       + cell('Bounced', n0(tot.b), pf(tot.b, tot.sent) + ' of sent, ' + tot.f + ' more failed') + cell('Opened', n0(tot.op), pf(tot.op, tot.dl) + ' of delivered. Mail apps can open early.')
       + cell('Clicked', n0(tot.cu), n0(tot.ct) + ' clicks in all, ' + pf(tot.cu, tot.dl) + ' of delivered') + cell('Unsubscribed', n0(tot.un), pf(tot.un, tot.dl) + ' of delivered, 0 spam reports')
-      + cell('Replied to the email', n0(REPLY.n), 'Replies to “December, on rhythm” in the info@ inbox, counted ' + REPLY.at + ' (a snapshot). Auto-replies count.')
+      + '<div><small>Replied to the email</small><b id="dnRpN">' + rpCell()[0] + '</b><em id="dnRpNote">' + rpCell()[1] + '</em></div>'
       + '<div><small>Started a WhatsApp chat</small><b id="dnWaN">' + waCell()[0] + '</b><em id="dnWaNote">' + waCell()[1] + '</em></div></div>' + tbl('dnMsg', 'dnlExportMsg', false, visMsg()));
     h += section('dn-5', '5 What they clicked and asked about', 'Every button and link in the email. A WhatsApp button opens a chat that already says what she wants, so the chat shows what she inquired on.',
       '21 different WhatsApp buttons, each with its own first message, so a chat that starts “I’d like to buy a gift voucher” is one inquiry on that button. OneSignal counts clicks per message, not per link, so only the chats can say which button was tapped. <span id="dnWaLine">Counting the chats.</span>',
@@ -299,7 +317,7 @@
       '<ul class="dn-tasks">' + TASKS.map(function (t) { return '<li><b>' + esc(t[0]) + '</b><span>Owner ' + esc(t[1]) + '. ' + esc(t[2]) + '</span></li>'; }).join('') + '</ul>');
     h += '<section class="dn-mid" id="dn-how"><h2>How it is worked out</h2><div id="dnHow"></div></section><section class="dn-mid" id="dn-about"><h2>About this page</h2><div id="dnAbout"></div></section>';
     el.innerHTML = h;
-    cards(); tables(); rail(true); offsets(); waPaint(); waLoad();
+    cards(); tables(); rail(true); offsets(); waPaint(); waLoad(); rpPaint(); rpLoad();
     if (!el.dataset.bound) {
       el.dataset.bound = '1';
       el.addEventListener('click', function (e) {
