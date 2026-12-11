@@ -58,7 +58,7 @@
   // so a page that redraws itself does not wipe it. The dates come from js/page-dates.js; a page with none draws nothing.
   // Kate, 1 Dec 2026: every campaign page carries a floating "Directory" widget, bottom left, that stays on screen as the page scrolls and goes back to the Campaigns Directory.
   // The ids are the pages the Directory lists (js/pk-directory.js); the widget shows only to a reader who may open the Directory.
-  var CAMPAIGN_PAGES = ['lostlists', 'wvperf', 'campaignblasts', 'novblasts', 'hairrhythm', 'decnewsletter', 'glowclub', 'coursesperf', 'dealsperf', 'discountsvouchers',
+  var CAMPAIGN_PAGES = ['lostlists', 'wvperf', 'campaignblasts', 'novblasts', 'decsmoothing', 'hairrhythm', 'decnewsletter', 'glowclub', 'coursesperf', 'dealsperf', 'discountsvouchers',
     'pkpamper', 'pkkeratin', 'pkschool', 'pkhaircolour', 'pkads499', 'pkdubai'];
   function dirOk(id) {
     if (CAMPAIGN_PAGES.indexOf(id) < 0 || typeof TRS_LEVEL === 'undefined' || typeof trsPageOpen !== 'function') return false;

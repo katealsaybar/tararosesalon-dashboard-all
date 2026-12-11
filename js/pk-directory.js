@@ -18,7 +18,7 @@ const PKD_GROUPS = [
 // The other three lists. ran = what a person reads, key = the first day, for sorting (Wellness Voucher's start day is not kept on the dashboard, so it sorts by its year).
 // A new campaign page is one more line here, with the page's id from pages.js.
 const PKD_LISTS = [
-  { id: 'pd-blasts', tbl: 'pdb', title: 'Blasts', rail: 'Blasts', what: 'The WhatsApp and email pushes to clients: who was messaged, in which waves, and the results. One row each, with a link.', rows: [
+  { id: 'pd-blasts', tbl: 'pdb', title: 'Message blasts', rail: 'Message blasts', what: 'The WhatsApp and email pushes to clients: who was messaged, in which waves, and the results. One row each, with a link.', rows: [
     { view: 'lostlists', name: 'Lost Client Blasts, October 2026', what: 'The lapsed-client outreach: the lists, the waves, the templates and the results.', ran: 'October 2026', key: '2026-10-01' },
     { view: 'wvperf', name: 'Wellness Voucher Performance', what: 'Redemptions and credit against the campaign target. Its Message and Email Blasts page, every blast with its wave and results, sits inside it.', ran: '2026, closes 31 Dec 2026', key: '2026-01-01' },
     { view: 'campaignblasts', name: 'Campaign Blasts, November', what: 'Each November WhatsApp blast as it looks on the phone, when it goes, and Coach Emma’s review.', ran: 'November 2026', key: '2026-11-01' },
