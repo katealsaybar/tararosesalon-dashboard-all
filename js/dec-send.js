@@ -6,7 +6,7 @@
   'use strict';
   var SALONS = [['SAA', 'Saadiyat'], ['KCA', 'Khalifa City A'], ['MC', 'Motor City'], ['AQ', 'Al Quoz']];
   var GROUPS = [['smoothing', 'Smoothing'], ['lapsed', 'Lapsed'], ['regular', 'Regular blow-dry'], ['single', 'One blow-dry']];
-  var DS = { aud: null, audBusy: false, info: null, na: false, loading: false, busy: false, err: '', sal: null, grp: null, prev: null, ask: null, typed: '', test: null, note: '', timer: null, some: false, more: false };
+  var DS = { aud: null, audBusy: false, info: null, na: false, loading: false, busy: false, err: '', sal: null, grp: null, prev: null, ask: null, typed: '', test: null, note: '', timer: null, fold: {} };
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function n(x) { return Number(x || 0).toLocaleString('en-GB'); }
@@ -153,58 +153,114 @@
     if (keys.length) h += '<p class="nvb-small">Left out by the last checks: ' + keys.map(function (k) { return esc(k) + ' ' + n(sk[k]); }).join(', ') + '.</p>';
     return h + '</div>';
   }
-  function askHtml() {
-    var a = DS.ask; if (!a) return '';
-    return '<div class="ds-ask"><p>' + a.text + '</p><label class="nvb-small" for="dsTyped">Type <b>' + esc(a.need) + '</b> to confirm</label>' +
-      '<div class="nvb-sbtns"><input id="dsTyped" class="ds-in" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" value="' + esc(DS.typed) + '" placeholder="' + esc(a.need) + '">' +
-      btn('askgo', a.go, { pri: true, off: !(String(DS.typed).trim().toUpperCase() === a.need.toUpperCase()) }) + btn('askno', 'Cancel') + '</div></div>';
+  // ── The same shape as the November Blasts send UI (js/nov-blasts.js): a bar card "Sending from the site", a card "Send from the site" with the counts,
+  //    and a window that asks before anything is queued. Screen only: every rule is still in the database (migrations/dec_send.sql).
+  var RATE_AED = 0.17, RATE_USD = 0.046;
+  function pctOf(x, of) { return of ? (Math.round(x * 1000 / of) / 10) + '%' : '0%'; }
+  function fold(key, title, small, inner) {
+    return '<details class="nvb-fold nvb-sk" data-fold="' + key + '"' + (DS.fold[key] ? ' open' : '') + '><summary><span>' + esc(title) + (small ? ' <small>' + small + '</small>' : '') + '</span></summary><div class="in">' + inner + '</div></details>';
+  }
+  function sndRow(l, v) { return '<div class="nvb-sr"><span>' + l + '</span><b>' + v + '</b></div>'; }
+  function askOk() {
+    var a = DS.ask; if (!a || DS.busy) return false;
+    var typedOk = !a.need || String(DS.typed).trim().toUpperCase().replace(/\s+/g, ' ') === a.need.toUpperCase();
+    if (a.kind === 'live') return typedOk;
+    return !!a.pv && !a.err && a.pv.ok > 0 && typedOk && !(a.live && ((DS.info && DS.info.blocks) || []).length);
+  }
+  function modalHtml() {
+    var a = DS.ask, i = DS.info; if (!a || !i) return '';
+    var head, body, foot;
+    if (a.kind === 'live') {
+      head = 'Go live?';
+      body = '<p>Right now every message sent from here is a <b>dry run</b>: nothing reaches a client. Going live means the next blast you queue sends real WhatsApp messages to real clients, from ' + esc(i.channel) + '.</p>' +
+        '<label class="nvb-sl" for="dsTyped">Type <b>LIVE</b> to go live</label><input id="dsTyped" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" value="' + esc(DS.typed) + '">' +
+        '<p class="nvb-small">Sending also has to be switched on, and each send still asks for its own typed confirmation.</p>';
+      foot = '<button type="button" class="nvb-btn pri" data-ds="askgo"' + (askOk() ? '' : ' disabled') + '>Go live</button>';
+    } else {
+      var pv = a.pv, live = a.live, nq = pv ? pv.ok : null, ahead = sums().queued, blocks = (i.blocks || []);
+      var lots = nq == null ? null : Math.ceil((nq + ahead) / i.slot_cap), mins = lots == null ? null : lots * i.slot_minutes, hrs = mins == null ? '…' : (mins >= 120 ? (Math.round(mins / 6) / 10) + ' hours' : mins + ' minutes');
+      var dropped = '';
+      if (pv) { var sk = pv.skip || {}, dk = Object.keys(sk); dropped = dk.length ? ' · dropped now: ' + dk.map(function (k) { return n(sk[k]) + ' ' + esc(k.toLowerCase()); }).join(', ') : ' · nobody dropped'; }
+      head = 'Send December smoothing';
+      body = '<div class="nvb-sbanner ' + (live ? 'bad' : 'warn') + '">' + (live ? 'LIVE: this sends real WhatsApp messages to real clients.' : 'Dry run: nothing goes to any client. It only runs the queue and the pace.') + '</div>' +
+        '<div class="nvb-srows">' + sndRow('Blast', 'December smoothing: 20% off until 24 December') +
+        sndRow('Who', esc(waveName())) +
+        sndRow('Clients on the list', pv ? n(pv.total) : '…') +
+        sndRow('After the re-check', a.err ? '<span class="nvb-err">Could not check: ' + esc(a.err) + '</span>' : pv ? n(pv.ok) + ' will be queued<small>' + dropped + '</small>' : 'Checking the opt-out lists and the gap…') +
+        sndRow('Template', '<code>' + esc(i.tpl) + '</code>') +
+        sndRow('Header image', 'The smoothing photo') +
+        sndRow('Cost, at most', nq == null ? '…' : 'AED ' + n(Math.round(nq * RATE_AED)) + '<small> · about USD ' + n(Math.round(nq * RATE_USD)) + '; an undelivered message is not charged</small>') +
+        sndRow('Sending time', nq == null ? '…' : esc(hrs) + '<small> · ' + n(i.slot_cap) + ' every ' + n(i.slot_minutes) + ' minutes, ' + hm(i.min_from) + ' to ' + hm(i.min_to) + (ahead ? ', after the ' + n(ahead) + ' already queued' : '') + '</small>') +
+        sndRow('From', esc(i.channel)) + '</div>' +
+        (live && blocks.length ? '<p class="nvb-err nvb-small" role="alert">Still to do before it can go: ' + blocks.map(esc).join('; ').toLowerCase() + '.</p>' : '') +
+        (live && a.need ? '<label class="nvb-sl" for="dsTyped">Type <b>' + esc(a.need) + '</b> to confirm</label><input id="dsTyped" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" value="' + esc(DS.typed) + '">' : '') +
+        '<p class="nvb-small">Anyone on an opt-out list, written to in the last 24 hours, or whose last message failed, is dropped again at queue time and once more just before their message goes.</p>';
+      foot = '<button type="button" class="nvb-btn pri" data-ds="askgo"' + (askOk() ? '' : ' disabled') + '>' + (live ? 'Send ' : 'Dry run ') + (nq == null ? '' : n(nq) + ' messages') + '</button>';
+    }
+    return '<div class="cbl"><div class="cbl-modal"><div class="cbl-bigcal cbl-card nvb-sm" role="dialog" aria-modal="true" aria-label="' + esc(head) + '"><div class="cbl-big-h"><b>' + esc(head) + '</b><button type="button" class="cbl-big-x" data-ds="askno">Close</button></div>' +
+      '<div class="nvb-sbody">' + body + '</div><div class="nvb-sfoot"><button type="button" class="nvb-btn" data-ds="askno">Cancel</button>' + foot + '</div></div></div></div>';
   }
 
   window.decSendHtml = function () {
     if (!DS.info && !DS.na && !DS.loading && !DS.err) load();
-    var h = '<div class="cbl-card cbl-when nvb-send ds-snd" id="dsSnd"><h3>Send from the site</h3>';
-    if (DS.na) return h + '<p class="nvb-small">Sending from this page is for Level 5 only. Kate sends it.</p></div>';
+    var open = '<div class="ds-snd" id="dsSnd">';
+    if (DS.na) return open + '<div class="cbl-card cbl-when nvb-send"><h3>Send from the site</h3><p class="nvb-small">Sending from this page is for Level 5 only. Kate sends it.</p></div></div>';
     var i = DS.info;
-    if (!i) return h + '<p class="nvb-small">' + (DS.err ? 'It did not load: ' + esc(DS.err) : 'Loading…') + '</p></div>';
-    var live = !i.dry_run, on = i.enabled;
-    h = '<div class="cbl-card cbl-when nvb-send ds-snd" id="dsSnd"><h3>Send from the site</h3>' + statusHtml();
-    h += '<p class="nvb-small">About ' + n(i.slot_cap) + ' every ' + n(i.slot_minutes) + ' minutes, ' + hm(i.min_from) + ' to ' + hm(i.min_to) + ' Dubai. A failed message is never retried and nobody gets two.</p>';
-
-    h += audienceHtml();
-    var tg = totalGo(), some = !!(DS.sal || DS.grp);
-    var label = live ? (some ? 'Send ' + waveName() + ' only…' : 'Send to everyone' + (tg != null ? ' (' + n(tg) + ')' : '') + '…') : (some ? 'Queue this wave as a dry run' : 'Queue everyone as a dry run');
-    h += '<div class="ds-wave"><h4>Send</h4>' +
-      '<div class="nvb-sbtns">' + btn('queue', label, { pri: true, off: DS.busy || (live && (i.blocks || []).length > 0) }) + '</div>' +
-      (live && (i.blocks || []).length ? '<p class="nvb-small ds-warn">Still to do before it can go: ' + (i.blocks || []).map(esc).join('; ').toLowerCase() + '.</p>' : '') +
-      '<div class="nvb-sbtns">' + btn('prev', 'Dry run: who would get it', { off: DS.busy }) + btn('some', DS.some ? 'Send everyone instead' : 'Send only some (optional)') + '</div>';
-    if (DS.some) h += '<div class="ds-pks" role="group" aria-label="Salon">' + pickRow('sal', SALONS, DS.sal, 'All salons') + '</div>' +
-      '<div class="ds-pks" role="group" aria-label="Group">' + pickRow('grp', GROUPS, DS.grp, 'All groups') + '</div>';
-    h += '</div>';
-    h += previewHtml();
-    if (DS.ask) h += askHtml();
-
+    if (!i) return open + '<div class="cbl-card cbl-when nvb-send"><h3>Send from the site</h3><p class="nvb-small">' + (DS.err ? 'It did not load: ' + esc(DS.err) : 'Loading…') + '</p></div></div>';
+    var live = !i.dry_run, on = i.enabled, t = sums(), some = !!(DS.sal || DS.grp);
     var g = i.gate || {}, gs = Number(g.sent || 0), gf = Number(g.failed || 0), gp = Number(g.stop || 0);
-    h += '<div class="ds-wave"><h4>Controls</h4><div class="nvb-sbtns">' +
-      (i.paused ? btn('resume', 'Resume', { pri: true, off: DS.busy }) : btn('pause', 'Pause all', { red: true, off: DS.busy })) +
-      btn('cancel', 'Cancel what is waiting' + (some ? ' (this wave)' : ''), { off: DS.busy }) + '</div>' +
-      '<div class="nvb-sbtns">' +
-      btn('onoff', on ? 'Switch sending off' : 'Switch sending on', { off: DS.busy }) +
-      (live ? btn('dry', 'Back to dry run', { off: DS.busy }) : btn('golive', 'Go live…', { off: DS.busy })) +
-      btn('flow', i.flow_ok ? 'Reply flow: undo the tick' : 'I checked the reply flow', { off: DS.busy }) +
-      btn('close', i.close_after ? 'Close each chat after sending: ON' : 'Close each chat after sending: off', { off: DS.busy }) + '</div>' +
-      '<p class="nvb-small">The gate pauses everything if STOP replies pass ' + n(i.stop_pct) + '% or failures pass ' + n(i.fail_pct) + '% (judged once ' + n(i.gate_min) + ' have gone). So far ' + n(gs) + ' sent, ' + n(gf) + ' failed' + (gs ? ' (' + (gf * 100 / gs).toFixed(1) + '%)' : '') + ', ' + n(gp) + ' STOP' + (gs ? ' (' + (gp * 100 / gs).toFixed(1) + '%)' : '') + '.</p>' +
-      '<div class="nvb-sbtns">' + btn('more', DS.more ? 'Hide more' : 'More') + '</div>';
-    if (DS.more) h += '<div class="nvb-sbtns">' + btn('run', 'Run now', { off: DS.busy }) + btn('test', 'Test to Kate’s number', { off: DS.busy || !i.test_set }) + '</div>' +
-      '<p class="nvb-small">Run now only asks the sender to look at the queue; a message still waits for sending on, live, not paused, the hours and room in the 30 minutes. A test goes to Kate’s saved number only' + (i.test_set ? '' : ' (none saved)') + '.</p>' + (DS.test ? '<p class="nvb-small">' + esc(DS.test) + '</p>' : '');
-    h += '</div>';
+    var st = i.paused ? ['bad', 'Paused'] : !on ? ['', 'Sending is off'] : i.dry_run ? ['warn', 'On, dry run'] : ['good', 'On, live'];
 
-    h += '<div class="ds-wave"><h4>Where it is</h4>' + progressHtml();
-    var er = i.errors || [];
-    if (er.length) h += '<p class="nvb-small">Why some did not go: ' + er.map(function (e) { return esc(e.e) + ' ' + n(e.n); }).join('; ') + '.</p>';
-    h += '</div>';
-    if (DS.err) h += '<p class="nvb-small ds-warn" role="alert">' + esc(DS.err) + '</p>';
-    if (DS.note) h += '<p class="nvb-small" role="status">' + esc(DS.note) + '</p>';
-    return h + '</div>';
+    // 1. the bar: Sending from the site
+    var h = open + '<div class="cbl-card nvb-sbar"><div class="nvb-sbar-top"><h3>Sending from the site</h3><span class="chip ' + st[0] + '">' + st[1] + '</span>' +
+      (i.dry_run ? '<span class="chip warn">Dry run: nothing goes to any client</span>' : '<span class="chip bad">Live: real messages</span>') + '</div>' +
+      statusHtml() +
+      '<p class="nvb-small">One number: ' + esc(i.channel) + '. About ' + n(i.slot_cap) + ' every ' + n(i.slot_minutes) + ' minutes, ' + hm(i.min_from) + ' to ' + hm(i.min_to) + ' Dubai time. A failed message is never retried and nobody is written to twice inside 24 hours.</p>' +
+      '<p class="nvb-small nvb-gate">The gate pauses everything if STOP replies pass ' + n(i.stop_pct) + '% or failed messages pass ' + n(i.fail_pct) + '% of what has been sent (judged once ' + n(i.gate_min) + ' have gone). So far: <b>' +
+      n(gs) + '</b> sent, <b>' + n(gf) + '</b> failed (' + pctOf(gf, gs) + '), <b>' + n(gp) + '</b> STOP (' + pctOf(gp, gs) + ').</p>' +
+      (i.paused ? '<p class="nvb-err nvb-small" role="alert"><b>' + esc(i.paused_reason || 'Paused') + '.</b> Look at the STOP and failed counts before you resume.</p>' : '') +
+      (DS.err && !DS.ask ? '<p class="nvb-err nvb-small" role="alert">' + esc(DS.err) + '</p>' : '') +
+      '<div class="nvb-sbtns">' + btn('onoff', on ? 'Switch sending off' : 'Switch sending on', { off: DS.busy }) +
+      (i.dry_run ? btn('golive', 'Go live…', { off: DS.busy }) : btn('dry', 'Back to dry run', { off: DS.busy })) +
+      (i.paused ? btn('resume', 'Resume all', { pri: true, off: DS.busy }) : btn('pause', 'Pause all', { red: true, off: DS.busy })) +
+      btn('run', 'Run now', { off: DS.busy }) + '</div>' +
+      fold('set', 'Reply flow and chats', (i.flow_ok ? 'flow checked' : 'flow not checked') + ', ' + (i.close_after ? 'chats close after sending' : 'chats stay open'),
+        '<p>The reply buttons only answer when her chat is closed, so each chat is closed right after its message goes.</p><div class="nvb-sbtns">' +
+        btn('flow', i.flow_ok ? 'Reply flow: undo the tick' : 'I checked the reply flow', { off: DS.busy }) +
+        btn('close', i.close_after ? 'Close each chat after sending: ON' : 'Close each chat after sending: off', { off: DS.busy }) + '</div>') +
+      '</div>';
+
+    // 2. the card: Send from the site
+    var total = t.sent + t.queued + t.failed + t.skipped, done = t.sent + t.failed + t.skipped, gone = t.sent + t.failed, deliv = 0, any = ((i.cells || []).length > 0), act = t.queued > 0;
+    (i.cells || []).forEach(function (c) { deliv += Number(c.delivered || 0); });
+    h += '<div class="cbl-card cbl-when nvb-send"><h3>Send from the site</h3>';
+    if (!any) h += '<p class="nvb-small">Not queued yet. The template is approved in respond.io, so this blast can be sent.</p>';
+    else {
+      h += '<div class="nvb-sstate"><span class="chip ' + (i.paused ? 'warn' : act ? 'good' : '') + '">' + (i.paused ? 'Paused' : act ? 'Running' : 'Finished') + '</span><span class="chip bad">Live</span>' +
+        '<span class="nvb-small">' + (i.first_sent ? 'First message ' + esc(dubaiTime(i.first_sent)) + (i.last_sent ? ', last ' + esc(dubaiTime(i.last_sent)) : '') + ' Dubai time' : 'Queued, nothing has gone yet') + ', with the photo</span></div>' +
+        '<div class="nvb-prog" role="img" aria-label="' + done + ' of ' + total + ' done"><i style="width:' + (total ? Math.min(100, Math.round(done * 100 / total)) : 0) + '%"></i></div>' +
+        '<div class="nvb-sc"><div><b>' + n(t.queued) + '</b><span>Queued</span></div><div><b>' + n(t.sent) + '</b><span>Sent</span></div>' +
+        '<div><b>' + n(deliv) + '</b><span>Delivered or read</span></div><div class="' + (t.failed ? 'bad' : '') + '"><b>' + n(t.failed) + '</b><span>Failed' + (gone ? ' · ' + pctOf(t.failed, gone) : '') + '</span></div>' +
+        '<div class="' + (t.stop ? 'bad' : '') + '"><b>' + n(t.stop) + '</b><span>STOP' + (gone ? ' · ' + pctOf(t.stop, gone) : '') + '</span></div></div>' +
+        '<p class="nvb-small">Delivered and STOP come from respond.io a few minutes after each send, then again at 30 minutes, 2, 8 and 24 hours.' + (t.skipped ? ' Skipped since it was queued: ' + n(t.skipped) + '.' : '') + '</p>';
+      var er = i.errors || [];
+      if (er.length) h += '<details class="nvb-fold nvb-sk" open><summary><span>Why some did not go</span></summary><div class="in">' + er.map(function (e) { return '<div class="nvb-lf"><span>' + esc(e.e) + '</span><b>' + n(e.n) + '</b></div>'; }).join('') + '</div></details>';
+      h += fold('by', 'By salon and group', '', progressHtml());
+    }
+    var dc = i.dry_cells || [];
+    if (dc.length) h += '<p class="nvb-small">Dry run rows in the queue: ' + n(dc.reduce(function (x, c) { return x + Number(c.n || 0); }, 0)) + ' (nothing was posted).</p>';
+    var tg = totalGo();
+    h += fold('aud', 'Who would get it now', tg == null ? 'counting…' : n(tg), audienceHtml());
+    h += fold('some', 'Send only some (optional)', some ? esc(waveName()) : 'everyone',
+      '<p>Leave both on All to send to everyone left.</p><div class="ds-pks" role="group" aria-label="Salon">' + pickRow('sal', SALONS, DS.sal, 'All salons') + '</div>' +
+      '<div class="ds-pks" role="group" aria-label="Group">' + pickRow('grp', GROUPS, DS.grp, 'All groups') + '</div>');
+    h += '<div class="nvb-sbtns">' + btn('queue', some ? 'Send ' + waveName() + ' only…' : (any ? 'Send to anyone not sent yet…' : 'Send…'), { pri: true, off: DS.busy }) +
+      (i.paused ? btn('resume', 'Resume this blast', { off: DS.busy }) : (act ? btn('pause', 'Pause this blast', { off: DS.busy }) : '')) +
+      (act ? btn('cancel', 'Cancel the rest' + (some ? ' (this wave)' : ''), { off: DS.busy }) : '') +
+      btn('test', 'Test to Kate’s number', { off: DS.busy || !i.test_set }) + '</div>' +
+      (DS.test ? '<p class="nvb-small">' + esc(DS.test) + '</p>' : '') +
+      (DS.note ? '<p class="nvb-small" role="status">' + esc(DS.note) + '</p>' : '') + '</div>';
+    return h + modalHtml() + '</div>';
   };
 
   window.decSendReload = function () { DS.err = ''; DS.aud = null; DS.info = null; DS.na = false; DS.prev = null; DS.ask = null; redraw(); };   // looks again from the start
@@ -240,26 +296,21 @@
     var i = DS.info; if (!i) return;
     var p = v.split(':');
     if (p[0] === 'pick') { if (p[1] === 'sal') DS.sal = p[2] || null; else DS.grp = p[2] || null; DS.prev = null; DS.ask = null; redraw(); return; }
-    if (p[0] === 'some') { DS.some = !DS.some; if (!DS.some) { DS.sal = null; DS.grp = null; } DS.prev = null; DS.ask = null; redraw(); return; }
-    if (p[0] === 'more') { DS.more = !DS.more; redraw(); return; }
-    if (p[0] === 'prev') { DS.busy = true; DS.err = ''; redraw(); rpc('dec_send_preview', { p_salon: DS.sal, p_grp: DS.grp }).then(function (r) { DS.prev = r; }).catch(function (e) { DS.err = String(e.message || e); }).then(function () { DS.busy = false; redraw(); }); return; }
     if (p[0] === 'queue') {
-      DS.note = ''; DS.err = '';
-      if (i.dry_run) { call('dec_send_enqueue', { p_salon: DS.sal, p_grp: DS.grp }, function (r) { DS.note = 'Queued as a dry run: ' + n(r.queued) + ' rows. Nothing goes to any client.'; }); return; }
-      DS.busy = true; redraw();
-      rpc('dec_send_preview', { p_salon: DS.sal, p_grp: DS.grp }).then(function (r) {
-        DS.prev = r; DS.typed = '';
-        DS.ask = { kind: 'queue', need: r.confirm, go: 'Send ' + n(r.ok), text: 'This queues <b>' + n(r.ok) + '</b> real WhatsApp messages (' + esc(waveName()) + '). They go out about ' + n(i.slot_cap) + ' every ' + n(i.slot_minutes) + ' minutes, ' + hm(i.min_from) + ' to ' + hm(i.min_to) + '. You can pause or cancel what is waiting at any time; what has gone cannot be taken back.' };
-      }).catch(function (e) { DS.err = String(e.message || e); }).then(function () { DS.busy = false; redraw(); });
+      DS.note = ''; DS.err = ''; DS.typed = '';
+      var ask = { kind: 'queue', live: !i.dry_run, need: '', pv: null, err: '' }; DS.ask = ask; redraw();
+      rpc('dec_send_preview', { p_salon: DS.sal, p_grp: DS.grp }).then(function (r) { ask.pv = r; ask.need = ask.live ? r.confirm : ''; })
+        .catch(function (e) { ask.err = String(e.message || e); }).then(function () { if (DS.ask === ask) redraw(); });
       return;
     }
-    if (p[0] === 'golive') { DS.typed = ''; DS.ask = { kind: 'live', need: 'LIVE', go: 'Go live', text: 'Going live turns the dry run off. Nothing goes to any client until sending is also on and a wave is queued.' }; redraw(); return; }
+    if (p[0] === 'golive') { DS.typed = ''; DS.err = ''; DS.ask = { kind: 'live', need: 'LIVE' }; redraw(); return; }
     if (p[0] === 'askno') { DS.ask = null; DS.typed = ''; redraw(); return; }
     if (p[0] === 'askgo') {
-      var a = DS.ask; if (!a || String(DS.typed).trim().toUpperCase() !== a.need.toUpperCase()) return;
+      var a = DS.ask; if (!a || !askOk()) return;
       DS.ask = null; var typed = DS.typed; DS.typed = '';
       if (a.kind === 'live') call('dec_send_config_set', { p_patch: { dry_run: false }, p_confirm: typed });
-      else call('dec_send_enqueue', { p_salon: DS.sal, p_grp: DS.grp, p_confirm: typed }, function (r) { DS.note = 'Queued: ' + n(r.queued) + ' messages (' + r.wave + '). They go out inside the hours, about ' + n(i.slot_cap) + ' every ' + n(i.slot_minutes) + ' minutes.'; DS.prev = null; });
+      else if (!a.live) call('dec_send_enqueue', { p_salon: DS.sal, p_grp: DS.grp }, function (r) { DS.note = 'Queued as a dry run: ' + n(r.queued) + ' rows. Nothing goes to any client.'; });
+      else call('dec_send_enqueue', { p_salon: DS.sal, p_grp: DS.grp, p_confirm: typed }, function (r) { DS.note = 'Queued: ' + n(r.queued) + ' messages (' + r.wave + '). They go out inside the hours, about ' + n(i.slot_cap) + ' every ' + n(i.slot_minutes) + ' minutes.'; });
       return;
     }
     if (p[0] === 'dry') { call('dec_send_config_set', { p_patch: { dry_run: true } }); return; }
@@ -278,8 +329,15 @@
   document.addEventListener('input', function (e) {
     if (e.target && e.target.id === 'dsTyped') {
       DS.typed = e.target.value;
-      var go = document.querySelector('[data-ds="askgo"]');
-      if (go && DS.ask) go.disabled = String(DS.typed).trim().toUpperCase() !== DS.ask.need.toUpperCase();
+      var go = document.querySelector('#dsSnd [data-ds="askgo"]');
+      if (go && DS.ask) go.disabled = !askOk();
     }
   });
+  // remember which folds are open, so the 20 second refresh does not shut them; closing "Send only some" goes back to everyone
+  document.addEventListener('toggle', function (e) {
+    var d = e.target; if (!d || !d.getAttribute || !d.closest || !d.closest('#dsSnd')) return;
+    var k = d.getAttribute('data-fold'); if (!k) return;
+    DS.fold[k] = d.open;
+    if (k === 'some' && !d.open && (DS.sal || DS.grp)) { DS.sal = null; DS.grp = null; DS.prev = null; redraw(); }
+  }, true);
 })();
