@@ -43,7 +43,7 @@ create table if not exists public.dec_send_config (
   channel_id bigint not null default 572200,
   channel_label text not null default 'WhatsApp Brand Account +971 58 155 9679',
   tpl text not null default 'tr_dec_smoothing_v5',
-  language text not null default 'en',                       -- the same code the November sender used for 3,696 messages
+  language text not null default 'en_GB',                    -- tr_dec_smoothing_v5 is approved as English (UK); 'en' gives 'Template could not be found' (tested 11 Dec 2026)
   image_url text not null default 'https://trk-salon-os.com/assets/dec-blasts/dec-smoothing-header.jpg',
   test_phone text,                                           -- the one number a test may go to; set by hand, not in this file
   slot_cap int not null default 100 check (slot_cap between 1 and 1000),
