@@ -1,5 +1,5 @@
 -- dec_send_drill_more.sql (11 Dec 2026, Kate: "di clickable", on the December smoothing Results tab).
--- WRITTEN, NOT APPLIED until Kate says so. Replaces dec_send_drill (migrations/dec_send_extras.sql) with the same function plus more figures it can open. Read only, Level 5, names and statuses, never a phone number.
+-- APPLIED on 11 Dec 2026 (Kate: "Apply and push"). Replaces dec_send_drill (migrations/dec_send_extras.sql) with the same function plus more figures it can open. Read only, Level 5, names and statuses, never a phone number.
 -- Why: three figures opened a list that did not match them (Everyone sent 1,898 opened the 1,315 that did not fail, Did not arrive 583 opened 587 because it also counted 4 that failed before sending, Read 558 opened every delivered or read, 1,288),
 -- and Accepted, Delivered only, Not confirmed and every cell of the By salon, By group and By day tables had nothing behind them.
 -- New metrics (same counting rules as dec_results_core: real clients, no tests, no dry runs, a message sent again counts once):
