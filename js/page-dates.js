@@ -67,7 +67,7 @@ window.TRS_PAGE_DATES = /*DATES*/{
   "glowclub": ["2026-10-22", "2026-11-18"],
   "dealsperf": ["2026-10-23", "2026-12-01"],
   "coursesperf": ["2026-11-26", "2026-12-01"],
-  "pkdir": ["2026-11-26", "2026-12-10"],
+  "pkdir": ["2026-11-26", "2026-12-11"],
   "discountsvouchers": ["2026-10-23", "2026-12-01"],
   "stylists": ["2026-08-12", "2026-10-18"],
   "orgchart": ["2026-09-21", "2026-11-18"]
@@ -138,7 +138,7 @@ window.TRS_PAGE_VERS = /*VERS*/{
   "glowclub": "2f30491eac",
   "dealsperf": "52e04f5cdd",
   "coursesperf": "daa6557e32",
-  "pkdir": "b08361fa71",
+  "pkdir": "0b9d64a8a3",
   "discountsvouchers": "0002463f35",
   "stylists": "c56becb713",
   "orgchart": "573d65256c"
