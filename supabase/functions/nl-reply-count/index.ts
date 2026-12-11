@@ -10,6 +10,7 @@ import { createClient } from 'jsr:@supabase/supabase-js@2';
 
 const BOX = 'info@tararosesalon.com';
 const SINCE = '2026/12/09';
+const START = Date.parse('2026-12-08T20:00:00Z');   // 9 Dec 2026, midnight Dubai: the first send (the same moment nl-chat-scan starts from)
 const SUBJECT = 'December, on rhythm';
 const OWN = '@tararosesalon.com';
 const BOUNCE = /mailer-daemon|postmaster/i;
@@ -56,7 +57,7 @@ Deno.serve(async (req) => {
     const ids: string[] = [];
     let page = '';
     do {
-      const q = encodeURIComponent('subject:"' + SUBJECT + '" after:' + SINCE);
+      const q = encodeURIComponent('subject:"' + SUBJECT + '" after:' + Math.floor(START / 1000));
       const l = await gget('https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=100&includeSpamTrash=true&q=' + q + (page ? '&pageToken=' + encodeURIComponent(page) : ''), token);
       (l.messages || []).forEach((m: any) => ids.push(m.id));
       page = l.nextPageToken || '';
@@ -66,6 +67,7 @@ Deno.serve(async (req) => {
     let replies = 0, auto = 0, first = 0, last = 0;
     for (const id of ids.slice(0, MAX)) {
       const m = await gget('https://gmail.googleapis.com/gmail/v1/users/me/messages/' + id + '?format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=Auto-Submitted&metadataHeaders=X-Autoreply', token);
+      if ((Number(m.internalDate) || 0) < START) continue;   // before the first send
       const labels: string[] = m.labelIds || [];
       const from = addrOf(hdr(m, 'from'));
       if (labels.includes('SENT') || from.endsWith(OWN) || BOUNCE.test(from)) continue;   // ours, or a bounce
