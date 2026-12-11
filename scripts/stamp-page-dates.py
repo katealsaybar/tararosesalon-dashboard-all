@@ -79,7 +79,7 @@ OWN = {
     'qrmaker': ['qr/index.html', 'vendor/qrcode/qrcode.js', 'assets/qr-logo-tara-rose.png'],
     'findstylist': ['hub/find-stylist.html', 'hub/matching.js', 'hub/matching.css'],
     'leagues': ['hub/leagues.html', 'migrations/league_files.sql'],
-    'decsmoothing': ['hub/dec-smoothing-blast.html'],
+    'decsmoothing': ['hub/dec-smoothing-blast.html', 'js/dec-qa.js'],
     'leavecal': ['js/leave-cal.js'],
     'products': ['js/products.js', 'js/product-spend.js', 'css/product-spend.css', 'js/products-catalog.js', 'css/products-catalog.css'],
     'supplierspend': ['js/spend.js'],

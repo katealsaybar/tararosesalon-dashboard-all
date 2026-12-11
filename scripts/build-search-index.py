@@ -82,6 +82,7 @@ SPECIAL = {'dashboard.js', 'branch-ledger.js', 'team-performance.js'}
 # Scripts that draw no page text of their own, and why. A new script has to land in
 # FILE_VIEWS, SPECIAL or here, or the build fails.
 NOT_PAGES = {
+    'dec-qa.js': 'the Quality assurance tab and the enquiry sections inside the hub page Database Blasts, December: Smoothing (counts, chat ratings and, for Levels 3 and 5, client names)',
     'dec-send.js': 'the Level 5 send panel inside the hub page Database Blasts, December: Smoothing (counts and switches only, no client text)',
     'site-track.js': 'the visit counter on every page of trk-salon-os.com (writes site_page_views for Site Traffic), draws nothing',
     'page-guide.js': 'the first-time guide card on every report (shows until Got it, do not show again)',
