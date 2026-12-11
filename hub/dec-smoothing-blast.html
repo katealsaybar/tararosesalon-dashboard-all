@@ -100,6 +100,21 @@ button:disabled{cursor:default}
   .hrb>*{grid-column:2;min-width:0}
   .hrb>.side-col{display:block;grid-column:1;grid-row:1 / span 30;position:sticky;top:60px;align-self:start;max-height:calc(100vh - 80px);overflow-y:auto}
 }
+/* Visual or Table on the Results sections (Kate, 11 Dec 2026): the same sleek switch as the Newsletter page, and a plain table in the page's own look. */
+.nvb .rv-seg{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--border);border-radius:999px;background:var(--surface2)}
+.nvb .rv-seg button{border:0;background:transparent;color:var(--muted);font:600 13px 'Inter',system-ui,sans-serif;min-height:30px;min-width:92px;padding:0 16px;border-radius:999px;cursor:pointer}
+.nvb .rv-seg button:hover{color:var(--text)}
+.nvb .rv-seg button[aria-pressed="true"]{background:var(--surface);color:var(--text);box-shadow:0 0 0 1px var(--border),0 1px 3px rgba(0,0,0,.18)}
+.nvb .rv-tw{overflow-x:auto;max-width:100%;margin-top:8px}
+.nvb .rv-tbl{width:100%;border-collapse:collapse;font-size:14px}
+.nvb .rv-tbl th{text-align:left;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:8px;border-bottom:1px solid var(--border);white-space:nowrap}
+.nvb .rv-tbl td{padding:10px 8px;border-bottom:1px solid var(--border2);vertical-align:top;font-variant-numeric:tabular-nums}
+.nvb .rv-tbl .n{text-align:right}
+@media(max-width:760px){
+  .nvb .nvb-hd .rv-seg{flex:1 1 100%}
+  .nvb .rv-seg button{flex:1 1 0;min-height:44px}
+  .nvb .rv-tbl th{font-size:13px}
+}
 .hr-gauge{display:flex;align-items:baseline;gap:10px;margin:2px 0 4px}
 .hr-rate{font-family:var(--serif);font-size:44px;font-weight:500;line-height:1}
 .hr-scale{position:relative;height:14px;border-radius:99px;background:var(--surface2);margin:30px 0 22px}
@@ -1430,7 +1445,7 @@ var NP = T.filter(function(t){return !t.pending}).length;
 function tp(k){return T.filter(function(t){return t.k===k})[0]}
 function fig(n,title){return n>0?'<button type="button" class="dn fig" data-a="fig:'+esc(title)+':'+n+'">'+N(n)+'</button>':N(n)}
 var WHENS = {s1:'proposed 11 Dec'};
-var S = {view:'blasts',tab:'messages',cur:'s1',ver:'a',art:true,path:[],scrollPhone:false,bigflow:false,sim:{},pills:{cal:true,bl:true},cal:{y:2026,m:11},done:{brand:true,tplsub:true,page:true},rev:{},cm:{},example:false,sideOpen:false,open:{},more:''};
+var S = {view:'blasts',tab:'messages',cur:'s1',ver:'a',art:true,path:[],scrollPhone:false,bigflow:false,sim:{},pills:{cal:true,bl:true},cal:{y:2026,m:11},done:{brand:true,tplsub:true,page:true},rev:{},cm:{},example:false,rv:{},sideOpen:false,open:{},more:''};
 var CHEV = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
 function groupOf(k){return tp(k).g}
 function grpName(g){return GROUPS.filter(function(x){return x[0]===g})[0][1]}
@@ -1446,9 +1461,15 @@ function openTasks(){return TASKS.filter(function(t){return !S.done[t.id]})}
 function pillBtn(key,title,sub,open,on){
   return '<button type="button" class="nvb-pill'+(open?' open':'')+(on?' on':'')+'" data-a="pill:'+key+'" aria-expanded="'+(open?'true':'false')+'" title="'+(open?'Hide ':'Show ')+esc(title)+'"><span class="pt">'+esc(title)+'</span>'+(sub?'<span class="ps'+(/^\d/.test(sub)?' num':'')+'">'+esc(sub)+'</span>':'')+CHEV+'</button>';
 }
-function rsSec(title,lead,inner,note){
+// Visual or Table on a Results section (Kate, 11 Dec 2026: "add the same toggle to december smoothing for results"). Same switch as the newsletter page.
+function rvOn(id){return S.rv[id]==='table'?'table':'visual'}
+function rvToggle(id){return '<div class="rv-seg" role="group" aria-label="View">'+[['visual','Visual'],['table','Table']].map(function(x){return '<button type="button" data-a="rv:'+id+':'+x[0]+'" aria-pressed="'+(rvOn(id)===x[0])+'">'+x[1]+'</button>'}).join('')+'</div>'}
+function rvTable(head,rows){
+  return '<div class="rv-tw"><table class="rv-tbl"><thead><tr>'+head.map(function(h){return '<th'+(h[1]?' class="n"':'')+'>'+esc(h[0])+'</th>'}).join('')+'</tr></thead><tbody>'+rows.map(function(r){return '<tr>'+r.map(function(c,i){return '<td'+(head[i][1]?' class="n"':'')+'>'+c+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>';
+}
+function rsSec(title,lead,inner,note,tog){
   var nm=/^(\d)\. /.exec(title);
-  return '<div class="cbl-card nvb-rs-sec"'+(nm?' id="nvr-'+nm[1]+'"':'')+'><h3>'+esc(title)+'</h3>'+(lead?'<p class="nvb-rs-lead">'+esc(lead)+'</p>':'')+inner+(note?'<p class="nvb-small nvb-rs-note">'+note+'</p>':'')+'</div>';
+  return '<div class="cbl-card nvb-rs-sec"'+(nm?' id="nvr-'+nm[1]+'"':'')+'>'+(tog?'<div class="nvb-hd"><h3>'+esc(title)+'</h3>'+tog+'</div>':'<h3>'+esc(title)+'</h3>')+(lead?'<p class="nvb-rs-lead">'+esc(lead)+'</p>':'')+inner+(note?'<p class="nvb-small nvb-rs-note">'+note+'</p>':'')+'</div>';
 }
 function fold(id,head,small,inner){
   return '<details class="nvb-fold" data-fold="'+id+'"'+(S.open[id]?' open':'')+'><summary><span>'+head+(small?' <small>'+small+'</small>':'')+'</span></summary><div class="in">'+inner+'</div></details>';
@@ -1631,16 +1652,17 @@ function resultsMain(){
   var chips='<div class="nvb-rs-chips"><span class="cbl-chip'+(ex?' warn':'')+'">'+(ex?'Example after day one, made-up numbers':'Nothing has been sent yet')+'</span><span class="cbl-chip">Audience '+fmt(CNT.total)+' clients</span></div>';
   var out='<div class="cbl-head"><div><div class="cbl-eyebrow">December blasts · Smoothing · Results</div><h2>How the December smoothing blast did</h2></div><button type="button" class="nvb-btn" data-a="example">'+(ex?'Hide the example':'Show an example')+'</button></div>'+chips+
    '<p class="nvb-rs-intro">One message per client, and a client counts once. Read live from the database and it moves while delivery statuses and bookings come in. Every count opens the clients behind it: tap a figure with a dotted underline.</p>';
-  out+=rsSec('1. The campaign so far','How many went out, what came back and what it cost. What cannot be read yet says why.','<div class="nvb-rs-nums">'+
-   cell('Accepted by respond.io',ex?fig(sent,'Accepted'):'0',ex?'one message per client':'nothing sent')+
-   cell('Delivered or read',ex?fig(deliv,'Delivered or read'):'0',ex?Math.round(deliv/sent*100)+'% of accepted':'nothing to read yet')+
-   cell('Wrote back',ex?fig(rep,'Wrote back'):'0',ex?'a reply or text':'nothing to read yet')+
-   cell('Booked or came in',ex?fig(book,'Booked or came in'):'0',ex?'a smoothing booked since the message':'nothing to read yet')+
-   cell('STOP',ex?fig(stop,'STOP'):'0',ex?(stop/sent*100).toFixed(1)+'% of accepted. Limit 2%':'Limit 2%')+
-   cell('Spent (estimate)','AED '+N(Math.round(sent*RATE)),'at AED '+RATE+' a delivered message')+'</div>');
+  var M1=[['Accepted by respond.io',ex?fig(sent,'Accepted'):'0',ex?'one message per client':'nothing sent'],
+   ['Delivered or read',ex?fig(deliv,'Delivered or read'):'0',ex?Math.round(deliv/sent*100)+'% of accepted':'nothing to read yet'],
+   ['Wrote back',ex?fig(rep,'Wrote back'):'0',ex?'a reply or text':'nothing to read yet'],
+   ['Booked or came in',ex?fig(book,'Booked or came in'):'0',ex?'a smoothing booked since the message':'nothing to read yet'],
+   ['STOP',ex?fig(stop,'STOP'):'0',ex?(stop/sent*100).toFixed(1)+'% of accepted. Limit 2%':'Limit 2%'],
+   ['Spent (estimate)','AED '+N(Math.round(sent*RATE)),'at AED '+RATE+' a delivered message']];
+  out+=rsSec('1. The campaign so far','How many went out, what came back and what it cost. What cannot be read yet says why.',
+   rvOn('s1')==='table'?rvTable([['Measure',''],['Count','n'],['What it is','']],M1.map(function(m){return ['<b>'+esc(m[0])+'</b>',m[1],esc(m[2])]})):'<div class="nvb-rs-nums">'+M1.map(function(m){return cell(m[0],m[1],m[2])}).join('')+'</div>','',rvToggle('s1'));
   out+=rsSec('2. Booked per 100 messaged','Is the blast paying for itself? No target is set yet, Kate and Coach Emma set it.','<div class="hr-gauge"><b class="hr-rate">'+(ex?rate.toFixed(1):'0')+'</b><span class="nvb-small">booked per 100 messaged</span></div><div class="hr-scale"><i style="width:'+Math.min(rate/3*100,100)+'%"></i></div>');
   var SAL=[['Mamsha al Saadiyat',310,2.6],['Khalifa City A',270,2.2],['Motor City',180,1.7],['Al Quoz',140,1.4]];
-  out+=rsSec('3. By salon','Which salon got the most out of it?',ex?'<div class="nvb-gp">'+SAL.map(function(e){return '<div class="nvb-gr"><div class="nvb-glab">'+esc(e[0])+'<small>'+N(e[1])+' messaged</small></div><div class="nvb-gls"><div class="nvb-gl"><div class="nvb-gt" role="img" aria-label="'+esc(e[0])+': '+e[2].toFixed(1)+' booked per 100"><i class="d" style="width:'+Math.min(e[2]/3*100,100)+'%"></i></div><b>'+e[2].toFixed(1)+'</b></div></div></div>'}).join('')+'</div>':'<p class="nvb-small">The bars appear here after the first send. Press “Show an example” to see the layout.</p>',ex?'Booked per 100 messaged, by salon. Example numbers.':'');
+  out+=rsSec('3. By salon','Which salon got the most out of it?',ex&&rvOn('s3')==='table'?rvTable([['Salon',''],['Messaged','n'],['Booked per 100','n']],SAL.map(function(e){return ['<b>'+esc(e[0])+'</b>',N(e[1]),e[2].toFixed(1)]})):ex?'<div class="nvb-gp">'+SAL.map(function(e){return '<div class="nvb-gr"><div class="nvb-glab">'+esc(e[0])+'<small>'+N(e[1])+' messaged</small></div><div class="nvb-gls"><div class="nvb-gl"><div class="nvb-gt" role="img" aria-label="'+esc(e[0])+': '+e[2].toFixed(1)+' booked per 100"><i class="d" style="width:'+Math.min(e[2]/3*100,100)+'%"></i></div><b>'+e[2].toFixed(1)+'</b></div></div></div>'}).join('')+'</div>':'<p class="nvb-small">The bars appear here after the first send. Press “Show an example” to see the layout.</p>',ex?'Booked per 100 messaged, by salon. Example numbers.':'',ex?rvToggle('s3'):'');
   out+=rsSec('4. The gate','When does sending stop on its own?','<p class="nvb-small">STOP replies <b>'+(ex?'1.0%':'0%')+'</b>, undelivered <b>'+(ex?'13%':'0%')+'</b>. Hold the next day if STOP goes above 2% in the first 100 or failed above 5%.</p>');
   return '<div class="nvb-rs">'+out+'</div>';
 }
@@ -1709,6 +1731,7 @@ document.addEventListener('click',function(e){
   else if(k==='done'){S.done[v]=!S.done[v];render()}
   else if(k==='more'){S.more=S.more===v?'':v;render()}
   else if(k==='example'){S.example=!S.example;render()}
+  else if(k==='rv'){var q2=v.split(':');S.rv[q2[0]]=q2[1];render(true)}
   else if(k==='recount'){toast('Counting. On the real page this takes about 20 seconds.')}
   else if(k==='tap'){var tq=v.split(':');S.path=S.path.slice(0,+tq[0]);S.path[+tq[0]]=tq[1];S.scrollPhone=true;render()}
   else if(k==='mock'){toast(v)}
