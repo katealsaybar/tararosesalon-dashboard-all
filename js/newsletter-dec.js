@@ -7,6 +7,36 @@
   'use strict';
   var READ = 'Read in OneSignal on 11 Dec 2026, about 11:55 am';
   var MAIL = '/assets/newsletters/dec-2026-email.html';
+  // WhatsApp chats the email started (Kate, 11 Dec 2026: "we have to fix this", then "Tag in respond.io"). The respond.io workflow "December 2026 newsletter - tag WhatsApp chats"
+  // (published 11 Dec 2026, 12:23 pm) adds the tag nl-dec-2026 to a chat that opens with the email's message; the edge function nl-chat-count returns counts only, per button.
+  // This is the one live figure on the page. Chats before the workflow went live carry no tag and are not in it.
+  var WA = { st: 'load', n: 0, by: {}, at: '' }, WA_FROM = '11 Dec 2026, 12:23 pm';
+  var waKey = function (t) { return String(t || '').replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ').trim().toLowerCase().replace(/^i am /, "i'm "); };
+  // The email's message can run on after the words listed here ("... with Simon. Can you tell me more?"), so a button owns every chat whose words start with its own.
+  var waFor = function (r) { if (r.k !== 'wa') return 0; var k = waKey(r.ds), n = 0, a; for (a in WA.by) if (a.indexOf(k) === 0) n += WA.by[a]; return n; };
+  function waCell() {
+    if (WA.st === 'load') return ['…', 'Counting the chats tagged in respond.io.'];
+    if (WA.st === 'err') return ['–', 'Could not read respond.io just now. Reload to try again.'];
+    return [n0(WA.n), 'Chats tagged nl-dec-2026 in respond.io since ' + WA_FROM + '. Earlier chats are not counted.'];
+  }
+  function waPaint() {
+    var c = waCell(), b = document.getElementById('dnWaN'), e = document.getElementById('dnWaNote'), t = document.getElementById('dnWaLine');
+    if (b) b.textContent = c[0]; if (e) e.textContent = c[1];
+    if (t) t.textContent = WA.st === 'ok' ? (WA.n ? n0(WA.n) + (WA.n === 1 ? ' chat has' : ' chats have') + ' started from the email since ' + WA_FROM + '. The Chats column shows which button.' : 'No chat has started from the email since ' + WA_FROM + ', when counting began.') : (WA.st === 'err' ? 'The chat count could not be read just now.' : 'Counting the chats.');
+    if (Ts.dnClk && WA.st === 'ok') { try { Ts.dnClk.draw(); } catch (e2) { /* the table redraws on the next visit */ } }
+  }
+  function waLoad() {
+    if (WA.busy) return; WA.busy = 1;
+    var c = (window.TRSAuth && TRSAuth.client && TRSAuth.client()) || window.sb;
+    if (!c || !c.functions) { WA.st = 'err'; WA.busy = 0; waPaint(); return; }
+    c.functions.invoke('nl-chat-count', { body: {} }).then(function (r) {
+      WA.busy = 0;
+      if (r.error || !r.data || r.data.error) { WA.st = 'err'; waPaint(); return; }
+      WA.st = 'ok'; WA.n = Number(r.data.chats) || 0; WA.by = {};
+      (r.data.by || []).forEach(function (x) { WA.by[waKey(x.ask)] = Number(x.n) || 0; });
+      waPaint();
+    }, function () { WA.busy = 0; WA.st = 'err'; waPaint(); });
+  }
 
   // Stage 1 is clients who said yes in Phorest. Stage 2 never answered (consent unknown). n = emails in the group, sent = emails sent as that message.
   var SEG = [
@@ -76,7 +106,7 @@
     ['Look at the 218 that bounced', 'Kate', 'The lapsed wave bounced 13.7%, twice the others. Decide which to fix in Phorest and which to drop.'],
     ['Check the 13 who unsubscribed', 'Kate', '4 from Main, 1 from Booked ahead, 8 from Lapsed. None reported spam. Lapsed is 1.18%, the highest rate.'],
     ['Fix 23 addresses in Phorest', 'Reception', 'A list with the likely correct address is ready. 6 of them said yes.'],
-    ['Test the WhatsApp buttons', 'Kate', 'One test per button type on a phone. The number is not one of the four salon channels in respond.io, so check where the replies land.']
+    ['Test the WhatsApp buttons', 'Kate', 'One test per button type on a phone. The chats land on the call centre number in respond.io, and a workflow tags each one nl-dec-2026 for the count on this page.']
   ];
 
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -129,7 +159,8 @@
       col('nm', 'Button or link', 'txt', function (r) { return r.nm; }, function (r) { return r.nm; }, function (r) { return '<b>' + esc(r.nm) + '</b><span class="pd-sub">' + esc(r.k === 'wa' ? 'Her message: ' + r.ds : r.ds) + '</span>'; }),
       col('kd', 'Kind', 'txt', function (r) { return r.kd; }, function (r) { return r.kd; }, function (r) { return esc(r.kd); }),
       col('pt', 'Part of the email', 'txt', function (r) { return r.pt; }, function (r) { return r.pt; }, function (r) { return esc(r.pt); }),
-      col('pl', 'Placed', 'num', function (r) { return r.pl; }, function (r) { return String(r.pl); }, function (r) { return String(r.pl); })],
+      col('pl', 'Placed', 'num', function (r) { return r.pl; }, function (r) { return String(r.pl); }, function (r) { return String(r.pl); }),
+      col('wa', 'Chats', 'num', function (r) { return waFor(r); }, function (r) { return r.k === 'wa' ? String(waFor(r)) : ''; }, function (r) { return r.k === 'wa' ? plain(waFor(r)) : ''; })],
       { after: pg('dnClk', 'buttons and links') });
   }
 
@@ -206,15 +237,15 @@
       '<div class="dn-nums">' + cell('Sent', n0(tot.sent), 'Seven messages, 9 and 10 Dec 2026') + cell('Delivered', n0(tot.dl), pf(tot.dl, tot.sent) + ' of sent')
       + cell('Bounced', n0(tot.b), pf(tot.b, tot.sent) + ' of sent, ' + tot.f + ' more failed') + cell('Opened', n0(tot.op), pf(tot.op, tot.dl) + ' of delivered. Mail apps can open early.')
       + cell('Clicked', n0(tot.cu), n0(tot.ct) + ' clicks in all, ' + pf(tot.cu, tot.dl) + ' of delivered') + cell('Unsubscribed', n0(tot.un), pf(tot.un, tot.dl) + ' of delivered, 0 spam reports')
-      + cell('Started a WhatsApp chat', '–', 'Not counted yet. Look for “Hi, I saw your December 2026 Newsletter,”') + '</div>' + tbl('dnMsg', 'dnlExportMsg'));
+      + '<div><small>Started a WhatsApp chat</small><b id="dnWaN">' + waCell()[0] + '</b><em id="dnWaNote">' + waCell()[1] + '</em></div></div>' + tbl('dnMsg', 'dnlExportMsg'));
     h += section('dn-5', '5 What they clicked and asked about', 'Every button and link in the email. A WhatsApp button opens a chat that already says what she wants, so the chat shows what she inquired on.',
-      '21 different WhatsApp buttons, each with its own first message, so a chat that starts “I’d like to buy a gift voucher” is one inquiry on that button. OneSignal counts clicks per message, not per link, so only the chats can say which button was tapped. They are not counted yet.',
+      '21 different WhatsApp buttons, each with its own first message, so a chat that starts “I’d like to buy a gift voucher” is one inquiry on that button. OneSignal counts clicks per message, not per link, so only the chats can say which button was tapped. <span id="dnWaLine">Counting the chats.</span>',
       tbl('dnClk', 'dnlExportLinks', true));
     h += section('dn-6', '6 Before the next send', 'One line each, with who owns it. Dates are not set yet.', 'Nothing is booked yet. The 182 held and the click question come first.',
       '<ul class="dn-tasks">' + TASKS.map(function (t) { return '<li><b>' + esc(t[0]) + '</b><span>Owner ' + esc(t[1]) + '. ' + esc(t[2]) + '</span></li>'; }).join('') + '</ul>');
     h += '<section class="dn-mid" id="dn-how"><h2>How it is worked out</h2><div id="dnHow"></div></section><section class="dn-mid" id="dn-about"><h2>About this page</h2><div id="dnAbout"></div></section>';
     el.innerHTML = h;
-    cards(); tables(); rail(true); offsets();
+    cards(); tables(); rail(true); offsets(); waPaint(); waLoad();
     if (!el.dataset.bound) {
       el.dataset.bound = '1';
       el.addEventListener('click', function (e) {
@@ -239,6 +270,6 @@
     SEG.map(function (r) { return [r.g, r.stage ? 'Stage ' + r.stage : 'Not in a stage', r.n, r.sent, r.msg ? '(' + r.msg + ')' : '', r.st]; })); }
   function dnLastSheet() { return sheet('Last visit', 'Newsletter, December 2026: when she last visited', [T('Last visit'), N('Emails'), N('Lapsed'), N('Regular'), N('Booked ahead'), N('New'), N('Beauty and nails')],
     LAST.map(function (r) { return [r.l, r.n, r.lap, r.reg, r.ah, r.nw, r.bn]; })); }
-  function dnLinkSheet() { return sheet('Buttons', 'Newsletter, December 2026: every button and link', [T('Button or link'), T('Kind'), T('Part of the email'), N('Placed'), T('What it asks or opens')],
-    LINKS.map(function (r) { return [r.nm, r.kd, r.pt, r.pl, r.ds]; })); }
+  function dnLinkSheet() { return sheet('Buttons', 'Newsletter, December 2026: every button and link', [T('Button or link'), T('Kind'), T('Part of the email'), N('Placed'), T('What it asks or opens'), N('WhatsApp chats since ' + WA_FROM)],
+    LINKS.map(function (r) { return [r.nm, r.kd, r.pt, r.pl, r.ds, r.k === 'wa' && WA.st === 'ok' ? waFor(r) : '']; })); }
 })();
