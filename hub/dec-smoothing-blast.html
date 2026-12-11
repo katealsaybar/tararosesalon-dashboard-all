@@ -1183,7 +1183,7 @@ html.mx-embed body{background:transparent}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/auth.js?v=3823f956"></script>
-<script src="/js/dec-send.js?v=8b42928b"></script>
+<script src="/js/dec-send.js?v=8134a842"></script>
 <script src="/js/drill.js?v=e7355c06"></script>
 <script>
 /* Stands in for the database. On the real page the words come from the templates table, the numbers from the audience function. */
@@ -1647,6 +1647,7 @@ function messageMain(t){
 }
 /* ---------- Results ---------- */
 function resultsMain(){
+  if(window.decResultsHtml)return decResultsHtml();   // the real figures (js/dec-send.js, dec_results); the made-up example below is kept for a page opened without that file
   var ex=S.example,sent=ex?900:0,deliv=ex?780:0,rep=ex?64:0,book=ex?19:0,stop=ex?9:0,rate=ex?(book/sent*100):0;
   var cell=function(l,v,n){return '<div><small>'+esc(l)+'</small><b>'+v+'</b><span class="cbl-live">'+n+'</span></div>'};
   var chips='<div class="nvb-rs-chips"><span class="cbl-chip'+(ex?' warn':'')+'">'+(ex?'Example after day one, made-up numbers':'Nothing has been sent yet')+'</span><span class="cbl-chip">Audience '+fmt(CNT.total)+' clients</span></div>';

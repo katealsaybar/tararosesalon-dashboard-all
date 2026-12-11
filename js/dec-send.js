@@ -349,6 +349,62 @@
     DS.busy = false; redraw(); arm();
   }
 
+  // ── Results tab (Kate, 11 Dec 2026): the real figures from dec_results (migrations/dec_results.sql), counts only. Levels 3 and 5; a figure opens its names only for Level 5. ──
+  var DR = { res: null, loading: false, err: '', timer: null };
+  async function loadRes() {
+    if (DR.loading) return;
+    DR.loading = true;
+    try { DR.res = await rpc('dec_results'); DR.err = ''; } catch (e) { DR.err = String(e.message || e); }
+    DR.loading = false;
+    redraw();
+    if (DR.timer) clearTimeout(DR.timer);
+    DR.timer = setTimeout(function () { if (document.getElementById('decRs')) loadRes(); }, 60000);   // looks again every minute while Results is on screen
+  }
+  function rn(v, metric, title) { var t = n(v); return (window.TRSD && Number(v) > 0 && DR.res && DR.res.drill && metric) ? window.TRSD.num(t, drillSpec(metric, title)) : t; }
+  function pct(a, b) { return b > 0 ? (a * 100 / b) : 0; }
+  function one(x) { return (Math.round(x * 10) / 10).toFixed(1); }
+  var SMOOTH_AVG = 1000;   // about AED 1,000 a smoothing after 20% off (868 / 1,028 / 1,120 / 1,280 by length); an estimate, and the page says so
+  window.decResultsHtml = function () {
+    if (!DR.res && !DR.loading && !DR.err) loadRes();
+    if (!DR.res) return '<div class="nvb-rs" id="decRs"><div class="cbl-card nvb-rs-sec"><h3>December smoothing results</h3><p class="nvb-small">' + (DR.err ? 'Results did not load: ' + esc(DR.err) : 'Reading the numbers…') + '</p></div></div>';
+    var r = DR.res, t = r.total || {}, sent = Number(t.sent || 0), reached = Number(t.read || 0) + Number(t.delivered || 0), failed = Number(t.failed || 0), stop = Number(t.stop || 0), rate = Number(r.rate || 0.21);
+    var booked = Number(t.booked_smooth || 0), paidAll = Number(t.paid_aed || 0), paidSm = Number(t.smooth_paid_aed || 0), unc = Number(t.unconfirmed || 0);
+    var cell = function (l, v, note) { return '<div><small>' + esc(l) + '</small><b>' + v + '</b><span class="cbl-live">' + note + '</span></div>'; };
+    var chips = '<div class="nvb-rs-chips"><span class="cbl-chip">' + (r.first_send ? 'Sending since ' + esc(dubaiStamp(r.first_send)) : 'Nothing has been sent yet') + '</span><span class="cbl-chip">' + n(r.queued) + ' still waiting</span><span class="cbl-chip">Sales to ' + esc(String(r.sales_to || '').slice(0, 10)) + '</span><span class="cbl-chip">Bookings pulled ' + esc(String(r.bookings_pulled || '').slice(0, 10)) + '</span></div>';
+    var waAfter = Number(t.wa_after || 0);
+    var out = '<div class="cbl-head"><div><div class="cbl-eyebrow">December blasts · Smoothing · Results</div><h2>How the December smoothing blast did</h2></div></div>' + chips +
+      '<p class="nvb-rs-intro">One message per client, and a client counts once. Read live from the database every minute: it moves while delivery statuses and bookings come in. Tap a figure with a dotted underline to see the clients behind it' + (r.drill ? '.' : ' (names open for Level 5 only).') + '</p>';
+    var M1 = [['Accepted by respond.io', n(sent), 'one message per client'],
+      ['Delivered or read', rn(reached, 'reached', 'Delivered or read'), one(pct(reached, sent)) + '% of accepted' + (unc ? ', ' + n(unc) + ' not confirmed yet' : '')],
+      ['Did not arrive', rn(failed, 'failed_any', 'Did not arrive'), one(pct(failed, sent)) + '% of accepted. Mostly Meta’s marketing limit: not charged'],
+      ['Wrote back', n(t.replied), waAfter ? 'a reply or text since the send' : 'read after the next WhatsApp check (last ' + esc(r.wa_check ? dubaiStamp(r.wa_check) : 'never') + ')'],
+      ['Booked a smoothing', n(booked), 'a smoothing booked from today on'],
+      ['STOP', rn(stop, 'stop', 'Wrote STOP'), one(pct(stop, sent)) + '% of accepted. Limit ' + esc(String((r.gate || {}).stop_pct || 2)) + '%'],
+      ['Paid so far', 'AED ' + n(Math.round(paidAll)), n(t.paid_clients) + ' clients, smoothing AED ' + n(Math.round(paidSm)) + ' from ' + n(t.smooth_paid_clients)],
+      ['Spent (at most)', 'AED ' + n(Math.round(Math.max(sent - failed, 0) * rate)), 'at AED ' + rate + ' a delivered message']];
+    out += rsSec('1. The campaign so far', 'How many went out, what came back and what it cost.',
+      rvOn('s1') === 'table' ? rvTable([['Measure', ''], ['Count', 'n'], ['What it is', '']], M1.map(function (m) { return ['<b>' + esc(m[0]) + '</b>', m[1], m[2]]; })) : '<div class="nvb-rs-nums">' + M1.map(function (m) { return cell(m[0], m[1], m[2]); }).join('') + '</div>', '', rvToggle('s1'));
+    var per = pct(booked, sent), est = booked * SMOOTH_AVG, toward = paidSm + est;
+    out += rsSec('2. Booked per 100 messaged', 'Is the blast paying for itself? Target: AED 60,000 in bookings, about 3 booked per 100 messaged. Stretch: AED 100,000, about 5 per 100.',
+      '<div class="hr-gauge"><b class="hr-rate">' + one(per) + '</b><span class="nvb-small">booked per 100 messaged</span></div><div class="hr-scale"><i style="width:' + Math.min(per / 6 * 100, 100) + '%"></i></div>' +
+      '<p class="nvb-small">Towards AED 60,000: <b>AED ' + n(Math.round(toward)) + '</b> (' + one(pct(toward, 60000)) + '%), that is smoothing paid AED ' + n(Math.round(paidSm)) + ' plus ' + n(booked) + ' booked at about AED ' + n(SMOOTH_AVG) + ' each. The booked value is an estimate.</p>',
+      'A client who already had an appointment booked when the blast went out can show here too. Bookings are a daily snapshot, so today’s are read tomorrow morning.');
+    var bars = function (rows, names, key) {
+      if (rvOn(key) === 'table') return rvTable([['', ''], ['Messaged', 'n'], ['Reached', 'n'], ['Did not arrive', 'n'], ['Booked a smoothing', 'n'], ['Paid AED', 'n']], rows.map(function (e) { return ['<b>' + esc(names[e.salon || e.grp] || e.salon || e.grp) + '</b>', n(e.sent), n(Number(e.read || 0) + Number(e.delivered || 0)), n(e.failed), n(e.booked_smooth), n(Math.round(Number(e.smooth_paid_aed || 0)))]; }));
+      return '<div class="nvb-gp">' + rows.map(function (e) { var rc = pct(Number(e.read || 0) + Number(e.delivered || 0), Number(e.sent || 0)), nm = names[e.salon || e.grp] || e.salon || e.grp;
+        return '<div class="nvb-gr"><div class="nvb-glab">' + esc(nm) + '<small>' + n(e.sent) + ' messaged · ' + n(e.booked_smooth) + ' booked a smoothing</small></div><div class="nvb-gls"><div class="nvb-gl"><div class="nvb-gt" role="img" aria-label="' + esc(nm) + ': ' + one(rc) + ' in 100 reached"><i class="d" style="width:' + Math.min(rc, 100) + '%"></i></div><b>' + one(rc) + '</b></div></div></div>'; }).join('') + '</div>';
+    };
+    var SN = {}, GN = {}; SALONS.forEach(function (x) { SN[x[0]] = x[1]; }); GROUPS.forEach(function (x) { GN[x[0]] = x[1]; });
+    out += rsSec('3. By salon', 'Which salon got the most out of it?', (r.salons || []).length ? bars(r.salons, SN, 's3') : '<p class="nvb-small">Nothing has gone out yet.</p>', 'Bars: how many in 100 messaged were reached (delivered or read). The line under each name has the messaged and booked counts.', rvToggle('s3'));
+    out += rsSec('4. By group', 'Which clients answered best: smoothing, lapsed, regular blow-dry or one blow-dry?', (r.groups || []).length ? bars(r.groups, GN, 's4') : '<p class="nvb-small">Nothing has gone out yet.</p>', 'Each client is in the first group that fits.', rvToggle('s4'));
+    var g = r.gate || {}, watched = Number(g.watched || 0), why = (r.reasons || []).slice(0, 4).map(function (x) { return '<li>' + n(x.n) + ' · ' + esc(String(x.reason || 'No reason given')) + '</li>'; }).join('');
+    var gateWarn = (sent >= 50 && watched === 0) ? '<p class="nvb-small" style="color:var(--bad,#b3261e)"><b>The gate is not counting this send.</b> It restarted at job ' + n(g.gate_from) + ' (the last job queued is ' + n(g.last_job_id) + '), so it sees 0 of the ' + n(sent) + ' sent. It cannot pause on STOP or failed until it counts again.</p>' : '';
+    out += rsSec('5. The gate', 'When does sending stop on its own?',
+      '<p class="nvb-small">STOP replies <b>' + one(pct(stop, sent)) + '%</b>, did not arrive <b>' + one(pct(failed, sent)) + '%</b>. Sending pauses on its own if STOP goes above ' + esc(String(g.stop_pct || 2)) + '% or failed above ' + esc(String(g.fail_pct || 5)) + '% (judged once 50 have gone). ' + (g.paused ? '<b>Paused now.</b> ' + esc(g.paused_reason || '') : 'Not paused.') + '</p>' + gateWarn +
+      (why ? '<p class="nvb-small">Why they did not arrive:</p><ul class="nvb-small">' + why + '</ul>' : ''));
+    return '<div class="nvb-rs" id="decRs">' + out + '</div>';
+  };
+
   window.decSendReload = function () { DS.err = ''; DS.aud = null; DS.info = null; DS.na = false; DS.prev = null; DS.ask = null; redraw(); };   // looks again from the start
 
   async function doTest() {
