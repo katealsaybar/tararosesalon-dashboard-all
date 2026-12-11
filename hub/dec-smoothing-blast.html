@@ -126,6 +126,7 @@ button:disabled{cursor:default}
 .nvb .chip{display:inline-block;font-size:12.5px;color:var(--muted);background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:3px 11px}
 .nvb .chip.good{background:var(--nv-good-bg);color:var(--nv-good);border-color:transparent}
 .nvb .chip.warn{background:var(--nv-warn-bg);color:var(--nv-warn);border-color:transparent}
+.nvb .chip.ok{background:rgba(22,128,60,.12);color:#16803c;border-color:transparent}
 .nvb .chip.bad{background:var(--nv-bad-bg);color:var(--nv-bad);border-color:transparent}
 .nvb .chip.rec{background:var(--nv-mint);color:#1A1A1A;font-weight:700;border-color:transparent}
 .nvb-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow)}
@@ -1094,6 +1095,29 @@ html.mx-embed body{background:transparent}
 .nvb .ds-f .fd{font-weight:600}
 .nvb .ds-fun .ds-r{grid-template-columns:minmax(0,2.4fr) repeat(5,minmax(0,1fr))}
 .nvb .ds-fun{margin-bottom:6px}
+.nvb .ds-snd .ds-wave{border-top:1px solid var(--border);margin-top:14px;padding-top:12px}
+.nvb .ds-snd .ds-wave h4,.nvb .ds-snd .ds-prev h4{margin:0 0 6px;font:600 15px/1.3 Inter,system-ui,sans-serif}
+.nvb .ds-pks{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.nvb .ds-pk{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:0 16px;min-height:44px;font:inherit;font-size:14.5px;font-weight:600;cursor:pointer}
+.nvb .ds-pk.on{background:var(--text);border-color:var(--text);color:var(--bg)}
+.nvb .ds-snd .nvb-btn{min-height:44px}
+.nvb .ds-snd .nvb-btn[disabled]{opacity:.5;cursor:not-allowed}
+.nvb .ds-prog{display:grid;border:1px solid var(--border);border-radius:12px;overflow:hidden;margin:8px 0}
+.nvb .ds-pr{display:grid;grid-template-columns:minmax(110px,1.1fr) repeat(4,minmax(0,1fr));gap:4px 10px;padding:9px 12px;border-top:1px solid var(--border);align-items:baseline;font-size:13.5px}
+.nvb .ds-pr:first-child{border-top:0}
+.nvb .ds-ph{font-weight:600;font-size:13px;background:var(--surface)}
+.nvb .ds-pr i{opacity:.55;font-style:normal}
+.nvb .ds-ask{border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--surface)}
+.nvb .ds-ask p{margin:0 0 8px}
+.nvb .ds-in{flex:1 1 160px;min-height:44px;border:1px solid var(--border);border-radius:999px;padding:0 16px;font:inherit;font-size:16px;background:var(--bg);color:var(--text)}
+.nvb .ds-prev{margin-top:12px;padding-top:10px;border-top:1px dashed var(--border)}
+.nvb .ds-warn{color:var(--nv-warn,#b45309)}
+@media (max-width:620px){
+.nvb .ds-ph{display:none}
+.nvb .ds-pr{grid-template-columns:minmax(0,1fr)}
+.nvb .ds-pr [data-l]::before{content:attr(data-l) ": ";font-weight:600}
+.nvb .ds-pk{flex:1 1 calc(50% - 8px)}
+}
 .nvb .ds-how{display:grid;gap:6px;margin-top:12px}
 .nvb .ds-how .nvb-small{margin:0}
 @media(max-width:620px){
@@ -1124,6 +1148,9 @@ html.mx-embed body{background:transparent}
 <div class="hrb-modal" id="modal" role="dialog" aria-modal="true"><div class="box" id="modalBox"></div></div>
 <div class="toast" id="toast"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/js/auth.js?v=3823f956"></script>
+<script src="/js/dec-send.js?v=1"></script>
 <script src="/js/drill.js?v=e7355c06"></script>
 <script>
 /* Stands in for the database. On the real page the words come from the templates table, the numbers from the audience function. */
@@ -1566,7 +1593,7 @@ function messageMain(t){
     '<p class="nvb-small">The roots add-on and VAT are still to confirm with Coach Emma (Before sending).</p>';
   var s5='<span id="nvbTerms"></span>'+rsSec('5. Terms and conditions','What are the terms that go with this blast?',terms);
   var send='<div class="cbl-card cbl-when nvb-send"><h3>Send from the site</h3><p class="nvb-small">Not queued yet. The audience is counted ('+fmt(CNT.total)+'), v5 is approved, the reply flow is built and sending is off from this page.</p><div class="nvb-sbtns"><button type="button" class="nvb-btn pri" disabled>Send…</button><button type="button" class="nvb-btn" data-a="mock:A test goes to one number you type. Not wired in the mockup.">Test to one number…</button></div></div>';
-  var s6=rsSec('6. Sending','Is sending on, how far did it get, and what can be sent again?',sendBar()+send);
+  var s6=rsSec('6. Sending','Is sending on, how far did it get, and what can be sent again?',window.decSendHtml?decSendHtml():sendBar()+send);
   var s7=rsSec('7. When it goes out','When does it go out, and how?','<div class="nvb-kvs">'+
     '<div><small>Day one</small><span><b>11 Dec 2026, 11:30 am to 4 pm</b> (proposed). About 100 every 30 minutes, so up to about 900 a day from the main number. If the audience is bigger, the rest goes the next working day, in the same order. The count sets how many days.</span></div>'+
     '<div><small>If Meta is late</small><span>It goes the next day the template is Approved. The date in the message, 24 December, never moves.</span></div>'+
