@@ -1592,7 +1592,7 @@ function flowSteps(t){
 function artHtml(){return '<div class="cbl-flowbar"><button type="button" class="cbl-bigbtn" data-a="flowbig">'+FLOWICON+'See the flow bigger</button></div>'}
 function sendBar(){
   return '<div class="cbl-card nvb-sbar"><div class="nvb-sbar-top"><h3>Sending from the site</h3><span class="chip">Sending is off</span><span class="chip warn">Dry run: nothing goes to any client</span></div>'+
-   '<p class="nvb-small">The main number (channel 572200), as the November blasts. About 100 every 30 minutes, 11:30 am to 4:00 pm Dubai time. A failed message is never retried and nobody is written to twice inside 24 hours.</p>'+
+   '<p class="nvb-small">Sent from the call centre main number, +971 58 155 9679 (respond.io channel 572200), as the November blasts. Not a salon number. About 100 every 30 minutes, 11:30 am to 4:00 pm Dubai time. A failed message is never retried and nobody is written to twice inside 24 hours.</p>'+
    '<p class="nvb-small nvb-gate">The gate pauses everything if STOP replies pass 2% or failed messages pass 5% of what has been sent (judged once 50 have gone). So far: <b>0</b> sent, <b>0</b> failed (0%), <b>0</b> STOP (0%).</p>'+
    '<div class="nvb-sbtns"><button type="button" class="nvb-btn" data-a="mock:Sending can only be switched on after the templates are approved.">Switch sending on</button><button type="button" class="nvb-btn" data-a="mock:Go live asks you to type LIVE. Not wired in the mockup.">Go live…</button><button type="button" class="nvb-btn" data-a="mock:Nothing is sending.">Pause all</button><button type="button" class="nvb-btn" data-a="mock:Nothing is queued.">Run now</button></div></div>';
 }
@@ -1639,9 +1639,9 @@ function messageMain(t){
     '<div><small>If Meta is late</small><span>It goes the next day the template is Approved. The date in the message, 24 December, never moves.</span></div>'+
     '<div><small>Al Quoz</small><span>Shut on Sundays and Mondays, so its clients go the next day it is open.</span></div>'+
     '<div><small>End date in the message</small><span>24 December 2026. The service must take place on or before it.</span></div>'+
-    '<div><small>Who sends</small><span>The call centre, from the main number (channel 572200)</span></div>'+
+    '<div><small>Who sends</small><span>The call centre, from the main number +971 58 155 9679 (respond.io channel 572200). Not a salon number.</span></div>'+
     '<div><small>Social</small><span>Hanneh posts a story and a grid post the same day, in the same words</span></div></div>'+paceHtml());
-  var facts='<div class="nvb-facts"><div><b>Cost, at most</b>AED '+RATE+' a delivered message, total after the count</div><div><b>Target</b>Not set yet (Kate and Coach Emma)</div><div><b>Valid until</b>24 Dec 2026, service on or before</div><div><b>Sent from</b>Main number, channel 572200</div></div>';
+  var facts='<div class="nvb-facts"><div><b>Cost, at most</b>AED '+RATE+' a delivered message, total after the count</div><div><b>Target</b>Not set yet (Kate and Coach Emma)</div><div><b>Valid until</b>24 Dec 2026, service on or before</div><div><b>Sent from</b>Call centre main number, +971 58 155 9679 (respond.io channel 572200). Not a salon number.</div></div>';
   var know='<div class="nvb-rules"><div><b>She writes STOP.</b> Honour it at once. Do not reply with an offer.</div><div><b>Prices after 20% off.</b> Short AED 868, Medium 1,028, Long 1,120, X-Long 1,280. The stylist confirms length and final price at the consultation.</div><div><b>The service must be on or before 24 December.</b> Booking by that date is not enough.</div></div>';
   return pos+s1+s2+s3+s4+s5+s6+s7+reviewHtml(t)+'<div class="nvb-stack">'+fold('facts','Cost, target and send details','',facts)+fold('know','For the call centre: three things to know','',know)+'</div>';
 }
