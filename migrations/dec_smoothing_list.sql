@@ -4,7 +4,7 @@
 --   dec_blast_list           one row per client who gets the blast: salon (of her last 2026 visit), group (smoothing, lapsed, regular, single), her mobile number, first name,
 --                            and three notes (booked ahead, messaged in the last 14 days, WhatsApp never checked). One phone appears once.
 --   dec_smoothing_build(d)   rebuilds the list from sales up to the day before d (d = '2026-12-10' reproduces the 2,480). Server only (revoked from the page).
---   dec_list_counts()        Level 5 only: how many clients per salon and group are in the list. Counts only.
+--   dec_list_counts()        Level 5 only: how many clients per salon and group get the message (left_out is null). Counts only.
 -- Groups (each client sits in the first that fits): smoothing = any keratin in 2026 but none in the last 60 days; lapsed = no smoothing in 2026 and last visit 18+ weeks ago;
 -- regular = 2+ blow-dry visit dates in 2026; single = one blow-dry visit date.
 
@@ -23,6 +23,7 @@ create table if not exists public.dec_blast_list (
   msg14 boolean not null default false,
   wa_unchecked boolean not null default false,
   counted_on date not null,
+  left_out text,                                            -- why she is on the list but not sent to (null = she gets it). 11 Dec 2026, Kate: an appointment booked from today leaves her out.
   built_at timestamptz not null default now(),
   primary key (blast_id, client_key)
 );
@@ -35,7 +36,7 @@ language plpgsql security definer set search_path = public, extensions set state
 declare n int;
 begin
   delete from public.dec_blast_list where blast_id = 'dec-smoothing';
-  insert into public.dec_blast_list (blast_id, client_key, client_name, first_name, name_ok, salon, grp, mix, phone, last_visit, booked_ahead, msg14, wa_unchecked, counted_on)
+  insert into public.dec_blast_list (blast_id, client_key, client_name, first_name, name_ok, salon, grp, mix, phone, last_visit, booked_ahead, msg14, wa_unchecked, counted_on, left_out)
 with p as (select p_today as today),
   src as materialized (
     select l.client_name cn, coalesce(l.item,'') item, l.date, l.branch from sales_transaction_lines l, p
@@ -97,7 +98,7 @@ with p as (select p_today as today),
     fin.br,
     case when fin.sm_last is not null then 'smoothing' when fin.lastv <= p_today - 126 then 'lapsed' when fin.bd_visits >= 2 then 'regular' else 'single' end,
     case when fin.bd_any is not null and fin.sm_last is not null then 'both' when fin.sm_last is not null then 'sm' else 'bd' end,
-    fin.pphone, fin.lastv, fin.bkany, fin.r14, fin.unk, p_today
+    fin.pphone, fin.lastv, fin.bkany, fin.r14, fin.unk, p_today, case when fin.bkany then 'booked ahead' end
   from fin where fin.rn = 1;
   get diagnostics n = row_count;
   return jsonb_build_object('rows', n, 'counted_on', p_today);
@@ -108,7 +109,7 @@ language plpgsql stable security definer set search_path = public as $$
 begin
   perform public.nov_send_guard();
   return (select coalesce(jsonb_agg(jsonb_build_array(salon, grp, n) order by salon, grp), '[]'::jsonb)
-          from (select salon, grp, count(*) n from public.dec_blast_list where blast_id = 'dec-smoothing' group by 1, 2) q);
+          from (select salon, grp, count(*) n from public.dec_blast_list where blast_id = 'dec-smoothing' and left_out is null group by 1, 2) q);
 end $$;
 
 revoke all on function public.dec_smoothing_build(date) from public, anon, authenticated;
