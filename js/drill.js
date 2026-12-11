@@ -467,4 +467,36 @@
   });
 
   window.TRSD = { num, reg, open, close, esc, fmt: { n0, day } };
+
+  // A page shown inside the dashboard as a frame as tall as itself (the hub pages, ?embed=1, like December smoothing) never scrolls: the dashboard does.
+  // A fixed window then centres on the whole frame, far above or below what is on screen (Kate, 11 Dec 2026: "pop up window too high, should be level
+  // lang kung saan ko binuksan"). Here every window (.dr-modal lists, .cbl-modal confirm dialogs) is kept inside the part of the frame that shows, and
+  // follows the dashboard's scroll. Outside a frame this does nothing.
+  (function () {
+    let P, fe;
+    try { fe = window.frameElement; P = window.parent; if (!fe || P === window || !P.document) return; } catch (e) { return; }
+    const SEL = '.dr-modal, .cbl-modal';
+    let raf = 0;
+    function place() {
+      raf = 0;
+      const ms = document.querySelectorAll(SEL); if (!ms.length) return;
+      let T = 0, B = window.innerHeight;
+      try {
+        const bar = parseFloat(P.getComputedStyle(P.document.documentElement).getPropertyValue('--topbar-cond-h')) || parseFloat(P.getComputedStyle(P.document.body).getPropertyValue('--topbar-cond-h')) || 0;
+        const r = fe.getBoundingClientRect();
+        T = Math.max(0, bar - r.top); B = Math.min(window.innerHeight, P.innerHeight - r.top);
+      } catch (e) { return; }
+      if (B - T < 200) return;   // the frame is not on screen: leave the windows alone
+      const H = B - T, phone = window.innerWidth <= 760;
+      ms.forEach(m => {
+        m.style.top = T + 'px'; m.style.bottom = 'auto'; m.style.height = H + 'px';
+        if (m.classList.contains('cbl-modal')) m.style.paddingTop = '16px';
+        const bx = m.querySelector('.dr-box'); if (bx) bx.style.maxHeight = Math.max(240, phone ? H * 0.92 : H - 32) + 'px';
+      });
+    }
+    const soon = () => { if (!raf) raf = requestAnimationFrame(place); };
+    new MutationObserver(ms => { if (document.querySelector(SEL)) { place(); } }).observe(document.body, { childList: true, subtree: true });
+    try { P.addEventListener('scroll', soon, { passive: true }); P.addEventListener('resize', soon); } catch (e) {}
+    addEventListener('resize', soon);
+  })();
 })();
