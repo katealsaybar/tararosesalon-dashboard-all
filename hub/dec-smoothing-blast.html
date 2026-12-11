@@ -619,7 +619,7 @@ button:disabled{cursor:default}
 .nvb .nvb-gt i.td,.nvb .nvb-rs-leg b.td{background:color-mix(in srgb,var(--muted2) 85%,transparent)}
 .nvb .nvb-gt i.sd,.nvb .nvb-rs-leg b.sd{background:color-mix(in srgb,var(--muted2) 45%,transparent)}
 .nvb .nvb-gt i.nd,.nvb .nvb-rs-leg b.nd{background:#D9A441}
-.nvb .nvb-bigno{font:600 34px/1.1 'Playfair Display',Georgia,serif}
+.nvb .nvb-bigno{font:600 34px/1.3 'Playfair Display',Georgia,serif;margin:0 0 10px}
 .nvb .nvb-kvs{display:grid;border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-top:10px}
 .nvb .nvb-kvs>div{display:grid;grid-template-columns:170px 1fr;gap:12px;padding:10px 14px;border-bottom:1px solid var(--border);font-size:14px}
 .nvb .nvb-kvs>div:last-child{border-bottom:0}
@@ -1092,6 +1092,7 @@ html.mx-embed body{background:transparent}
 .nvb .ds-r>b{font-family:inherit;font-weight:600;font-size:14px}
 .nvb .ds-r>span,.nvb .ds-c{text-align:right;font-variant-numeric:tabular-nums}
 .nvb .ds-h{color:var(--muted2);font-size:13px;border-bottom:1px solid var(--border)}
+.nvb .ds-h>span:first-child{text-align:left}
 .nvb .ds-f{border-bottom:0;font-weight:600}
 .nvb .ds-f .fd{font-weight:600}
 .nvb .ds-fun .ds-r{grid-template-columns:minmax(0,2.4fr) repeat(5,minmax(0,1fr))}
@@ -1125,6 +1126,7 @@ html.mx-embed body{background:transparent}
 .nvb .ds-snd{display:grid;gap:14px}
 .nvb .ds-snd .nvb-sc{margin:10px 0}
 .nvb .ds-snd .nvb-sc>div span,.nvb .ds-snd .nvb-sr small,.nvb .ds-snd .nvb-sr>span,.nvb .ds-snd .nvb-fold>summary small{font-size:13px}
+.nvb .ds-snd .nvb-sc>div b span.dn{font-size:inherit;line-height:inherit;color:inherit}
 .nvb .ds-snd .nvb-fold .ds-wave{border-top:0;margin-top:0;padding-top:0}
 .nvb .ds-snd .nvb-sm input[type=text]{min-height:44px;font-size:16px}
 .nvb .ds-snd .cbl-big-x{min-height:44px}
@@ -1166,7 +1168,7 @@ html.mx-embed body{background:transparent}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/auth.js?v=3823f956"></script>
-<script src="/js/dec-send.js?v=c53b6f35"></script>
+<script src="/js/dec-send.js?v=8b42928b"></script>
 <script src="/js/drill.js?v=e7355c06"></script>
 <script>
 /* Stands in for the database. On the real page the words come from the templates table, the numbers from the audience function. */
