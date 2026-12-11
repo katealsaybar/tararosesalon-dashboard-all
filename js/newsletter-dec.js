@@ -207,7 +207,66 @@
     return '<section class="ad-card" id="' + id + '"><h2>' + title + '</h2><p class="ad-sub"><b>What is this?</b> ' + learn + '</p><p class="ad-sub"><b>What to watch.</b> ' + watch + '</p>' + body + '</section>';
   }
   var phone = function (id) { return '<button type="button" class="ad-btn ad-phone" data-sxcm="' + id + '" aria-label="Sort and filter">Sort or filter</button>'; };
-  var tbl = function (id, fn, pager) { return '<div class="dn-bar">' + (typeof rexButtons === 'function' ? rexButtons(fn) : '') + '</div><div>' + phone(id) + '<table id="' + id + '"></table></div>' + (pager ? '<div id="' + id + 'Pg"></div>' : ''); };
+  // Visual or Table on every table section (Kate, 11 Dec 2026: "visual | table toggle buttons pls"). The visual is bars from the same rows as the table. A bar answers on
+  // hover or tap with one plain sentence (the .dn-hovc card). Both views are drawn; the one not chosen is hidden, and the table is drawn again when it is chosen.
+  var VW = { dnSeg: 'visual', dnLast: 'visual', dnMsg: 'visual', dnClk: 'visual' };
+  var seg = function (id) { return '<div class="dn-seg" role="group" aria-label="View">' + [['visual', 'Visual'], ['table', 'Table']].map(function (m) { return '<button type="button" data-dnview="' + id + ':' + m[0] + '" aria-pressed="' + (VW[id] === m[0]) + '">' + m[1] + '</button>'; }).join('') + '</div>'; };
+  var tbl = function (id, fn, pager, vis) {
+    return '<div class="dn-bar">' + seg(id) + (typeof rexButtons === 'function' ? rexButtons(fn) : '') + '</div>'
+      + '<div class="dn-view" id="' + id + 'V"' + (VW[id] === 'visual' ? '' : ' hidden') + '>' + vis + '</div>'
+      + '<div class="dn-view" id="' + id + 'W"' + (VW[id] === 'table' ? '' : ' hidden') + '><div>' + phone(id) + '<table id="' + id + '"></table></div>' + (pager ? '<div id="' + id + 'Pg"></div>' : '') + '</div>';
+  };
+  function vleg(items) { return '<div class="dn-vleg">' + items.map(function (a) { return '<span><i class="' + a[0] + '"></i>' + a[1] + '</span>'; }).join('') + '</div>'; }
+  function vbar(pct, segs) { return '<div class="dn-vbar" style="width:' + Math.max(pct, 2).toFixed(2) + '%">' + segs.filter(function (a) { return a[0] > 0; }).map(function (a) { return '<i class="' + a[1] + '" style="flex:' + a[0] + ' 1 0"></i>'; }).join('') + '</div>'; }
+  function vrow(label, sub, track, fig, sub2, tip) {
+    return '<div class="dn-vrow" tabindex="0" data-tip="' + esc(tip) + '"><div class="dn-vl"><b>' + label + '</b>' + (sub ? '<span>' + sub + '</span>' : '') + '</div><div class="dn-vt">' + track + '</div><div class="dn-vf"><b>' + fig + '</b>' + (sub2 ? '<span>' + sub2 + '</span>' : '') + '</div></div>';
+  }
+  function visSeg() {
+    var max = Math.max.apply(null, SEG.map(function (r) { return r.n; }));
+    return vleg([['v1', 'Sent'], ['v3', 'Held back'], ['v6', 'Left out']]) + [[1, 'Stage 1: said yes to marketing'], [2, 'Stage 2: never answered Phorest marketing'], [0, 'Left out of the import']].map(function (g) {
+      var rs = SEG.filter(function (r) { return r.stage === g[0]; }); if (!rs.length) return '';
+      return '<h3 class="dn-vh">' + g[1] + '</h3>' + rs.map(function (r) {
+        var tip = r.g + ': ' + n0(r.n) + ' emails. ' + (r.sent ? n0(r.sent) + ' sent as message (' + r.msg + '). ' + r.st + '.' : r.st + '. ' + r.what);
+        return vrow(esc(r.g), esc(r.sent ? r.st + ', message (' + r.msg + ')' : r.st), vbar(100 * r.n / max, [[r.sent, 'v1'], [r.n - r.sent, r.stage === 0 ? 'v6' : 'v3']]), n0(r.n), 'emails', tip);
+      }).join('');
+    }).join('');
+  }
+  function visLast() {
+    var max = Math.max.apply(null, LAST.map(function (r) { return r.n; }));
+    return vleg([['v1', 'Lapsed'], ['v2', 'Regular'], ['v3', 'Booked ahead'], ['v5', 'New'], ['v4', 'Beauty and nails']]) + LAST.map(function (r) {
+      var tip = r.l + ': ' + n0(r.n) + ' emails, ' + pf(r.n, 2169) + ' of the list. Lapsed ' + n0(r.lap) + ', Regular ' + n0(r.reg) + ', Booked ahead ' + n0(r.ah) + ', New ' + n0(r.nw) + ', Beauty and nails ' + n0(r.bn) + '.';
+      return vrow(esc(r.l), '', vbar(100 * r.n / max, [[r.lap, 'v1'], [r.reg, 'v2'], [r.ah, 'v3'], [r.nw, 'v5'], [r.bn, 'v4']]), n0(r.n), pf(r.n, 2169), tip);
+    }).join('');
+  }
+  function visMsg() {
+    var max = Math.max.apply(null, MSG.map(function (r) { return r.sent; }));
+    return vleg([['v1', 'Opened'], ['v5', 'Delivered, not opened'], ['v3', 'Bounced'], ['v4', 'Failed']]) + MSG.map(function (r) {
+      var tip = '(' + r.m + ') ' + r.g + ': ' + n0(r.sent) + ' sent, ' + n0(r.dl) + ' delivered, ' + n0(r.op) + ' opened (' + pf(r.op, r.dl) + ' of delivered), ' + n0(r.b) + ' bounced, ' + n0(r.f) + ' failed. ' + n0(r.cu) + ' clicked, ' + n0(r.un) + ' unsubscribed.';
+      return vrow('(' + r.m + ') ' + esc(r.g), esc(r.at), vbar(100 * r.sent / max, [[r.op, 'v1'], [r.dl - r.op, 'v5'], [r.b, 'v3'], [r.f, 'v4']]), n0(r.sent), pf(r.op, r.dl) + ' opened', tip);
+    }).join('');
+  }
+  function visClk() {
+    var order = [], by = {}, KC = { wa: 'v1', web: 'v5', ig: 'v2', soc: 'v4', ml: 'v3', un: 'v6' }, KO = ['wa', 'web', 'ig', 'soc', 'ml', 'un'];
+    LINKS.forEach(function (r) { if (!by[r.pt]) { by[r.pt] = { n: 0, k: {} }; order.push(r.pt); } by[r.pt].n += r.pl; by[r.pt].k[r.k] = (by[r.pt].k[r.k] || 0) + r.pl; });
+    var max = Math.max.apply(null, order.map(function (p) { return by[p].n; }));
+    return vleg(KO.map(function (k) { return [KC[k], KIND[k]]; })) + order.map(function (p) {
+      var b = by[p], tip = p + ': ' + b.n + ' placed. ' + KO.filter(function (k) { return b.k[k]; }).map(function (k) { return KIND[k] + ' ' + b.k[k]; }).join(', ') + '.';
+      return vrow(esc(p), '', vbar(100 * b.n / max, KO.map(function (k) { return [b.k[k] || 0, KC[k]]; })), String(b.n), 'placed', tip);
+    }).join('');
+  }
+
+  // The answer card for a bar. Follows the pointer on a computer, opens under the row on a tap and closes after 5 seconds (or Esc, or the next tap).
+  var tipRow = null, tipT = 0;
+  function tipHide() { clearTimeout(tipT); tipRow = null; var c = document.getElementById('dnHovc'); if (c) { c.hidden = true; c.classList.remove('tap'); } }
+  function tipShow(row, x, y, tap) {
+    var c = document.getElementById('dnHovc'); if (!c) return;
+    if (tipRow !== row) { c.textContent = row.getAttribute('data-tip'); tipRow = row; }
+    c.hidden = false; c.classList.toggle('tap', !!tap);
+    var vw = document.documentElement.clientWidth, vh = window.innerHeight, rb = row.getBoundingClientRect(), w, h, l, t;
+    if (tap) { c.style.width = (vw - 20) + 'px'; h = c.offsetHeight; l = 10; t = rb.bottom + 6; if (t + h > vh - 8) t = Math.max(8, rb.top - h - 6); }
+    else { c.style.width = ''; w = c.offsetWidth; h = c.offsetHeight; l = Math.min(Math.max(8, x + 14), vw - w - 8); t = y + 18; if (t + h > vh - 8) t = y - h - 14; }
+    c.style.left = l + 'px'; c.style.top = t + 'px';
+  }
 
   window.renderDecNewsletter = function () {
     var el = document.getElementById('decNlContent'); if (!el) return;
@@ -221,9 +280,9 @@
       ['Why now', 'All seven messages are out: Stage 1 on 9 Dec 2026, then Stage 2 and the six Beauty and nails clients on 10 Dec. This is the second read, about a day after the last send, and opens are still coming in.'],
       ['If we do nothing', 'Nobody asks why ' + n0(tot.dl) + ' delivered emails produced ' + tot.cu + ' clickers, and the 182 held addresses never get a ruling.']]);
     h += section('dn-1', '1 Who gets it', 'The groups the list is split into, how many emails each holds, and where each one is.',
-      n0(tot.sent) + ' went out in seven messages. 182 are held back, and 23 addresses are left out until they are fixed.', tbl('dnSeg', 'dnlExportGroups'));
+      n0(tot.sent) + ' went out in seven messages. 182 are held back, and 23 addresses are left out until they are fixed.', tbl('dnSeg', 'dnlExportGroups', false, visSeg()));
     h += section('dn-2', '2 When she last visited', 'Every email on the list, by how long ago that client last came in.',
-      n0(1477) + ' visited in the last 12 months, ' + n0(648) + ' in the 12 months before that. Lapsed is the biggest group.', tbl('dnLast', 'dnlExportLast'));
+      n0(1477) + ' visited in the last 12 months, ' + n0(648) + ' in the 12 months before that. Lapsed is the biggest group.', tbl('dnLast', 'dnlExportLast', false, visLast()));
     h += section('dn-3', '3 The email', 'What she receives, and where every button takes her.',
       'Most buttons open WhatsApp with the ask already typed, so the chat shows what she inquired on.',
       '<div class="dn-kv">' + EMAIL.map(function (r) { return '<div><small>' + esc(r[0]) + '</small><span>' + esc(r[1]) + '</span></div>'; }).join('') + '</div>'
@@ -237,21 +296,38 @@
       '<div class="dn-nums">' + cell('Sent', n0(tot.sent), 'Seven messages, 9 and 10 Dec 2026') + cell('Delivered', n0(tot.dl), pf(tot.dl, tot.sent) + ' of sent')
       + cell('Bounced', n0(tot.b), pf(tot.b, tot.sent) + ' of sent, ' + tot.f + ' more failed') + cell('Opened', n0(tot.op), pf(tot.op, tot.dl) + ' of delivered. Mail apps can open early.')
       + cell('Clicked', n0(tot.cu), n0(tot.ct) + ' clicks in all, ' + pf(tot.cu, tot.dl) + ' of delivered') + cell('Unsubscribed', n0(tot.un), pf(tot.un, tot.dl) + ' of delivered, 0 spam reports')
-      + '<div><small>Started a WhatsApp chat</small><b id="dnWaN">' + waCell()[0] + '</b><em id="dnWaNote">' + waCell()[1] + '</em></div></div>' + tbl('dnMsg', 'dnlExportMsg'));
+      + '<div><small>Started a WhatsApp chat</small><b id="dnWaN">' + waCell()[0] + '</b><em id="dnWaNote">' + waCell()[1] + '</em></div></div>' + tbl('dnMsg', 'dnlExportMsg', false, visMsg()));
     h += section('dn-5', '5 What they clicked and asked about', 'Every button and link in the email. A WhatsApp button opens a chat that already says what she wants, so the chat shows what she inquired on.',
       '21 different WhatsApp buttons, each with its own first message, so a chat that starts “I’d like to buy a gift voucher” is one inquiry on that button. OneSignal counts clicks per message, not per link, so only the chats can say which button was tapped. <span id="dnWaLine">Counting the chats.</span>',
-      tbl('dnClk', 'dnlExportLinks', true));
+      tbl('dnClk', 'dnlExportLinks', true, visClk()));
     h += section('dn-6', '6 Before the next send', 'One line each, with who owns it. Dates are not set yet.', 'Nothing is booked yet. The 182 held and the click question come first.',
       '<ul class="dn-tasks">' + TASKS.map(function (t) { return '<li><b>' + esc(t[0]) + '</b><span>Owner ' + esc(t[1]) + '. ' + esc(t[2]) + '</span></li>'; }).join('') + '</ul>');
+    h += '<div class="dn-hovc" id="dnHovc" hidden role="status"></div>';
     h += '<section class="dn-mid" id="dn-how"><h2>How it is worked out</h2><div id="dnHow"></div></section><section class="dn-mid" id="dn-about"><h2>About this page</h2><div id="dnAbout"></div></section>';
     el.innerHTML = h;
     cards(); tables(); rail(true); offsets(); waPaint(); waLoad();
     if (!el.dataset.bound) {
       el.dataset.bound = '1';
       el.addEventListener('click', function (e) {
-        var b = e.target.closest('[data-dnhow]'); if (b) { HK = b.dataset.dnhow; cards(); return; }
+        var b = e.target.closest('[data-dnview]');
+        if (b) {
+          var p = b.dataset.dnview.split(':'), vid = p[0], vv = document.getElementById(vid + 'V'), vw = document.getElementById(vid + 'W');
+          VW[vid] = p[1]; Array.prototype.forEach.call(b.parentNode.querySelectorAll('button'), function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+          if (vv) vv.hidden = p[1] !== 'visual'; if (vw) vw.hidden = p[1] !== 'table';
+          tipHide(); if (p[1] === 'table' && Ts[vid]) { Ts[vid].draw(); if (vid === 'dnClk') waPaint(); } return;
+        }
+        var row = e.target.closest('.dn-vrow');
+        if (row && !(window.matchMedia && matchMedia('(hover:hover)').matches)) { var open = tipRow === row; tipHide(); if (!open) { tipShow(row, 0, 0, true); tipT = setTimeout(tipHide, 5000); } return; }
+        b = e.target.closest('[data-dnhow]'); if (b) { HK = b.dataset.dnhow; cards(); return; }
         b = e.target.closest('[data-dnabout]'); if (b) { AK = b.dataset.dnabout; cards(); }
       });
+      if (window.matchMedia && matchMedia('(hover:hover)').matches) {
+        el.addEventListener('mousemove', function (e) { var r = e.target.closest && e.target.closest('.dn-vrow'); if (r) tipShow(r, e.clientX, e.clientY, false); else tipHide(); });
+        el.addEventListener('mouseleave', tipHide);
+      }
+      el.addEventListener('focusin', function (e) { var r = e.target.closest && e.target.closest('.dn-vrow'); if (r && !r.matches(':hover')) { var b = r.getBoundingClientRect(); tipShow(r, b.left + 24, b.top + b.height / 2, false); } });
+      el.addEventListener('focusout', tipHide);
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') tipHide(); });
     }
   };
   window.addEventListener('resize', function () { var v = document.getElementById('view-decnewsletter'); if (v && v.style.display !== 'none') offsets(); });

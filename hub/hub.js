@@ -215,7 +215,10 @@
     { key: 'daily-reports', via: 'dashboards', min: 5, ic: 'dashboards', dept: 'Tools', title: 'Daily reports', href: '/?view=dailyreports', rule: 'var(--accent-mint)',
       blurb: 'The daily Phorest numbers fetched, checked and saved in the cloud five times a day, with buttons to sync now and a plain list of anything that needs a second look.' },
     { key: 'nov-blasts', via: 'dashboards', min: 3, ic: 'campaigns', dept: 'Tools', title: 'Database Blasts, November 2026', href: '/?view=novblasts', rule: 'var(--accent-butter)',
-      blurb: 'How the November database blasts did: sent, delivered, replies and bookings.' }
+      blurb: 'How the November database blasts did: sent, delivered, replies and bookings.' },
+    // Kate, 11 Dec 2026: "add to newsletter sa hub". The December newsletter page (js/newsletter-dec.js), Level 3 and up like the page itself.
+    { key: 'dec-newsletter', via: 'dashboards', min: 3, ic: 'campaigns', dept: 'Tools', title: 'Newsletter, December 2026', href: '/?view=decnewsletter', rule: 'var(--accent-butter)',
+      blurb: 'The December newsletter: who got it, what it looks like, and how it did.' }
   ];
   // Kate, 9 Nov 2026: "dapat automatic nalabas dito yung new pages". Any page in pages.js's Tools group that has no row above gets one here by itself,
   // named as in the sidebar, so a new Tools page shows on the Tools door the day it is added. Who sees it still follows that page's own rule (KB.opens).
