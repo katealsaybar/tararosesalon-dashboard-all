@@ -8,6 +8,7 @@
 // Dubai window (11:30 am to 4:00 pm), and never more than slot_cap per slot_minutes (100 per 30 minutes). A DRY RUN row never reaches respond.io: this function marks it sent and moves
 // on, so calling it at the wrong time, or with the switches off, just returns "nothing to do". No tags are written to respond.io from here and no workflow is touched.
 // Before each live send it asks respond.io: is she a contact, is she blocked, has she written STOP. If so she is skipped, and a STOP goes on the shared opt-out list.
+// v3 (Kate, 11 Dec 2026): a client who is on the list (so she is in Phorest) but is not a contact in respond.io yet is made one there, with her name and number, and then sent to.
 // A send that respond.io refuses for good (4xx) is marked failed with its own words and is NOT retried; a 429 or 5xx is retried (5 minutes later, three tries). A connection that drops
 // during the send call is marked failed, never re-sent (it may have gone): no double messages. Meta's per-user marketing cap (131049) arrives later as a failed delivery: never resent.
 // The conversation is left as respond.io leaves it after a template send, unless dec_send_config.close_after is switched on (off by default): then each chat is closed after its message goes.
@@ -89,6 +90,31 @@ async function hasStop(contactId: number): Promise<boolean> {
   return false;
 }
 
+// She is on the list but not in respond.io yet: make the contact (first name from the message, the rest of her name from the queue row), then read its id.
+// respond.io makes a new contact a moment later (found on the staff sender, 3 Dec 2026), so look a few times, 2 seconds apart; if it is still not there the job goes back to the
+// queue for another try in 5 minutes (three tries). Nothing has been sent at this point.
+async function makeContact(sb: ReturnType<typeof createClient>, j: Job): Promise<{ id?: number; error?: string; retry?: boolean }> {
+  const first = String(j.params[0] || '').trim();
+  let last = '';
+  try {
+    const { data } = await sb.from('dec_send_jobs').select('client_name').eq('id', j.id).maybeSingle();
+    const full = String((data as any)?.client_name || '').replace(/\s+/g, ' ').trim();
+    if (first && full.toLowerCase().startsWith(first.toLowerCase() + ' ')) last = full.slice(first.length).trim();
+  } catch (_) { /* the first name is enough */ }
+  const cr = await rio('POST', '/contact/create_or_update/phone:' + encodeURIComponent(j.phone), { firstName: first || 'Client', lastName: last || undefined, phone: j.phone });
+  if (cr.status === 429 || cr.status >= 500) return { error: `create contact ${cr.status}`, retry: true };
+  if (!cr.ok) return { error: `Could not add her to respond.io: ${cr.status} ${await errText(cr)}`, retry: false };
+  let id: number | null = null;
+  try { const cj = await cr.json(); id = Number(cj.contactId ?? cj.id ?? 0) || null; } catch (_) { /* look it up below */ }
+  for (let i = 0; !id && i < 4; i++) {
+    await sleep(2000);
+    const again = await rio('GET', '/contact/phone:' + encodeURIComponent(j.phone));
+    if (again.ok) id = Number((await again.json()).id) || null;
+    else if (again.status !== 404) break;
+  }
+  return id ? { id } : { error: 'Added to respond.io, but its id could not be read yet', retry: true };
+}
+
 // One job. Returns what happened, for the counts.
 async function sendOne(sb: ReturnType<typeof createClient>, j: Job): Promise<'sent' | 'retry' | 'failed' | 'skipped'> {
   const finish = (status: string, error: string | null, extra: Record<string, unknown> = {}) =>
@@ -98,10 +124,16 @@ async function sendOne(sb: ReturnType<typeof createClient>, j: Job): Promise<'se
   let posting = false;
   try {
     const c = await rio('GET', '/contact/phone:' + encodeURIComponent(j.phone));
-    if (c.status === 404) { await finish('failed', 'Not a contact in respond.io yet, so no WhatsApp chat to start.'); return 'failed'; }
-    if (c.status === 429 || c.status >= 500) { await finish('queued', `contact ${c.status}`); return 'retry'; }
-    if (!c.ok) { await finish('failed', `contact ${c.status} ${await errText(c)}`); return 'failed'; }
-    const contact = await c.json();
+    let contact: { id: number; isBlocked?: boolean };
+    if (c.status === 404) {
+      const made = await makeContact(sb, j);
+      if (!made.id) { await finish(made.retry ? 'queued' : 'failed', made.error || 'Could not add her to respond.io'); return made.retry ? 'retry' : 'failed'; }
+      contact = { id: made.id, isBlocked: false };
+    } else {
+      if (c.status === 429 || c.status >= 500) { await finish('queued', `contact ${c.status}`); return 'retry'; }
+      if (!c.ok) { await finish('failed', `contact ${c.status} ${await errText(c)}`); return 'failed'; }
+      contact = await c.json();
+    }
     if (contact.isBlocked) { await finish('skipped', 'Blocked in respond.io', { p_contact_id: contact.id }); return 'skipped'; }
 
     if (!j.is_test && await hasStop(contact.id)) {
