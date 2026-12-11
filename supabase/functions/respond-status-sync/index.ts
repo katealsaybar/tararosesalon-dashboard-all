@@ -39,7 +39,7 @@ const OPT_PHRASES: RegExp[] = [
   /\bdo\s*not\s+(contact|message|text|call|disturb|send)\b/i,
   /\bdon'?t\s+(contact|message|text|call|disturb|send)\b/i,
   /\bnot\s+interested\b/i,
-  /\bremove\s+me\b/i,
+  /\bremove\s+me\b/i, /\b(remove|delete|erase|take)\s+(my|this)\s+(phone\s+|mobile\s+|whatsapp\s+|contact\s+)?(number|no\.?|contact|details|name|info)\b/i, /\boff\s+(your|the)\s+(contact\s+|mailing\s+|broadcast\s+)?lists?\b/i, /\bfrom\s+(your|the)\s+(contact\s+|mailing\s+|broadcast\s+)?lists?\b/i,
   /\btake\s+me\s+off\b/i,
   /\bopt[\s-]?out\b/i,
   /\bunsubscribe\b/i,

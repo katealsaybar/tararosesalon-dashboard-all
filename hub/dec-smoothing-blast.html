@@ -1164,8 +1164,65 @@ html.mx-embed body{background:transparent}
   .nvb .nvb-lf .fd{display:inline-flex;align-items:center;justify-content:flex-end;min-width:44px;min-height:44px;border-bottom:0;text-decoration:underline dotted;text-underline-offset:4px}
   .nvb .nvb-bigno .fd{display:inline-flex;align-items:center;min-height:44px;border-bottom:0;text-decoration:underline dotted;text-underline-offset:6px}
 }
+
+/* Quality assurance tab and the Sheets tables (11 Dec 2026). Own prefix enq-. Tables are the shared TRSheet (css/sheet-table.css); the three lines below are the same ones the November Results use. */
+.nvb .nvb-rs-tw2 .sx-t th,.nvb .nvb-rs-tw2 .sx-t td{padding:8px 8px;white-space:nowrap}
+.nvb .nvb-rs-tw2 .sx-t th{letter-spacing:.04em;white-space:normal;vertical-align:bottom}
+.nvb .nvb-rs-tw2 .sx-t td.fc,.nvb .nvb-rs-tw2 .sx-t th.fc{white-space:normal;min-width:120px}
+.nvb .nvb-rs-tw2.sx-wrap.sc{max-height:none;overflow-x:auto;overflow-y:visible}
+.nvb .nvb-rs-sec .nvb-h4{margin:16px 0 6px;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted2)}
+.nvb .nvb-rs-xb{display:flex;gap:6px;margin:8px 0 0}
+.nvb .nvb-rs-xb .nvb-btn{min-height:36px;padding:6px 14px;font-size:14px}
+.nvb .nvb-qa-ex{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 0}
+.nvb .nvb-qa-ex .nvb-btn{min-height:36px;padding:4px 14px}
+.nvb .enq-last{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 0}
+.nvb .enq-seg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
+.nvb .enq-seg button{border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:8px 14px;min-height:40px;font-size:14px;font-weight:600}
+.nvb .enq-seg button b{font-weight:600;color:var(--muted);margin-left:2px}
+.nvb .enq-seg button[aria-pressed="true"]{background:var(--surface2);border-color:var(--text)}
+.nvb .enq-how{border-top:1px solid var(--border);margin-top:6px;padding:12px 2px 2px;display:grid;gap:4px;max-width:62ch}
+.nvb .enq-how b{font-size:16px}
+.nvb .enq-how p{margin:0;font-size:14.5px;line-height:1.5}
+.nvb .enq-chats{display:grid;gap:12px}
+.nvb .enq-chat{padding:14px 16px;display:grid;gap:8px;min-width:0}
+.enq-win,.nvb .enq-chat{--nv-good:#3E7A5E;--nv-good-bg:#E4F1EA;--nv-warn:#8A5F12;--nv-warn-bg:#FBF3E2;--nv-bad:#A03C3C;--nv-bad-bg:#F7E9E9}
+[data-theme="dark"] .enq-win,[data-theme="dark"] .nvb .enq-chat{--nv-good:#99F6E4;--nv-good-bg:rgba(153,246,228,.12);--nv-warn:#EEF3C7;--nv-warn-bg:rgba(238,243,199,.12);--nv-bad:#FF9B9B;--nv-bad-bg:rgba(255,155,155,.12)}
+.enq-ch,.enq-wh{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.enq-av{width:40px;height:40px;border-radius:50%;background:var(--surface2);border:1px solid var(--border);display:grid;place-items:center;font-weight:600;font-size:14px;flex:none}
+.enq-who{display:grid;min-width:0;flex:1 1 160px}
+.enq-who small{font-size:13px;color:var(--muted)}
+.enq-chips{display:flex;gap:6px;flex-wrap:wrap}
+.enq-chips .cbl-chip{font-size:13px}
+.enq-chips .cbl-chip.ok{background:var(--nv-good-bg);color:var(--nv-good);border-color:transparent}
+.enq-chips .cbl-chip.warn{background:var(--nv-warn-bg);color:var(--nv-warn);border-color:transparent}
+.enq-chips .cbl-chip.bad{background:var(--nv-bad-bg);color:var(--nv-bad);border-color:transparent}
+.enq-meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13.5px;color:var(--muted)}
+.enq-out{margin:0;font-size:14.5px}
+.enq-q{display:flex;flex-wrap:wrap;gap:6px}
+.enq-q span{border-radius:999px;padding:4px 11px;font-size:13px;font-weight:600}
+.enq-q .ok{background:var(--nv-good-bg);color:var(--nv-good)}
+.enq-q .no{background:var(--nv-bad-bg);color:var(--nv-bad)}
+.enq-note{margin:0;font-size:14px;color:var(--muted);max-width:72ch}
+.enq-note b{color:var(--text)}
+.enq-thread{display:grid;gap:6px;padding:4px 0 2px}
+.enq-b{max-width:84%;padding:8px 12px;border-radius:14px;font-size:14.5px;line-height:1.45;display:grid;gap:2px;min-width:0;overflow-wrap:anywhere}
+.enq-b small{font-size:13px;color:var(--muted)}
+.enq-b.cl{justify-self:start;background:var(--surface);border:1px solid var(--border)}
+.enq-b.us{justify-self:end;background:var(--nv-good-bg)}
+.hrb-modal .box:has(.enq-win){max-width:720px}
+.enq-win{display:grid;gap:10px}
+.enq-wt{margin:6px 0 0;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted2)}
+@media (max-width:640px){
+ .nvb .enq-seg button{min-height:44px}
+ .nvb .enq-b,.enq-b{max-width:92%}
+ .nvb .nvb-rs-xb .nvb-btn,.nvb .nvb-qa-ex .nvb-btn,.nvb .enq-last .nvb-btn{min-height:44px}
+ .nvb #nvbMain .nvb-rs-nums .cbl-live{font-size:13px}
+ .nvb #nvbMain .dn{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:flex-start}
+ .nvb .nvb-rs-tw2 .sx-t td{white-space:normal}
+}
 </style>
 <link rel="stylesheet" href="/css/drill.css?v=31477e83">
+<link rel="stylesheet" href="/css/sheet-table.css?v=48ab0fb3">
 </head>
 <body>
 <div class="mock"><span></span><button type="button" id="theme">Dark</button></div>
@@ -1183,8 +1240,10 @@ html.mx-embed body{background:transparent}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/auth.js?v=3823f956"></script>
-<script src="/js/dec-send.js?v=8134a842"></script>
+<script src="/js/dec-send.js?v=ad10be20"></script>
 <script src="/js/drill.js?v=e7355c06"></script>
+<script src="/js/sheet-table.js?v=ed51ca42"></script>
+<script src="/js/dec-qa.js?v=511dc97d"></script>
 <script>
 /* Stands in for the database. On the real page the words come from the templates table, the numbers from the audience function. */
 var FOOT = 'T&Cs apply. If you’d rather not hear from us, reply STOP';
@@ -1491,8 +1550,9 @@ function whyHtml(){
 }
 /* ---------- nav: On this page ---------- */
 function navItems(){
-  var items=[['res','Results','view:results'],['bl','Blast pages','view:blasts']];
-  var subs=S.view==='results'?[['nvr-1','1. The campaign so far'],['nvr-2','2. Booked per 100 messaged'],['nvr-3','3. By salon'],['nvr-4','4. The gate']]
+  var items=[['res','Results','view:results'],['qa','Quality assurance','view:qa'],['bl','Blast pages','view:blasts']];
+  var subs=S.view==='qa'?[['nvr-1','1. How the chats are going'],['nvr-2','2. The five checks'],['nvr-3','3. By salon'],['nvr-4','4. Chats to watch'],['nvr-5','5. How a chat is rated']]
+    :S.view==='results'?[['nvr-1','1. The campaign so far'],['nvr-2','2. Did the message arrive?'],['nvr-3','3. Booked ahead'],['nvr-4','4. Money from the bookings'],['nvr-5','5. By group'],['nvr-6','6. By salon'],['nvr-7','7. By day sent'],['nvr-8','8. Send times'],['nvr-9','9. Send log'],['nvr-p','Booked per 100 messaged'],['nvr-e','Every enquiry'],['nvr-d','Enquiries by day'],['nvr-t','The gate']]
     :[['nvr-1','1. Who gets it'],['nvr-2','2. The message'],['nvr-3','3. Template in respond.io'],['nvr-4','4. If she replies'],['nvr-5','5. Terms and conditions'],['nvr-6','6. Sending'],['nvr-7','7. When it goes out']];
   return {items:items,subs:subs};
 }
@@ -1500,9 +1560,11 @@ function navLinks(){
   var n=navItems(),h='';
   var onRes=S.view==='results';
   var subH=function(){return n.subs.map(function(x,i){return '<a href="#'+x[0]+'" class="sub'+(i===0?' on':'')+'">'+esc(x[1])+'</a>'}).join('')};
-  if(S.tab==='before'){return '<a href="#" data-a="view:results">Results</a><a href="#" data-a="view:blasts" class="on">Blast pages</a>'}
+  var onQa=S.view==='qa';
+  if(S.tab==='before'){return '<a href="#" data-a="view:results">Results</a><a href="#" data-a="view:qa">Quality assurance</a><a href="#" data-a="view:blasts" class="on">Blast pages</a>'}
   h+='<a href="#" data-a="view:results"'+(onRes?' class="on"':'')+'>Results</a>'+(onRes?subH():'');
-  h+='<a href="#" data-a="view:blasts"'+(onRes?'':' class="on"')+'>Blast pages</a>'+(onRes?'':subH());
+  h+='<a href="#" data-a="view:qa"'+(onQa?' class="on"':'')+'>Quality assurance</a>'+(onQa?subH():'');
+  h+='<a href="#" data-a="view:blasts"'+(onRes||onQa?'':' class="on"')+'>Blast pages</a>'+(onRes||onQa?'':subH());
   return h;
 }
 function railHtml(){return '<nav class="jn jn-rail" id="jnrail" aria-label="On this page"><span class="lbl">On this page</span>'+navLinks()+'</nav>'}
@@ -1533,7 +1595,8 @@ function sideColHtml(){
   }).join('')+'</div>'+(o?'<p class="cbl-hint">One message per client. Blow-dry clients are in on purpose. The blow-dry, gifting and lapsed blasts each get their own page later.</p>':'')+'</div>';
   var bl='<div class="nvb-pwrap">'+pillBtn('bl','Smoothing','to count',o,S.view==='blasts'&&!o)+(o?list:'')+'</div>';
   var rs='<div class="nvb-pwrap"><button type="button" class="nvb-pill go'+(S.view==='results'?' on':'')+'" data-a="view:results" title="Open the results of the smoothing blast"><span class="pt">Results</span><span class="ps num">0% sent</span>'+CHEV+'</button></div>';
-  return '<aside class="cbl-side'+(S.sideOpen?' open':'')+'" id="nvbSide"><button type="button" class="cbl-side-toggle" data-a="side" aria-expanded="'+(S.sideOpen?'true':'false')+'"><span>Calendar and messages</span><span>+</span></button><div class="cbl-side-body">'+cal+bl+rs+'</div></aside>';
+  var qa='<div class="nvb-pwrap"><button type="button" class="nvb-pill go'+(S.view==='qa'?' on':'')+'" data-a="view:qa" title="Open the chat quality page"><span class="pt">Quality assurance</span><span class="ps">chats</span>'+CHEV+'</button></div>';
+  return '<aside class="cbl-side'+(S.sideOpen?' open':'')+'" id="nvbSide"><button type="button" class="cbl-side-toggle" data-a="side" aria-expanded="'+(S.sideOpen?'true':'false')+'"><span>Calendar and messages</span><span>+</span></button><div class="cbl-side-body">'+cal+bl+rs+qa+'</div></aside>';
 }
 /* ---------- one message page ---------- */
 var AVATAR='data:image/png;base64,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';
@@ -1689,6 +1752,7 @@ var HMAX=0;
 function render(keep){
   var y=window.pageYOffset,sd0=document.getElementById('nvbSide'),sy=sd0?sd0.scrollTop:0,body;
   if(S.tab==='before')body=beforeHtml();
+  else if(S.view==='qa')body='<div class="cbl"><div class="cbl-main" id="nvbMain">'+(window.decQaHtml?decQaHtml():'')+'</div></div>';
   else if(S.view==='results')body='<div class="cbl"><div class="cbl-main" id="nvbMain">'+resultsMain()+'</div></div>';
   else body='<div class="cbl"><div class="cbl-shell">'+sideColHtml()+'<div class="cbl-main" id="nvbMain">'+messageMain(tp(S.cur))+'</div></div></div>';
   document.getElementById('app').innerHTML='<aside class="side-col" aria-label="On this page">'+sideHtml()+'</aside>'+headHtml()+nextHtml()+railHtml()+tabsHtml()+body+bigFlowHtml()+
@@ -1698,6 +1762,7 @@ function render(keep){
   if(nm&&S.tab==='messages'&&S.view==='blasts'){nm.style.minHeight=HMAX+'px';HMAX=Math.max(HMAX,nm.scrollHeight)}else HMAX=0;
   if(S.scrollPhone){[].forEach.call(document.querySelectorAll('.cbl-thread'),function(t){t.scrollTop=t.scrollHeight});S.scrollPhone=false}
   var sd1=document.getElementById('nvbSide');if(sd1)sd1.scrollTop=sy;
+  if(window.decTablesInit)decTablesInit();
   if(keep!==false)scrollTo({top:y,behavior:'instant'});
   spy();
 }
