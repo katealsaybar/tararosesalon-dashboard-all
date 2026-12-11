@@ -1715,12 +1715,31 @@ document.addEventListener('click',function(e){
   else if(k==='fig'){var q=v.lastIndexOf(':');openFig(v.slice(0,q),+v.slice(q+1))}
   else if(k==='close'){document.getElementById('modal').classList.remove('on')}
 });
+/* Inside the dashboard this page is a frame as tall as itself, so it never scrolls: the dashboard does (Kate, 11 Dec 2026: "not sticky when scrolling down").
+   The On this page list and the "where am I" mark follow the dashboard's scroll instead: EOFF is how much of the frame has gone under the dashboard's top bar. */
+var EMB=false,EOFF=0,ERAF=0;try{EMB=document.documentElement.classList.contains('mx-embed')&&!!window.frameElement&&parent!==window}catch(e){}
+function embSync(){
+  if(!EMB)return;
+  try{
+    var P=parent,bar=parseFloat(P.getComputedStyle(P.document.documentElement).getPropertyValue('--topbar-cond-h'))||parseFloat(P.getComputedStyle(P.document.body).getPropertyValue('--topbar-cond-h'))||104;
+    EOFF=Math.max(0,bar-frameElement.getBoundingClientRect().top);
+    var sc=document.querySelector('.hrb>.side-col');
+    if(sc&&getComputedStyle(sc).display!=='none'){
+      sc.style.transform='none';sc.style.maxHeight=Math.max(200,P.innerHeight-bar-34)+'px';
+      var r=sc.getBoundingClientRect(),box=sc.parentElement.getBoundingClientRect(),d=Math.max(0,EOFF+14-r.top);
+      d=Math.min(d,Math.max(0,box.bottom-r.bottom));
+      sc.style.transform=d?'translateY('+Math.round(d)+'px)':'none';
+    }
+  }catch(e){}
+}
 function spy(){
-  var links=[].slice.call(document.querySelectorAll('.side-nav a[href^="#"],.jn a[href^="#"]')),cur=null;
-  links.forEach(function(a){var el=document.getElementById(a.getAttribute('href').slice(1));if(el&&el.getBoundingClientRect().top<=200)cur=a.getAttribute('href')});
+  embSync();
+  var links=[].slice.call(document.querySelectorAll('.side-nav a[href^="#"],.jn a[href^="#"]')),cur=null,lim=200+EOFF;
+  links.forEach(function(a){var el=document.getElementById(a.getAttribute('href').slice(1));if(el&&el.getBoundingClientRect().top<=lim)cur=a.getAttribute('href')});
   if(cur)links.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')===cur)});
 }
 addEventListener('scroll',spy,{passive:true});
+if(EMB){try{var espy=function(){if(ERAF)return;ERAF=requestAnimationFrame(function(){ERAF=0;spy()})};parent.addEventListener('scroll',espy,{passive:true});parent.addEventListener('resize',espy)}catch(e){}}
 document.addEventListener('click',function(e){var a=e.target.closest('.jn a[href^="#"],.side-nav a[href^="#"]');if(!a)return;e.preventDefault();goTo(a.getAttribute('href').slice(1))});
 /* first-time guide */
 var gi=0,gList=[],GSTEPS=[
