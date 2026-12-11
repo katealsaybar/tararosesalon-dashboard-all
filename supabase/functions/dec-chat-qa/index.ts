@@ -130,7 +130,10 @@ Deno.serve(async (req) => {
   if (!TOK) return json({ error: 'no token' }, 500);
   const url = Deno.env.get('SUPABASE_URL')!, svc = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
   const auth = req.headers.get('Authorization') || '';
-  if (auth !== 'Bearer ' + svc) {   // not the service role: a signed-in Level 5
+  // verify_jwt is on, so the gateway has already checked the signature: the role inside the token can be trusted (the cron key and the function's own key are not always the same string).
+  let tokenRole = '';
+  try { tokenRole = JSON.parse(atob(auth.replace(/^Bearer /i, '').split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).role || ''; } catch (_) { /* not a jwt */ }
+  if (auth !== 'Bearer ' + svc && tokenRole !== 'service_role') {   // not the service role: a signed-in Level 5
     const who = createClient(url, Deno.env.get('SUPABASE_ANON_KEY')!, { global: { headers: { Authorization: auth } } });
     const me = await who.rpc('dashboard_me');
     if (!(Array.isArray(me.data) && me.data[0] && Number(me.data[0].level) === 5)) return json({ error: 'Level 5 only' }, 403);

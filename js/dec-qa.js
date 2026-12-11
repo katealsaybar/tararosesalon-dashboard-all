@@ -1,5 +1,5 @@
 /* December smoothing blast: Quality assurance tab and the two enquiry sections of Results (Kate, 11 Dec 2026: "lagay mo sya as new tab sa mini side bar navi, as quality assurance. to monitor chats").
-   Reads dec_qa_results and dec_qa_list (migrations/dec_chat_qa.sql, WRITTEN, NOT APPLIED until Kate says so). Until it is applied, or until the reader (supabase/functions/dec-chat-qa) is switched on,
+   Reads dec_qa_results and dec_qa_list (migrations/dec_chat_qa.sql, applied 11 Dec 2026). The Read new chats now button (Level 5) calls the dec-chat-qa function (deployed 11 Dec 2026). Until the reader is switched on,
    every section says what it is waiting for and "Show an example" draws four SAMPLE chats with made-up names so the layout can be reviewed. Nothing here is a ranking of people: quality is by salon, for coaching.
    Levels 3 and 5 (the database checks it). A phone number never reaches the page. Shared helpers come from the page: esc, N, rsSec, rvOn, rvToggle, toast, S, render.
    It also gives the page decSheet(): a table with Google Sheets heading menus (js/sheet-table.js), drawn by decTablesInit() after every render. */
@@ -8,7 +8,7 @@
   var CHK = ['Replied within the answer window', 'Said what is included', 'Right price for her hair length', 'Offered a consultation and a time', 'Asked for the booking'];
   var SRC = { blast: 'Replied to the blast', page: 'Smoothing page', instagram: 'Instagram', call: 'Call', walkin: 'Walk-in' };
   var SALN = { SAA: 'Saadiyat', KCA: 'Khalifa City A', MC: 'Motor City', AQ: 'Al Quoz' };
-  var Q = { cfg: null, list: null, err: '', loading: false, timer: null, f: 'all', how: 'all', ex: false, win: null };
+  var Q = { cfg: null, list: null, err: '', loading: false, timer: null, f: 'all', how: 'all', ex: false, win: null, busy: false, runMsg: '', runErr: '' };
 
   function client() { return window.TRSAuth && window.TRSAuth.client ? window.TRSAuth.client() : null; }
   async function rpc(name, args) { var c = client(); if (!c) throw new Error('Not signed in'); var r = await c.rpc(name, args || {}); if (r.error) throw new Error(r.error.message); return r.data; }
@@ -95,13 +95,13 @@
     if (Q.err) return /does not exist|Could not find|schema cache|dec_qa/i.test(Q.err) ? 'Needs migrations/dec_chat_qa.sql applied. Not applied yet.' : 'Did not load: ' + Q.err;
     if (!Q.cfg) return 'Reading…';
     if (!Q.cfg.enabled) return 'The chat reader is switched off. Nothing is read until Kate turns it on.';
-    if (!Number(Q.cfg.contacts_read)) return 'The reader is on and has not read a chat yet.';
+    if (!Number(Q.cfg.contacts_read)) return 'The reader is on and has not read a chat yet. Press Read new chats now.';
     return '';
   }
   function coverage() {
     if (Q.ex || !Q.cfg) return '';
     var rd = Number(Q.cfg.contacts_read || 0), of = Number(Q.cfg.contacts_total || 0), last = Q.cfg.last_run_at ? dstamp(Q.cfg.last_run_at) : 'not yet';
-    return '<p class="nvb-small enq-last">Read <b>' + N(rd) + ' of ' + N(of) + '</b> clients who were sent the message. Last read ' + esc(last) + ' Dubai time. It looks again by itself while the campaign runs.' + (rd < of ? ' The figures below grow as it catches up.' : '') + '</p>';
+    return '<p class="nvb-small enq-last">Read <b>' + N(rd) + ' of ' + N(of) + '</b> clients who were sent the message. Last read ' + esc(last) + ' Dubai time. It reads when someone presses Read new chats now.' + (rd < of ? ' The figures below grow each time it catches up.' : '') + '</p>';
   }
   function cvm(c) { var r = rating(c); return r ? r : null; }
   function rating(c) { return c.score == null ? null : c.score >= 4 ? ['Good', 'ok'] : c.score === 3 ? ['Okay', 'warn'] : ['Needs work', 'bad']; }
@@ -124,6 +124,30 @@
     return '<div class="nvb-rs-bar nvb-hrow" tabindex="0" data-tip="' + esc(tip) + '"><span>' + esc(label) + '</span><div class="nvb-rs-track" role="img" aria-label="' + esc(tip) + '"><i class="' + cls + '" style="width:' + (tot ? Math.round(a * 1000 / tot) / 10 : 0) + '%"></i></div><span>' + v + '</span></div>';
   }
   function waitSec(title, lead) { return rsSec(title, lead, '<div class="nvb-rs-nums">' + wait('Not readable yet', whyWait() || 'No chat yet.') + '</div>'); }
+  // Read new chats now (Kate, 11 Dec 2026): Level 5 only, the dec-chat-qa function checks it again. It reads up to 60 clients who were sent the message, oldest first, and rates nothing that is not yet a day quiet.
+  function readBtn() {
+    if (Q.ex || !Q.cfg || !Q.cfg.enabled) return '';
+    var note = Q.busy ? 'Reading the chats. This can take a minute.' : Q.runErr ? Q.runErr : Q.runMsg ? Q.runMsg : 'Reads the next 60 clients who were sent the message. Press again to read more.';
+    return '<div class="nvb-qa-ex"><button type="button" class="nvb-btn"' + (Q.busy ? ' disabled' : '') + ' data-qa="read">' + (Q.busy ? 'Reading…' : 'Read new chats now') + '</button><span class="nvb-small" role="status">' + esc(note) + '</span></div>';
+  }
+  async function readNow() {
+    if (Q.busy) return;
+    Q.busy = true; Q.runMsg = ''; Q.runErr = ''; redraw();
+    try {
+      var c = client(); if (!c) throw new Error('Not signed in');
+      var r = await c.functions.invoke('dec-chat-qa', { body: { max: 60 } });
+      if (r.error) {
+        var why = r.error.message || 'The reader did not answer';
+        try { var j = r.error.context && await r.error.context.json(); if (j && j.error) why = j.error; } catch (_) { /* keep the message */ }
+        throw new Error(why);
+      }
+      var d = r.data || {};
+      if (d.off) Q.runMsg = 'The reader is switched off.';
+      else Q.runMsg = 'Looked at ' + N(d.looked || 0) + ' clients: ' + N(d.chats || 0) + ' wrote back' + (d.rated ? ', ' + N(d.rated) + ' rated' : '') + (d.errors ? ', ' + N(d.errors) + ' could not be read' : '') + '. Press again to read more.';
+    } catch (e) { Q.runErr = /Level 5/i.test(String(e.message || e)) ? 'Only Level 5 can press this.' : 'Did not work: ' + (e.message || e); }
+    Q.busy = false;
+    await load();
+  }
   function exBtn() { return '<div class="nvb-qa-ex"><button type="button" class="nvb-btn" data-qa="ex">' + (Q.ex ? 'Hide the example' : 'Show an example') + '</button><span class="nvb-small">' + (Q.ex ? 'Four sample chats with made-up names. Not real.' : 'Draws four sample chats so you can see the layout.') + '</span></div>'; }
 
   /* ---------- sections ---------- */
@@ -212,7 +236,7 @@
     var head = '<div class="cbl-head"><div><div class="cbl-eyebrow">December blasts · Smoothing · Quality assurance</div><h2>How the chats are going</h2></div></div>';
     var chips = '<div class="nvb-rs-chips"><span class="cbl-chip">' + (Q.ex ? 'Example, sample chats' : Q.cfg ? (Q.cfg.enabled ? 'Reader on' : 'Reader off') : 'Reading…') + '</span><span class="cbl-chip">Every chat, no sample</span><span class="cbl-chip">By salon, never by person</span></div>';
     var w = (!Q.ex && !rows().length) ? '<p class="nvb-small nvb-rs-intro"><b>Waiting:</b> ' + esc(whyWait() || 'No client has written back yet.') + '</p>' : '';
-    return '<div class="nvb-rs" id="decQa">' + head + chips + '<p class="nvb-rs-intro"><b>Every chat is read when it closes. Nothing is picked at random.</b> Claude rates each one good, okay or needs work. It is for coaching the team, never a ranking of people. Tap a figure with a dotted underline to see the chats behind it.</p>' + coverage() + w + exBtn() + sec1() + sec2() + sec3() + sec4() + sec5() + '</div>';
+    return '<div class="nvb-rs" id="decQa">' + head + chips + '<p class="nvb-rs-intro"><b>Every chat is read when it closes. Nothing is picked at random.</b> Claude rates each one good, okay or needs work. It is for coaching the team, never a ranking of people. Tap a figure with a dotted underline to see the chats behind it.</p>' + coverage() + w + readBtn() + exBtn() + sec1() + sec2() + sec3() + sec4() + sec5() + '</div>';
   };
 
   /* ---------- the two enquiry sections, after the nine of Results (the standard allows extra sections after 9, unnumbered) ---------- */
@@ -255,6 +279,7 @@
     var b = e.target.closest && e.target.closest('[data-qa]'); if (!b) return;
     var p = b.getAttribute('data-qa').split(':'), k = p[0], v = p.slice(1).join(':');
     if (k === 'ex') { Q.ex = !Q.ex; redraw(); }
+    else if (k === 'read') { readNow(); }
     else if (k === 'f') { Q.f = v; redraw(); }
     else if (k === 'how') { Q.how = v; redraw(); }
     else if (k === 'chat') { openChat(Number(v)); }
