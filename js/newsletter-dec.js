@@ -17,7 +17,7 @@
   function waCell() {
     if (WA.st === 'load') return ['…', 'Counting the chats tagged in respond.io.'];
     if (WA.st === 'err') return ['–', 'Could not read respond.io just now. Reload to try again.'];
-    return [n0(WA.n), 'Chats tagged nl-dec-2026 in respond.io since ' + WA_FROM + '. Earlier chats are not counted.'];
+    return [n0(WA.n), 'Chats tagged nl-dec-2026 in respond.io since ' + WA_FROM + '. Earlier chats and team tests are not counted.'];
   }
   function waPaint() {
     var c = waCell(), b = document.getElementById('dnWaN'), e = document.getElementById('dnWaNote'), t = document.getElementById('dnWaLine');

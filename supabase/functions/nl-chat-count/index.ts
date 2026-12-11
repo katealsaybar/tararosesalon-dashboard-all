@@ -4,6 +4,7 @@
 // This function reads the contacts that carry the tag (respond.io, read only), finds that message in each chat and returns COUNTS ONLY:
 // how many chats, and how many per button (the words after "and"). No name, number or message text of a client leaves this function.
 // Found 11 Dec 2026: the tag filter needs field: null; for a tag no contact carries, respond.io ignores the filter and lists everyone, hence the check on each contact's own tags.
+// Staff contacts (staff_phones) are left out, so a team test of a button is not counted. Proven 11 Dec 2026 with a test chat: tagged, then left out as staff.
 // Signed-in dashboard users only (verify_jwt on, and the caller must be a real user, not the public key). Secret: RESPOND_TOKEN.
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 
@@ -84,6 +85,13 @@ Deno.serve(async (req) => {
   if (!contacts) return json({ error: 'respond.io would not list the tagged contacts', detail: tried.slice(0, 600) }, 502);
   // A filter respond.io ignores would return everyone: keep only contacts that really carry the tag.
   contacts = contacts.filter((c) => tagsOf(c).includes(TAG));
+  // Staff who test a button are not clients: a contact listed in staff_phones is left out (the same rule as respond-complaint-sync).
+  const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+  const { data: staff, error: staffErr } = await admin.from('staff_phones').select('respond_contact_id');
+  if (staffErr) return json({ error: 'could not read the staff list' }, 500);
+  const staffIds = new Set((staff || []).map((x: any) => Number(x.respond_contact_id)).filter(Boolean));
+  const tagged = contacts.length;
+  contacts = contacts.filter((c) => !staffIds.has(Number(c.id)));
 
   const by: Record<string, number> = {};
   let chats = 0, unread = 0, first = 0, last = 0;
@@ -103,7 +111,7 @@ Deno.serve(async (req) => {
     await sleep(150);
   }
   return json({
-    tag: TAG, tagged: contacts.length, chats: chats + unread, read: chats,
+    tag: TAG, tagged, staff: tagged - contacts.length, chats: chats + unread, read: chats,
     by: Object.entries(by).map(([ask, n]) => ({ ask, n })).sort((a, b) => b.n - a.n),
     first: first ? new Date(first).toISOString() : null, last: last ? new Date(last).toISOString() : null, at: new Date().toISOString(),
   });
