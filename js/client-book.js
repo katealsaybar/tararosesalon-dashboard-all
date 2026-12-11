@@ -578,6 +578,8 @@ const cbMailTxt = r => r.email ? r.email : (r.email_status === 'no email' ? 'non
 const cbStatusTxt = r => r.archived ? 'Archived' : 'Active';
 const cbDncTxt = r => r.dnc ? 'DNC' : 'Not DNC';
 const cbMktTxt = r => r.mkt || 'Not checked';   // Said no / Said yes / Never answered / Not checked (migrations/client_book_marketing.sql)
+// Phorest loyalty card points (migrations/client_book_loyalty_column.sql). The heading filter works on these bands, the same ones the server ticks; the sort is on the number.
+const cbLoyBand = r => r.loy == null ? 'No card' : r.loy === 0 ? '0 points' : r.loy < 500 ? '1 to 499' : r.loy < 1000 ? '500 to 999' : r.loy < 2000 ? '1,000 to 1,999' : '2,000 and over';
 const cbBranchTxt = r => (r.branches || []).map(c => CB_BRANCH[c] || c).join(', ') || 'not matched';
 // What the server is asked: the sort and the column filters the Sheets menus hold (cbT.sort, cbT.f). skip leaves one column's own filter out (its tick list).
 function cbFilters(skip) {
@@ -624,6 +626,8 @@ function cbCols() {
       cell: r => r.dnc == null ? '<span class="cb-muted">unknown</span>' : r.dnc ? '<span class="cb-pill warn">DNC</span>' : '<span class="cb-muted">No</span>' },
     { k: 'mkt', l: 'Phorest marketing', t: 'txt', raw: cbMktTxt, disp: cbMktTxt,
       cell: r => r.mkt == null ? '<span class="cb-muted">unknown</span>' : r.mkt === 'Said no' ? '<span class="cb-pill warn">Said no</span>' : r.mkt === 'Said yes' ? '<span class="cb-pill">Said yes</span>' : `<span class="cb-muted">${cbEsc(r.mkt)}</span>` },
+    { k: 'loy', l: 'Loyalty points', t: 'txt', raw: cbLoyBand, disp: cbLoyBand,
+      cell: r => r.loy == null ? '<span class="cb-muted">no card</span>' : r.loy === 0 ? '<span class="cb-muted">0</span>' : `<b>${cbNum(r.loy)}</b>` },
     { k: 'lv', l: 'Last visit', t: 'date', raw: r => r.last_visit || '', disp: r => r.last_visit ? 'Has a visit' : 'No visit',
       cell: r => r.last_visit ? cbEsc(cbDay(r.last_visit)) : '<span class="cb-muted">none</span>' },
     { k: 'pid', l: 'Phorest ID', t: 'txt', noVals: 1, raw: r => r.id, disp: r => r.id, cell: r => `<span class="cb-id">${cbEsc(r.id)}</span>` }
@@ -704,13 +708,13 @@ async function cbExport() {
   finally { cbPaint_meta(); }
   offs.forEach(o => rows.push(...pages[o]));
   const bn = CB_TOGGLE.find(x => x[0] === br);
-  const cols = [['Name', 'text'], ['Phone', 'text'], ['Email', 'text'], ['Email status', 'text'], ['Branches', 'text'], ['Status', 'text'], ['DNC', 'text'], ['Phorest marketing', 'text'],
+  const cols = [['Name', 'text'], ['Phone', 'text'], ['Email', 'text'], ['Email status', 'text'], ['Branches', 'text'], ['Status', 'text'], ['DNC', 'text'], ['Phorest marketing', 'text'], ['Loyalty points', 'num'],
     ['Last visit', 'text'], ['Client note', 'text'], ['Visit notes', 'num'], ['Phorest ID', 'text']];
   const status = r => r.email_status === 'real' ? 'Real' : r.email_status === 'no email' ? 'None' : 'Shared, not theirs';
   const sheet = {
     name: 'Client Book', title: 'Client Book', subtitle: `${bn ? bn[1] : 'All branches'}${q ? ', search: ' + q : ''}${!CB.legacy && cbT && cbT.active() ? ', with the heading filters on' : ''}. ${cbNum(rows.length)} clients. Copy of Phorest taken on 21 Oct 2026.`,
     blocks: [{ cols: cols.map(c => ({ label: c[0], fmt: c[1] })), rows: rows.map(r => ({ cells: [cbName(r), r.mobile || '', r.email || '', status(r),
-      (r.branches || []).map(c => CB_BRANCH[c] || c).join(', '), r.archived ? 'Archived' : 'Active', r.dnc ? 'DNC' : 'No', cbMktTxt(r), r.last_visit || '', r.has_note ? 'Yes' : 'No', Number(r.visit_notes || 0), r.id] })) }]
+      (r.branches || []).map(c => CB_BRANCH[c] || c).join(', '), r.archived ? 'Archived' : 'Active', r.dnc ? 'DNC' : 'No', cbMktTxt(r), r.loy == null ? '' : Number(r.loy), r.last_visit || '', r.has_note ? 'Yes' : 'No', Number(r.visit_notes || 0), r.id] })) }]
   };
   return { name: 'client-book' + (br !== 'all' ? '-' + br.toLowerCase() : ''), sheets: [sheet] };
 }
