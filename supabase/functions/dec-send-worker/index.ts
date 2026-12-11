@@ -174,7 +174,11 @@ async function sendOne(sb: ReturnType<typeof createClient>, j: Job): Promise<'se
       try {
         await sleep(1500);
         const cl = await rio('POST', `/contact/id:${cid}/conversation/status`, { status: 'close' });
-        if (!cl.ok) await sb.from('dec_send_jobs').update({ error: `Sent, but the chat was not closed: ${cl.status} ${await errText(cl)}`.slice(0, 280) }).eq('id', j.id);
+        // v4 (Kate, 11 Dec 2026): "conversation already done" means the chat was closed already, which is what we wanted, so nothing is noted for it.
+        if (!cl.ok) {
+          const why = await errText(cl);
+          if (!/already done/i.test(why)) await sb.from('dec_send_jobs').update({ error: `Sent, but the chat was not closed: ${cl.status} ${why}`.slice(0, 280) }).eq('id', j.id);
+        }
       } catch (e) { await sb.from('dec_send_jobs').update({ error: `Sent, but the chat was not closed: ${String(e)}`.slice(0, 280) }).eq('id', j.id).then(() => {}, () => {}); }
     }
     return 'sent';
