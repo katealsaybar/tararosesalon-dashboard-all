@@ -1092,11 +1092,14 @@ html.mx-embed body{background:transparent}
 .nvb .ds-h{color:var(--muted2);font-size:13px;border-bottom:1px solid var(--border)}
 .nvb .ds-f{border-bottom:0;font-weight:600}
 .nvb .ds-f .fd{font-weight:600}
+.nvb .ds-fun .ds-r{grid-template-columns:minmax(0,2.4fr) repeat(5,minmax(0,1fr))}
+.nvb .ds-fun{margin-bottom:6px}
 .nvb .ds-how{display:grid;gap:6px;margin-top:12px}
 .nvb .ds-how .nvb-small{margin:0}
 @media(max-width:620px){
   .nvb .ds-h{display:none}
   .nvb .ds-r{grid-template-columns:minmax(0,1fr);gap:0;padding:10px 0 6px}
+  .nvb .ds-fun .ds-r{grid-template-columns:minmax(0,1fr)}
   .nvb .ds-r>b{padding-bottom:2px}
   .nvb .ds-c{display:flex;justify-content:space-between;align-items:center;text-align:right;min-height:44px}
   .nvb .ds-c::before{content:attr(data-l);color:var(--muted);text-align:left;font-weight:400;font-size:14px}
@@ -1289,15 +1292,27 @@ function matrixHtml() {
   });
   h += '<div class="ds-r ds-f"><b>Total</b>' + GRP.map(function (g) { return '<span class="ds-c" data-l="' + esc(g.l) + '">' + FIG(fmt(finN(null, g.id)), function () { return specGroup(g.id); }) + '</span>'; }).join('') +
     '<span class="ds-c ds-t" data-l="Total">' + FIG(fmt(finN(null, null)), function () { return specBooked(null, null); }) + '</span></div></div>';
-  h += '<div class="ds-how"><span class="nvb-small"><b>How the split works.</b> Each client sits in one group only, the first that fits, so nobody is counted twice.</span>' +
+  h += '<div class="ds-how"><span class="nvb-small"><b>Send in waves.</b> A row is one salon, a column is one group, and each cell is a wave on its own. The list is saved for the send, counted 10 Dec 2026. Nothing is queued or sent.</span><span class="nvb-small"><b>How the split works.</b> Each client sits in one group only, the first that fits, so nobody is counted twice.</span>' +
     GRP.map(function (g) { return '<span class="nvb-small"><b>' + esc(g.l) + '.</b> ' + esc(g.rule) + '</span>'; }).join('') + '</div>';
   return h;
 }
+function specStepSal(id, sal) { var st = stepOf(id); return specMix('step-' + id + '-' + sal, st.l + ', ' + salName(sal), st.rule, function (r) { return stageIn(stepIds(st))(r) && r[0] === sal; }); }
+function funCell(n, neg, mk, lab) { var t = (neg ? '-' : '') + fmt(n); return '<span class="ds-c" data-l="' + esc(lab) + '">' + (n > 0 ? FIG(t, mk) : esc(t)) + '</span>'; }
+function funHtml() {
+  var h = '<div class="ds-mx ds-fun"><div class="ds-r ds-h"><span>Step</span><span>All</span>' + SAL.map(function (s) { return '<span>' + s[0] + '</span>'; }).join('') + '</div>';
+  h += '<div class="ds-r"><b>Everyone with a blow-dry or smoothing this year (1 Jan to 9 Dec)</b>' + funCell(baseN(null), false, specBase, 'All') + SAL.map(function (s) { return funCell(baseN(s[0]), false, function () { return specBaseCell(s[0], null); }, s[1]); }).join('') + '</div>';
+  STEPS.forEach(function (st) {
+    h += '<div class="ds-r"><b>' + esc(st.l) + '</b>' + funCell(stepN(st.id, null), true, function () { return specStep(st.id); }, 'All') +
+      SAL.map(function (s) { return funCell(stepN(st.id, s[0]), true, function () { return specStepSal(st.id, s[0]); }, s[1]); }).join('') + '</div>';
+  });
+  h += '<div class="ds-r ds-f"><b>The list</b>' + funCell(finN(null, null), false, specTotal, 'All') + SAL.map(function (s) { return funCell(finN(s[0], null), false, function () { return specSalon(s[0]); }, s[1]); }).join('') + '</div></div>';
+  h += '<span class="nvb-small">SAA Saadiyat, KCA Khalifa City A, MC Motor City, AQ Al Quoz. Each client is counted once, in the salon of her last visit.</span>';
+  return h;
+}
 function leftHtml() {
-  var h = '<div class="nvb-left"><div class="nvb-lf"><span><b>Everyone with a blow-dry or smoothing this year</b></span><b>' + FIG(fmt(baseN(null)), specBase) + '</b></div><span class="nvb-lefth"><b>Left out</b></span>';
-  STEPS.forEach(function (st) { h += '<div class="nvb-lf"><span>' + esc(st.l) + '</span><b>' + FIG('-' + fmt(stepN(st.id, null)), function () { return specStep(st.id); }) + '</b></div>'; });
-  h += '<div class="nvb-lf"><span>Of the number lost to WhatsApp: not found in respond.io</span><b>' + FIG(fmt(cs(function (r) { return r[2] === 'wa_nf'; })), function () { return specStep('wa', 'wa_nf'); }) + '</b></div>' +
-    '<div class="nvb-lf"><span>Of the number lost to WhatsApp: respond.io says not on WhatsApp</span><b>' + FIG(fmt(cs(function (r) { return r[2] === 'wa_off'; })), function () { return specStep('wa', 'wa_off'); }) + '</b></div>' +
+  var h = '<div class="nvb-left"><span class="nvb-lefth"><b>From everyone to the list</b></span>' + funHtml() + '<span class="nvb-lefth"><b>Of the number lost to WhatsApp</b></span>';
+  h += '<div class="nvb-lf"><span>Not found in respond.io</span><b>' + FIG(fmt(cs(function (r) { return r[2] === 'wa_nf'; })), function () { return specStep('wa', 'wa_nf'); }) + '</b></div>' +
+    '<div class="nvb-lf"><span>respond.io says not on WhatsApp</span><b>' + FIG(fmt(cs(function (r) { return r[2] === 'wa_off'; })), function () { return specStep('wa', 'wa_off'); }) + '</b></div>' +
     '<span class="nvb-lefth"><b>Good to know</b> about the ' + fmt(CNT.total) + ' who get it</span>' +
     '<div class="nvb-lf"><span>Messaged in the last 3 days (the gap rule, proposed)</span><b>0</b></div>' +
     '<div class="nvb-lf"><span>Messaged in the last 14 days (would leave if the gap stays at 14)</span><b>' + FIG(fmt(cs(function (r) { return isFin(r) && r[5] === 1; })), function () { return specLastInfo('r14'); }) + '</b></div>' +
@@ -1326,6 +1341,7 @@ document.addEventListener('keydown', function (e) { if (e.key !== 'Enter' && e.k
 
 var TASKS = [
  {id:'gap',t:'Gap rule: 3 days between the four blasts, or keep 14',owner:'Kate',due:'11 Dec 2026, before the count',state:'open',d:'The November rule “not messaged in the last 14 days” would take everyone who gets smoothing out of the blow-dry blast three days later. The proposal is 3 days between these four blasts and 14 days for anything else. Without that change the four blasts shrink each other. Counted 10 Dec: 3 days keeps 2,480, 14 days takes 200 more out.'},
+ {id:'send',t:'Decide how the saved list is sent: the pace, and clients who have a booking',owner:'Kate',due:'11 Dec 2026, before the send',state:'open',d:'The list is saved: one row per client, with her salon and group. Nothing is queued or sent. The November sender does about 200 every 30 minutes from the call centre number, so 2,480 takes about 6 hours between 9 am and 9 pm. It also skips anyone with an appointment booked from today, and 627 of the 2,480 have one. Say if they stay in or leave.'},
  {id:'cnt',t:'Run the counts (read-only), so the pace and the split across days are known',owner:'Kate and Claude',due:'11 Dec 2026, morning of the send',state:'done',d:'Nothing has been counted, tagged, queued or sent. Counted read-only on 10 Dec 2026 from sales to 9 Dec: 2,480 clients. Nothing is tagged, queued or sent. Count again on the morning of the send, because new STOP replies, new bookings and recent smoothing change the list.'},
  {id:'meta',t:'tr_dec_smoothing_v5 (v4 plus three buttons): Meta approved it',owner:'Kate',due:'10 Dec 2026',state:'open',d:'Submitted to Meta on 10 Dec 2026 on the call centre channel and approved the same day. Kate, 10 Dec: add buttons like the November blasts, so the reply flow can start from a tap. v4 is Approved and has no buttons, and a submitted template cannot be edited, so this is a new template and a new wait. The flow copy in section 4 had its brand review on 10 Dec. Kate is deleting v4, so v5 is the template that goes.'},
  {id:'flow',t:'Build the respond.io flow in the November format',owner:'Kate and Claude',due:'11 Dec 2026, before the send',state:'open',d:'Built and published in respond.io on 10 Dec 2026 as Dec smoothing - button replies: Tell me more, Terms, Book my consultation and Help me out, each with its tag. Tested on Kate’s own number on 10 Dec and working. Templates do not carry over from the salon channels.'},
