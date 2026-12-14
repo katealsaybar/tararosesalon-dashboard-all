@@ -7,6 +7,17 @@
   'use strict';
   var SALONS = [['SAA', 'Saadiyat'], ['KCA', 'Khalifa City A'], ['MC', 'Motor City'], ['AQ', 'Al Quoz']];
   var GROUPS = [['smoothing', 'Smoothing'], ['lapsed', 'Lapsed'], ['regular', 'Regular blow-dry'], ['single', 'One blow-dry']];
+  var GLABEL = { smoothing: 'Smoothing', lapsed: 'Lapsed', regular: 'Regular blow-dry', single: 'One blow-dry' };
+  // The blast being worked on (dec_send_info.blast) brings its own groups, name and one-line description (migrations/dec_sender_multi_blast.sql); an older database returns none and the smoothing wording stays.
+  function setGroups(info) {
+    var g = info && info.groups; if (!g || !g.length) return;
+    GROUPS.length = 0;
+    g.forEach(function (c) { GROUPS.push([c, GLABEL[c] || String(c).replace(/[-_]+/g, ' ').replace(/^./, function (m) { return m.toUpperCase(); })]); });
+  }
+  function blastName() { return (DS.info && DS.info.blast_label) || 'December smoothing'; }
+  function blastLine() { return (DS.info && DS.info.blast_line) || 'December smoothing: 20% off until 24 December'; }
+  function winFrom(i) { return i.blast_from != null ? i.blast_from : i.min_from; }
+  function winTo(i) { return i.blast_to != null ? i.blast_to : i.min_to; }
   var DS = { aud: null, audBusy: false, info: null, na: false, loading: false, busy: false, err: '', sal: null, grp: null, prev: null, ask: null, typed: '', test: null, note: '', timer: null, fold: {}, pace: null, paceMsg: '', paceErr: '' };
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -23,7 +34,7 @@
   async function load(quiet) {
     if (DS.loading) return;
     DS.loading = true;
-    try { DS.info = await rpc('dec_send_info'); DS.na = false; DS.err = ''; }
+    try { DS.info = await rpc('dec_send_info'); setGroups(DS.info); DS.na = false; DS.err = ''; }
     catch (e) { var m = String(e.message || e); if (/Level 5/i.test(m)) DS.na = true; else if (!DS.info) { DS.na = false; DS.err = m; } }
     DS.loading = false;
     var typing = isTyping();
@@ -63,7 +74,7 @@
   // A figure that opens the clients behind it, in the shared list window (drill.js). Zero stays plain text. Names, salon, group, status and the reason only.
   function drillSpec(metric, title, reason, f) {
     f = f || {};
-    return { title: 'December smoothing: ' + title, sub: 'Read from the send queue just now. Names and phone numbers, Level 5 only.', views: [{ id: 'clients', label: 'Clients', load: async function () {
+    return { title: blastName() + ': ' + title, sub: 'Read from the send queue just now. Names and phone numbers, Level 5 only.', views: [{ id: 'clients', label: 'Clients', load: async function () {
       var a = { p_metric: metric }; if (reason != null) a.p_reason = reason; if (f.salon) a.p_salon = f.salon; if (f.grp) a.p_grp = f.grp; if (f.day) a.p_day = f.day;
       var r = await rpc('dec_send_drill', a);
       var sn = {}, gn = {}; SALONS.forEach(function (x) { sn[x[0]] = x[1]; }); GROUPS.forEach(function (x) { gn[x[0]] = x[1]; });
@@ -199,14 +210,14 @@
       Object.keys(rsk).forEach(function (k) { if (k.indexOf('Waiting') !== 0) rother += Number(rsk[k] || 0); });
       var rcodes = rp ? rp.codes || {} : {}, rcl = Object.keys(rcodes).map(function (k) { return n(rcodes[k]) + ' × ' + (k === '131049' ? 'Meta marketing limit (131049)' : k === '130472' ? 'held out of an experiment (130472)' : esc(k)); }).join(', ');
       var rlots = rn == null ? null : Math.ceil(rn / i.slot_cap), rmins = rlots == null ? null : rlots * i.slot_minutes;
-      head = 'Resend failed: December smoothing';
+      head = 'Resend failed: ' + blastName();
       body = '<div class="nvb-sbanner ' + (rblocks.length ? 'warn' : 'bad') + '">' + (rblocks.length ? 'It cannot go yet: ' + rblocks.map(esc).join('; ').toLowerCase() + '.' : 'LIVE: this sends real WhatsApp messages to real clients.') + '</div>' +
-        '<div class="nvb-srows">' + sndRow('Blast', 'December smoothing: 20% off until 24 December') +
+        '<div class="nvb-srows">' + sndRow('Blast', esc(blastLine())) +
         sndRow('Failed in the first send', a.err ? '<span class="nvb-err">Could not check: ' + esc(a.err) + '</span>' : rp ? n(rp.total) : 'Checking…') +
         sndRow('Ready to send again', rn == null ? '…' : '<b>' + n(rn) + '</b>' + (rcl ? '<small> · ' + rcl + '</small>' : '')) +
         sndRow('Not yet, 24 hours have not passed', rp ? n(rwait) + (rwait && rp.next_ready ? '<small> · the first is ready ' + esc(dubaiStamp(rp.next_ready)) + ' Dubai time</small>' : '') : '…') +
         sndRow('Left out', rp ? n(rother) + (rother ? '<small> · ' + Object.keys(rsk).filter(function (k) { return k.indexOf('Waiting') !== 0; }).map(function (k) { return n(rsk[k]) + ' ' + esc(k.toLowerCase()); }).join(', ') + '</small>' : '') : '…') +
-        sndRow('Sending time', rmins == null ? '…' : (rn ? 'about ' + (rmins >= 120 ? (Math.round(rmins / 6) / 10) + ' hours' : rmins + ' minutes') : 'nothing to send') + '<small> · ' + n(i.slot_cap) + ' every ' + n(i.slot_minutes) + ' minutes, ' + hm(i.min_from) + ' to ' + hm(i.min_to) + '</small>') +
+        sndRow('Sending time', rmins == null ? '…' : (rn ? 'about ' + (rmins >= 120 ? (Math.round(rmins / 6) / 10) + ' hours' : rmins + ' minutes') : 'nothing to send') + '<small> · ' + n(i.slot_cap) + ' every ' + n(i.slot_minutes) + ' minutes, ' + hm(winFrom(i)) + ' to ' + hm(winTo(i)) + '</small>') +
         sndRow('From', esc(i.channel)) + '</div>' +
         '<label class="nvb-sl" for="dsTyped">Type <b>RESEND</b> to confirm</label><input id="dsTyped" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" value="' + esc(DS.typed) + '">' +
         '<p class="nvb-small">The same message, word for word, once more to a client Meta held back (131049 or 130472), 24 hours after the first try. Never a third time. A number WhatsApp cannot reach is not retried. Anyone who wrote STOP, wrote back, opted out or was messaged in the last 24 hours is left out.</p>';
@@ -216,20 +227,20 @@
       var lots = nq == null ? null : Math.ceil((nq + ahead) / i.slot_cap), mins = lots == null ? null : lots * i.slot_minutes, hrs = mins == null ? '…' : (mins >= 120 ? (Math.round(mins / 6) / 10) + ' hours' : mins + ' minutes');
       var dropped = '';
       if (pv) { var sk = pv.skip || {}, dk = Object.keys(sk); dropped = dk.length ? ' · dropped now: ' + dk.map(function (k) { return n(sk[k]) + ' ' + esc(k.toLowerCase()); }).join(', ') : ' · nobody dropped'; }
-      head = 'Send December smoothing';
+      head = 'Send ' + blastName();
       body = '<div class="nvb-sbanner ' + (live ? 'bad' : 'warn') + '">' + (live ? 'LIVE: this sends real WhatsApp messages to real clients.' : 'Dry run: nothing goes to any client. It only runs the queue and the pace.') + '</div>' +
-        '<div class="nvb-srows">' + sndRow('Blast', 'December smoothing: 20% off until 24 December') +
+        '<div class="nvb-srows">' + sndRow('Blast', esc(blastLine())) +
         sndRow('Who', esc(waveName())) +
         sndRow('Clients on the list', pv ? n(pv.total) : '…') +
         sndRow('After the re-check', a.err ? '<span class="nvb-err">Could not check: ' + esc(a.err) + '</span>' : pv ? n(pv.ok) + ' will be queued<small>' + dropped + '</small>' : 'Checking the opt-out lists and the gap…') +
         sndRow('Template', '<code>' + esc(i.tpl) + '</code>') +
-        sndRow('Header image', 'The smoothing photo') +
+        sndRow('Header image', i.has_image ? 'The header photo for this blast' : 'Not set yet') +
         sndRow('Cost, at most', nq == null ? '…' : 'AED ' + n(Math.round(nq * RATE_AED)) + '<small> · about USD ' + n(Math.round(nq * RATE_USD)) + '; an undelivered message is not charged</small>') +
-        sndRow('Sending time', nq == null ? '…' : esc(hrs) + '<small> · ' + n(i.slot_cap) + ' every ' + n(i.slot_minutes) + ' minutes, ' + hm(i.min_from) + ' to ' + hm(i.min_to) + (ahead ? ', after the ' + n(ahead) + ' already queued' : '') + '</small>') +
+        sndRow('Sending time', nq == null ? '…' : esc(hrs) + '<small> · ' + n(i.slot_cap) + ' every ' + n(i.slot_minutes) + ' minutes, ' + hm(winFrom(i)) + ' to ' + hm(winTo(i)) + (ahead ? ', after the ' + n(ahead) + ' already queued' : '') + '</small>') +
         sndRow('From', esc(i.channel)) + '</div>' +
         (live && blocks.length ? '<p class="nvb-err nvb-small" role="alert">Still to do before it can go: ' + blocks.map(esc).join('; ').toLowerCase() + '.</p>' : '') +
         (live && a.need ? '<label class="nvb-sl" for="dsTyped">Type <b>' + esc(a.need) + '</b> to confirm</label><input id="dsTyped" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" value="' + esc(DS.typed) + '">' : '') +
-        '<p class="nvb-small">Anyone on an opt-out list, written to in the last 24 hours, or whose last message failed, is dropped again at queue time and once more just before their message goes.</p>';
+        '<p class="nvb-small">' + (i.cross_rules ? 'Anyone on an opt-out list, written to in the last 24 hours, or whose last message failed, is dropped again at queue time and once more just before their message goes.' : 'Anyone on an opt-out list, who wrote STOP, or whose last message in this blast failed, is dropped again at queue time and once more just before their message goes. Clients on another December blast are NOT dropped.') + '</p>';
       foot = '<button type="button" class="nvb-btn pri" data-ds="askgo"' + (askOk() ? '' : ' disabled') + '>' + (live ? 'Send ' : 'Dry run ') + (nq == null ? '' : n(nq) + ' messages') + '</button>';
     }
     return '<div class="cbl"><div class="cbl-modal"><div class="cbl-bigcal cbl-card nvb-sm" role="dialog" aria-modal="true" aria-label="' + esc(head) + '"><div class="cbl-big-h"><b>' + esc(head) + '</b><button type="button" class="cbl-big-x" data-ds="askno">Close</button></div>' +
@@ -250,7 +261,7 @@
     var h = open + '<div class="cbl-card nvb-sbar"><div class="nvb-sbar-top"><h3>Sending from the site</h3><span class="chip ' + st[0] + '">' + st[1] + '</span>' +
       (i.dry_run ? '<span class="chip warn">Dry run: nothing goes to any client</span>' : '<span class="chip bad">Live: real messages</span>') + '</div>' +
       statusHtml() +
-      '<p class="nvb-small">One number: ' + esc(i.channel) + '. About ' + n(i.slot_cap) + ' every ' + n(i.slot_minutes) + ' minutes, ' + hm(i.min_from) + ' to ' + hm(i.min_to) + ' Dubai time. A failed message is never retried and nobody is written to twice inside 24 hours.</p>' +
+      '<p class="nvb-small">One number: ' + esc(i.channel) + '. About ' + n(i.slot_cap) + ' every ' + n(i.slot_minutes) + ' minutes, ' + hm(winFrom(i)) + ' to ' + hm(winTo(i)) + ' Dubai time. A failed message is never retried and nobody is written to twice inside 24 hours.</p>' +
       '<p class="nvb-small nvb-gate">The gate pauses everything if STOP replies pass ' + n(i.stop_pct) + '% or failed messages pass ' + n(i.fail_pct) + '% of what has been sent (judged once ' + n(i.gate_min) + ' have gone). So far: <b>' +
       n(gs) + '</b> sent, <b>' + n(gf) + '</b> failed (' + pctOf(gf, gs) + '), <b>' + n(gp) + '</b> STOP (' + pctOf(gp, gs) + ').</p>' +
       (i.paused ? '<p class="nvb-err nvb-small" role="alert"><b>' + esc(i.paused_reason || 'Paused') + '.</b> Look at the STOP and failed counts before you resume.</p>' : '') +
