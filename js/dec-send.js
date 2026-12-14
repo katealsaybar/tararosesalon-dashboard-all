@@ -505,7 +505,12 @@
       'Extra section, after the nine. A client who already had an appointment booked when the blast went out can show here too.');
     if (window.decEnquiryHtml) out += window.decEnquiryHtml();
     var g = r.gate || {}, watched = Number(g.watched || 0);
-    var gateWarn = (sent >= 50 && watched === 0) ? '<p class="nvb-small" style="color:var(--bad,#b3261e)"><b>The gate is not counting this send.</b> It restarted at job ' + n(g.gate_from) + ' (the last job queued is ' + n(g.last_job_id) + '), so it sees 0 of the ' + n(sent) + ' sent. It cannot pause on STOP or failed until it counts again.</p>' : '';
+    // Blind gate: red only while messages are still waiting to go (it could not pause them). A finished send has nothing left to stop, so say that calmly.
+    var gateWarn = (sent >= 50 && watched === 0)
+      ? (Number(r.queued || 0) > 0
+        ? '<p class="nvb-small" style="color:var(--bad,#b3261e)"><b>The gate is not counting this send.</b> It restarted at job ' + n(g.gate_from) + ' (the last job queued is ' + n(g.last_job_id) + '), so it sees 0 of the ' + n(sent) + ' sent. It cannot pause on STOP or failed until it counts again.</p>'
+        : '<p class="nvb-small"><b>Nothing is waiting to go, so the gate has nothing left to stop.</b> The percentages above are for the whole send. The gate counts again from the next send or resend.</p>')
+      : '';
     out += rsSec('The gate', 'When does sending stop on its own?',
       '<p class="nvb-small">STOP replies <b>' + one(pct(stop, sent)) + '%</b>, did not arrive <b>' + one(pct(failed, sent)) + '%</b>. Sending pauses on its own if STOP goes above ' + esc(String(g.stop_pct || 2)) + '% or failed above ' + esc(String(g.fail_pct || 5)) + '% (judged once 50 have gone). ' + (g.paused ? '<b>Paused now.</b> ' + esc(g.paused_reason || '') : 'Not paused.') + '</p>' + gateWarn,
       'Extra section, after the nine.');
