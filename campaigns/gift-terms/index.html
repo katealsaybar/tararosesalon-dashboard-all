@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Gift terms | Tara Rose Salons</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FAF8F4; --cream:#F1ECE3; --ink:#2D2E37; --soft:#5F5F67; --hair:rgba(45,46,55,.14);
+  --accent:#99F6E4; --accent-deep:#7DE6D2; --accent-text:#1C7563; --on-accent:#0E2A25;
+  --night:#1C1B18; --night-soft:rgba(255,255,255,.76); --night-hair:rgba(255,255,255,.14);
+  --fd:'Playfair Display',Georgia,serif; --fb:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --r:16px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--paper:#2D2E37; --cream:#383944; --ink:#FAF8F3; --soft:rgba(250,248,243,.74); --hair:rgba(250,248,243,.16); --accent-text:#99F6E4}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 var(--fb);-webkit-font-smoothing:antialiased;overflow-wrap:anywhere;padding-bottom:84px}
+a{color:var(--accent-text);text-underline-offset:3px}
+a:focus-visible,summary:focus-visible,.btn:focus-visible,.wa:focus-visible{outline:2px solid var(--accent-deep);outline-offset:3px}
+.nw{white-space:nowrap}
+.wrap{max-width:44rem;margin:0 auto;padding:0 20px}
+.eyebrow{font-size:.78rem;letter-spacing:.24em;text-transform:uppercase;font-weight:600;color:var(--accent-text);margin:0 0 14px}
+
+/* header */
+.top{position:sticky;top:0;z-index:20;background:rgba(250,248,244,.94);border-bottom:1px solid rgba(45,46,55,.12);box-shadow:0 2px 4px rgba(28,26,22,.05),0 6px 14px -6px rgba(28,26,22,.1);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+@media (prefers-color-scheme:dark){.top{background:rgba(45,46,55,.94);border-bottom-color:rgba(250,248,243,.14)}}
+.top .in{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:44rem;margin:0 auto;padding:14px 20px}
+.brand{display:block;min-height:44px;padding-top:2px;text-decoration:none;color:var(--ink);text-align:center;line-height:1}
+.brand i{display:block;width:40px;height:2px;background:#3AA892;margin:0 auto 7px}
+.brand b{display:block;font-weight:400;font-size:1.05rem;letter-spacing:.3em;margin-right:-.3em}
+.brand small{display:block;font-size:.65rem;letter-spacing:.3em;color:var(--soft);margin-top:5px;margin-right:-.3em}
+.btn{display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:11px 18px;border-radius:100px;font:600 .75rem/1.2 var(--fb);letter-spacing:.13em;text-transform:uppercase;text-decoration:none;color:var(--on-accent);background:#7CE8D2 linear-gradient(178deg,#8FF0DC 0%,#7CE8D2 52%,#62DCC4 100%);border:1px solid rgba(14,42,37,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.72),inset 0 -1px 0 rgba(28,26,22,.05),0 1px 2px rgba(14,42,37,.16),0 12px 26px -10px rgba(14,42,37,.42)}
+.btn:hover{filter:brightness(1.03)}
+.top .btn{padding:11px 16px}
+
+/* hero */
+.hero{background:var(--night) radial-gradient(ellipse 80% 70% at 15% 0%,rgba(153,246,228,.13),transparent 60%);color:#fff;text-align:center;padding:64px 0 56px}
+.hero .eyebrow{color:var(--accent)}
+h1{font-family:var(--fd);font-weight:400;font-size:clamp(2rem,8vw,3.1rem);line-height:1.12;letter-spacing:-.012em;margin:0 0 16px}
+h1 em{font-style:italic;color:var(--accent)}
+.lede{font-size:1.0625rem;color:var(--night-soft);margin:0 auto 12px;max-width:34rem}
+.updated{font-size:.8125rem;letter-spacing:.06em;color:rgba(255,255,255,.58);margin:0}
+
+/* at a glance */
+.glance{padding:48px 0 12px}
+.cards{display:grid;gap:14px;margin:0;padding:0;list-style:none}
+.cards li{background:var(--cream);border-radius:var(--r);padding:18px 20px;margin:0}
+.cards b{display:block;font-family:var(--fd);font-weight:500;font-size:1.15rem;line-height:1.3;margin-bottom:4px}
+.code{display:inline-block;font-family:ui-monospace,Menlo,Consolas,monospace;background:rgba(45,46,55,.08);padding:0 8px;border-radius:8px}
+@media (prefers-color-scheme:dark){.code{background:rgba(250,248,243,.12)}}
+
+/* terms accordion */
+.terms{background:var(--night);color:#fff;padding:64px 0 56px;margin-top:36px}
+.terms .head{text-align:center;margin-bottom:28px}
+.terms .eyebrow{color:var(--accent)}
+h2{font-family:var(--fd);font-weight:400;font-size:clamp(1.6rem,6vw,2.2rem);line-height:1.15;letter-spacing:-.01em;margin:0}
+.acc{border-top:1px solid var(--night-hair)}
+details{border-bottom:1px solid var(--night-hair)}
+summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 0;font-family:var(--fd);font-weight:500;font-size:1.19rem;line-height:1.35;color:#fff;min-height:44px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;width:22px;height:22px;background:linear-gradient(var(--accent),var(--accent)) center/100% 2px no-repeat,linear-gradient(var(--accent),var(--accent)) center/2px 100% no-repeat;transition:transform .2s}
+details[open] summary::after{background:linear-gradient(var(--accent),var(--accent)) center/100% 2px no-repeat;transform:rotate(180deg)}
+.ans{padding:0 0 22px;color:var(--night-soft)}
+.ans p{margin:0 0 12px}
+.ans ul{margin:0 0 12px;padding-left:1.2rem}
+.ans li{margin-bottom:8px}
+.ans h3{font-family:var(--fb);font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;font-weight:600;color:var(--accent);margin:20px 0 8px}
+.ans a{color:var(--accent)}
+.ans .code{background:rgba(255,255,255,.12);color:#fff}
+
+/* closing */
+.reserve{text-align:center;padding:56px 0 24px}
+.reserve h2{margin-bottom:12px}
+.reserve p{margin:0 auto 14px;max-width:32rem}
+.reserve .btn{margin:6px 0 18px}
+.sign{font-family:var(--fd);font-style:italic;font-size:1.3rem;margin:8px 0 0}
+
+/* floating WhatsApp */
+.wa{position:fixed;right:16px;bottom:16px;z-index:30;width:56px;height:56px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.28)}
+.wa svg{width:30px;height:30px;fill:#fff}
+@media (prefers-reduced-motion:reduce){summary::after{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="in">
+    <a class="brand" href="https://www.tararosesalon.com/" aria-label="Tara Rose Salons, home"><i></i><b>TARA ROSE</b><small>UAE</small></a>
+    <a class="btn" href="https://wa.me/971581559679">Book on WhatsApp</a>
+  </div>
+</header>
+
+<main>
+
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Tara Rose Salons</p>
+    <h1>Gift terms, <em>in plain words.</em></h1>
+    <p class="lede">Everything you need to know about your Tara Rose Salons gift, in one place. Short and plain.</p>
+    <p class="updated">Updated 14 December 2026</p>
+  </div>
+</section>
+
+<section class="glance">
+  <div class="wrap">
+    <ul class="cards">
+      <li><b>Your gift reference number</b>It starts with <span class="code">TRG</span>. Quote it whenever you message us.</li>
+      <li><b>To book</b>WhatsApp us on <a href="https://wa.me/971581559679"><span class="nw">+971 58 155 9679</span></a>.</li>
+      <li><b>Gifts can be bought</b>On or before 24 December 2026. The AED 499 Mix and Match package and the smoothing gift must also be used by then.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="terms" aria-labelledby="terms-h">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow">The details</p>
+      <h2 id="terms-h">Every gift, <em style="font-style:italic;color:var(--accent)">answered.</em></h2>
+    </div>
+
+    <div class="acc">
+
+      <details>
+        <summary>Your gift reference number</summary>
+        <div class="ans">
+          <p>Every gift has its own reference number. It starts with <span class="code">TRG</span> and it is printed on your gift card.</p>
+          <p>Please quote it for any question about your gift. It is the quickest way for us to find it.</p>
+          <p>Your gift card is a PDF. We send it by WhatsApp and/or by email.</p>
+        </div>
+      </details>
+
+      <details>
+        <summary>Gift Voucher</summary>
+        <div class="ans">
+          <ul>
+            <li>A Gift Voucher can be any amount from AED 200 upwards, chosen by the person giving it.</li>
+            <li>It is valid for 6 months from the day it is bought. Your card shows the last day to use it.</li>
+            <li>Use it at any of our UAE salons: Mamsha al Saadiyat, Khalifa City A, Motor City and Al Quoz.</li>
+            <li>Use it for any service.</li>
+            <li>It can be bought on or before 24 December 2026.</li>
+            <li>You can use it over more than one visit, until the balance is spent or the 6 months end.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>AED 499 Mix and Match beauty package</summary>
+        <div class="ans">
+          <ul>
+            <li>Pick any 3 beauty services from the list for the salon where you use it, for AED 499.</li>
+            <li>Use it at Mamsha al Saadiyat, Khalifa City A or Al Quoz. It is not available at Motor City.</li>
+            <li>It must be bought and used on or before 24 December 2026. From 25 December it is no longer available.</li>
+            <li>Your 3 services are done in one visit.</li>
+            <li>You are welcome to give it as a gift, including to someone in another emirate. The list for the salon where it is used applies.</li>
+            <li>It cannot be used with any other offer.</li>
+            <li>The price includes value-added tax.</li>
+            <li>To book, message us your 3 picks, your salon and the days that suit you. We will find you the best time we have before 24 December 2026.</li>
+          </ul>
+          <h3>Abu Dhabi list: Mamsha al Saadiyat and Khalifa City A</h3>
+          <ul>
+            <li>60-minute relaxing full body massage</li>
+            <li>LVL lash lift</li>
+            <li>Gel manicure</li>
+            <li>Gel pedicure</li>
+            <li>Deep cleansing facial</li>
+            <li>Eyebrows tint and threading</li>
+            <li>Brow lamination</li>
+            <li>Full leg wax</li>
+            <li>Full arm wax</li>
+          </ul>
+          <h3>Dubai list: Al Quoz</h3>
+          <ul>
+            <li>60-minute relaxing full body massage</li>
+            <li>LVL lash lift</li>
+            <li>Brow lamination</li>
+            <li>Gel manicure</li>
+            <li>Gel pedicure</li>
+            <li>Eyebrows tint and threading</li>
+            <li>Full leg wax</li>
+            <li>Full arm wax</li>
+            <li>Paraffin treatment hands</li>
+            <li>Paraffin treatment feet</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>AED 2,500 blow-dry package</summary>
+        <div class="ans">
+          <ul>
+            <li>Unlimited blow-dries for 3 months, for any hair length, for AED 2,500. Curls and updos are included.</li>
+            <li>The 3 months start on the day it is bought, not the day it is given.</li>
+            <li>It must be bought on or before 24 December 2026.</li>
+            <li>Use it at any of our four UAE salons: Mamsha al Saadiyat, Khalifa City A, Motor City and Al Quoz.</li>
+            <li>Your blow-dries are with our selected stylists.</li>
+            <li>Each blow-dry is booked in advance and is subject to availability. The package does not hold a particular stylist, date or time.</li>
+            <li>Blow-dries can't be booked on public holidays. Your 3 months are extended by any public holidays that fall inside them.</li>
+            <li>It can be a gift. Tell us who it is for when you buy it.</li>
+            <li>The price includes value-added tax.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>Treatment courses and the smoothing gift</summary>
+        <div class="ans">
+          <h3>Treatment course, 3 or 5 sessions</h3>
+          <ul>
+            <li>A treatment course gift must be started within 6 months of the day it is bought.</li>
+            <li>Once you start, your course is valid for 6 months.</li>
+          </ul>
+          <h3>Smoothing gift</h3>
+          <ul>
+            <li>The smoothing gift is valid until 24 December 2026.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>Booking your gift</summary>
+        <div class="ans">
+          <p>Message us on WhatsApp at <a href="https://wa.me/971581559679"><span class="nw">+971 58 155 9679</span></a>. Tell us your gift reference number, the salon you would like and the days that suit you. We will find you the best time we have.</p>
+          <p>Every booking is subject to availability. Our usual booking, deposit and cancellation policies apply.</p>
+        </div>
+      </details>
+
+      <details>
+        <summary>No cash value, no refunds</summary>
+        <div class="ans">
+          <p>A gift has no cash value. It can't be exchanged for cash or refunded.</p>
+        </div>
+      </details>
+
+      <details>
+        <summary>If you lose your gift card</summary>
+        <div class="ans">
+          <p>Don't worry. Message us on WhatsApp with your gift reference number and we will send the card again.</p>
+          <p>Can't find the reference number? Send us the mobile number of the person who gave the gift, or of the person who received it. We will find your gift and send the card again.</p>
+        </div>
+      </details>
+
+      <details>
+        <summary>If your gift card has not arrived</summary>
+        <div class="ans">
+          <p>Your card is sent by WhatsApp and/or by email. Please check your junk folder, then message us.</p>
+        </div>
+      </details>
+
+      <details>
+        <summary>The last day, 24 December 2026</summary>
+        <div class="ans">
+          <p>The last day runs until your salon closes. Not sure what time that is? Message us on WhatsApp at <a href="https://wa.me/971581559679"><span class="nw">+971 58 155 9679</span></a> and we will tell you.</p>
+        </div>
+      </details>
+
+      <details>
+        <summary>Prices and small print</summary>
+        <div class="ans">
+          <p>All amounts are in UAE Dirhams (AED).</p>
+          <p>We may clarify these terms where something is unclear, never to reduce what you have already been given.</p>
+        </div>
+      </details>
+
+    </div>
+  </div>
+</section>
+
+<section class="reserve">
+  <div class="wrap">
+    <p class="eyebrow">Start here</p>
+    <h2>Questions about your gift?</h2>
+    <p>Message Tara Rose Salons on WhatsApp: <a href="https://wa.me/971581559679"><span class="nw">+971 58 155 9679</span></a>. Please quote your gift reference number.</p>
+    <a class="btn" href="https://wa.me/971581559679">Message us on WhatsApp</a>
+    <p class="sign">We see you.</p>
+  </div>
+</section>
+
+</main>
+
+<a class="wa" href="https://wa.me/971581559679" aria-label="Message Tara Rose Salons on WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 18.15h-.01a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.23 8.24-8.23 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.82c0 4.54-3.7 8.23-8.23 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.23-.16-.48-.29z"/></svg></a>
+
+<script src="/js/page-comments.js?v=d207d891" defer></script>
+</body>
+</html>

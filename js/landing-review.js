@@ -26,6 +26,9 @@
       who: 'For clients on a regular trim, blow-dry and colour-care rhythm.',
       img: '/campaigns/hair-rhythm/assets/img/hero-junior.jpg',
       earlier: '/campaigns/hair-rhythm-r7/' },
+    /* Kate, 14 Dec 2026: the Gift terms page that every December gift card, WhatsApp and email links to. Text only, in the smoothing page look. No WordPress import file (wp: false): it is built in WordPress by hand as a draft. */
+    { slug: 'gift-terms', name: 'Gift terms', tag: 'Draft for review', hue: 'a', wp: false,
+      who: 'For clients who have been given or have bought a December gift. The Gift Voucher, the AED 499 Mix and Match, the blow-dry package, courses and the smoothing gift, in plain words.' },
     /* Kate, 27 Nov 2026: Tara's own website (tararosekiddofficial.com), the mockup. Not a TRS campaign page, so no WordPress import file (wp: false). */
     { slug: 'tara-rose-kidd-site', name: 'Tara Rose Kidd website', tag: 'Mockup for review', hue: 'c', wp: false,
       who: 'Tara’s own website: her story, what she teaches and where she has been featured. A mockup of tararosekiddofficial.com.',
