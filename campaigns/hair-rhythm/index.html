@@ -469,6 +469,46 @@ html.lb-open{overflow:hidden}
 .sec-proof .tcard .stars{display:block;margin:0 0 4px}
 </style>
 
+<style>
+/* DEC-BLOWDRY-START css (remove after 24 Dec 2026) */
+.bd-strip{background:var(--accent-soft,#EEF3C7);border-bottom:1px solid var(--hair);padding:10px 18px;text-align:center;font-family:var(--fb);font-size:13px;line-height:1.4;color:var(--ink)}
+.bd-strip b{font-weight:600}
+.bd-strip a{display:inline-flex;align-items:center;min-height:44px;margin:-10px 0 -10px 4px;padding:0 6px;color:var(--accent-text);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.bd-price{margin-top:auto;padding:14px 16px 16px;border:1px solid var(--hair);border-radius:var(--r-sm,10px);background:var(--accent-soft,#EEF3C7);font-family:var(--fb)}
+.bd-price span.bd-tag{display:block;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-text)}
+.bd-price strong{display:block;margin:4px 0 2px;font-family:var(--fd);font-weight:500;font-size:30px;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}
+.bd-price small{display:block;font-size:12.5px;line-height:1.45;color:var(--ink)}
+.bd-price .pill{width:100%;justify-content:center;text-align:center;margin-top:12px;line-height:1.3;padding-inline:16px;letter-spacing:.06em}
+.bd-price a.bd-terms{display:inline-flex;align-items:center;min-height:44px;color:var(--accent-text);font-weight:600;text-decoration:underline;text-underline-offset:2px;font-size:13px}
+#plan-edit .plancard__price{margin-top:14px}
+body #plans .plangrid.plangrid--three{align-items:stretch}
+body #plans .plancard:not(#plan-edit) .plancard__price{margin-top:auto}
+.bd-price{margin-bottom:0}
+.otc{max-width:860px;margin:28px auto 0;font-family:var(--fb)}
+.otc summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px 26px;background:var(--cream,#F1ECE3);border:1px solid var(--hair);border-radius:16px;transition:background .2s}
+.otc summary::-webkit-details-marker{display:none}
+.otc summary:hover{background:var(--stone-soft,#EFEBE3)}
+.otc__t{font-family:var(--fd);font-weight:500;font-size:clamp(20px,2.4vw,26px);line-height:1.2;color:var(--ink)}
+.otc__t small{display:block;margin-bottom:5px;font-family:var(--fb);font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-text)}
+.otc__chev{flex:0 0 auto;position:relative;width:34px;height:34px;border-radius:50%;background:var(--accent)}
+.otc__chev::before,.otc__chev::after{content:"";position:absolute;background:var(--ink);border-radius:2px}
+.otc__chev::before{left:10px;right:10px;top:16px;height:2px}
+.otc__chev::after{top:10px;bottom:10px;left:16px;width:2px;transition:opacity .2s}
+.otc[open] .otc__chev::after{opacity:0}
+.otc[open] summary{border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom-color:transparent}
+.otc__body{background:#fff;border:1px solid var(--hair);border-top:0;border-radius:0 0 16px 16px;padding:8px 26px 26px}
+.otc__facts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 22px;padding:18px 0;border-bottom:1px solid var(--hair)}
+.otc__facts span{font-size:13px;line-height:1.4;color:var(--ink-soft)}
+.otc__facts b{display:block;margin-bottom:3px;font-family:var(--fd);font-weight:500;font-size:19px;color:var(--ink)}
+.otc ol{list-style:none;margin:0;padding:0;counter-reset:otc;column-count:2;column-gap:44px}
+.otc li{counter-increment:otc;position:relative;break-inside:avoid;margin:0 0 20px;padding-left:40px;font-size:14.5px;line-height:1.55;color:var(--ink)}
+.otc li::before{content:counter(otc);position:absolute;left:0;top:0;width:27px;height:27px;border-radius:50%;background:var(--accent-soft,#EEF3C7);color:var(--accent-text);font-size:12.5px;font-weight:600;display:flex;align-items:center;justify-content:center;font-variant-numeric:lining-nums}
+.otc li b{display:block;margin-bottom:3px;font-size:11.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-text)}
+.otc li a{color:var(--accent-text);text-decoration:underline;text-underline-offset:2px;display:inline-block;padding:10px 0;margin:-10px 0}
+.otc__foot{margin:6px 0 0;padding-top:16px;border-top:1px solid var(--hair);font-size:13.5px;color:var(--ink-soft)}
+@media(max-width:820px){.otc ol{column-count:1}.otc__facts{grid-template-columns:1fr}.otc summary{padding:18px 20px}.otc__body{padding:4px 20px 22px}}
+/* DEC-BLOWDRY-END css */
+</style>
 <a href="#main" class="skip">Skip to content</a>
 
 <nav class="trs-nav nav--wf" aria-label="Primary">
@@ -631,12 +671,14 @@ html.lb-open{overflow:hidden}
     </div>
     <div class="plangrid plangrid--four plangrid--three">
       <article class="plancard" id="plan-edit">
+<!-- DEC-BLOWDRY-START strip --><div class="bd-strip dec-bd" role="note"><b>December offer.</b> Buy by 24 December 2026. <a href="#dec-blowdry-terms" class="js-bd-terms">Offer terms</a></div><!-- DEC-BLOWDRY-END strip -->
         <figure class="plancard__photo"><img src="assets/img/menu-blowdry-a.jpg" alt="A stylist blow-drying her client&rsquo;s hair with a round brush" loading="lazy" decoding="async" style="object-position:50% 30%"></figure>
         <div class="plancard__body">
           <span class="plancard__label">3 months</span>
           <h3>Unlimited Blow-dry, 3 months</h3>
           <p>For polished hair, week after week.</p>
           <ul class="incl" aria-label="What is included"><li>Unlimited blow-dries, valid for 3 months from purchase</li><li>One upfront price, set by your length and thickness</li><li>The same stylist wherever we can</li><li>Payable by Stripe, or split in four with Tabby at no extra cost when paid on time</li></ul>
+          <!-- DEC-BLOWDRY-START price --><div class="bd-price dec-bd" role="note"><span class="bd-tag">December offer, any hair length</span><strong>AED 2,500</strong><small>Unlimited blow-dries for 3 months, paid once. Buy by 24 December 2026. From 25 December the standard prices below apply, set by your length.</small><a class="pill pill--accent" href="https://wa.me/971581559679" target="_blank" rel="noopener">Message us on WhatsApp to buy <span class="arr">&rarr;</span></a><a class="bd-terms js-bd-terms" href="#dec-blowdry-terms">Offer terms</a></div><!-- DEC-BLOWDRY-END price -->
           <div class="plancard__price" data-price="plan-edit" aria-live="polite"><span>Unlimited for 3 months, from</span><strong>AED 2,599</strong><small>Paid once</small></div>
           <a class="pill pill--accent js-book" href="#book" data-book="Unlimited Blow-dry, 3 months" data-svc="bundle">Book now <span class="arr">&rarr;</span></a>
           <details class="gcard__more">
@@ -697,6 +739,19 @@ html.lb-open{overflow:hidden}
         </div>
       </article>
     </div>
+    <!-- DEC-BLOWDRY-START terms -->
+    <details class="otc dec-bd" id="dec-blowdry-terms"><summary><span class="otc__t"><small>December blow-dry offer</small>Terms &amp; Conditions</span><i class="otc__chev" aria-hidden="true"></i></summary><div class="otc__body"><div class="otc__facts"><span><b>AED 2,500</b>for any hair length, paid once</span><span><b>3 months</b>from the day you buy it</span><span><b>Buy by 24 December 2026</b>then standard prices apply</span></div><ol>
+<li><b>Who it is for</b> This offer is for clients who received our message, and you can also buy it as a gift for someone else. Tell us who it is for when you buy, because once bought it can&rsquo;t be transferred to another person.</li>
+<li><b>The package</b> Unlimited blow-dries for three months for AED 2,500, for any hair length, paid in full when you buy. Your three months start on the day you buy it.</li>
+<li><b>Buy by 24 December</b> The package must be bought on or before 24 December 2026. From 25 December our standard prices apply, which are on our <a href="#plans">Hair Rhythm page</a>, by hair length.</li>
+<li><b>What is included</b> A blow-dry for your hair length, each time you book one within your three months.</li>
+<li><b>Booking</b> Each blow-dry is booked in advance and is subject to availability. The package does not reserve a particular stylist, date or time. Sessions can&rsquo;t be booked on public holidays, and your three months are extended by any public holidays that fall inside them. Our usual booking, deposit, cancellation and no-show policies apply.</li>
+<li><b>Use and refunds</b> The package has no cash value and can&rsquo;t be refunded or paused.</li>
+<li><b>Other offers</b> The package can&rsquo;t be combined with any other offer or voucher.</li>
+<li><b>Pricing</b> All amounts are in UAE Dirhams (AED).</li>
+<li><b>General</b> Tara Rose reserves the right to reasonably amend or clarify these terms where required, provided this does not reduce anything you have already been offered.</li>
+</ol><p class="otc__foot">Questions about the offer? Ask us on WhatsApp.</p></div></details>
+<!-- DEC-BLOWDRY-END terms -->
     <div class="plans-foot">
       <p class="short-note">Your salon confirms your length and the final price.</p>
     </div>
@@ -1771,5 +1826,6 @@ html.lb-open{overflow:hidden}
 
 
 <script src="/js/page-comments.js?v=d207d891" defer></script>
+<!-- DEC-BLOWDRY-START script --><script>document.querySelectorAll(".js-bd-terms").forEach(function(a){a.addEventListener("click",function(){var d=document.getElementById("dec-blowdry-terms");if(d)d.open=true;});});/* safety net only: hides the offer after 24 Dec 2026 Dubai time on a visitor's own clock; the real removal is taking the blocks out */if(Date.now()>Date.parse("2026-12-24T23:59:59+04:00"))document.querySelectorAll(".dec-bd").forEach(function(e){e.hidden=true;e.style.display="none";});</script><!-- DEC-BLOWDRY-END script -->
 </body>
 </html>
