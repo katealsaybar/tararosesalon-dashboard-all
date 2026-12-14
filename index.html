@@ -21,9 +21,9 @@
 <link rel="shortcut icon" href="assets/favicon.ico">
 <link rel="apple-touch-icon" href="assets/favicon-96x96.png">
 <!-- The list of dashboard pages (names, levels, address slugs, flags): read by the address handling just below and by everything after. -->
-<script src="js/pages.js?v=4040b1ca"></script>
-<script src="js/page-dates.js?v=756b1de1"></script>
-<script src="js/page-status.js?v=833e16f2"></script>
+<script src="js/pages.js?v=0f885a62"></script>
+<script src="js/page-dates.js?v=89f9d75c"></script>
+<script src="js/page-status.js?v=d16ab3ee"></script>
 <!-- Kate, 19 Nov 2026: offers a refresh when the page someone is on was edited and pushed while it was open (js/page-refresh.js, page-versions.json). -->
 <script src="js/page-refresh.js?v=449920b0"></script>
 <!-- Kate, 18 Nov 2026: the XLSX and CSV buttons for the WHOLE page, drawn in the masthead (js/page-export.js; showView calls TRSExport.sync). -->
@@ -3675,7 +3675,7 @@ table.tp-cmp td.bad{color:var(--bad)}
 <script src="/assets/theme-fade.js"></script>
 <script src="/assets/pill-select.js?v=759948a4"></script>
 <!-- Kate, 18 Nov 2026: the first-time guide on every report (page-guide.js, page_guide_* in Supabase). showView() calls TRSGuide.maybe(view). -->
-<script src="/js/page-guide.js?v=fe8c2c1f"></script>
+<script src="/js/page-guide.js?v=674f0f96"></script>
 <script src="js/site-track.js?v=fce53cc1" defer></script>
 </head>
 <body>
@@ -3755,7 +3755,7 @@ table.tp-cmp td.bad{color:var(--bad)}
       pkhc: [LGX, 'js/sheet-table.js?v=ed51ca42', 'js/pk-hair-colour.js?v=56a82bcf'],
       qrs: [LGX, 'js/sheet-table.js?v=ed51ca42', 'js/qr-scans.js?v=7199bb7e'],
       pkbs: [LGX, 'js/sheet-table.js?v=ed51ca42', 'js/pk-back-to-school.js?v=ddba0ddb'],
-      pkdir: [LGX, 'js/sheet-table.js?v=ed51ca42', 'js/pk-directory.js?v=6702f947'],
+      pkdir: [LGX, 'js/sheet-table.js?v=ed51ca42', 'js/pk-directory.js?v=aa9a948b'],
       // Newsletter, December 2026 (Kate, 10 Dec 2026): one file, a snapshot from OneSignal; its tables are Sheets tables and its XLSX and CSV buttons use the spreadsheet writer.
       dnl: [LGX, 'js/report-export.js?v=d7b73ae8', 'js/sheet-table.js?v=ed51ca42', 'js/newsletter-dec.js?v=2a4f2442'],
       // Discounts and Vouchers (23 Oct 2026): one file, and the spreadsheet export its Save as xlsx button uses.
@@ -4949,6 +4949,34 @@ table.tp-cmp td.bad{color:var(--bad)}
       style="width:100%;height:calc(100vh - 160px);min-height:560px;border:none;display:block;background:transparent"></iframe>
   </div>
 
+  <!-- DATABASE BLASTS, DECEMBER (Kate, 14 Dec 2026): the overview and one page per blast (blow-dry, lapsed 999 part 1, lost 999 part 2, 499 Mix and Match, gifting), read-only, in the format of the smoothing page above.
+       hub/dec-*.html in a same-origin frame with ?embed=1 so the main sidebar stays; counts come from dec_blast_live() (migrations/dec_blast_live.sql). Opened from the Campaigns Directory (pages.js Level 3 and up, no Branch or Period).
+       Moving between them is decFrameGo(view, url) from inside the frame, so the reader keeps the same place. -->
+  <div id="view-decblasts" style="display:none">
+    <iframe id="decFrame-decblasts" title="Database Blasts, December" scrolling="no" data-src="/hub/dec-blasts-overview.html?embed=1"
+      style="width:100%;height:calc(100vh - 160px);min-height:560px;border:none;display:block;background:transparent"></iframe>
+  </div>
+  <div id="view-decblowdry" style="display:none">
+    <iframe id="decFrame-decblowdry" title="Database Blasts, December: Blow-dry package" scrolling="no" data-src="/hub/dec-blowdry-blast.html?embed=1"
+      style="width:100%;height:calc(100vh - 160px);min-height:560px;border:none;display:block;background:transparent"></iframe>
+  </div>
+  <div id="view-declapsed" style="display:none">
+    <iframe id="decFrame-declapsed" title="Database Blasts, December: Lapsed 999, part 1" scrolling="no" data-src="/hub/dec-lapsed-part1-blast.html?embed=1"
+      style="width:100%;height:calc(100vh - 160px);min-height:560px;border:none;display:block;background:transparent"></iframe>
+  </div>
+  <div id="view-dec499" style="display:none">
+    <iframe id="decFrame-dec499" title="Database Blasts, December: 499 Mix and Match" scrolling="no" data-src="/hub/dec-499-mixmatch-blast.html?embed=1"
+      style="width:100%;height:calc(100vh - 160px);min-height:560px;border:none;display:block;background:transparent"></iframe>
+  </div>
+  <div id="view-declost" style="display:none">
+    <iframe id="decFrame-declost" title="Database Blasts, December: Lost 999, part 2" scrolling="no" data-src="/hub/dec-lost-part2-blast.html?embed=1"
+      style="width:100%;height:calc(100vh - 160px);min-height:560px;border:none;display:block;background:transparent"></iframe>
+  </div>
+  <div id="view-decgifting" style="display:none">
+    <iframe id="decFrame-decgifting" title="Database Blasts, December: Gifting" scrolling="no" data-src="/hub/dec-gifting-blast.html?embed=1"
+      style="width:100%;height:calc(100vh - 160px);min-height:560px;border:none;display:block;background:transparent"></iframe>
+  </div>
+
   <!-- NEWSLETTER, DECEMBER 2026 (Kate, 10 Dec 2026): who got the December email, what each OneSignal message did, and every button in it. A campaign page opened from the Campaigns Directory (pages.js inDirectory),
        Level 3 and up, no Branch or Period of its own. A typed snapshot of OneSignal, no database. js/newsletter-dec.js draws it. -->
   <div id="view-decnewsletter" style="display:none">
@@ -5814,6 +5842,29 @@ window.addEventListener('message', e => {
   else if (e.data.type === 'trs-cal-h') { const h = Number(e.data.h); if (h >= 200 && h <= 20000 && f.dataset.keepStyle === undefined) { f.dataset.autoH = String(Math.ceil(h)); calApplyH(); } }
 });
 document.getElementById('calFrame')?.addEventListener('load', () => calLbFull(false));
+// Kate, 14 Dec 2026: the December blast pages (overview and one per blast). Each frame loads on first opening; it takes the page's height and the dashboard's light or dark, then follows both.
+// decFrameGo(view, url) is called from inside a frame to move to another blast: the url carries where the reader was (#keep=...), and a changing ?t= makes the frame load it again.
+const DEC_FRAMES = { decblasts: 1, decblowdry: 1, declapsed: 1, declost: 1, dec499: 1, decgifting: 1 };
+function decFrameInit(view, url) {
+  const df = document.getElementById('decFrame-' + view);
+  if (!df) return;
+  if (!df.dataset.wired) {
+    df.dataset.wired = '1';
+    df.addEventListener('load', () => {
+      try {
+        const d = df.contentDocument, root = d.documentElement;
+        const paint = () => { const t = document.documentElement.getAttribute('data-theme'); if (t) root.setAttribute('data-theme', t); else root.removeAttribute('data-theme'); };
+        const fit = () => { if (d.body) df.style.height = Math.max(560, d.body.scrollHeight) + 'px'; };
+        paint(); fit();
+        new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+        new d.defaultView.ResizeObserver(fit).observe(d.body);
+      } catch (e) {}
+    });
+  }
+  if (url) df.setAttribute('src', url);
+  else if (!df.getAttribute('src') && df.dataset.src) df.setAttribute('src', df.dataset.src);
+}
+window.decFrameGo = function (view, url) { decFrameInit(view, url); showView(view); };
 function showView(view, el){
   // Branch Performance was folded into Daily Performance (Kate, 16 Oct 2026, "daily lang matira"): an old star, link or button
   // opens Daily. Before the scope check, so a Bahrain sign-in is sent on to its own page like any other page it may not open.
@@ -5936,6 +5987,7 @@ function showView(view, el){
     if (cf && !cf.getAttribute('src') && cf.dataset.src) cf.setAttribute('src', cf.dataset.src);
   }
   // Kate, 10 Dec 2026: December smoothing blast. The frame loads on first opening; it takes the page's height and the dashboard's light or dark, then follows both.
+  if (DEC_FRAMES[view]) decFrameInit(view);
   if (view === 'decsmoothing') {
     const df = document.getElementById('decSmoothingFrame');
     if (df && !df.getAttribute('src') && df.dataset.src) {
@@ -6061,13 +6113,13 @@ function showView(view, el){
   document.body.classList.toggle('stafflevels-chrome', view === 'stafflevels');
   document.body.classList.toggle('one2ones-chrome', view === 'one2ones');
   document.body.classList.toggle('staffweeks-chrome', view === 'staffweeks');
-  document.body.classList.toggle('lostclients-chrome', view === 'lostclients' || view === 'lostlists' || view === 'wvblast' || view === 'glowclub' || view === 'pkdir' || view === 'landingreview' || view === 'recruitment' || view === 'novblasts' || view === 'decnewsletter' || view === 'decsmoothing' || view === 'hairrhythm' || view === 'clients' || view === 'clientbook' || view === 'employeerecords' || view === 'complaints' || view === 'complaintlog' || view === 'complaintchats' || view === 'complaintsdetail' || view === 'attrition');   // clientmix left it on 29 Oct 2026 (global Branch and Period filter); overyears left this list on 14 Oct 2026: it shows the global Branch filter now. dailyperf left it on 16 Oct 2026: it follows the Branch and Period filters since 15 Oct, and this class hid them while the Hide filters button stayed
+  document.body.classList.toggle('lostclients-chrome', view === 'lostclients' || view === 'lostlists' || view === 'wvblast' || view === 'glowclub' || view === 'pkdir' || view === 'landingreview' || view === 'recruitment' || view === 'novblasts' || view === 'decnewsletter' || view === 'decsmoothing' || DEC_FRAMES[view] || view === 'hairrhythm' || view === 'clients' || view === 'clientbook' || view === 'employeerecords' || view === 'complaints' || view === 'complaintlog' || view === 'complaintchats' || view === 'complaintsdetail' || view === 'attrition');   // clientmix left it on 29 Oct 2026 (global Branch and Period filter); overyears left this list on 14 Oct 2026: it shows the global Branch filter now. dailyperf left it on 16 Oct 2026: it follows the Branch and Period filters since 15 Oct, and this class hid them while the Hide filters button stayed
   document.body.classList.toggle('lastvisit-chrome', view === 'lostclients');
   document.body.classList.toggle('svc-chrome', view === 'servicecal');
   document.body.classList.toggle('nvb-chrome', view === 'novblasts' || view === 'hairrhythm');   // Database Blasts keeps its usual left edge and grows to the right (css/nov-blasts.css), Kate 20 Nov 2026
   if (view !== 'recruitment') document.body.classList.remove('rct-wide');   // Recruitment's Pipeline layout widens the shell; every other page keeps the usual column
   document.body.classList.toggle('complaints-chrome', view === 'complaints' || view === 'complaintsdetail' || view === 'complaintlog');   // Client Complaints follows the masthead's Branch and Period chips (Kate, 22 Oct 2026); it opens on All time
-  document.body.classList.toggle('upd-quiet', view === 'lostclients' || view === 'lostlists' || view === 'wvblast' || view === 'glowclub' || view === 'landingreview' || view === 'recruitment' || view === 'novblasts' || view === 'decnewsletter' || view === 'decsmoothing' || view === 'hairrhythm');
+  document.body.classList.toggle('upd-quiet', view === 'lostclients' || view === 'lostlists' || view === 'wvblast' || view === 'glowclub' || view === 'landingreview' || view === 'recruitment' || view === 'novblasts' || view === 'decnewsletter' || view === 'decsmoothing' || DEC_FRAMES[view] || view === 'hairrhythm');
   document.body.classList.toggle('googleads-chrome', view === 'googleads');
   document.body.classList.toggle('metaads-chrome', view === 'metaads');
   document.body.classList.toggle('marketingspend-chrome', view === 'marketingspend');

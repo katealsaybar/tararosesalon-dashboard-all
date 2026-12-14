@@ -74,9 +74,39 @@
   "fp": "52e04f5cdd87",
   "modified": "2026-12-01"
  },
+ "dec499": {
+  "created": "2026-12-14",
+  "fp": "0b81743ab4b0",
+  "modified": "2026-12-14"
+ },
+ "decblasts": {
+  "created": "2026-12-14",
+  "fp": "680fe30e385d",
+  "modified": "2026-12-14"
+ },
+ "decblowdry": {
+  "created": "2026-12-14",
+  "fp": "48a4f45fef43",
+  "modified": "2026-12-14"
+ },
  "deccheatsheet": {
   "created": "2026-12-14",
-  "fp": "22681f22c210",
+  "fp": "0c2e78faaa36",
+  "modified": "2026-12-14"
+ },
+ "decgifting": {
+  "created": "2026-12-14",
+  "fp": "130703bf761e",
+  "modified": "2026-12-14"
+ },
+ "declapsed": {
+  "created": "2026-12-14",
+  "fp": "2082d8521151",
+  "modified": "2026-12-14"
+ },
+ "declost": {
+  "created": "2026-12-14",
+  "fp": "28a2ac7376f0",
   "modified": "2026-12-14"
  },
  "decnewsletter": {
@@ -228,7 +258,7 @@
  },
  "pkdir": {
   "created": "2026-11-26",
-  "fp": "5e8625245356",
+  "fp": "3c05ccdcd28f",
   "modified": "2026-12-14"
  },
  "products": {

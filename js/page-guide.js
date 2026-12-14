@@ -191,6 +191,54 @@
       { id: 'ds-flow', need: 1, find: function () { return inFrame('decSmoothingFrame', '.cbl-flowbar'); },
         title: 'Tap the buttons like she would', text: 'In the phone, tap Tell me more, Book my consultation or Help me out to see each reply. See the flow bigger opens the same phone full size. Start again resets it.' }
     ],
+    decblasts: [
+      { id: 'decblasts-why', need: 1, find: function () { return inFrame('decFrame-decblasts', '.why-wall'); },
+        title: 'Why this page', text: 'The three boxes say what this page is for, why now, and what happens if nothing is done. Read them first, then pick a section from the list.' },
+      { id: 'decblasts-flow', need: 1, find: function () { return inFrame('decFrame-decblasts', '#db-flow, #bp-flow'); },
+        title: 'From blast to results', text: 'This is the flow: on the list, sent, arrived, wrote back, booked, paid. Each step shows its share of the step before it. Until the first message goes out it says Waiting for the first send.' },
+      { id: 'decblasts-fig', need: 1, find: function () { return inFrame('decFrame-decblasts', '.fd'); },
+        title: 'Tap a figure', text: 'Every underlined figure opens the salons behind it: Saadiyat, Khalifa City A, Motor City and Al Quoz. Counts only. Client names are not on this page.' }
+    ],
+    decblowdry: [
+      { id: 'decblowdry-why', need: 1, find: function () { return inFrame('decFrame-decblowdry', '.why-wall'); },
+        title: 'Why this page', text: 'The three boxes say what this page is for, why now, and what happens if nothing is done. Read them first, then pick a section from the list.' },
+      { id: 'decblowdry-flow', need: 1, find: function () { return inFrame('decFrame-decblowdry', '#db-flow, #bp-flow'); },
+        title: 'From blast to results', text: 'This is the flow: on the list, sent, arrived, wrote back, booked, paid. Each step shows its share of the step before it. Until the first message goes out it says Waiting for the first send.' },
+      { id: 'decblowdry-fig', need: 1, find: function () { return inFrame('decFrame-decblowdry', '.fd'); },
+        title: 'Tap a figure', text: 'Every underlined figure opens the salons behind it: Saadiyat, Khalifa City A, Motor City and Al Quoz. Counts only. Client names are not on this page.' }
+    ],
+    declapsed: [
+      { id: 'declapsed-why', need: 1, find: function () { return inFrame('decFrame-declapsed', '.why-wall'); },
+        title: 'Why this page', text: 'The three boxes say what this page is for, why now, and what happens if nothing is done. Read them first, then pick a section from the list.' },
+      { id: 'declapsed-flow', need: 1, find: function () { return inFrame('decFrame-declapsed', '#db-flow, #bp-flow'); },
+        title: 'From blast to results', text: 'This is the flow: on the list, sent, arrived, wrote back, booked, paid. Each step shows its share of the step before it. Until the first message goes out it says Waiting for the first send.' },
+      { id: 'declapsed-fig', need: 1, find: function () { return inFrame('decFrame-declapsed', '.fd'); },
+        title: 'Tap a figure', text: 'Every underlined figure opens the salons behind it: Saadiyat, Khalifa City A, Motor City and Al Quoz. Counts only. Client names are not on this page.' }
+    ],
+    declost: [
+      { id: 'declost-why', need: 1, find: function () { return inFrame('decFrame-declost', '.why-wall'); },
+        title: 'Why this page', text: 'The three boxes say what this page is for, why now, and what happens if nothing is done. Read them first, then pick a section from the list.' },
+      { id: 'declost-flow', need: 1, find: function () { return inFrame('decFrame-declost', '#db-flow, #bp-flow'); },
+        title: 'From blast to results', text: 'This is the flow: on the list, sent, arrived, wrote back, booked, paid. Each step shows its share of the step before it. Until the first message goes out it says Waiting for the first send.' },
+      { id: 'declost-fig', need: 1, find: function () { return inFrame('decFrame-declost', '.fd'); },
+        title: 'Tap a figure', text: 'Every underlined figure opens the salons behind it: Saadiyat, Khalifa City A, Motor City and Al Quoz. Counts only. Client names are not on this page.' }
+    ],
+    dec499: [
+      { id: 'dec499-why', need: 1, find: function () { return inFrame('decFrame-dec499', '.why-wall'); },
+        title: 'Why this page', text: 'The three boxes say what this page is for, why now, and what happens if nothing is done. Read them first, then pick a section from the list.' },
+      { id: 'dec499-flow', need: 1, find: function () { return inFrame('decFrame-dec499', '#db-flow, #bp-flow'); },
+        title: 'From blast to results', text: 'This is the flow: on the list, sent, arrived, wrote back, booked, paid. Each step shows its share of the step before it. Until the first message goes out it says Waiting for the first send.' },
+      { id: 'dec499-fig', need: 1, find: function () { return inFrame('decFrame-dec499', '.fd'); },
+        title: 'Tap a figure', text: 'Every underlined figure opens the salons behind it: Saadiyat, Khalifa City A, Motor City and Al Quoz. Counts only. Client names are not on this page.' }
+    ],
+    decgifting: [
+      { id: 'decgifting-why', need: 1, find: function () { return inFrame('decFrame-decgifting', '.why-wall'); },
+        title: 'Why this page', text: 'The three boxes say what this page is for, why now, and what happens if nothing is done. Read them first, then pick a section from the list.' },
+      { id: 'decgifting-flow', need: 1, find: function () { return inFrame('decFrame-decgifting', '#db-flow, #bp-flow'); },
+        title: 'From blast to results', text: 'This is the flow: on the list, sent, arrived, wrote back, booked, paid. Each step shows its share of the step before it. Until the first message goes out it says Waiting for the first send.' },
+      { id: 'decgifting-fig', need: 1, find: function () { return inFrame('decFrame-decgifting', '.fd'); },
+        title: 'Tap a figure', text: 'Every underlined figure opens the salons behind it: Saadiyat, Khalifa City A, Motor City and Al Quoz. Counts only. Client names are not on this page.' }
+    ],
     servicecal: [
       { id: 'svc-rail', find: function () { return inShadow('serviceCalContent', '#rail'); },
         title: 'Jump to a section', text: 'On a computer this list sits on the left, on a phone it is a row of chips under the header. Tap Client types, Shifts and overtime, The calendar or About this page to jump there. The one you are reading lights up.' },
