@@ -1,5 +1,5 @@
 -- December 2026 gift sales (Kate, 14 Dec 2026): the till page "Sell a gift" and the manager page "Gift tracker".
--- WRITTEN, NOT APPLIED. Applying it creates two tables and six functions in the live database, so it waits for Kate's own word.
+-- APPLIED on Supabase gvijxenafoowajqktqvd on 14 Dec 2026 after Kate said yes: two tables and six functions, row level security on, no policies.
 --
 -- Who may do what (the same Levels the rest of the site checks, old numbers: 1 staff, 2 leadership, 5 owner):
 --   Sell a gift  (gift_save, gift_cancel): Level 1 only if the person is Front Desk or Call Centre, and everyone from Level 2 up.
