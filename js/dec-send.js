@@ -497,24 +497,28 @@
     out += rsSec('9. Send log', 'Who was sent the message, and what happened to each?', '<div class="nvb-rs-nums">' + cell('Everyone sent the message', rn(sent, 'sent_all', 'Everyone sent the message'), r.drill ? 'opens the list with names, salon, group and status' : 'names open for Level 5 only') + cell('Did not go out', rn(Number(r.not_gone || 0), 'notgone', 'Did not go out'), 'failed, skipped or cancelled before sending') + '</div>',
       'A client appears once. The list holds names and statuses only, never a phone number on screen.');
 
-    // After the nine (unnumbered, named in the note): Booked per 100 messaged, Every enquiry, Enquiries by day, The gate.
+    // After the nine (unnumbered, named in the note): Booked per 100 smoothing messaged, Every enquiry, Enquiries by day, The gate.
     var per = pct(booked, sent), toward = paidSm + est;
-    out += rsSec('Booked per 100 messaged', 'Is the blast paying for itself? Target: AED 60,000 in bookings, about 3 booked per 100 messaged. Stretch: AED 100,000, about 5 per 100.',
+    out += rsSec('Booked per 100 smoothing messaged', 'Is the blast paying for itself? Target: AED 60,000 in bookings, about 3 booked per 100 messaged. Stretch: AED 100,000, about 5 per 100.',
       '<div class="hr-gauge"><b class="hr-rate">' + one(per) + '</b><span class="nvb-small">booked per 100 messaged</span></div><div class="hr-scale"><i style="width:' + Math.min(per / 6 * 100, 100) + '%"></i></div>' +
       '<p class="nvb-small">Towards AED 60,000: <b>AED ' + n(Math.round(toward)) + '</b> (' + one(pct(toward, 60000)) + '%), that is smoothing paid AED ' + n(Math.round(paidSm)) + ' plus ' + n(booked) + ' booked at about AED ' + n(SMOOTH_AVG) + ' each. The booked value is an estimate.</p>',
       'Extra section, after the nine. A client who already had an appointment booked when the blast went out can show here too.');
     if (window.decEnquiryHtml) out += window.decEnquiryHtml();
     var g = r.gate || {}, watched = Number(g.watched || 0);
-    // Blind gate: red only while messages are still waiting to go (it could not pause them). A finished send has nothing left to stop, so say that calmly.
-    var gateWarn = (sent >= 50 && watched === 0)
-      ? (Number(r.queued || 0) > 0
-        ? '<p class="nvb-small" style="color:var(--bad,#b3261e)"><b>The gate is not counting this send.</b> It restarted at job ' + n(g.gate_from) + ' (the last job queued is ' + n(g.last_job_id) + '), so it sees 0 of the ' + n(sent) + ' sent. It cannot pause on STOP or failed until it counts again.</p>'
-        : '<p class="nvb-small"><b>Nothing is waiting to go, so the gate has nothing left to stop.</b> The percentages above are for the whole send. The gate counts again from the next send or resend.</p>')
-      : '';
+    // The gate, ADHD friendly (Kate, 14 Dec 2026): one verdict, two figures against their limits, one line about what the gate can see. Lines under 14 words.
+    var stopLim = Number(g.stop_pct || 2), failLim = Number(g.fail_pct || 5), stopP = pct(stop, sent), failP = pct(failed, sent);
+    var verdict = g.paused ? chip('PAUSED', 'bad') + ' <b>Sending is paused.</b> ' + esc(g.paused_reason || '') : chip('NOT PAUSED', 'good') + ' <b>Sending has not been stopped.</b>';
+    function gtile(label, val, lim) { var over = val > lim; return '<div><small>' + label + '</small><b>' + one(val) + '%</b><span class="cbl-live">Limit ' + esc(String(lim)) + '%</span><span style="justify-self:start">' + chip(over ? 'Over the limit' : 'Under the limit', over ? 'bad' : 'good') + '</span></div>'; }
+    var gateState;
+    if (sent >= 50 && watched === 0) {
+      gateState = Number(r.queued || 0) > 0
+        ? '<p class="nvb-small" style="color:var(--bad,#b3261e)"><b>The gate is not counting this send.</b> It cannot pause on STOP or failed.</p><p class="nvb-small">It restarted at job ' + n(g.gate_from) + ' of ' + n(g.last_job_id) + ', so it sees 0 of the ' + n(sent) + ' sent.</p>'
+        : '<p class="nvb-small"><b>Nothing is waiting to go.</b> The gate has nothing left to stop.</p><p class="nvb-small">It counts again from the next send or resend.</p>';
+    } else gateState = '<p class="nvb-small"><b>The gate is counting.</b> It has seen ' + n(watched) + ' sent so far.</p>';
     out += rsSec('The gate', 'When does sending stop on its own?',
-      '<p class="nvb-small">STOP replies <b>' + one(pct(stop, sent)) + '%</b>, did not arrive <b>' + one(pct(failed, sent)) + '%</b>. Sending pauses on its own if STOP goes above ' + esc(String(g.stop_pct || 2)) + '% or failed above ' + esc(String(g.fail_pct || 5)) + '% (judged once 50 have gone). ' + (g.paused ? '<b>Paused now.</b> ' + esc(g.paused_reason || '') : 'Not paused.') + '</p>' + gateWarn,
-      'Extra section, after the nine.');
-    out = out.replace('<div class="cbl-card nvb-rs-sec"><h3>Booked per 100 messaged', '<div class="cbl-card nvb-rs-sec" id="nvr-p"><h3>Booked per 100 messaged').replace('<div class="cbl-card nvb-rs-sec"><h3>The gate', '<div class="cbl-card nvb-rs-sec" id="nvr-t"><h3>The gate');
+      '<p class="gt-verdict">' + verdict + '</p><div class="nvb-rs-nums nvb-rs-g2">' + gtile('STOP replies', stopP, stopLim) + gtile('Did not arrive', failP, failLim) + '</div>' +
+      '<p class="nvb-small gt-rule">Both are for the whole send. Sending pauses itself if either goes over, once 50 have gone.</p>' + gateState, '');
+    out = out.replace('<div class="cbl-card nvb-rs-sec"><h3>Booked per 100 smoothing messaged', '<div class="cbl-card nvb-rs-sec" id="nvr-p"><h3>Booked per 100 smoothing messaged').replace('<div class="cbl-card nvb-rs-sec"><h3>The gate', '<div class="cbl-card nvb-rs-sec" id="nvr-t"><h3>The gate');
     return '<div class="nvb-rs" id="decRs">' + out + '</div>';
   };
 

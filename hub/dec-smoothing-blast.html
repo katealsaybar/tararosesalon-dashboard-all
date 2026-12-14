@@ -538,6 +538,11 @@ button:disabled{cursor:default}
 .nvb .nvb-rs-nums .wait b{font-family:inherit;font-size:15px;font-weight:600;color:var(--muted2)}
 /* A Not readable yet box on its own fills the row (it was one cell of four, so a quarter wide with the rest empty) */
 .nvb .nvb-rs-nums:has(>.wait:only-child){grid-template-columns:minmax(0,1fr)}
+/* The gate: two figures that share the row, a verdict line above, short lines below */
+.nvb .nvb-rs-nums.nvb-rs-g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.nvb .gt-verdict{margin:0 0 10px;font-size:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.nvb .gt-rule{margin:10px 0 6px;color:var(--muted)}
+.nvb .nvb-rs-g2 .cbl-live{font-size:13px}
 .nvb .nvb-rs-nums .nvb-rs-pair2 b{font-size:20px;margin-left:4px}
 .nvb .nvb-rs-nums .nvb-rs-pair2 .cbl-live{color:var(--text,inherit)}
 .nvb .nvb-rs-nums .nvb-rs-pair2 .cbl-live:last-child{color:var(--muted)}
@@ -1256,7 +1261,7 @@ html.mx-embed body{background:transparent}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/auth.js?v=3823f956"></script>
-<script src="/js/dec-send.js?v=12ee3f5b"></script>
+<script src="/js/dec-send.js?v=6c83c733"></script>
 <script src="/js/drill.js?v=c336d431"></script>
 <script src="/js/sheet-table.js?v=ed51ca42"></script>
 <script src="/js/dec-qa.js?v=a1b8665b"></script>
@@ -1568,7 +1573,7 @@ function whyHtml(){
 function navItems(){
   var items=[['res','Results','view:results'],['qa','Quality assurance','view:qa'],['bl','Blast pages','view:blasts']];
   var subs=S.view==='qa'?[['nvr-1','1. How the chats are going'],['nvr-2','2. The five checks'],['nvr-3','3. By salon'],['nvr-4','4. Chats to watch'],['nvr-5','5. How a chat is rated']]
-    :S.view==='results'?[['nvr-1','1. The campaign so far'],['nvr-2','2. Did the message arrive?'],['nvr-3','3. Booked ahead'],['nvr-4','4. Money from the bookings'],['nvr-5','5. By group'],['nvr-6','6. By salon'],['nvr-7','7. By day sent'],['nvr-8','8. Send times'],['nvr-9','9. Send log'],['nvr-p','Booked per 100 messaged'],['nvr-e','Every enquiry'],['nvr-d','Enquiries by day'],['nvr-t','The gate']]
+    :S.view==='results'?[['nvr-1','1. The campaign so far'],['nvr-2','2. Did the message arrive?'],['nvr-3','3. Booked ahead'],['nvr-4','4. Money from the bookings'],['nvr-5','5. By group'],['nvr-6','6. By salon'],['nvr-7','7. By day sent'],['nvr-8','8. Send times'],['nvr-9','9. Send log'],['nvr-p','Booked per 100 smoothing messaged'],['nvr-e','Every enquiry'],['nvr-d','Enquiries by day'],['nvr-t','The gate']]
     :[['nvr-1','1. Who gets it'],['nvr-2','2. The message'],['nvr-3','3. Template in respond.io'],['nvr-4','4. If she replies'],['nvr-5','5. Terms and conditions'],['nvr-6','6. Sending'],['nvr-7','7. When it goes out']];
   return {items:items,subs:subs};
 }
