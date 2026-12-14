@@ -74,6 +74,11 @@
   "fp": "52e04f5cdd87",
   "modified": "2026-12-01"
  },
+ "deccheatsheet": {
+  "created": "2026-12-14",
+  "fp": "c7f48f2239d0",
+  "modified": "2026-12-14"
+ },
  "decnewsletter": {
   "created": "2026-12-10",
   "fp": "2b158f3a7e12",
@@ -81,7 +86,7 @@
  },
  "decsmoothing": {
   "created": "2026-12-10",
-  "fp": "00c6eae120e0",
+  "fp": "986519f64ce8",
   "modified": "2026-12-14"
  },
  "depositcheck": {
@@ -213,7 +218,7 @@
  },
  "pkdir": {
   "created": "2026-11-26",
-  "fp": "a174afb36071",
+  "fp": "897f2571bccd",
   "modified": "2026-12-14"
  },
  "products": {

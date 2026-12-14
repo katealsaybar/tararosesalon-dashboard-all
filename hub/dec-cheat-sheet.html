@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>December offers cheat sheet · Team Home</title>
+<script>
+  try { var t = localStorage.getItem('trs-theme'); if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  // The dashboard shows this page in a frame (Campaigns Directory) with ?embed=1, so the main sidebar stays: no header or footer then.
+  try { if (/[?&]embed=1\b/.test(location.search)) document.documentElement.classList.add('mx-embed'); } catch (e) {}
+</script>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-96x96.png" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="/assets/favicon-96x96.png">
+<meta name="theme-color" content="#FAF7F0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#2D2E37" media="(prefers-color-scheme: dark)">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/hub/hub.css?v=137ef180">
+<link rel="stylesheet" href="/css/scrollbars.css?v=a903788b">
+<style>
+  .cs-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px}
+  .cs-meta{font-size:13.5px;color:var(--muted)}
+  .cs-btn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;font:inherit;font-size:13.5px;font-weight:600;padding:7px 16px;min-height:34px;cursor:pointer}
+  .cs-btn:disabled{opacity:.55;cursor:default}
+  .cs-stat{margin:0 0 10px;font-size:14px;font-weight:600;color:var(--good,#0f766e)}
+  .cs-frame{display:block;width:100%;height:calc(100vh - 210px);min-height:560px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+  .cs-empty{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:22px 24px;max-width:640px}
+  .cs-empty p{margin:0 0 10px;font-size:15.5px;line-height:1.55}
+  html.mx-embed .kb-head,html.mx-embed .kb-foot{display:none!important}
+  html.mx-embed body{min-height:0;background:transparent}
+  html.mx-embed .wrap{max-width:none;padding:6px 0 0}
+  html.mx-embed .cs-frame{height:calc(100vh - 210px)}
+  @media (max-width:640px){.cs-frame{height:calc(100vh - 250px);min-height:480px}.cs-btn{min-height:44px}}
+</style>
+</head>
+<body class="kb-wait">
+<!-- December offers cheat sheet (Kate, 14 Dec 2026): the call centre and reception cheat sheet for the December offers, shown from the private Storage bucket
+     team-sheets (latest/dec-cheat-sheet.html, migrations/dec_cheat_sheet.sql). Nothing of the sheet is in this repo, which is public. Who may open it is kb_sections
+     'dec-cheat-sheet' (kb_can_read), the same rule as the bucket policy. The file is fetched here, signed in, and shown in a sandboxed frame (scripts allowed, no access
+     to this page, to the sign-in or to storage). Level 6 (database 5) can replace the file from this page. -->
+<div class="wrap">
+  <header class="kb-head" id="kbHead" data-title="Team Home"></header>
+  <main id="kbMain"><p class="kb-msg">Loading…</p></main>
+  <footer class="kb-foot">For the Tara Rose Salons team only. <a href="/privacy/">Privacy</a></footer>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/js/auth.js?v=3823f956"></script>
+<script src="/assets/theme-fade.js"></script>
+<script src="/hub/hub.js?v=efbb88b5"></script>
+<script src="/js/visits.js?v=e33b3a0d"></script>
+<script>
+(function () {
+  var main = document.getElementById('kbMain'), esc = KB.esc, BUCKET = 'team-sheets', FILE = 'latest/dec-cheat-sheet.html', KEY = 'dec-cheat-sheet';
+  if (/\.html$/.test(location.pathname)) history.replaceState(null, '', location.pathname.replace(/\.html$/, '') + location.search + location.hash);
+  var $ = function (id) { return document.getElementById(id); };
+  var url = '';
+  function notFound() { main.innerHTML = '<p class="kb-msg">This page isn’t open to your account. <a href="/hub/">Back to Team Home</a></p>'; }
+  // UAE time, for example "14 Dec 2026, 22:00"
+  function when(iso) {
+    try { return new Date(iso).toLocaleString('en-GB', { timeZone: 'Asia/Dubai', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }); } catch (e) { return ''; }
+  }
+  function stat(t) { var e = $('csStat'); if (e) { e.textContent = t; e.hidden = !t; } }
+  async function stamp() {
+    var r = await KB.client.storage.from(BUCKET).list('latest', { search: 'dec-cheat-sheet.html', limit: 5 });
+    var f = (r.data || []).filter(function (x) { return x.name === 'dec-cheat-sheet.html'; })[0];
+    return f ? (f.updated_at || f.created_at || '') : '';
+  }
+  async function draw() {
+    var box = $('csBox'), meta = $('csMeta');
+    box.innerHTML = '<p class="kb-meta">Loading…</p>';
+    var r = await KB.client.storage.from(BUCKET).download(FILE);
+    if (r.error || !r.data) {
+      meta.textContent = '';
+      box.innerHTML = '<div class="cs-empty"><p><b>The cheat sheet is not here yet.</b></p><p>' + (KB.level >= 5
+        ? 'Use Replace the sheet above to add the file.'
+        : 'It has not been added yet. Please ask Kate.') + '</p></div>';
+      return;
+    }
+    var html = await r.data.text();
+    // The sheet follows the dashboard's light or dark on opening (it has its own Dark switch too).
+    var th = document.documentElement.getAttribute('data-theme');
+    if (th === 'dark' || th === 'light') html = html.replace(/<html\b([^>]*)>/i, function (m, a) { return '<html' + a.replace(/\sdata-theme="[^"]*"/i, '') + ' data-theme="' + th + '">'; });
+    if (url) URL.revokeObjectURL(url);
+    url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+    box.innerHTML = '<iframe class="cs-frame" id="csFrame" title="December offers: call centre and reception cheat sheet" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe>';
+    $('csFrame').src = url;
+    try { var t = await stamp(); meta.textContent = t ? 'Updated ' + when(t) + ' (UAE time). Internal, for the team only.' : 'Internal, for the team only.'; } catch (e) { meta.textContent = 'Internal, for the team only.'; }
+  }
+  async function replaceSheet(file) {
+    if (!file) return;
+    var btn = $('csReplace');
+    if (!/\.html?$/i.test(file.name)) { stat('That is not an HTML file. Pick the cheat sheet .html file.'); return; }
+    if (file.size > 10485760) { stat('That file is over 10 MB. Nothing was changed.'); return; }
+    btn.disabled = true; stat('Uploading…');
+    var r = await KB.client.storage.from(BUCKET).upload(FILE, file, { upsert: true, contentType: 'text/html', cacheControl: '60' });
+    btn.disabled = false;
+    if (r.error) { stat('That did not upload: ' + (r.error.message || 'try again') + '. Nothing was changed.'); return; }
+    stat('Saved. The team sees this version now.');
+    draw();
+  }
+  KB.ready.then(async function () {
+    if (KB.allowed.indexOf(KEY) < 0) { notFound(); return; }   // also "View as" below the level that may open it
+    var canManage = KB.level >= 5;
+    main.innerHTML = KB.titleIcon('campaigns', 'December offers cheat sheet') +
+      '<div class="cs-bar"><span class="cs-meta" id="csMeta"></span>' + (canManage
+        ? '<button type="button" class="cs-btn" id="csReplace">Replace the sheet</button><input type="file" id="csFile" accept=".html,.htm,text/html" hidden>' : '') + '</div>' +
+      '<p class="cs-stat" id="csStat" role="status" aria-live="polite" hidden></p><div id="csBox"></div>';
+    if (canManage) {
+      $('csReplace').onclick = function () { $('csFile').click(); };
+      $('csFile').onchange = function () { var f = this.files && this.files[0]; this.value = ''; replaceSheet(f); };
+    }
+    await draw();
+  });
+})();
+</script>
+
+<!-- Kate, 9 Nov 2026: the notification bell, on every signed-in page. -->
+<script src="/js/notifications.js?v=b9ee12e6"></script>
+</body>
+</html>

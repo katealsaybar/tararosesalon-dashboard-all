@@ -115,6 +115,11 @@
     // Kate, 14 Oct 2026: the 2022 ROSES magazine issues, in a private Storage bucket (kb_magazines.sql), Level 2 and up.
     { key: 'magazines', dept: 'Content', title: 'ROSES Magazine', href: '/hub/magazines', live: true, rule: 'var(--accent-coral)',
       blurb: 'Our ROSES magazine, 2021 to 2023, to read or download.' },
+    // Kate, 14 Dec 2026: the December offers cheat sheet for the call centre and reception, one internal page in the private bucket team-sheets (migrations/dec_cheat_sheet.sql).
+    // Level 1 Front Desk and Call Centre ('Reception'), and database levels 2 and up.
+    { key: 'dec-cheat-sheet', dept: 'Campaigns', title: 'December Offers Cheat Sheet', href: '/hub/dec-cheat-sheet', live: true, rule: 'var(--accent-coral)',
+      words: 'december offers cheat sheet call centre reception blow-dry 999 mix and match 499 gifting gift voucher ready replies how to reply',
+      blurb: 'Which offer she is answering, and what to say. For the call centre and reception, 15 to 24 December.' },
     // Kate, 3 Dec 2026: the Stylist, Junior and Beautician league pages as PDF and PNG, made by an n8n workflow into the private bucket league-files (migrations/league_files.sql).
     { key: 'leagues', dept: 'Numbers', title: 'League standings', href: '/hub/leagues', live: true, rule: 'var(--accent-lavender)',
       blurb: 'The Stylist, Junior and Beautician leagues, month to date, as a PDF or a picture.' },
@@ -662,7 +667,7 @@
     var needPages = typeof TRS_PAGES === 'undefined';
     function js(src) { return new Promise(function (ok) { var sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); }); }
     var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/css/account-menu.css?v=47fdee74'; document.head.appendChild(css);
-    KB._acct = (needPages ? js('/js/pages.js?v=227d71fc') : Promise.resolve())
+    KB._acct = (needPages ? js('/js/pages.js?v=54770143') : Promise.resolve())
       .then(function () { return js('/js/account-menu.js?v=701fb982'); })
       .then(function () { if (needPages && typeof trsAccessLoad === 'function') return trsAccessLoad(c); });
     return KB._acct;

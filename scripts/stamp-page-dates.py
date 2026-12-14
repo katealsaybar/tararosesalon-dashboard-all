@@ -80,6 +80,7 @@ OWN = {
     'findstylist': ['hub/find-stylist.html', 'hub/matching.js', 'hub/matching.css'],
     'leagues': ['hub/leagues.html', 'migrations/league_files.sql'],
     'decsmoothing': ['hub/dec-smoothing-blast.html', 'js/dec-qa.js'],
+    'deccheatsheet': ['hub/dec-cheat-sheet.html', 'migrations/dec_cheat_sheet.sql'],
     'leavecal': ['js/leave-cal.js'],
     'products': ['js/products.js', 'js/product-spend.js', 'css/product-spend.css', 'js/products-catalog.js', 'css/products-catalog.css'],
     'supplierspend': ['js/spend.js'],

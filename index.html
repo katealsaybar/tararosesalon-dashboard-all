@@ -21,9 +21,9 @@
 <link rel="shortcut icon" href="assets/favicon.ico">
 <link rel="apple-touch-icon" href="assets/favicon-96x96.png">
 <!-- The list of dashboard pages (names, levels, address slugs, flags): read by the address handling just below and by everything after. -->
-<script src="js/pages.js?v=227d71fc"></script>
-<script src="js/page-dates.js?v=52f777ad"></script>
-<script src="js/page-status.js?v=2367a9d2"></script>
+<script src="js/pages.js?v=54770143"></script>
+<script src="js/page-dates.js?v=5833caaa"></script>
+<script src="js/page-status.js?v=833e16f2"></script>
 <!-- Kate, 19 Nov 2026: offers a refresh when the page someone is on was edited and pushed while it was open (js/page-refresh.js, page-versions.json). -->
 <script src="js/page-refresh.js?v=449920b0"></script>
 <!-- Kate, 18 Nov 2026: the XLSX and CSV buttons for the WHOLE page, drawn in the masthead (js/page-export.js; showView calls TRSExport.sync). -->
@@ -3755,7 +3755,7 @@ table.tp-cmp td.bad{color:var(--bad)}
       pkhc: [LGX, 'js/sheet-table.js?v=ed51ca42', 'js/pk-hair-colour.js?v=56a82bcf'],
       qrs: [LGX, 'js/sheet-table.js?v=ed51ca42', 'js/qr-scans.js?v=7199bb7e'],
       pkbs: [LGX, 'js/sheet-table.js?v=ed51ca42', 'js/pk-back-to-school.js?v=ddba0ddb'],
-      pkdir: [LGX, 'js/sheet-table.js?v=ed51ca42', 'js/pk-directory.js?v=dd57605d'],
+      pkdir: [LGX, 'js/sheet-table.js?v=ed51ca42', 'js/pk-directory.js?v=49f4badb'],
       // Newsletter, December 2026 (Kate, 10 Dec 2026): one file, a snapshot from OneSignal; its tables are Sheets tables and its XLSX and CSV buttons use the spreadsheet writer.
       dnl: [LGX, 'js/report-export.js?v=d7b73ae8', 'js/sheet-table.js?v=ed51ca42', 'js/newsletter-dec.js?v=2a4f2442'],
       // Discounts and Vouchers (23 Oct 2026): one file, and the spreadsheet export its Save as xlsx button uses.
@@ -4928,6 +4928,14 @@ table.tp-cmp td.bad{color:var(--bad)}
       style="width:100%;height:calc(100vh - 160px);min-height:560px;border:none;display:block;background:transparent"></iframe>
   </div>
 
+  <!-- DECEMBER OFFERS CHEAT SHEET (Kate, 14 Dec 2026): the call centre and reception cheat sheet, hub/dec-cheat-sheet in a same-origin frame with ?embed=1 so the main sidebar stays.
+       The sheet itself is in the private bucket team-sheets (kb_can_read 'dec-cheat-sheet'), so the frame is as private as the page. A campaign page opened from the Campaigns Directory (pages.js Level 2 and up).
+       data-src, not src: loaded on first open only. -->
+  <div id="view-deccheatsheet" style="display:none">
+    <iframe id="decCheatFrame" title="December Offers Cheat Sheet" scrolling="no" data-src="/hub/dec-cheat-sheet?embed=1"
+      style="width:100%;height:calc(100vh - 160px);min-height:560px;border:none;display:block;background:transparent"></iframe>
+  </div>
+
   <!-- NEWSLETTER, DECEMBER 2026 (Kate, 10 Dec 2026): who got the December email, what each OneSignal message did, and every button in it. A campaign page opened from the Campaigns Directory (pages.js inDirectory),
        Level 3 and up, no Branch or Period of its own. A typed snapshot of OneSignal, no database. js/newsletter-dec.js draws it. -->
   <div id="view-decnewsletter" style="display:none">
@@ -5891,6 +5899,11 @@ function showView(view, el){
       });
       lf.setAttribute('src', lf.dataset.src);
     }
+  }
+  // Kate, 14 Dec 2026: December offers cheat sheet. The frame loads on first opening.
+  if (view === 'deccheatsheet') {
+    const cf = document.getElementById('decCheatFrame');
+    if (cf && !cf.getAttribute('src') && cf.dataset.src) cf.setAttribute('src', cf.dataset.src);
   }
   // Kate, 10 Dec 2026: December smoothing blast. The frame loads on first opening; it takes the page's height and the dashboard's light or dark, then follows both.
   if (view === 'decsmoothing') {
