@@ -222,7 +222,7 @@
   function chip(c) { var r = rating(c); return r ? '<span class="cbl-chip ' + r[1] + '">Rated ' + r[0].toLowerCase() + '</span>' : '<span class="cbl-chip">Not rated yet</span>'; }
   function rmChip(c) { return c.removal ? '<span class="cbl-chip bad">Asked to be removed</span>' : ''; }
   function cbChip(c) { return c.callback ? '<span class="cbl-chip bad">Call back now</span>' : ''; }
-  function cbNote(c) { return c.callback ? '<p class="enq-note enq-cb"><b>Call back now.</b> Only the automatic replies went out. No person answered by ' + esc(dstamp(c.callback_due_at)) + '. The call centre rings or messages her.</p>' : ''; }
+  function cbNote(c) { return c.callback ? '<p class="enq-note enq-cb"><b>Call back now.</b> Only the automatic replies went out. No person answered by ' + esc(dstamp(c.callback_due_at)) + '. ' + (c.cb_told ? 'The call centre was told on WhatsApp at ' + esc(dstamp(c.cb_told)) + '.' : 'The call centre rings or messages her.') + '</p>' : ''; }
   function card(c) {
     var st = stT(c);
     var qv = c.q ? '<div class="enq-q" role="list" aria-label="Chat quality, ' + c.score + ' of 5">' + c.q.map(function (v, k) { return '<span role="listitem" class="' + (v ? 'ok' : 'no') + '">' + (v ? '✓ ' : '✕ ') + esc(CHK[k]) + '</span>'; }).join('') + '</div>' : '<p class="enq-note"><b>Not scored yet.</b> Claude reads a chat once it has been quiet for ' + (Q.cfg ? Number(Q.cfg.quiet_hours || 24) : 24) + ' hours.</p>';
