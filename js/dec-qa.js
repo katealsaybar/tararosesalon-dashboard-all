@@ -98,6 +98,11 @@
     if (!Number(Q.cfg.contacts_read)) return 'The reader is on and has not read a chat yet. Press Read new chats now.';
     return '';
   }
+  function noneYet() {   // the reader has read something but no chat is saved: say what is true, not that nobody wrote back
+    var rd = Number((Q.cfg && Q.cfg.contacts_read) || 0), of = Number((Q.cfg && Q.cfg.contacts_total) || 0);
+    if (of && rd >= of) return 'The reader has looked at all ' + N(of) + ' clients and none wrote back.';
+    return 'The reader has looked at ' + N(rd) + (of ? ' of ' + N(of) : '') + ' clients and has not saved a chat yet. Press Read new chats now on the Quality assurance tab.';
+  }
   function coverage() {
     if (Q.ex || !Q.cfg) return '';
     var rd = Number(Q.cfg.contacts_read || 0), of = Number(Q.cfg.contacts_total || 0), last = Q.cfg.last_run_at ? dstamp(Q.cfg.last_run_at) : 'not yet';
@@ -143,7 +148,7 @@
       }
       var d = r.data || {};
       if (d.off) Q.runMsg = 'The reader is switched off.';
-      else Q.runMsg = 'Looked at ' + N(d.looked || 0) + ' clients: ' + N(d.chats || 0) + ' wrote back' + (d.rated ? ', ' + N(d.rated) + ' rated' : '') + (d.errors ? ', ' + N(d.errors) + ' could not be read' : '') + '. Press again to read more.';
+      else Q.runMsg = 'Looked at ' + N(d.looked || 0) + ' clients: ' + N(d.chats || 0) + ' wrote back' + (d.rated ? ', ' + N(d.rated) + ' rated' : '') + (d.errors ? ', ' + N(d.errors) + ' could not be read' + (d.error_sample ? ' (' + d.error_sample + ')' : '') : '') + '. Press again to read more.';
     } catch (e) { Q.runErr = /Level 5/i.test(String(e.message || e)) ? 'Only Level 5 can press this.' : 'Did not work: ' + (e.message || e); }
     Q.busy = false;
     await load();
@@ -235,7 +240,7 @@
     need();
     var head = '<div class="cbl-head"><div><div class="cbl-eyebrow">December blasts · Smoothing · Quality assurance</div><h2>How the chats are going</h2></div></div>';
     var chips = '<div class="nvb-rs-chips"><span class="cbl-chip">' + (Q.ex ? 'Example, sample chats' : Q.cfg ? (Q.cfg.enabled ? 'Reader on' : 'Reader off') : 'Reading…') + '</span><span class="cbl-chip">Every chat, no sample</span><span class="cbl-chip">By salon, never by person</span></div>';
-    var w = (!Q.ex && !rows().length) ? '<p class="nvb-small nvb-rs-intro"><b>Waiting:</b> ' + esc(whyWait() || 'No client has written back yet.') + '</p>' : '';
+    var w = (!Q.ex && !rows().length) ? '<p class="nvb-small nvb-rs-intro"><b>Waiting:</b> ' + esc(whyWait() || noneYet()) + '</p>' : '';
     return '<div class="nvb-rs" id="decQa">' + head + chips + '<p class="nvb-rs-intro"><b>Every chat is read when it closes. Nothing is picked at random.</b> Claude rates each one good, okay or needs work. It is for coaching the team, never a ranking of people. Tap a figure with a dotted underline to see the chats behind it.</p>' + coverage() + w + readBtn() + exBtn() + sec1() + sec2() + sec3() + sec4() + sec5() + '</div>';
   };
 
@@ -243,8 +248,8 @@
   window.decEnquiryHtml = function () {
     need();
     var L = rows(), idw = function (id, h) { return '<div id="' + id + '">' + h + '</div>'; };
-    if (!L.length) return idw('nvr-e', rsSec('Every enquiry', 'Who asked about smoothing, from anywhere, and how many of them booked?', '<div class="nvb-rs-nums">' + wait('Enquiries', whyWait() || 'No client has written back yet.') + '</div>', 'Replies to the blast are counted from the chats. Enquiries from the smoothing page, Instagram, calls and walk-ins need a source tag in respond.io, which is not set up yet.')) +
-      idw('nvr-d', rsSec('Enquiries by day', 'How many asked each day, and how many booked?', '<div class="nvb-rs-nums">' + wait('Enquiries by day', whyWait() || 'No client has written back yet.') + '</div>'));
+    if (!L.length) return idw('nvr-e', rsSec('Every enquiry', 'Who asked about smoothing, from anywhere, and how many of them booked?', '<div class="nvb-rs-nums">' + wait('Enquiries', whyWait() || noneYet()) + '</div>', 'Replies to the blast are counted from the chats. Enquiries from the smoothing page, Instagram, calls and walk-ins need a source tag in respond.io, which is not set up yet.')) +
+      idw('nvr-d', rsSec('Enquiries by day', 'How many asked each day, and how many booked?', '<div class="nvb-rs-nums">' + wait('Enquiries by day', whyWait() || noneYet()) + '</div>'));
     var rep = L.filter(function (c) { return c.fr != null; }), bk = L.filter(function (c) { return c.booked; });
     var steps = [['Wrote back', L.length, function () { return true; }], ['We answered', rep.length, function (c) { return c.fr != null; }], ['Booked a smoothing', bk.length, function (c) { return c.booked; }]];
     var funnel = rvOn('en') === 'table'

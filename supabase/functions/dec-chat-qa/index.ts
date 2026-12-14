@@ -15,6 +15,10 @@
 // message. TO CHECK on the first live run: three real chats against respond.io, that the first reply time is the person's and not the flow's.
 //
 // Who may call it: the service role (a schedule), or a signed-in Level 5 (the Read new chats now button). Secrets: RESPOND_TOKEN, ANTHROPIC_API_KEY (both already on this project).
+// v2 (11 Dec 2026): the service role is recognised by the role inside the token (verify_jwt has checked the signature), because the cron key is not the same string as the function's own key.
+// v3 (11 Dec 2026, Kate: button did nothing): respond.io messageId is in MICROseconds (messageId / 1000 is the time in ms). v2 read it as ms, so every chat got a year-58000 time, dec_qa_save_chat refused it, and the
+//   error was never looked at: chats counted as saved, none were. Now the id is divided by 1000, a save error is thrown, and the first error comes back as error_sample so the page can show it.
+// DEPLOYED as v3 on Supabase gvijxenafoowajqktqvd (11 Dec 2026 12:41 UTC). Nothing schedules it: it only runs when Level 5 presses Read new chats now.
 import Anthropic from 'npm:@anthropic-ai/sdk';
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 
@@ -69,7 +73,7 @@ async function chatOf(contactId: number, sentAtMs: number): Promise<Msg[]> {
     const items: any[] = r.data.items || [];
     let oldest = Infinity;
     for (const m of items) {
-      const ms = Number(m.messageId);
+      const ms = Math.floor(Number(m.messageId) / 1000);   // respond.io messageId is in MICROseconds (v3 fix)
       oldest = Math.min(oldest, ms);
       if (ms < sentAtMs - 60_000) continue;
       out.push({ w: m.traffic === 'incoming' ? 'c' : 's', ts: Math.floor(ms / 1000), t: bodyText(m), ...(m.traffic !== 'incoming' && isBotSender(m) ? { auto: true } : {}) });
@@ -145,6 +149,7 @@ Deno.serve(async (req) => {
   const max = Math.min(Math.max(Number(body.max) || 40, 1), 80), rateN = Math.min(Math.max(Number(body.rate) || 10, 0), 25);
   const until = Date.now() + BUDGET_MS;
   const n = { looked: 0, chats: 0, rated: 0, errors: 0, left_to_rate: 0 };
+  let errSample = '';
 
   const { data: todo } = await sb.rpc('dec_qa_todo', { p_n: max });
   for (const c of (todo || []) as any[]) {
@@ -161,15 +166,16 @@ Deno.serve(async (req) => {
       const last = after[after.length - 1];
       const lastPerson = [...after].reverse().find((m) => m.w === 'c' || !m.auto) || last;
       const handled = Math.round((last.ts - first.ts) / 60);
-      await sb.rpc('dec_qa_save_chat', {
+      const sv = await sb.rpc('dec_qa_save_chat', {
         p_contact: c.contact_id, p_src: 'blast', p_salon: c.salon, p_grp: c.grp, p_key: c.client_key, p_name: c.client_name, p_sent: c.sent_at,
         p_opened: new Date(first.ts * 1000).toISOString(), p_last: new Date(last.ts * 1000).toISOString(), p_last_from: lastPerson.w === 'c' ? 'client' : 'us',
         p_reply: reply ? new Date(reply.ts * 1000).toISOString() : null, p_reply_mins: reply ? Math.max(0, Math.round((reply.ts - first.ts) / 60)) : null,
         p_handled: handled, p_count: after.length, p_msgs: after,
       });
+      if (sv.error) throw new Error('save chat: ' + sv.error.message);
       await sb.rpc('dec_qa_save_scan', { p_contact: c.contact_id, p_job: c.id, p_had: true, p_last: lastTs });
       n.chats++;
-    } catch (_) { n.errors++; }
+    } catch (e) { n.errors++; errSample = String((e as Error).message || e).slice(0, 200); }
     await sleep(350);
   }
 
@@ -192,5 +198,5 @@ Deno.serve(async (req) => {
     }
   }
   await sb.rpc('dec_qa_mark_run', { p_run: n });
-  return json(n);
+  return json(errSample ? { ...n, error_sample: errSample } : n);
 });
