@@ -25,7 +25,7 @@
     clients: 'clients', clientmix: 'clients', retention: 'clients', clientbook: 'clients', lostclients: 'clients', lostlists: 'clients', novblasts: 'clients',
     complaints: 'complaints', complaintsdetail: 'complaints', complaintchats: 'chats', reviews: 'reviews', services: 'services', products: 'products', outofstock: 'products',
     supplierpay: 'invoices', orders: 'invoices', recruitment: 'applicants', glowclub: 'members', stripedeposits: 'deposits', depositcheck: 'deposits',
-    team: 'staff', teamquad: 'staff', staffperf: 'staff', attrition: 'staff', stafflevels: 'stylists', wvperf: 'redemptions', wvblast: 'messages', campaignblasts: 'messages'
+    team: 'staff', teamquad: 'staff', staffperf: 'staff', attrition: 'staff', stafflevels: 'stylists', wvperf: 'redemptions', wvblast: 'messages'
   };
   function info(v) {
     var o = null, list = window.TRS_PAGES || [];

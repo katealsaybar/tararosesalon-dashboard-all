@@ -160,10 +160,6 @@
     // kb_sections 'staff-campaign', migrations/staff_campaign_send.sql).
     { key: 'staff-campaign', dept: 'Tools', title: 'Staff Campaign Messages', href: '/hub/staff-campaign', live: true, rule: 'var(--accent-butter)',
       blurb: 'Tell the team about a campaign on WhatsApp before it launches.' },
-    // Kate, 30 Oct 2026: what each WhatsApp blast looks like on the phone, when it goes out, and Coach Emma's review
-    // (a dashboard page, ?view=campaignblasts: it follows that page's own list in pages.js, so Executives & Marketing and Kate; migrations/campaign_blasts.sql).
-    { key: 'campaign-blasts', via: 'dashboards', min: 3, ic: 'marketing', dept: 'Tools', title: 'Review Campaign Blasts', href: '/?view=campaignblasts', rule: 'var(--accent-butter)',
-      blurb: 'See each WhatsApp blast as the client sees it, the day and time it goes out, and Coach Emma’s review. This is the Campaign Blasts page.' },
     // Kate, 9 Nov 2026: open each draft landing page and pin comments on it (a dashboard page, ?view=landingreview; Executives & Marketing and Kate, the same people as page-comments.js).
     { key: 'landing-review', via: 'dashboards', min: 3, ic: 'marketing', dept: 'Tools', title: 'Landing Page Review', href: '/?view=landingreview', rule: 'var(--accent-butter)',
       blurb: 'Open each draft landing page, drop a comment on the exact spot, and see what has been said on every page.' },
@@ -666,7 +662,7 @@
     var needPages = typeof TRS_PAGES === 'undefined';
     function js(src) { return new Promise(function (ok) { var sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); }); }
     var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/css/account-menu.css?v=47fdee74'; document.head.appendChild(css);
-    KB._acct = (needPages ? js('/js/pages.js?v=e1b49780') : Promise.resolve())
+    KB._acct = (needPages ? js('/js/pages.js?v=227d71fc') : Promise.resolve())
       .then(function () { return js('/js/account-menu.js?v=701fb982'); })
       .then(function () { if (needPages && typeof trsAccessLoad === 'function') return trsAccessLoad(c); });
     return KB._acct;

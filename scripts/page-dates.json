@@ -4,11 +4,6 @@
   "fp": "cab909d5d829",
   "modified": "2026-11-18"
  },
- "campaignblasts": {
-  "created": "2026-10-30",
-  "fp": "e0d3d957df0c",
-  "modified": "2026-11-20"
- },
  "clientbook": {
   "created": "2026-10-22",
   "fp": "16ea7b56fbaf",
@@ -111,7 +106,7 @@
  },
  "glowclub": {
   "created": "2026-10-22",
-  "fp": "2f30491eacdc",
+  "fp": "745f52cd37be",
   "modified": "2026-11-18"
  },
  "googleads": {
@@ -218,8 +213,8 @@
  },
  "pkdir": {
   "created": "2026-11-26",
-  "fp": "0b9d64a8a3b6",
-  "modified": "2026-12-11"
+  "fp": "a174afb36071",
+  "modified": "2026-12-14"
  },
  "products": {
   "created": "2026-09-28",

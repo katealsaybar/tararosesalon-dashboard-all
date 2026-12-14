@@ -275,7 +275,7 @@
       '<button type="button" class="tab' + (S.tab === 'done' ? ' on' : '') + '" data-a="tab" data-t="done">Resolved ' + c.done + '</button>' +
       '<label class="tog"><input type="checkbox" data-a="show"' + (S.show ? ' checked' : '') + '> Show pins</label></div></div>' +
       '<div class="list">' + (rows || '<p class="none">' + (S.tab === 'open' ? 'Nothing open. Tap “Add a comment”, then tap the spot on the page.' : 'Nothing resolved yet.') + '</p>') + '</div>' +
-      '<div class="pf">All pages in one list: <a href="/?view=campaignblasts">Campaign Blasts</a></div>';
+      '<div class="pf">All pages in one list: <a href="/?view=landingreview">Landing Page Review</a></div>';
   }
 
   function thread(t) {

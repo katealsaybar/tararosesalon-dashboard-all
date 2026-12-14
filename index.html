@@ -21,13 +21,13 @@
 <link rel="shortcut icon" href="assets/favicon.ico">
 <link rel="apple-touch-icon" href="assets/favicon-96x96.png">
 <!-- The list of dashboard pages (names, levels, address slugs, flags): read by the address handling just below and by everything after. -->
-<script src="js/pages.js?v=e1b49780"></script>
-<script src="js/page-dates.js?v=71ab4f60"></script>
-<script src="js/page-status.js?v=3780aee3"></script>
+<script src="js/pages.js?v=227d71fc"></script>
+<script src="js/page-dates.js?v=52f777ad"></script>
+<script src="js/page-status.js?v=2367a9d2"></script>
 <!-- Kate, 19 Nov 2026: offers a refresh when the page someone is on was edited and pushed while it was open (js/page-refresh.js, page-versions.json). -->
 <script src="js/page-refresh.js?v=449920b0"></script>
 <!-- Kate, 18 Nov 2026: the XLSX and CSV buttons for the WHOLE page, drawn in the masthead (js/page-export.js; showView calls TRSExport.sync). -->
-<script src="js/page-export.js?v=063b360d"></script>
+<script src="js/page-export.js?v=16ca3325"></script>
 <!-- Kate, 12 Nov 2026: the account menu that replaces Sign out for Level 6 (js/account-menu.js, css/account-menu.css; called from enterDashboard). -->
 <script src="js/account-menu.js?v=701fb982"></script>
 <!-- Read before supabase-js tidies the address: a reset link's #type=recovery, or an auth error. -->
@@ -3675,7 +3675,7 @@ table.tp-cmp td.bad{color:var(--bad)}
 <script src="/assets/theme-fade.js"></script>
 <script src="/assets/pill-select.js?v=759948a4"></script>
 <!-- Kate, 18 Nov 2026: the first-time guide on every report (page-guide.js, page_guide_* in Supabase). showView() calls TRSGuide.maybe(view). -->
-<script src="/js/page-guide.js?v=3fbe139e"></script>
+<script src="/js/page-guide.js?v=fb02986f"></script>
 <script src="js/site-track.js?v=fce53cc1" defer></script>
 </head>
 <body>
@@ -3726,8 +3726,6 @@ table.tp-cmp td.bad{color:var(--bad)}
       lv:  ['js/report-export.js?v=d7b73ae8', 'performance/perf-auth.js?v=5b759f15', 'performance/my-drill.js?v=d6614d6d', 'js/stylist-levels.js?v=0ed71a8c'],
       // Glow Club Performance (22 Oct 2026): one small file, only the Glow Club page needs it.
       gc:  ['js/glow-club.js?v=48b4dc79'],
-      // Campaign Blasts (30 Oct 2026): one file, only that page needs it.
-      cbl: ['js/campaign-blasts.js?v=b1c8ec3d'],
       // Landing Page Review (9 Nov 2026): one file, only that page needs it.
       lpr: ['js/landing-review.js?v=87e2b509'],
       rct: ['js/report-export.js?v=d7b73ae8', 'js/recruitment.js?v=e6711552'],
@@ -3757,7 +3755,7 @@ table.tp-cmp td.bad{color:var(--bad)}
       pkhc: [LGX, 'js/sheet-table.js?v=ed51ca42', 'js/pk-hair-colour.js?v=56a82bcf'],
       qrs: [LGX, 'js/sheet-table.js?v=ed51ca42', 'js/qr-scans.js?v=7199bb7e'],
       pkbs: [LGX, 'js/sheet-table.js?v=ed51ca42', 'js/pk-back-to-school.js?v=ddba0ddb'],
-      pkdir: [LGX, 'js/sheet-table.js?v=ed51ca42', 'js/pk-directory.js?v=56110bb8'],
+      pkdir: [LGX, 'js/sheet-table.js?v=ed51ca42', 'js/pk-directory.js?v=dd57605d'],
       // Newsletter, December 2026 (Kate, 10 Dec 2026): one file, a snapshot from OneSignal; its tables are Sheets tables and its XLSX and CSV buttons use the spreadsheet writer.
       dnl: [LGX, 'js/report-export.js?v=d7b73ae8', 'js/sheet-table.js?v=ed51ca42', 'js/newsletter-dec.js?v=2a4f2442'],
       // Discounts and Vouchers (23 Oct 2026): one file, and the spreadsheet export its Save as xlsx button uses.
@@ -4019,7 +4017,6 @@ table.tp-cmp td.bad{color:var(--bad)}
     <div class="nav-title">Tools</div>
     <!-- Kate, 9 Nov 2026: Rearrange Menu, Level 5, your own menu only (nav-layout.js, hub/menumover.html). First in Tools, at her ask. -->
     <a class="nav-sub" data-tool-min="5" data-nav-key="l:location.href='/hub/menumover'" href="/hub/menumover">Rearrange Menu</a>
-    <!-- Kate, 9 Dec 2026: Campaign Blasts, November is no longer in the side menu; it is opened from the Campaigns Directory (pk-directory.js) and by ?view=campaignblasts. -->
     <!-- Kate, 9 Nov 2026: Landing Page Review, for Tara and Coach Emma to open each draft landing page and pin comments on it (landing-review.js; Executives & Marketing and Kate). -->
     <a class="nav-sub" href="/?view=landingreview" onclick="if(trsPlain(event)){event.preventDefault();showView('landingreview', this)}">Landing Page Review</a>
     <!-- Kate, 9 Nov 2026: Recruitment, the applicant triage for Kate and Coach Emma only (recruitment.js; Level 5 and dashboard_users.extra_pages 'recruitment'). -->
@@ -4723,12 +4720,6 @@ table.tp-cmp td.bad{color:var(--bad)}
     <main id="glowClubContent" style="max-width:1100px;margin:0 auto;padding:10px 28px 48px"></main>
   </div>
 
-  <!-- CAMPAIGN BLASTS (Kate, 30 Oct 2026): what each WhatsApp blast looks like on the phone, when it goes out, and Coach Emma's review.
-       Executives & Marketing and Kate; blast_plan_get() and the other blast_plan_* functions check the level again (migrations/campaign_blasts.sql).
-       campaign-blasts.js draws it. Nothing is sent from here. -->
-  <div id="view-campaignblasts" style="display:none">
-    <main id="campaignBlastsContent" style="max-width:1240px;margin:0 auto;padding:10px 28px 48px"></main>
-  </div>
   <!-- LANDING PAGE REVIEW (Kate, 9 Nov 2026): the draft campaign landing pages as cards or rows, with what the pins on each say. The pins live on the
        landing pages (page-comments.js); this only lists them and reads page_comments_get(), which checks the level again (old Levels 3 and 5). -->
   <div id="view-recruitment" style="display:none">
@@ -6027,13 +6018,13 @@ function showView(view, el){
   document.body.classList.toggle('stafflevels-chrome', view === 'stafflevels');
   document.body.classList.toggle('one2ones-chrome', view === 'one2ones');
   document.body.classList.toggle('staffweeks-chrome', view === 'staffweeks');
-  document.body.classList.toggle('lostclients-chrome', view === 'lostclients' || view === 'lostlists' || view === 'wvblast' || view === 'glowclub' || view === 'pkdir' || view === 'campaignblasts' || view === 'landingreview' || view === 'recruitment' || view === 'novblasts' || view === 'decnewsletter' || view === 'decsmoothing' || view === 'hairrhythm' || view === 'clients' || view === 'clientbook' || view === 'employeerecords' || view === 'complaints' || view === 'complaintlog' || view === 'complaintchats' || view === 'complaintsdetail' || view === 'attrition');   // clientmix left it on 29 Oct 2026 (global Branch and Period filter); overyears left this list on 14 Oct 2026: it shows the global Branch filter now. dailyperf left it on 16 Oct 2026: it follows the Branch and Period filters since 15 Oct, and this class hid them while the Hide filters button stayed
+  document.body.classList.toggle('lostclients-chrome', view === 'lostclients' || view === 'lostlists' || view === 'wvblast' || view === 'glowclub' || view === 'pkdir' || view === 'landingreview' || view === 'recruitment' || view === 'novblasts' || view === 'decnewsletter' || view === 'decsmoothing' || view === 'hairrhythm' || view === 'clients' || view === 'clientbook' || view === 'employeerecords' || view === 'complaints' || view === 'complaintlog' || view === 'complaintchats' || view === 'complaintsdetail' || view === 'attrition');   // clientmix left it on 29 Oct 2026 (global Branch and Period filter); overyears left this list on 14 Oct 2026: it shows the global Branch filter now. dailyperf left it on 16 Oct 2026: it follows the Branch and Period filters since 15 Oct, and this class hid them while the Hide filters button stayed
   document.body.classList.toggle('lastvisit-chrome', view === 'lostclients');
   document.body.classList.toggle('svc-chrome', view === 'servicecal');
   document.body.classList.toggle('nvb-chrome', view === 'novblasts' || view === 'hairrhythm');   // Database Blasts keeps its usual left edge and grows to the right (css/nov-blasts.css), Kate 20 Nov 2026
   if (view !== 'recruitment') document.body.classList.remove('rct-wide');   // Recruitment's Pipeline layout widens the shell; every other page keeps the usual column
   document.body.classList.toggle('complaints-chrome', view === 'complaints' || view === 'complaintsdetail' || view === 'complaintlog');   // Client Complaints follows the masthead's Branch and Period chips (Kate, 22 Oct 2026); it opens on All time
-  document.body.classList.toggle('upd-quiet', view === 'lostclients' || view === 'lostlists' || view === 'wvblast' || view === 'glowclub' || view === 'campaignblasts' || view === 'landingreview' || view === 'recruitment' || view === 'novblasts' || view === 'decnewsletter' || view === 'decsmoothing' || view === 'hairrhythm');
+  document.body.classList.toggle('upd-quiet', view === 'lostclients' || view === 'lostlists' || view === 'wvblast' || view === 'glowclub' || view === 'landingreview' || view === 'recruitment' || view === 'novblasts' || view === 'decnewsletter' || view === 'decsmoothing' || view === 'hairrhythm');
   document.body.classList.toggle('googleads-chrome', view === 'googleads');
   document.body.classList.toggle('metaads-chrome', view === 'metaads');
   document.body.classList.toggle('marketingspend-chrome', view === 'marketingspend');
@@ -6079,7 +6070,6 @@ function showView(view, el){
   if (view === 'lostlists') renderLostListsPage();
   if (view === 'wvblast') renderWvBlast();
   if (view === 'glowclub') renderGlowClub();
-  if (view === 'campaignblasts') renderCampaignBlasts();
   if (view === 'landingreview') renderLandingReview();
   if (view === 'recruitment') renderRecruitment();
   if (view === 'novblasts') renderNovBlasts();
@@ -6528,11 +6518,6 @@ function trSyncUrl(sectionId){
   if (CURRENT_VIEW === 'dailyperf' && typeof dpUrlParts === 'function') parts.push(...dpUrlParts());
   // Lost Clients: which tab (groups, to-message, templates), Level 3+ only (lost-queue.js).
   if (CURRENT_VIEW === 'lostlists' && typeof lqUrlParts === 'function') parts.push(...lqUrlParts());
-  // Campaign Blasts: which blast is open (campaign-blasts.js). Until that script is loaded, keep a blast= the link brought.
-  if (CURRENT_VIEW === 'campaignblasts') {
-    if (typeof cblUrlParts === 'function') parts.push(...cblUrlParts());
-    else { const cb = new URLSearchParams(location.search).get('blast'); if (cb) parts.push('blast=' + encodeURIComponent(cb)); }
-  }
   // November Blasts: which blast is open (nov-blasts.js). Until that script is loaded, keep a blast= the link brought.
   if (CURRENT_VIEW === 'novblasts') {
     if (typeof nvbUrlParts === 'function') parts.push(...nvbUrlParts());
