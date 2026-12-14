@@ -56,18 +56,21 @@
   /* ---------- the sample: four chats, made-up names, nothing real ---------- */
   var T0 = Date.UTC(2026, 11, 11, 6, 0) / 1000;
   var EX = [
-    { id: -1, n: 'Layla Hassan', salon: 'SAA', src: 'blast', fr: 5, ht: 26, score: 5, q: [true, true, true, true, true], booked: true, waiting: false, open_now: false,
+    { id: -1, n: 'Layla Hassan', salon: 'SAA', src: 'blast', fr: 5, ht: 26, score: 5, q: [true, true, true, true, true], booked: true, booked_any: true, topic: 'smoothing', waiting: false, open_now: false,
       outcome: 'Booked a long keratin for 15 Dec, 3 pm', note: 'Quick, clear price, a time offered and the booking asked for. A good chat to show the team.',
       msgs: [['c', 0, 'Hi, how much is the smoothing please? I have long hair.'], ['s', 5, 'Hi Layla! For long hair the Keratin Frizz-Free is AED 1,120 after the 20% off, valid until 24 December. Would you like a consultation first so the stylist can confirm your length?'], ['c', 8, 'Yes please, do you have something Tuesday afternoon?'], ['s', 11, 'We have 3 pm at Mamsha al Saadiyat. Shall I book it for you?'], ['c', 12, 'Yes please']] },
-    { id: -2, n: 'Noor Al Mansoori', salon: 'MC', src: 'blast', fr: 190, ht: 208, score: 1, q: [false, true, false, false, false], booked: false, waiting: false, open_now: false,
+    { id: -2, n: 'Noor Al Mansoori', salon: 'MC', src: 'blast', fr: 190, ht: 208, score: 1, q: [false, true, false, false, false], booked: false, booked_any: false, topic: 'smoothing', waiting: false, open_now: false,
       outcome: 'Not booked. Chat closed with no next step', note: 'She is an existing client, so the 20% off applies. Nobody offered a consultation or asked for a booking. Worth a follow-up today.',
       msgs: [['c', 0, 'Hello, I saw the smoothing offer. Price for long hair?'], ['s', 190, 'Hi Noor, Keratin Frizz-Free for long hair is AED 1,400.'], ['c', 208, 'Ok thanks, I will think about it']] },
-    { id: -3, n: 'Maya Dsouza', salon: 'KCA', src: 'blast', fr: null, ht: null, score: null, q: null, booked: false, waiting: true, open_now: true,
+    { id: -3, n: 'Maya Dsouza', salon: 'KCA', src: 'blast', fr: null, ht: null, score: null, q: null, booked: false, booked_any: false, topic: 'smoothing', waiting: true, open_now: true,
       outcome: 'Waiting for us', note: '', msgs: [['c', 0, 'Hi do you do keratin treatments? How long does it take?']] },
-    { id: -4, n: 'Dana Fernandes', salon: 'AQ', src: 'blast', fr: 6, ht: 11, score: 5, q: [true, true, true, true, true], booked: true, waiting: false, open_now: false,
+    { id: -4, n: 'Dana Fernandes', salon: 'AQ', src: 'blast', fr: 6, ht: 11, score: 5, q: [true, true, true, true, true], booked: true, booked_any: true, topic: 'smoothing', waiting: false, open_now: false,
       outcome: 'Booked a medium keratin for 16 Dec, 11 am', note: 'A new client was quoted the full price, offered a consultation and booked within 11 minutes.',
       msgs: [['c', 0, 'Hi, I have never been to you before. How much is Keratin Supreme Straightening for medium hair?'], ['s', 6, 'Welcome Dana! For medium hair it is AED 1,285. The stylist will confirm the length at a free consultation first. Which day suits you?'], ['c', 9, 'Wednesday morning'], ['s', 10, 'We have 11 am at Al Quoz. Shall I book it?'], ['c', 11, 'Yes']] }
-    ,{ id: -5, n: 'Rhea Santos', salon: 'KCA', src: 'blast', fr: 1, ht: 2, score: null, q: null, booked: false, waiting: false, open_now: false, removal: true,
+    ,{ id: -6, n: 'Sara Joseph', salon: 'MC', src: 'blast', fr: 7, ht: 12, score: 4, q: [true, true, false, true, true], booked: false, booked_any: true, topic: 'blowdry', waiting: false, open_now: false,
+      outcome: 'Booked a blow-dry for 18 Dec, 5 pm', note: 'Quick answer and the booking was asked for. Smoothing could have been mentioned once.',
+      msgs: [['c', 0, 'Hi, do you have a blow-dry on Thursday evening? I have a party.'], ['s', 7, 'Hi Sara! We have 5 pm at Motor City. Shall I book it for you?'], ['c', 10, 'Yes please']] }
+    ,{ id: -5, n: 'Rhea Santos', salon: 'KCA', src: 'blast', fr: 1, ht: 2, score: null, q: null, booked: false, booked_any: false, topic: 'stop', waiting: false, open_now: false, removal: true,
       outcome: 'Asked to be removed from the lists', note: '',
       msgs: [['c', 0, 'Hi. I have left the country. Please remove my number from your lists. Thank you'], ['s', 1, 'We will arrange to have your number removed from our contact list. Thank you for letting us know.']] }
   ].map(function (c, i) {
@@ -106,7 +109,7 @@
   function coverage() {
     if (Q.ex || !Q.cfg) return '';
     var rd = Number(Q.cfg.contacts_read || 0), of = Number(Q.cfg.contacts_total || 0), last = Q.cfg.last_run_at ? dstamp(Q.cfg.last_run_at) : 'not yet';
-    return '<p class="nvb-small enq-last">Read <b>' + N(rd) + ' of ' + N(of) + '</b> clients who were sent the message. Last read ' + esc(last) + ' Dubai time. It reads when someone presses Read new chats now.' + (rd < of ? ' The figures below grow each time it catches up.' : '') + '</p>';
+    return '<p class="nvb-small enq-last">Read <b>' + N(rd) + ' of ' + N(of) + '</b> clients who were sent the message. Last read ' + esc(last) + ' Dubai time. It reads by itself every 4 minutes from 10:00 to 21:59.' + (rd < of ? ' The figures below grow each time it catches up.' : '') + '</p>';
   }
   function cvm(c) { var r = rating(c); return r ? r : null; }
   function rating(c) { return c.score == null ? null : c.score >= 4 ? ['Good', 'ok'] : c.score === 3 ? ['Okay', 'warn'] : ['Needs work', 'bad']; }
@@ -245,23 +248,50 @@
   };
 
   /* ---------- the two enquiry sections, after the nine of Results (the standard allows extra sections after 9, unnumbered) ---------- */
+  var TOPS = [['blowdry', 'Blow-dry'], ['colour', 'Colour'], ['price', 'Price list'], ['booking', 'Change a booking'], ['other', 'Other']];
+  function isStop(c) { return !!c.removal || c.topic === 'stop'; }
+  function isSm(c) { return !isStop(c) && c.topic === 'smoothing'; }
+  function isOt(c) { return !isStop(c) && !!c.topic && c.topic !== 'smoothing'; }
+  function isNr(c) { return !isStop(c) && !c.topic; }
+  function bookedOf(c) { return isSm(c) ? !!c.booked : !!c.booked_any; }
   window.decEnquiryHtml = function () {
     need();
     var L = rows(), idw = function (id, h) { return '<div id="' + id + '">' + h + '</div>'; };
-    if (!L.length) return idw('nvr-e', rsSec('Every enquiry', 'Who asked about smoothing, from anywhere, and how many of them booked?', '<div class="nvb-rs-nums">' + wait('Enquiries', whyWait() || noneYet()) + '</div>', 'Replies to the blast are counted from the chats. Enquiries from the smoothing page, Instagram, calls and walk-ins need a source tag in respond.io, which is not set up yet.')) +
+    if (!L.length) return idw('nvr-e', rsSec('Every enquiry', 'Who wrote to us, and what did they want?', '<div class="nvb-rs-nums">' + wait('Enquiries', whyWait() || noneYet()) + '</div>', 'Replies to the blast are counted from the chats. Enquiries from the smoothing page, Instagram, calls and walk-ins need a source tag in respond.io, which is not set up yet.')) +
       idw('nvr-d', rsSec('Enquiries by day', 'How many asked each day, and how many booked?', '<div class="nvb-rs-nums">' + wait('Enquiries by day', whyWait() || noneYet()) + '</div>'));
-    var rep = L.filter(function (c) { return c.fr != null; }), bk = L.filter(function (c) { return c.booked; });
-    var steps = [['Wrote back', L.length, function () { return true; }], ['We answered', rep.length, function (c) { return c.fr != null; }], ['Booked a smoothing', bk.length, function (c) { return c.booked; }]];
-    var funnel = rvOn('en') === 'table'
-      ? decSheet('en-fun', [{ l: 'Step', v: function (r) { return r.s; } }, { l: 'Clients', n: 1, v: function (r) { return r.n; }, h: function (r) { return qn(r.n, r.s, r.f); } }, { l: 'Of all who wrote back', n: 1, v: function (r) { return r.p; }, h: function (r) { return r.p + '%'; }, d: function (r) { return r.p + '%'; } }], steps.map(function (x) { return { s: x[0], n: x[1], p: pc(x[1], L.length), f: x[2] }; }), null) + xb('en-fun')
-      : '<div class="nvb-rs-bars">' + steps.map(function (x) { return bar(x[0], x[1], L.length, 'd', x[0] + ': ' + x[1] + ' of ' + L.length + ' (' + pc(x[1], L.length) + '%).', qn(x[1], x[0], x[2]) + ' · ' + pc(x[1], L.length) + '%'); }).join('') + '</div>';
+    var SM = L.filter(isSm), OT = L.filter(isOt), ST = L.filter(isStop), NR = L.filter(isNr);
+    var ans = function (c) { return c.fr != null; };
+    var tiles = '<div class="nvb-rs-nums nvb-rs-g3">' + cell('Wrote back', qn(L.length, 'Wrote back', function () { return true; }), 'everyone who answered the blast') +
+      cell('About smoothing', qn(SM.length, 'Asked about smoothing', isSm), pc(SM.length, L.length) + '% of them') +
+      cell('About something else', qn(OT.length, 'Asked about something else', isOt), pc(OT.length, L.length) + '% of them') + '</div>';
+    var rest = (ST.length || NR.length) ? '<p class="nvb-small">' + (ST.length ? 'Asked to stop: ' + qn(ST.length, 'Asked to be taken off the lists', isStop) + '. They are not enquiries. ' : '') + (NR.length ? 'Topic not read yet: ' + qn(NR.length, 'Topic not read yet', isNr) + '. The reader fills it in on its next run.' : '') + '</p>' : '';
+    var smSteps = [['Wrote back', SM.length, isSm], ['We answered', SM.filter(ans).length, function (c) { return isSm(c) && ans(c); }], ['Booked a smoothing', SM.filter(function (c) { return c.booked; }).length, function (c) { return isSm(c) && c.booked; }]];
+    var otSteps = [['Wrote back', OT.length, isOt], ['We answered', OT.filter(ans).length, function (c) { return isOt(c) && ans(c); }], ['Booked something', OT.filter(function (c) { return c.booked_any; }).length, function (c) { return isOt(c) && c.booked_any; }]];
+    var tpSteps = TOPS.map(function (t) { var f = function (c) { return !isStop(c) && c.topic === t[0]; }; return [t[1], L.filter(f).length, f]; });
+    var barsOf = function (steps, tot) { return '<div class="nvb-rs-bars">' + steps.map(function (x) { return bar(x[0], x[1], tot, 'd', x[0] + ': ' + x[1] + ' of ' + tot + ' (' + pc(x[1], tot) + '%).', qn(x[1], x[0], x[2]) + ' &middot; ' + pc(x[1], tot) + '%'); }).join('') + '</div>'; };
+    var table = function () {
+      var rs = [];
+      [['Asked about smoothing', smSteps, SM.length], ['Asked about something else', otSteps, OT.length], ['What they asked about', tpSteps, OT.length]].forEach(function (g) { g[1].forEach(function (x) { rs.push({ g: g[0], s: x[0], n: x[1], p: pc(x[1], g[2]), f: x[2] }); }); });
+      return decSheet('en-fun', [{ l: 'Group', v: function (r) { return r.g; } }, { l: 'Step', v: function (r) { return r.s; } }, { l: 'Clients', n: 1, v: function (r) { return r.n; }, h: function (r) { return qn(r.n, r.g + ': ' + r.s, r.f); } }, { l: 'Of the group', n: 1, v: function (r) { return r.p; }, h: function (r) { return r.p + '%'; }, d: function (r) { return r.p + '%'; } }], rs, null) + xb('en-fun');
+    };
+    var body = rvOn('en') === 'table' ? tiles + rest + table() : tiles + rest +
+      '<h4 class="nvb-h4">Asked about smoothing</h4>' + barsOf(smSteps, SM.length) +
+      '<h4 class="nvb-h4">Asked about something else</h4>' + barsOf(otSteps, OT.length) +
+      '<h4 class="nvb-h4">What they asked about</h4>' + barsOf(tpSteps, OT.length);
     var tagsNote = Q.cfg && Q.cfg.tags_set ? '' : ' Enquiries from the smoothing page, Instagram, calls and walk-ins are not in these numbers yet: they need a source tag in respond.io.';
     var day = {}; L.forEach(function (c) { var d = new Date(c.opened_at).toLocaleDateString('en-CA', { timeZone: 'Asia/Dubai' }); (day[d] = day[d] || []).push(c); });
-    var dr = Object.keys(day).sort().map(function (d) { var x = day[d]; return { d: d, a: x.length, r: x.filter(function (c) { return c.fr != null; }).length, b: x.filter(function (c) { return c.booked; }).length, f: x }; });
-    return idw('nvr-e', rsSec('Every enquiry', 'Who asked about smoothing, and how many of them booked? Walk-ins and calls only count once someone tags them.', funnel, 'Counted from the chats of clients who were sent the message and wrote back.' + tagsNote, rvToggle('en'))) +
+    var dr = Object.keys(day).sort().map(function (d) { var x = day[d], B = x.filter(function (c) { return bookedOf(c); }); return { d: d, a: x.length, sm: x.filter(isSm).length, ot: x.filter(isOt).length, r: x.filter(ans).length, b: B.length, f: x }; });
+    var inD = function (r, w) { return function (c) { return r.f.indexOf(c) > -1 && (!w || w(c)); }; };
+    return idw('nvr-e', rsSec('Every enquiry', 'Who wrote to us, and what did they want? Walk-ins and calls only count once someone tags them.', body, 'A chat counts once. If she mentioned smoothing at all, it goes under smoothing. The topic is read from what she wrote.' + tagsNote, rvToggle('en'))) +
       idw('nvr-d', rsSec('Enquiries by day', 'How many asked each day, and how many booked? This is what goes to Mette and Belle each morning.',
-        decSheet('en-day', [{ l: 'Day her chat started', v: function (r) { return r.d; }, h: function (r) { return esc(ddate(r.d + 'T12:00:00+04:00')); } }, { l: 'Asked', n: 1, v: function (r) { return r.a; }, h: function (r) { return qn(r.a, r.d + ', asked', function (c) { return r.f.indexOf(c) > -1; }); } }, { l: 'We answered', n: 1, v: function (r) { return r.r; } }, { l: 'Booked', n: 1, v: function (r) { return r.b; }, h: function (r) { return qn(r.b, r.d + ', booked', function (c) { return r.f.indexOf(c) > -1 && c.booked; }); } }, { l: 'Booked per 100 asked', n: 1, v: function (r) { return pc(r.b, r.a); } }], dr, null) + xb('en-day'),
-        'A client counts on the day she first wrote after the message. A booking is read from the daily bookings snapshot, so today\'s show tomorrow morning.'));
+        decSheet('en-day', [{ l: 'Day her chat started', v: function (r) { return r.d; }, h: function (r) { return esc(ddate(r.d + 'T12:00:00+04:00')); } },
+          { l: 'Wrote back', n: 1, v: function (r) { return r.a; }, h: function (r) { return qn(r.a, r.d + ', wrote back', inD(r)); } },
+          { l: 'Smoothing', n: 1, v: function (r) { return r.sm; }, h: function (r) { return qn(r.sm, r.d + ', asked about smoothing', inD(r, isSm)); } },
+          { l: 'Something else', n: 1, v: function (r) { return r.ot; }, h: function (r) { return qn(r.ot, r.d + ', asked about something else', inD(r, isOt)); } },
+          { l: 'We answered', n: 1, v: function (r) { return r.r; }, h: function (r) { return qn(r.r, r.d + ', we answered', inD(r, ans)); } },
+          { l: 'Booked', n: 1, v: function (r) { return r.b; }, h: function (r) { return qn(r.b, r.d + ', booked', inD(r, bookedOf)); } },
+          { l: 'Booked per 100 asked', n: 1, v: function (r) { return pc(r.b, r.a); } }], dr, null) + xb('en-day'),
+        'A client counts on the day she first wrote after the message. Booked is a smoothing for smoothing chats and any service for the rest, read from the daily bookings snapshot, so today\'s show tomorrow morning.'));
   };
 
   /* ---------- the chat window ---------- */

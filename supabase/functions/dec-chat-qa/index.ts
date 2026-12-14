@@ -19,7 +19,9 @@
 // v3 (11 Dec 2026, Kate: button did nothing): respond.io messageId is in MICROseconds (messageId / 1000 is the time in ms). v2 read it as ms, so every chat got a year-58000 time, dec_qa_save_chat refused it, and the
 //   error was never looked at: chats counted as saved, none were. Now the id is divided by 1000, a save error is thrown, and the first error comes back as error_sample so the page can show it.
 // v4 (14 Dec 2026): also accepts the schedule: body.key must equal dec_qa_cron.run_key (service-role-only table, migrations/dec_chat_qa_schedule.sql). The cron job's Bearer is the public key.
-// DEPLOYED as v4 on Supabase gvijxenafoowajqktqvd (14 Dec 2026). Scheduled by pg_cron job 'dec-chat-qa' (migrations/dec_chat_qa_schedule.sql); the button still works.
+// v5 (14 Dec 2026, Kate: "go" on the Every enquiry mockup): also reads a TOPIC for each chat (dec_qa_untopiced, dec_qa_save_topic, migrations/dec_chat_topic.sql). Claude sees only what the CLIENT wrote (numbers and emails masked) and picks smoothing, blowdry, colour, price, booking or other; smoothing wins if she mentioned it at all. Opt-outs are settled in the database, not by Claude. A chat with a new message is read again.
+// v6 (14 Dec 2026): a tap on a button of our smoothing message ("Tell me more") is smoothing, said in the prompt; an unreadable topic answer now throws with its stop_reason so error_sample shows why.
+// DEPLOYED as v6 on Supabase gvijxenafoowajqktqvd (14 Dec 2026). Scheduled by pg_cron job 'dec-chat-qa' (migrations/dec_chat_qa_schedule.sql); the button still works.
 import Anthropic from 'npm:@anthropic-ai/sdk';
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 
@@ -129,6 +131,36 @@ async function rate(anthropic: any, model: string, answerMins: number, msgs: Msg
   return v;
 }
 
+const TOPICS = ['smoothing', 'blowdry', 'colour', 'price', 'booking', 'other'];
+const TOPIC_SCHEMA = {
+  type: 'object',
+  properties: { topic: { type: 'string', enum: TOPICS, description: 'smoothing if she mentioned smoothing, keratin, the offer or its price at any point. Otherwise the main thing she asked about.' } },
+  required: ['topic'],
+  additionalProperties: false,
+};
+const TOPIC_SYSTEM = `You read what a CLIENT wrote to Tara Rose Ladies Salon on WhatsApp after we sent her the December smoothing offer (20% off keratin smoothing). Pick the ONE topic of her enquiry.
+smoothing: she mentioned smoothing, keratin, straightening, frizz, the offer or its price at any point. This always wins, even if she also asked about something else.
+blowdry: blow-dry, blowout, styling for an event.
+colour: colour, highlights, balayage, blonde, toner, grey cover.
+price: she asked for the price list or prices in general (not for smoothing).
+booking: she wants to book, change, cancel or move a booking, or asked what time is free (not about smoothing).
+other: anything else, a greeting only, a thank you, a question we cannot place.
+A tap on a button of our smoothing message, such as "Tell me more", is about smoothing.
+Arabic and Tagalog may appear. Answer with the topic only.`;
+async function topicOf(anthropic: any, model: string, msgs: Msg[]): Promise<string | null> {
+  const lines = msgs.filter((m) => m.w === 'c').slice(0, 25).map((m) => mask(m.t.replace(/\s+/g, ' ')).slice(0, 300)).join('\n');
+  if (!lines.trim()) return 'other';
+  const res = await anthropic.beta.messages.create({
+    model, max_tokens: 60, system: TOPIC_SYSTEM,
+    output_config: { format: { type: 'json_schema', schema: TOPIC_SCHEMA } },
+    messages: [{ role: 'user', content: `What the client wrote, oldest first:\n${lines}` }],
+  });
+  const t = res.content.find((b: any) => b.type === 'text');
+  let v: any = null; try { v = t && 'text' in t ? JSON.parse(t.text) : null; } catch (_) { /* not json */ }
+  if (v && TOPICS.indexOf(v.topic) > -1) return v.topic;
+  throw new Error('topic unreadable, stop_reason=' + res.stop_reason + ', text=' + (t && 'text' in t ? String(t.text).slice(0, 80) : 'none'));
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
   const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
@@ -183,9 +215,27 @@ Deno.serve(async (req) => {
     await sleep(350);
   }
 
+  const akey = Deno.env.get('ANTHROPIC_API_KEY');
+  // topic of every saved chat (new ones, and ones with new messages), up to 30 a run
+  const tn = { topics: 0, topic_errors: 0 };
+  if (akey) {
+    const { data: nt } = await sb.rpc('dec_qa_untopiced', { p_n: 30 });
+    if ((nt || []).length) {
+      const anth = new Anthropic({ apiKey: akey });
+      for (const r of nt as any[]) {
+        if (Date.now() > until) break;
+        try {
+          const tp = await topicOf(anth, cfg.model, r.msgs as Msg[]);
+          if (!tp) { tn.topic_errors++; continue; }
+          await sb.rpc('dec_qa_save_topic', { p_id: r.id, p_topic: tp, p_msgs: r.msg_count });
+          tn.topics++;
+        } catch (e) { tn.topic_errors++; errSample = errSample || ('topic: ' + String((e as Error).message || e).slice(0, 160)); }
+      }
+    }
+  }
+
   // rating of the closed chats
   const { data: un } = await sb.rpc('dec_qa_unrated', { p_n: rateN });
-  const akey = Deno.env.get('ANTHROPIC_API_KEY');
   if (akey && (un || []).length) {
     const anthropic = new Anthropic({ apiKey: akey });
     for (const r of un as any[]) {
@@ -202,5 +252,5 @@ Deno.serve(async (req) => {
     }
   }
   await sb.rpc('dec_qa_mark_run', { p_run: n });
-  return json(errSample ? { ...n, error_sample: errSample } : n);
+  return json({ ...n, ...tn, ...(errSample ? { error_sample: errSample } : {}) });
 });

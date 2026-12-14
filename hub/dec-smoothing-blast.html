@@ -540,6 +540,9 @@ button:disabled{cursor:default}
 .nvb .nvb-rs-nums:has(>.wait:only-child){grid-template-columns:minmax(0,1fr)}
 /* The gate: two figures that share the row, a verdict line above, short lines below */
 .nvb .nvb-rs-nums.nvb-rs-g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.nvb .nvb-rs-nums.nvb-rs-g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:760px){.nvb .nvb-rs-nums.nvb-rs-g3{grid-template-columns:minmax(0,1fr)}}
+.nvb .nvb-rs-g3 .cbl-live{font-size:13px}
 .nvb .gt-verdict{margin:0 0 10px;font-size:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .nvb .gt-rule{margin:10px 0 6px;color:var(--muted)}
 .nvb .nvb-rs-g2 .cbl-live{font-size:13px}
@@ -1264,7 +1267,7 @@ html.mx-embed body{background:transparent}
 <script src="/js/dec-send.js?v=6c83c733"></script>
 <script src="/js/drill.js?v=c336d431"></script>
 <script src="/js/sheet-table.js?v=ed51ca42"></script>
-<script src="/js/dec-qa.js?v=a1b8665b"></script>
+<script src="/js/dec-qa.js?v=d33ffaf5"></script>
 <script>
 /* Stands in for the database. On the real page the words come from the templates table, the numbers from the audience function. */
 var FOOT = 'T&Cs apply. If you’d rather not hear from us, reply STOP';
