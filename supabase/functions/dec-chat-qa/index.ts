@@ -1,5 +1,5 @@
-// dec-chat-qa (Kate, 11 Dec 2026): reads the chats of the December smoothing blast and rates the closed ones. WRITTEN, NOT DEPLOYED, NOT TESTED against live respond.io.
-// Pairs with migrations/dec_chat_qa.sql (written, not applied). Read only on respond.io: it only GETs a contact's messages. It sends nothing to a client and writes no tag.
+// dec-chat-qa (Kate, 11 Dec 2026): reads the chats of the December smoothing blast and rates the closed ones.
+// Pairs with migrations/dec_chat_qa.sql (applied 11 Dec 2026). Read only on respond.io: it only GETs a contact's messages. It sends nothing to a client and writes no tag.
 //
 // Each run (body { max?: 40, rate?: 10 }):
 //   1. dec_qa_config.enabled must be on, otherwise it answers { off: true } and does nothing.
@@ -14,11 +14,12 @@
 // respond.io says it came from a workflow or bot (the sender fields, read defensively because the shape has not been checked on a December chat yet), or when it comes within 10 seconds of her
 // message. TO CHECK on the first live run: three real chats against respond.io, that the first reply time is the person's and not the flow's.
 //
-// Who may call it: the service role (a schedule), or a signed-in Level 5 (the Read new chats now button). Secrets: RESPOND_TOKEN, ANTHROPIC_API_KEY (both already on this project).
+// Who may call it: the schedule (body.key, see v4), the service role, or a signed-in Level 5 (the Read new chats now button). Secrets: RESPOND_TOKEN, ANTHROPIC_API_KEY (both already on this project).
 // v2 (11 Dec 2026): the service role is recognised by the role inside the token (verify_jwt has checked the signature), because the cron key is not the same string as the function's own key.
 // v3 (11 Dec 2026, Kate: button did nothing): respond.io messageId is in MICROseconds (messageId / 1000 is the time in ms). v2 read it as ms, so every chat got a year-58000 time, dec_qa_save_chat refused it, and the
 //   error was never looked at: chats counted as saved, none were. Now the id is divided by 1000, a save error is thrown, and the first error comes back as error_sample so the page can show it.
-// DEPLOYED as v3 on Supabase gvijxenafoowajqktqvd (11 Dec 2026 12:41 UTC). Nothing schedules it: it only runs when Level 5 presses Read new chats now.
+// v4 (14 Dec 2026): also accepts the schedule: body.key must equal dec_qa_cron.run_key (service-role-only table, migrations/dec_chat_qa_schedule.sql). The cron job's Bearer is the public key.
+// DEPLOYED as v4 on Supabase gvijxenafoowajqktqvd (14 Dec 2026). Scheduled by pg_cron job 'dec-chat-qa' (migrations/dec_chat_qa_schedule.sql); the button still works.
 import Anthropic from 'npm:@anthropic-ai/sdk';
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 
@@ -137,15 +138,18 @@ Deno.serve(async (req) => {
   // verify_jwt is on, so the gateway has already checked the signature: the role inside the token can be trusted (the cron key and the function's own key are not always the same string).
   let tokenRole = '';
   try { tokenRole = JSON.parse(atob(auth.replace(/^Bearer /i, '').split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).role || ''; } catch (_) { /* not a jwt */ }
-  if (auth !== 'Bearer ' + svc && tokenRole !== 'service_role') {   // not the service role: a signed-in Level 5
+  let body: any = {}; try { body = await req.json(); } catch (_) { /* empty */ }
+  const sb = createClient(url, svc);
+  // The schedule (pg_cron) sends the public key, which proves nothing, so it also sends body.key = dec_qa_cron.run_key (a table only the service role reads), the same way nl-chat-scan does.
+  let isCron = false;
+  if (body && body.key) { const { data: ck } = await sb.from('dec_qa_cron').select('run_key').eq('id', 1).single(); isCron = !!ck && String(body.key) === String(ck.run_key); }
+  if (!isCron && auth !== 'Bearer ' + svc && tokenRole !== 'service_role') {   // not the schedule or the service role: a signed-in Level 5
     const who = createClient(url, Deno.env.get('SUPABASE_ANON_KEY')!, { global: { headers: { Authorization: auth } } });
     const me = await who.rpc('dashboard_me');
     if (!(Array.isArray(me.data) && me.data[0] && Number(me.data[0].level) === 5)) return json({ error: 'Level 5 only' }, 403);
   }
-  const sb = createClient(url, svc);
   const { data: cfg } = await sb.from('dec_qa_config').select('*').eq('id', 1).single();
   if (!cfg || !cfg.enabled) return json({ off: true });
-  let body: any = {}; try { body = await req.json(); } catch (_) { /* empty */ }
   const max = Math.min(Math.max(Number(body.max) || 40, 1), 80), rateN = Math.min(Math.max(Number(body.rate) || 10, 0), 25);
   const until = Date.now() + BUDGET_MS;
   const n = { looked: 0, chats: 0, rated: 0, errors: 0, left_to_rate: 0 };
