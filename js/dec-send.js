@@ -1,6 +1,6 @@
 /* December smoothing blast: "Send from the site" panel (Kate, 11 Dec 2026). Level 5 only (the database checks it; anyone else sees one line).
    It talks to dec_send_* (migrations/dec_send.sql, dec_send_extras.sql); the dec-send-worker edge function posts to respond.io. Counts only on the page itself; a figure opens the names behind it
-   (Kate, 11 Dec 2026: the same as the November card), read from dec_send_drill at that moment, Level 5 only, never a phone number.
+   (Kate, 11 Dec 2026: the same as the November card), read from dec_send_drill at that moment, Level 5 only. The list shows the phone number (Kate, 14 Dec 2026).
    Everything starts OFF: sending off, dry run on, and the reply flow not marked as checked. A live wave needs all three changed by Kate, then the typed words SEND <how many>.
    The page (hub/dec-smoothing-blast.html) calls window.decSendHtml() where the Sending card goes and window.decSendBind() is wired by this file itself. */
 (function () {
@@ -63,12 +63,12 @@
   // A figure that opens the clients behind it, in the shared list window (drill.js). Zero stays plain text. Names, salon, group, status and the reason only.
   function drillSpec(metric, title, reason, f) {
     f = f || {};
-    return { title: 'December smoothing: ' + title, sub: 'Read from the send queue just now. Names only, no numbers.', views: [{ id: 'clients', label: 'Clients', load: async function () {
+    return { title: 'December smoothing: ' + title, sub: 'Read from the send queue just now. Names and phone numbers, Level 5 only.', views: [{ id: 'clients', label: 'Clients', load: async function () {
       var a = { p_metric: metric }; if (reason != null) a.p_reason = reason; if (f.salon) a.p_salon = f.salon; if (f.grp) a.p_grp = f.grp; if (f.day) a.p_day = f.day;
       var r = await rpc('dec_send_drill', a);
       var sn = {}, gn = {}; SALONS.forEach(function (x) { sn[x[0]] = x[1]; }); GROUPS.forEach(function (x) { gn[x[0]] = x[1]; });
-      var rows = (r.rows || []).map(function (x) { return { c: x.c || '', s: sn[x.s] || x.s || '', g: gn[x.g] || x.g || '', st: x.st || '', at: x.at ? dubaiStamp(x.at) : '', e: x.e || '' }; });
-      return { cols: [{ k: 'c', l: 'Client' }, { k: 's', l: 'Salon' }, { k: 'g', l: 'Group' }, { k: 'st', l: 'Status' }, { k: 'at', l: 'Sent, Dubai time' }, { k: 'e', l: 'Why' }], rows: rows,
+      var rows = (r.rows || []).map(function (x) { var d = String(x.ph || '').replace(/[^\d+]/g, ''); return { c: x.c || '', ph: d ? (d.charAt(0) === '+' ? d : '+' + d) : '', s: sn[x.s] || x.s || '', g: gn[x.g] || x.g || '', st: x.st || '', at: x.at ? dubaiStamp(x.at) : '', e: x.e || '' }; });
+      return { cols: [{ k: 'c', l: 'Client' }, { k: 'ph', l: 'Phone' }, { k: 's', l: 'Salon' }, { k: 'g', l: 'Group' }, { k: 'st', l: 'Status' }, { k: 'at', l: 'Sent, Dubai time' }, { k: 'e', l: 'Why' }], rows: rows,
         empty: 'Nobody is here right now.', note: r.total > rows.length ? 'Showing the first ' + n(rows.length) + ' of ' + n(r.total) + '.' : '' };
     } }] };
   }
@@ -495,7 +495,7 @@
 
     // 9. Send log
     out += rsSec('9. Send log', 'Who was sent the message, and what happened to each?', '<div class="nvb-rs-nums">' + cell('Everyone sent the message', rn(sent, 'sent_all', 'Everyone sent the message'), r.drill ? 'opens the list with names, salon, group and status' : 'names open for Level 5 only') + cell('Did not go out', rn(Number(r.not_gone || 0), 'notgone', 'Did not go out'), 'failed, skipped or cancelled before sending') + '</div>',
-      'A client appears once. The list holds names and statuses only, never a phone number on screen.');
+      'A client appears once. The list shows name, phone number and status, Level 5 only.');
 
     // After the nine (unnumbered, named in the note): Booked per 100 smoothing messaged, Every enquiry, Enquiries by day, The gate.
     var per = pct(booked, sent), toward = paidSm + est;

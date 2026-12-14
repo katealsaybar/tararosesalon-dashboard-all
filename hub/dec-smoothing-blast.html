@@ -1228,6 +1228,9 @@ html.mx-embed body{background:transparent}
 .enq-q .no{background:var(--nv-bad-bg);color:var(--nv-bad)}
 .enq-note{margin:0;font-size:14px;color:var(--muted);max-width:72ch}
 .enq-note b{color:var(--text)}
+.enq-cb{border-left:3px solid var(--bad,#c0392b);padding-left:10px}
+.enq-tel{color:var(--text);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+@media (max-width:760px){.enq-tel{display:inline-flex;align-items:center;min-height:44px}}
 .enq-thread{display:grid;gap:6px;padding:4px 0 2px}
 .enq-b{max-width:84%;padding:8px 12px;border-radius:14px;font-size:14.5px;line-height:1.45;display:grid;gap:2px;min-width:0;overflow-wrap:anywhere}
 .enq-b small{font-size:13px;color:var(--muted)}
@@ -1264,10 +1267,10 @@ html.mx-embed body{background:transparent}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/auth.js?v=3823f956"></script>
-<script src="/js/dec-send.js?v=6c83c733"></script>
+<script src="/js/dec-send.js?v=823c9ac4"></script>
 <script src="/js/drill.js?v=c336d431"></script>
 <script src="/js/sheet-table.js?v=ed51ca42"></script>
-<script src="/js/dec-qa.js?v=d33ffaf5"></script>
+<script src="/js/dec-qa.js?v=ee393766"></script>
 <script>
 /* Stands in for the database. On the real page the words come from the templates table, the numbers from the audience function. */
 var FOOT = 'T&Cs apply. If you’d rather not hear from us, reply STOP';

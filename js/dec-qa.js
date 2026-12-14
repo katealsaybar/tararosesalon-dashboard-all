@@ -1,7 +1,7 @@
 /* December smoothing blast: Quality assurance tab and the two enquiry sections of Results (Kate, 11 Dec 2026: "lagay mo sya as new tab sa mini side bar navi, as quality assurance. to monitor chats").
    Reads dec_qa_results and dec_qa_list (migrations/dec_chat_qa.sql, applied 11 Dec 2026). The Read new chats now button (Level 5) calls the dec-chat-qa function (deployed 11 Dec 2026). Until the reader is switched on,
    every section says what it is waiting for and "Show an example" draws four SAMPLE chats with made-up names so the layout can be reviewed. Nothing here is a ranking of people: quality is by salon, for coaching.
-   Levels 3 and 5 (the database checks it). A phone number never reaches the page. Shared helpers come from the page: esc, N, rsSec, rvOn, rvToggle, toast, S, render.
+   Levels 3 and 5 (the database checks it). The phone number shows in the chat lists and windows, Levels 3 and 5 only (Kate, 14 Dec 2026). Shared helpers come from the page: esc, N, rsSec, rvOn, rvToggle, toast, S, render.
    It also gives the page decSheet(): a table with Google Sheets heading menus (js/sheet-table.js), drawn by decTablesInit() after every render. */
 (function () {
   'use strict';
@@ -75,6 +75,8 @@
       msgs: [['c', 0, 'Hi. I have left the country. Please remove my number from your lists. Thank you'], ['s', 1, 'We will arrange to have your number removed from our contact list. Thank you for letting us know.']] }
   ].map(function (c, i) {
     c.opened_at = new Date((T0 + i * 3600) * 1000).toISOString();
+    c.phone = '+971 50 000 000' + i;   // made-up sample number
+    c.callback = c.id === -3; c.callback_due_at = new Date((T0 + i * 3600 + 3600) * 1000).toISOString();
     c.msgs = c.msgs.map(function (m) { return { w: m[0], ts: T0 + i * 3600 + m[1] * 60, t: m[2] }; });
     return c;
   });
@@ -114,14 +116,16 @@
   function cvm(c) { var r = rating(c); return r ? r : null; }
   function rating(c) { return c.score == null ? null : c.score >= 4 ? ['Good', 'ok'] : c.score === 3 ? ['Okay', 'warn'] : ['Needs work', 'bad']; }
   function stT(c) { return c.removal ? ['Asked to be removed', 'bad'] : c.booked ? ['Booked', 'ok'] : c.waiting ? ['Waiting for us', 'bad'] : ['Answered, not booked', 'warn']; }
+  function tel(p) { var d = String(p || '').replace(/[^\d+]/g, ''); return d ? (d.charAt(0) === '+' ? d : '+' + d) : ''; }
+  function telH(c) { var t = tel(c.phone); return t ? '<a class="enq-tel" href="tel:' + esc(t) + '">' + esc(t) + '</a>' : ''; }
   function status(c) { return c.removal ? 'Asked to be removed' : c.booked ? 'Booked' : c.waiting ? 'Waiting for us' : 'Answered, not booked'; }
 
   /* ---------- clickable figures: a window with the chats behind the number ---------- */
   function spec(title, pred) {
-    return { title: 'December smoothing: ' + title, sub: Q.ex ? 'Sample chats, made-up names.' : 'Read from the chats just now. Names, no numbers.', views: [{ id: 'chats', label: 'Chats', load: async function () {
+    return { title: 'December smoothing: ' + title, sub: Q.ex ? 'Sample chats, made-up names and numbers.' : 'Read from the chats just now. Names and phone numbers, Levels 3 and 5 only.', views: [{ id: 'chats', label: 'Chats', load: async function () {
       var list = rows().filter(pred);
-      return { cols: [{ k: 'n', l: 'Client' }, { k: 's', l: 'Salon' }, { k: 'st', l: 'Status' }, { k: 'r', l: 'Rated' }, { k: 'fr', l: 'First reply' }, { k: 'ht', l: 'Handling time' }, { k: 'o', l: 'Outcome' }],
-        rows: list.map(function (c) { var r = rating(c); return { n: c.n || '', s: SALN[c.salon] || c.salon || '', st: status(c), r: r ? r[0] : 'Not rated yet', fr: mm(c.fr), ht: c.ht == null ? 'Still open' : mm(c.ht), o: c.outcome || '' }; }),
+      return { cols: [{ k: 'n', l: 'Client' }, { k: 'ph', l: 'Phone' }, { k: 's', l: 'Salon' }, { k: 'st', l: 'Status' }, { k: 'cb', l: 'Call back' }, { k: 'r', l: 'Rated' }, { k: 'fr', l: 'First reply' }, { k: 'ht', l: 'Handling time' }, { k: 'o', l: 'Outcome' }],
+        rows: list.map(function (c) { var r = rating(c); return { n: c.n || '', ph: tel(c.phone), s: SALN[c.salon] || c.salon || '', st: status(c), cb: c.callback ? 'Call back now' : '', r: r ? r[0] : 'Not rated yet', fr: mm(c.fr), ht: c.ht == null ? 'Still open' : mm(c.ht), o: c.outcome || '' }; }),
         empty: 'No chat here right now.', note: 'Each row is one chat. Open it from Chats to watch.' };
     } }] };
   }
@@ -167,7 +171,7 @@
     var avg = fr.length ? Math.round(fr.reduce(function (x, y) { return x + y; }, 0) / fr.length) : null, mid = fr.length ? fr[Math.floor((fr.length - 1) / 2)] : null;
     var within = L.filter(function (c) { return c.fr != null && c.fr <= a; }), cl = L.filter(function (c) { return c.ht != null && !c.open_now; });
     var hav = cl.length ? Math.round(cl.reduce(function (x, c) { return x + c.ht; }, 0) / cl.length) : null;
-    var rm = L.filter(function (c) { return c.removal; }), wt = L.filter(function (c) { return c.waiting; }), bk = L.filter(function (c) { return c.booked; }), open = L.filter(function (c) { return c.open_now; });
+    var rm = L.filter(function (c) { return c.removal; }), wt = L.filter(function (c) { return c.waiting; }), bk = L.filter(function (c) { return c.booked; }), open = L.filter(function (c) { return c.open_now; }), cbk = L.filter(function (c) { return c.callback; });
     var avgS = rated.length ? (rated.reduce(function (x, c) { return x + c.score; }, 0) / rated.length).toFixed(1) : null;
     var tiles = '<div class="nvb-rs-nums">' +
       cell('Chats', qn(L.length, 'All chats', function () { return true; }), 'who wrote back. ' + N(open.length) + ' still open') +
@@ -178,6 +182,7 @@
       cell('Replied in ' + a + ' minutes', qn(within.length, 'Replied in ' + a + ' minutes', function (c) { return c.fr != null && c.fr <= a; }), pc(within.length, fr.length) + '% of answered chats. The limit is a placeholder until Kate sets it') +
       (hav != null ? cell('Average handling time', mm(hav), 'first message until the chat goes quiet') : wait('Average handling time', 'No chat has closed yet.')) +
       '<div' + (rm.length ? ' class="bad"' : '') + '><small>Asked to be removed</small><b>' + qn(rm.length, 'Asked to be removed', function (c) { return c.removal; }) + '</b><span class="cbl-live">' + (rm.length ? 'put them on the opt-out list before the next blast' : 'nobody has asked') + '</span></div>' +
+      '<div' + (cbk.length ? ' class="bad"' : '') + '><small>Call back now</small><b>' + qn(cbk.length, 'Call back now', function (c) { return c.callback; }) + '</b><span class="cbl-live">' + (cbk.length ? 'no person answered in 1 hour' : 'nobody is overdue') + '</span></div>' +
       '<div' + (wt.length ? ' class="bad"' : '') + '><small>Waiting for us now</small><b>' + qn(wt.length, 'Waiting for us now', function (c) { return c.waiting; }) + '</b><span class="cbl-live">' + (wt.length ? 'her message is the last one in the chat' : 'nobody is waiting') + '</span></div></div>';
     var split = rvOn('q1') === 'table'
       ? '<h4 class="nvb-h4">How the rated chats split</h4>' + decSheet('qa-split', [{ l: 'Rating', v: function (r) { return r.r; } }, { l: 'Chats', n: 1, v: function (r) { return r.n; }, h: function (r) { return qn(r.n, 'Rated ' + r.r.toLowerCase(), r.f); } }, { l: 'Of rated chats', n: 1, v: function (r) { return r.p; }, h: function (r) { return r.p + '%'; }, d: function (r) { return r.p + '%'; } }],
@@ -211,16 +216,18 @@
       : '<div class="nvb-rs-bars">' + S3.map(function (r) { return bar(r.name, r.sc || 0, 5, 'd', r.name + ': ' + r.n + ' chats, ' + (r.sc == null ? 'none rated yet' : 'average ' + r.sc.toFixed(1) + ' of 5') + ', first reply ' + mm(r.fr) + '.', (r.sc == null ? 'none rated' : r.sc.toFixed(1) + ' of 5') + ' · ' + (r.fr == null ? 'no reply yet' : mm(r.fr))); }).join('') + '</div>';
     return rsSec('3. By salon', 'Which salon can learn from which? By salon only, never by person.', inner, 'The bar is the average score out of 5. A slow salon is a reason to ask why before judging the chats.', rvToggle('q3'));
   }
-  var FILT = [['all', 'All'], ['waiting', 'Waiting for us'], ['nb', 'Answered, not booked'], ['bk', 'Booked'], ['rm', 'Asked to be removed']];
-  function inX(c, k) { return k === 'all' || (k === 'waiting' && c.waiting) || (k === 'bk' && c.booked) || (k === 'rm' && c.removal) || (k === 'nb' && !c.waiting && !c.booked && !c.removal); }
+  var FILT = [['all', 'All'], ['cb', 'Call back'], ['waiting', 'Waiting for us'], ['nb', 'Answered, not booked'], ['bk', 'Booked'], ['rm', 'Asked to be removed']];
+  function inX(c, k) { return k === 'all' || (k === 'cb' && c.callback) || (k === 'waiting' && c.waiting) || (k === 'bk' && c.booked) || (k === 'rm' && c.removal) || (k === 'nb' && !c.waiting && !c.booked && !c.removal && !c.callback); }
   function inF(c) { return inX(c, Q.f); }
   function chip(c) { var r = rating(c); return r ? '<span class="cbl-chip ' + r[1] + '">Rated ' + r[0].toLowerCase() + '</span>' : '<span class="cbl-chip">Not rated yet</span>'; }
   function rmChip(c) { return c.removal ? '<span class="cbl-chip bad">Asked to be removed</span>' : ''; }
+  function cbChip(c) { return c.callback ? '<span class="cbl-chip bad">Call back now</span>' : ''; }
+  function cbNote(c) { return c.callback ? '<p class="enq-note enq-cb"><b>Call back now.</b> Only the automatic replies went out. No person answered by ' + esc(dstamp(c.callback_due_at)) + '. The call centre rings or messages her.</p>' : ''; }
   function card(c) {
     var st = stT(c);
     var qv = c.q ? '<div class="enq-q" role="list" aria-label="Chat quality, ' + c.score + ' of 5">' + c.q.map(function (v, k) { return '<span role="listitem" class="' + (v ? 'ok' : 'no') + '">' + (v ? '✓ ' : '✕ ') + esc(CHK[k]) + '</span>'; }).join('') + '</div>' : '<p class="enq-note"><b>Not scored yet.</b> Claude reads a chat once it has been quiet for ' + (Q.cfg ? Number(Q.cfg.quiet_hours || 24) : 24) + ' hours.</p>';
-    return '<article class="cbl-card enq-chat"><div class="enq-ch"><span class="enq-av" aria-hidden="true">' + esc((c.n || '?').split(' ').map(function (w) { return w[0]; }).join('')) + '</span><div class="enq-who"><b>' + esc(c.n || 'Client') + '</b></div><div class="enq-chips"><span class="cbl-chip ' + st[1] + '">' + st[0] + '</span><span class="cbl-chip">' + (c.open_now ? 'Open' : 'Closed') + '</span>' + chip(c) + rmChip(c) + '</div></div>' +
-      '<div class="enq-meta"><span>' + esc(SALN[c.salon] || c.salon || '') + '</span><span>' + esc(SRC[c.src] || c.src) + '</span>' + (c.fr != null ? '<span>First reply in ' + mm(c.fr) + '</span>' : '') + (c.ht != null && !c.open_now ? '<span>Handled in ' + mm(c.ht) + '</span>' : '') + '</div>' +
+    return '<article class="cbl-card enq-chat"><div class="enq-ch"><span class="enq-av" aria-hidden="true">' + esc((c.n || '?').split(' ').map(function (w) { return w[0]; }).join('')) + '</span><div class="enq-who"><b>' + esc(c.n || 'Client') + '</b></div><div class="enq-chips"><span class="cbl-chip ' + st[1] + '">' + st[0] + '</span><span class="cbl-chip">' + (c.open_now ? 'Open' : 'Closed') + '</span>' + cbChip(c) + chip(c) + rmChip(c) + '</div></div>' +
+      '<div class="enq-meta"><span>' + esc(SALN[c.salon] || c.salon || '') + '</span>' + (telH(c) ? '<span>' + telH(c) + '</span>' : '') + '<span>' + esc(SRC[c.src] || c.src) + '</span>' + (c.fr != null ? '<span>First reply in ' + mm(c.fr) + '</span>' : '') + (c.ht != null && !c.open_now ? '<span>Handled in ' + mm(c.ht) + '</span>' : '') + '</div>' + cbNote(c) +
       '<p class="enq-out"><b>' + esc(c.outcome || (c.removal ? 'Asked to be removed from the lists' : c.waiting ? 'Waiting for us' : '')) + '</b></p>' + qv + '<div class="nvb-sbtns"><button type="button" class="nvb-btn" data-qa="chat:' + c.id + '">Open the chat</button></div></article>';
   }
   function sec4() {
@@ -229,10 +236,10 @@
     var list = all.filter(inF);
     var seg = '<div class="enq-seg" role="group" aria-label="Show chats">' + FILT.map(function (x) { var n = all.filter(function (c) { return inX(c, x[0]); }).length; return '<button type="button" data-qa="f:' + x[0] + '" aria-pressed="' + (Q.f === x[0]) + '">' + esc(x[1]) + ' <b>' + n + '</b></button>'; }).join('') + '</div>';
     var body = rvOn('q4') === 'table'
-      ? decSheet('qa-chats', [{ l: 'Client', v: function (r) { return r.n; }, h: function (r) { return '<button type="button" class="dn fig" data-qa="chat:' + r.id + '">' + esc(r.n || 'Client') + '</button>'; } }, { l: 'Salon', v: function (r) { return SALN[r.salon] || r.salon; } }, { l: 'Source', v: function (r) { return SRC[r.src] || r.src; } }, { l: 'Status', v: function (r) { return status(r); } }, { l: 'Rated', v: function (r) { var x = rating(r); return x ? x[0] : 'Not rated yet'; } }, { l: 'Score', n: 1, v: function (r) { return r.score; }, h: function (r) { return r.score == null ? 'Not rated' : r.score + ' of 5'; }, d: function (r) { return r.score == null ? 'Not rated' : r.score + ' of 5'; } }, { l: 'First reply', n: 1, v: function (r) { return r.fr == null ? 99999 : r.fr; }, h: function (r) { return mm(r.fr); }, d: function (r) { return mm(r.fr); } }, { l: 'Handling time', n: 1, v: function (r) { return r.ht == null ? 99999 : r.ht; }, h: function (r) { return r.ht == null ? 'Still open' : mm(r.ht); }, d: function (r) { return r.ht == null ? 'Still open' : mm(r.ht); } }, { l: 'Outcome', v: function (r) { return r.outcome || ''; } }], list, null) + xb('qa-chats')
+      ? decSheet('qa-chats', [{ l: 'Client', v: function (r) { return r.n; }, h: function (r) { return '<button type="button" class="dn fig" data-qa="chat:' + r.id + '">' + esc(r.n || 'Client') + '</button>'; } }, { l: 'Phone', v: function (r) { return tel(r.phone); }, h: function (r) { return telH(r); } }, { l: 'Salon', v: function (r) { return SALN[r.salon] || r.salon; } }, { l: 'Call back', v: function (r) { return r.callback ? 'Call back now' : ''; } }, { l: 'Source', v: function (r) { return SRC[r.src] || r.src; } }, { l: 'Status', v: function (r) { return status(r); } }, { l: 'Rated', v: function (r) { var x = rating(r); return x ? x[0] : 'Not rated yet'; } }, { l: 'Score', n: 1, v: function (r) { return r.score; }, h: function (r) { return r.score == null ? 'Not rated' : r.score + ' of 5'; }, d: function (r) { return r.score == null ? 'Not rated' : r.score + ' of 5'; } }, { l: 'First reply', n: 1, v: function (r) { return r.fr == null ? 99999 : r.fr; }, h: function (r) { return mm(r.fr); }, d: function (r) { return mm(r.fr); } }, { l: 'Handling time', n: 1, v: function (r) { return r.ht == null ? 99999 : r.ht; }, h: function (r) { return r.ht == null ? 'Still open' : mm(r.ht); }, d: function (r) { return r.ht == null ? 'Still open' : mm(r.ht); } }, { l: 'Outcome', v: function (r) { return r.outcome || ''; } }], list, null) + xb('qa-chats')
       : '<div class="enq-chats">' + (list.length ? list.slice(0, 10).map(card).join('') : '<p class="nvb-small">No chat in this group.</p>') + '</div>' + (list.length > 10 ? '<p class="nvb-small">Showing the newest 10 of ' + N(list.length) + '. Switch to Table to see every chat.</p>' : '');
     return rsSec('4. Chats to watch', 'Which chats need us now, and which were handled well? Open a chat to read it in a window.', seg + body,
-      'Chat quality is read by Claude from the closed chat, for coaching. It is never a ranking of people, and a person can overrule it. Client names show to Levels 3 and 5.', rvToggle('q4'));
+      'Call back means only the automatic replies went out and nobody has answered for 1 hour. It clears when a person replies or she books. Chat quality is read by Claude from the closed chat, for coaching, never a ranking of people. Names and phone numbers show to Levels 3 and 5.', rvToggle('q4'));
   }
   var HOW = { all: ['Every chat', 'Every client who wrote back after the message is a chat, and every chat is read once it has been quiet for 24 hours. Nothing is picked at random.', 'A chat that gets a new message is read again.'], good: ['Good', '4 or 5 of the five checks passed. The chat is one to copy.', 'Claude reads the closed chat. A person can overrule the rating.'], okay: ['Okay', '3 of the five checks passed. Fine, with one thing to tighten.', 'Look at which check was missed on the chat.'], bad: ['Needs work', '0 to 2 of the five checks passed. Usually the price or the next step is missing.', 'A coaching chat with the coordinator, not a ranking.'], first: ['First reply', 'Minutes from her first message to our first answer from a person. The typical figure is the middle chat, so a few slow chats do not hide how it normally goes.', 'An automatic reply to a button tap does not count as an answer.'], handle: ['Handling time', 'Minutes from her first message to the last message of the chat.', 'A long chat is not a bad chat. Read it with the rating.'] };
   function sec5() {
@@ -303,8 +310,8 @@
     var bub = (c.msgs || []).map(function (x) { return '<div class="enq-b ' + (x.w === 'c' ? 'cl' : 'us') + '"><span>' + esc(x.t) + '</span><small>' + (x.w === 'c' ? 'Client' : x.auto ? 'Us, automatic' : 'Us') + ' · ' + esc(dstamp(x.ts * 1000)) + '</small></div>'; }).join('');
     var qv = c.q ? '<div class="enq-q" role="list">' + c.q.map(function (v, k) { return '<span role="listitem" class="' + (v ? 'ok' : 'no') + '">' + (v ? '✓ ' : '✕ ') + esc(CHK[k]) + '</span>'; }).join('') + '</div><p class="enq-note"><b>' + c.score + ' of 5.</b> ' + esc(c.note || '') + '</p>' : (c.removal ? '<p class="enq-note"><b>Not scored.</b> She asked to be taken off our lists. Add her to the opt-out list before the next blast.</p>' : '<p class="enq-note"><b>Not scored yet.</b> Claude reads a chat once it has been quiet for a day.</p>');
     box.innerHTML = '<div class="enq-win"><div class="enq-wh"><span class="enq-av" aria-hidden="true">' + esc((c.n || '?').split(' ').map(function (w) { return w[0]; }).join('')) + '</span><div class="enq-who"><b>' + esc(c.n || 'Client') + '</b>' + (Q.ex ? '<small>sample client</small>' : '') + '</div><button type="button" class="hrb-btn" data-a="close">Close</button></div>' +
-      '<div class="enq-chips"><span class="cbl-chip ' + st[1] + '">' + st[0] + '</span><span class="cbl-chip">' + (c.open_now ? 'Open' : 'Closed') + '</span>' + chip(c) + rmChip(c) + '</div>' +
-      '<div class="enq-meta"><span>' + esc(SALN[c.salon] || c.salon || '') + '</span><span>' + esc(SRC[c.src] || c.src) + '</span>' + (c.fr != null ? '<span>First reply in ' + mm(c.fr) + '</span>' : '') + (c.ht != null && !c.open_now ? '<span>Handled in ' + mm(c.ht) + '</span>' : '') + '</div>' +
+      '<div class="enq-chips"><span class="cbl-chip ' + st[1] + '">' + st[0] + '</span><span class="cbl-chip">' + (c.open_now ? 'Open' : 'Closed') + '</span>' + cbChip(c) + chip(c) + rmChip(c) + '</div>' +
+      '<div class="enq-meta"><span>' + esc(SALN[c.salon] || c.salon || '') + '</span>' + (telH(c) ? '<span>' + telH(c) + '</span>' : '') + '<span>' + esc(SRC[c.src] || c.src) + '</span>' + (c.fr != null ? '<span>First reply in ' + mm(c.fr) + '</span>' : '') + (c.ht != null && !c.open_now ? '<span>Handled in ' + mm(c.ht) + '</span>' : '') + '</div>' + cbNote(c) +
       '<p class="enq-out"><b>' + esc(c.outcome || '') + '</b></p>' + qv + '<h4 class="enq-wt">The chat</h4><div class="enq-thread">' + bub + '</div></div>';
     var b = box.querySelector('[data-a=close]'); if (b) b.focus();
   }
