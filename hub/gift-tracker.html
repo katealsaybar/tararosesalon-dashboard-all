@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- kit: hub-page (a Team Home tool for Leadership, Kate 14 Dec 2026 hub rules: one line, tiles that filter, one table, one gift open at a time) -->
+<title>Gift tracker · Team Home</title>
+<script>
+  try { if (/[?&]embed=1\b/.test(location.search)) document.documentElement.classList.add('mx-embed'); } catch (e) {}
+  try { var t = localStorage.getItem('trs-theme'); if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+</script>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-96x96.png" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="/assets/favicon-96x96.png">
+<meta name="theme-color" content="#FAF7F0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#2D2E37" media="(prefers-color-scheme: dark)">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/hub/hub.css?v=137ef180">
+<link rel="stylesheet" href="/css/sheet-table.css?v=48ab0fb3">
+<style>
+/* GIFT TRACKER (Kate, 14 Dec 2026). Every gift saved on Sell a gift, from sold to redeemed. Scoped to #gtApp. */
+:root,#gtApp{--good:#2E7D5B;--good-bg:#E4F1EA;--bad:#B3261E;--bad-bg:rgba(179,38,30,.11);--warn:#8A5A00;--warn-bg:rgba(214,158,46,.18);--ring:#0f766e;
+  --shadow:0 1px 2px rgba(26,26,26,.05),0 10px 28px -8px rgba(26,26,26,.10);max-width:1100px;margin:0 auto;padding:18px 10px 40px}
+:root[data-theme="dark"] #gtApp{--good:#7fd3ae;--good-bg:rgba(127,211,174,.16);--bad:#ff9b92;--bad-bg:rgba(255,155,146,.15);--warn:#f0c26a;--warn-bg:rgba(240,194,106,.16);--ring:#99F6E4;--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px -8px rgba(0,0,0,.35)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #gtApp{--good:#7fd3ae;--good-bg:rgba(127,211,174,.16);--bad:#ff9b92;--bad-bg:rgba(255,155,146,.15);--warn:#f0c26a;--warn-bg:rgba(240,194,106,.16);--ring:#99F6E4}}
+#gtApp button,#gtApp input{font:inherit;color:inherit}
+#gtApp :focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+html.mx-embed body{background:transparent}
+#gtApp h1{font-family:'Playfair Display',Georgia,serif;font-weight:500;font-size:28px;line-height:1.2;margin:2px 0 2px}
+#gtApp .sub{color:var(--muted);margin:0 0 14px;font-size:16px;line-height:1.4}
+html.mx-embed #gtApp h1,html.mx-embed #gtApp .sub{display:none}
+#gtApp .tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0 0 14px}
+#gtApp .tile{display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:76px;text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:10px 14px;cursor:pointer;box-shadow:var(--shadow)}
+#gtApp .tile b{font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
+#gtApp .tile span{font-size:13px;color:var(--muted);font-weight:600}
+#gtApp .tile[aria-pressed="true"]{border-color:var(--ring);box-shadow:0 0 0 2px var(--ring)}
+#gtApp .tile.hot b{color:var(--bad)}
+#gtApp .bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 10px}
+#gtApp .bar .sp{flex:1}
+#gtApp .inp{min-height:44px;border:1px solid var(--border);border-radius:999px;padding:0 16px;background:var(--surface);min-width:0;flex:1 1 220px;max-width:340px}
+#gtApp .btn{min-height:44px;border:1px solid var(--border);border-radius:999px;padding:0 18px;background:var(--surface);font-weight:600;font-size:14px;cursor:pointer}
+#gtApp .btn.pri{background:#2D2E37;color:#fff;border-color:#2D2E37}
+:root[data-theme="dark"] #gtApp .btn.pri{background:#99F6E4;color:#1a1a1a;border-color:#99F6E4}
+#gtApp .btn[disabled]{opacity:.5;cursor:default}
+#gtApp .st{display:inline-block;border-radius:999px;padding:3px 11px;font-size:13px;font-weight:700;white-space:nowrap}
+#gtApp .st.s-send{background:var(--warn-bg);color:var(--warn)}
+#gtApp .st.s-sent{background:var(--good-bg);color:var(--good)}
+#gtApp .st.s-used{background:var(--good-bg);color:var(--good)}
+#gtApp .st.s-exp{background:var(--bad-bg);color:var(--bad)}
+#gtApp .codebtn{background:none;border:0;padding:0;min-height:30px;font-weight:700;letter-spacing:.03em;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+#gtApp .sx-pg{margin-top:10px}
+@media (min-width:761px){#gtApp .sx-t td:nth-child(2){white-space:nowrap}}
+#gtApp .msg{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:22px 18px;text-align:center;font-size:16px;line-height:1.5}
+#gtApp .det{background:var(--surface);border:1px solid var(--ring);border-radius:18px;padding:16px 18px;margin:0 0 16px;box-shadow:var(--shadow);scroll-margin-top:130px}
+#gtApp .det h2{margin:0;font-size:22px;font-family:'Playfair Display',Georgia,serif;font-weight:500}
+#gtApp .det .code{font-weight:700;letter-spacing:.05em;font-size:15px;color:var(--muted)}
+#gtApp .det dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:12px 0;font-size:15px}
+#gtApp .det dt{color:var(--muted);font-weight:600}
+#gtApp .det dd{margin:0}
+#gtApp .steps{list-style:none;padding:0;margin:8px 0 12px;display:grid;gap:6px;font-size:15px}
+#gtApp .steps li{display:flex;flex-wrap:wrap;gap:2px 10px}
+#gtApp .steps time{color:var(--muted);font-variant-numeric:tabular-nums;min-width:132px}
+#gtApp .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+#gtApp .chips{display:flex;flex-wrap:wrap;gap:8px}
+#gtApp .chp{min-height:44px;border:1px solid var(--border);border-radius:999px;padding:0 16px;background:var(--surface);font-weight:600;font-size:14px;cursor:pointer}
+#gtApp .chp[aria-pressed="true"]{border-color:var(--ring);box-shadow:0 0 0 2px var(--ring)}
+#gtApp .lab{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}
+#gtApp .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2D2E37;color:#fff;border-radius:999px;padding:12px 20px;font-size:14px;font-weight:600;z-index:60}
+html.mx-embed #gtApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
+#gtApp .tg{font-size:13px;color:var(--muted);margin:10px 0 0}
+@media (max-width:760px){
+  #gtApp .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #gtApp .tiles .tile:last-child{grid-column:1/-1}
+  #gtApp .det dl{grid-template-columns:1fr;gap:0}
+  #gtApp .det dt{margin-top:8px}
+}
+</style>
+</head>
+<body>
+<div id="gtApp">
+  <h1>Gift tracker</h1>
+  <p class="sub">Every gift saved on Sell a gift. Tap one to see its steps.</p>
+  <div id="gtBody"><div class="msg">Loading gifts...</div></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/js/auth.js?v=3823f956"></script>
+<script src="/assets/pill-select.js?v=759948a4"></script>
+<script src="/js/sheet-table.js?v=ed51ca42"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); };
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var SALON = {SAA: 'Saadiyat', KCA: 'Khalifa City A', MC: 'Motor City', AQ: 'Al Quoz'};
+  var G = [], FILT = 'all', Q = '', OPEN = null, T = null, SAL = '';
+  try { SAL = localStorage.getItem('trs-gift-salon') || ''; } catch (e) {}
+  function dubai(d) { var o = {}; new Intl.DateTimeFormat('en-GB', {timeZone: 'Asia/Dubai', year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).formatToParts(d).forEach(function (x) { o[x.type] = x.value; }); return o; }
+  function isoD(d) { var o = dubai(d); return o.year + '-' + ('0' + o.month).slice(-2) + '-' + ('0' + o.day).slice(-2); }
+  var TODAY = isoD(new Date());
+  function plus(iso, n) { var p = iso.split('-'), d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + n)); return d.toISOString().slice(0, 10); }
+  function fd(iso) { if (!iso) return ''; var p = String(iso).slice(0, 10).split('-'); return +p[2] + ' ' + MON[+p[1] - 1] + ' ' + p[0]; }
+  function fdt(ts) { var o = dubai(new Date(ts)); return +o.day + ' ' + MON[+o.month - 1] + ' ' + o.year + ' ' + o.hour + ':' + o.minute; }
+  function n0(n) { return Number(n || 0).toLocaleString('en-GB'); }
+  function has(g, k) { return (g.events || []).some(function (e) { return e.kind === k; }); }
+  function lastOf(g, k) { var r = null; (g.events || []).forEach(function (e) { if (e.kind === k) r = e; }); return r; }
+  function stateOf(g) {
+    if (has(g, 'used')) return 'used';
+    if (g.expires_on && g.expires_on < TODAY) return 'exp';
+    return has(g, 'sent') ? 'sent' : 'send';
+  }
+  var STT = {send: 'To send', sent: 'Sent', used: 'Redeemed', exp: 'Expired'};
+  function soon(g) { return !has(g, 'used') && g.expires_on && g.expires_on >= TODAY && g.expires_on <= plus(TODAY, 7); }
+  var FILTERS = {
+    all: function () { return true; },
+    send: function (g) { return stateOf(g) === 'send'; },
+    sent: function (g) { return stateOf(g) === 'sent'; },
+    used: function (g) { return stateOf(g) === 'used'; },
+    soon: soon
+  };
+  function base() { var q = Q.trim().toLowerCase(); return G.filter(function (g) { return !q || (g.code + ' ' + g.giver + ' ' + g.receiver + ' ' + g.label + ' ' + (SALON[g.salon] || '')).toLowerCase().indexOf(q) >= 0; }); }
+  function rows() { return base().filter(FILTERS[FILT]); }
+  function toast(m) { var t = $('#gtToast'); if (!t) { t = document.createElement('div'); t.id = 'gtToast'; t.className = 'toast'; t.setAttribute('role', 'status'); $('#gtApp').appendChild(t); } t.textContent = m; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(function () { t.hidden = true; }, 2600); }
+
+  var EMB = false; try { EMB = document.documentElement.classList.contains('mx-embed') && !!window.frameElement && parent !== window; } catch (e) {}
+  function embSync() { if (!EMB) return; try { var P = parent, bar = parseFloat(P.getComputedStyle(P.document.documentElement).getPropertyValue('--topbar-cond-h')) || parseFloat(P.getComputedStyle(P.document.body).getPropertyValue('--topbar-cond-h')) || 104; document.documentElement.style.setProperty('--emb-top', Math.max(0, bar - window.frameElement.getBoundingClientRect().top) + 'px'); } catch (e) {} }
+  if (EMB) { try { parent.addEventListener('scroll', embSync, {passive: true}); } catch (e) {} embSync(); }
+
+  function sb() { return window.TRSAuth.client(); }
+  function friendly(m) {
+    m = String(m || '');
+    if (/Could not find the function|schema cache|does not exist/i.test(m)) return {k: 'off', t: 'Gift forms are not switched on yet. Nothing has been saved, so there is nothing to show. Tell Kate.'};
+    if (/Leadership and up only|permission denied|JWT|not authenticated/i.test(m)) return {k: 'lock', t: 'The tracker is for Leadership and up. Ask your manager for a gift\'s steps.'};
+    return {k: 'err', t: 'The gifts did not load. Try again in a minute.'};
+  }
+  async function load(keep) {
+    try {
+      var r = await sb().rpc('gift_tracker_get');
+      if (r.error) throw new Error(r.error.message);
+      G = Array.isArray(r.data) ? r.data : [];
+    } catch (e) { var f = friendly(e.message); $('#gtBody').innerHTML = '<div class="msg">' + esc(f.t) + '</div>'; return false; }
+    if (keep) draw(); else shell();
+    return true;
+  }
+
+  function tile(k, n, label, hot) { return '<button type="button" class="tile' + (hot && n ? ' hot' : '') + '" data-f="' + k + '" aria-pressed="' + (FILT === k) + '"><b>' + n0(n) + '</b><span>' + label + '</span></button>'; }
+  function shell() {
+    if (!G.length) { $('#gtBody').innerHTML = '<div class="msg">No gifts saved yet. They appear here as soon as one is saved on Sell a gift.</div>'; return; }
+    $('#gtBody').innerHTML = '<div class="tiles" id="gtTiles"></div><div id="gtDet"></div>' +
+      '<div class="bar"><input class="inp" id="gtQ" type="search" placeholder="Find a code or a name" aria-label="Find a gift" value="' + esc(Q) + '"><button class="btn" type="button" id="gtClear" hidden>Clear filters</button><span class="sp"></span><button class="btn" type="button" id="gtCsv">CSV</button></div>' +
+      '<div class="sx-box"><table id="gtTbl"></table></div><div class="sx-pg" id="gtPg"></div>' +
+      '<p class="tg">Steps are typed by hand for now: Sent and Redeemed. Phorest sales are not matched yet. The giver\'s message is never shown here.</p>';
+    table(); draw();
+  }
+  function table() {
+    var tx = function (k, l, get, cell, x) { return {k: k, l: l, t: 'txt', x: x, raw: get, disp: get, cell: cell || function (g) { return esc(get(g)); }}; };
+    var dc = function (k, l, get, x) { return {k: k, l: l, t: 'date', x: x, raw: function (g) { return get(g) || ''; }, disp: function (g) { return fd(get(g)) || 'Not fixed'; }, cell: function (g) { return esc(fd(get(g)) || 'Six months from first visit'); }}; };
+    T = TRSheet.table({id: 'gifts', el: '#gtTbl', limit: 10, rows: rows,
+      after: function (TT, rs) { TRSheet.pager('#gtPg', TT, rs, 'gifts'); var c = $('#gtClear'); if (c) c.hidden = !TT.active(); },
+      total: function (rs) { var a = 0; rs.forEach(function (g) { a += +g.amount || 0; }); return {code: '<b>Total: ' + rs.length + ' gift' + (rs.length === 1 ? '' : 's') + '</b>', aed: n0(a)}; },
+      cols: [
+        tx('code', 'Gift code', function (g) { return g.code; }, function (g) { return '<button type="button" class="codebtn" data-open="' + esc(g.code) + '">' + esc(g.code) + '</button>'; }),
+        dc('sold', 'Sold', function (g) { return isoD(new Date(g.sold_at)); }),
+        tx('gift', 'Gift', function (g) { return g.label; }),
+        {k: 'aed', l: 'AED', t: 'num', raw: function (g) { return +g.amount || 0; }, disp: function (g) { return +g.amount ? n0(g.amount) : (g.kind === 'ds' ? '20% off' : 'Not set'); }, cell: function (g) { return esc(+g.amount ? n0(g.amount) : (g.kind === 'ds' ? '20% off' : 'Not set')); }},
+        tx('giver', 'Giver', function (g) { return g.giver; }),
+        tx('rcv', 'Receiver', function (g) { return g.receiver; }),
+        tx('st', 'State', function (g) { return STT[stateOf(g)]; }, function (g) { var s = stateOf(g); return '<span class="st s-' + s + '">' + STT[s] + '</span>'; }),
+        dc('exp', 'Expires', function (g) { return g.expires_on; }),
+        tx('salon', 'Salon', function (g) { return SALON[g.salon] || g.salon; }, null, true),
+        tx('by', 'Sold by', function (g) { return (g.sold_by || '') + (g.via ? ', ' + g.via : ''); }, null, true),
+        tx('to', 'Card goes to', function (g) { return g.delivery_to === 'rcv' ? 'Receiver' : 'Giver'; }, null, true),
+        tx('nm', 'Giver name shown', function (g) { return g.named ? 'Yes' : 'No'; }, null, true),
+        tx('ms', 'Message', function (g) { return g.has_message ? 'Yes (private)' : 'None'; }, null, true)
+      ]});
+  }
+  function draw() {
+    var b = base();
+    $('#gtTiles').innerHTML = tile('send', b.filter(FILTERS.send).length, 'To send', true) + tile('sent', b.filter(FILTERS.sent).length, 'Sent', false) + tile('used', b.filter(FILTERS.used).length, 'Redeemed', false) + tile('soon', b.filter(FILTERS.soon).length, 'Expire in 7 days', true) + tile('all', b.length, 'All gifts', false);
+    T.page = 0; T.draw(); det();
+  }
+  function det() {
+    var el = $('#gtDet'); if (!el) return;
+    var g = OPEN && G.filter(function (x) { return x.code === OPEN; })[0];
+    if (!g) { el.innerHTML = ''; return; }
+    var s = stateOf(g), ev = (g.events || []).slice().sort(function (a, b) { return a.at < b.at ? -1 : 1; });
+    var used = has(g, 'used'), sent = has(g, 'sent');
+    var steps = ev.map(function (e) { var w = {saved: 'Saved', sent: 'Card sent', used: 'Redeemed', note: 'Note', cancelled: 'Removed'}[e.kind] || e.kind; return '<li><time>' + esc(fdt(e.at)) + '</time><span><b>' + w + '</b>' + (e.by ? ' by ' + esc(e.by) : '') + (e.salon ? ', ' + esc(SALON[e.salon] || e.salon) : '') + (e.detail ? '. ' + esc(e.detail) : '') + '</span></li>'; }).join('');
+    el.innerHTML = '<section class="det" id="gtCard" aria-label="Gift ' + esc(g.code) + '"><div class="code">' + esc(g.code) + ' <span class="st s-' + s + '">' + STT[s] + '</span></div><h2>' + esc(g.label) + '</h2>' +
+      '<dl><dt>From</dt><dd>' + esc(g.giver) + (g.named ? '' : ' (name hidden on the card)') + '</dd><dt>To</dt><dd>' + esc(g.receiver) + '</dd><dt>Card goes to</dt><dd>' + (g.delivery_to === 'rcv' ? 'The receiver' : 'The giver, to pass on') + '</dd><dt>Value</dt><dd>' + (+g.amount ? 'AED ' + n0(g.amount) : (g.kind === 'ds' ? '20% off hair services' : 'Not set')) + '</dd><dt>Use by</dt><dd>' + esc(g.expires_text) + '</dd><dt>Sold</dt><dd>' + esc(fdt(g.sold_at)) + ', ' + esc(SALON[g.salon] || g.salon) + ', ' + esc(g.sold_by || '') + '</dd>' + (g.use_at ? '<dt>Use at</dt><dd>' + esc(g.use_at) + '</dd>' : '') + '</dl>' +
+      '<b>Steps</b><ul class="steps">' + steps + '</ul>' +
+      '<div class="acts">' + (sent ? '' : '<button class="btn pri" type="button" data-do="sent">Mark as sent</button>') + (used ? '' : '<button class="btn" type="button" data-do="usedgo">Mark as redeemed</button>') + '<button class="btn" type="button" data-do="notego">Add a note</button><span style="flex:1"></span><button class="btn" type="button" data-do="close">Close</button></div>' +
+      '<div id="gtAsk"></div></section>';
+  }
+  function ask(kind) {
+    var a = $('#gtAsk'); if (!a) return;
+    if (kind === 'usedgo') a.innerHTML = '<label class="lab">Redeemed at</label><div class="chips">' + Object.keys(SALON).map(function (k) { return '<button type="button" class="chp" data-uc="' + k + '" aria-pressed="' + (SAL === k) + '">' + SALON[k] + '</button>'; }).join('') + '</div><div class="acts"><button class="btn pri" type="button" data-do="used"' + (SAL ? '' : ' disabled') + '>Save redeemed</button></div>';
+    else a.innerHTML = '<label class="lab" for="gtNote">Note</label><input class="inp" id="gtNote" maxlength="200" style="max-width:none;width:100%"><div class="acts"><button class="btn pri" type="button" data-do="note">Save note</button></div>';
+  }
+  async function add(kind, detail, salon) {
+    try {
+      var r = await sb().rpc('gift_event_add', {p_code: OPEN, p_kind: kind, p_detail: detail || '', p_salon: salon || ''});
+      if (r.error) throw new Error(r.error.message);
+      await load(true); toast(kind === 'sent' ? 'Marked as sent' : kind === 'used' ? 'Marked as redeemed' : 'Note saved');
+    } catch (e) { toast(/Leadership/.test(String(e.message)) ? 'Leadership and up only' : 'Not saved. Try again.'); }
+  }
+  function csvq(v) { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+  function csv() {
+    var rs = T.rows(), head = ['Gift code', 'Sold', 'Gift', 'AED', 'Giver', 'Receiver', 'State', 'Expires', 'Salon', 'Sold by', 'Card goes to', 'Giver name shown', 'Message'];
+    var lines = [head].concat(rs.map(function (g) { return [g.code, fd(isoD(new Date(g.sold_at))), g.label, g.amount, g.giver, g.receiver, STT[stateOf(g)], g.expires_on ? fd(g.expires_on) : g.expires_text, SALON[g.salon] || g.salon, g.sold_by, g.delivery_to === 'rcv' ? 'Receiver' : 'Giver', g.named ? 'Yes' : 'No', g.has_message ? 'Yes (private)' : 'None']; }));
+    var blob = new Blob(['﻿' + lines.map(function (l) { return l.map(csvq).join(','); }).join('\r\n')], {type: 'text/csv'}), a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'gifts.csv'; document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target, f = t.closest && t.closest('[data-f]');
+    if (f) { FILT = f.dataset.f; draw(); return; }
+    var o = t.closest && t.closest('[data-open]');
+    if (o) { OPEN = o.dataset.open; det(); embSync(); var c = $('#gtCard'); if (c) c.scrollIntoView({behavior: 'smooth', block: 'start'}); return; }
+    var uc = t.closest && t.closest('[data-uc]');
+    if (uc) { SAL = uc.dataset.uc; try { localStorage.setItem('trs-gift-salon', SAL); } catch (x) {} ask('usedgo'); return; }
+    var d = t.closest && t.closest('[data-do]');
+    if (d) {
+      var k = d.dataset.do;
+      if (k === 'close') { OPEN = null; det(); }
+      else if (k === 'usedgo' || k === 'notego') ask(k);
+      else if (k === 'sent') add('sent', 'Card sent by hand.');
+      else if (k === 'used') { if (SAL) add('used', 'Redeemed at the till.', SAL); }
+      else if (k === 'note') { var v = ($('#gtNote') || {}).value || ''; if (v.trim()) add('note', v.trim()); }
+      return;
+    }
+    if (t.id === 'gtClear') { T.clear(); FILT = 'all'; Q = ''; var qi = $('#gtQ'); if (qi) qi.value = ''; draw(); return; }
+    if (t.id === 'gtCsv') csv();
+  });
+  document.addEventListener('input', function (e) { if (e.target.id === 'gtQ') { Q = e.target.value; draw(); } });
+  try { if (window.TRSAuth && TRSAuth.guard) TRSAuth.guard(); } catch (e) {}
+  load(false);
+})();
+</script>
+</body>
+</html>

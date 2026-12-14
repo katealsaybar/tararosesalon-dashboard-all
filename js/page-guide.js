@@ -155,6 +155,19 @@
       { id: 'fs-checklist', find: function () { return inFrame('findStylistFrame', '.mx-lead a'); },
         title: 'Who does what', text: 'Just want to check what a stylist does? The full checklist lists every stylist and what she does. It opens on its own page.' }
     ],
+    // Sell a gift and Gift tracker (Kate, 14 Dec 2026): Team Home pages in frames.
+    giftsell: [
+      { id: 'gs-find', need: 1, find: function () { return inFrame('giftSellFrame', '#card'); },
+        title: 'One question at a time', text: 'Pick the gift, say which salon you are selling at, then the giver, how the card should arrive, and the details. The grey panel on the right adds up as you go.' },
+      { id: 'gs-save', need: 1, find: function () { return inFrame('giftSellFrame', '#sum'); },
+        title: 'Ring it up, then save', text: 'On the last step you ring the gift up in Phorest with the item name shown, then tap Save gift. You get a reference number to give the buyer. Nothing is sent from here: copy the card or the WhatsApp text and send it yourself.' }
+    ],
+    gifttracker: [
+      { id: 'gt-tiles', need: 1, find: function () { return inFrame('giftTrackerFrame', '#gtTiles'); },
+        title: 'What needs you first', text: 'To send is every gift whose card has not been marked as sent. Tap Expire in 7 days to see what runs out soon. Tap a tile again to go back to All gifts.' },
+      { id: 'gt-table', need: 1, find: function () { return inFrame('giftTrackerFrame', '#gtTbl'); },
+        title: 'Tap a gift code', text: 'A gift code opens its steps: who saved it, when the card was sent, and when it was redeemed. There you can mark it as sent, redeemed or add a note.' }
+    ],
     // Phorest Service Prices (Kate, 9 Dec 2026): the Google Sheet in a frame, plus a button that opens it in Google Sheets to comment. The frame is another site, so the guide points at the frame itself.
     phorestprices: [
       { id: 'psp-open', find: function (v) { return first(v, '#pspOpen'); },

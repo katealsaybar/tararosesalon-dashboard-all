@@ -32,7 +32,9 @@ const PKD_LISTS = [
     { view: 'coursesperf', name: 'Courses Performance', what: 'Every prepaid course sold at the till and the sessions used, with Glow Club kept apart.', ran: '2026', key: '2026-01-01' }] },
   { id: 'pd-offers', tbl: 'pdo', title: 'Offers', rail: 'Offers', what: 'The deals and discount codes that are neither a blast, a package nor a course.', rows: [
     { view: 'dealsperf', name: 'Active Deals Performance', what: 'The 2026 brochure deals: what each offer sold, per branch.', ran: '2026', key: '2026-01-01' },
-    { view: 'discountsvouchers', name: 'Discounts and Vouchers', what: 'Phorest’s Discounts and Client Vouchers lists, archived ones included, with balances and what is outstanding.', ran: '2026', key: '2026-01-01' }] }
+    { view: 'discountsvouchers', name: 'Discounts and Vouchers', what: 'Phorest’s Discounts and Client Vouchers lists, archived ones included, with balances and what is outstanding.', ran: '2026', key: '2026-01-01' },
+    { view: 'giftsell', name: 'Sell a gift', what: 'The December gift till: pick the gift, take the giver and receiver, save it, then copy the card and the WhatsApp message to send.', ran: 'From 14 Dec 2026', key: '2026-12-14' },
+    { view: 'gifttracker', name: 'Gift tracker', what: 'Every gift saved on Sell a gift, from sold to sent to redeemed, with what is still to send and what expires soon.', ran: 'From 14 Dec 2026', key: '2026-12-14' }] }
 ];
 const PKD_SORTS = [['fs-1', 'Oldest first', 'fs', 1], ['fs--1', 'Newest first', 'fs', -1], ['g-1', 'A to Z', 'g', 1], ['g--1', 'Z to A', 'g', -1],
   ['s--1', 'Packages: most sales', 's', -1], ['a--1', 'Packages: most AED', 'a', -1], ['own', 'A column heading', '', 0]];

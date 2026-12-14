@@ -21,8 +21,8 @@
 <link rel="shortcut icon" href="assets/favicon.ico">
 <link rel="apple-touch-icon" href="assets/favicon-96x96.png">
 <!-- The list of dashboard pages (names, levels, address slugs, flags): read by the address handling just below and by everything after. -->
-<script src="js/pages.js?v=54770143"></script>
-<script src="js/page-dates.js?v=f2850054"></script>
+<script src="js/pages.js?v=4040b1ca"></script>
+<script src="js/page-dates.js?v=ea07b02c"></script>
 <script src="js/page-status.js?v=833e16f2"></script>
 <!-- Kate, 19 Nov 2026: offers a refresh when the page someone is on was edited and pushed while it was open (js/page-refresh.js, page-versions.json). -->
 <script src="js/page-refresh.js?v=449920b0"></script>
@@ -3675,7 +3675,7 @@ table.tp-cmp td.bad{color:var(--bad)}
 <script src="/assets/theme-fade.js"></script>
 <script src="/assets/pill-select.js?v=759948a4"></script>
 <!-- Kate, 18 Nov 2026: the first-time guide on every report (page-guide.js, page_guide_* in Supabase). showView() calls TRSGuide.maybe(view). -->
-<script src="/js/page-guide.js?v=fb02986f"></script>
+<script src="/js/page-guide.js?v=fe8c2c1f"></script>
 <script src="js/site-track.js?v=fce53cc1" defer></script>
 </head>
 <body>
@@ -3755,7 +3755,7 @@ table.tp-cmp td.bad{color:var(--bad)}
       pkhc: [LGX, 'js/sheet-table.js?v=ed51ca42', 'js/pk-hair-colour.js?v=56a82bcf'],
       qrs: [LGX, 'js/sheet-table.js?v=ed51ca42', 'js/qr-scans.js?v=7199bb7e'],
       pkbs: [LGX, 'js/sheet-table.js?v=ed51ca42', 'js/pk-back-to-school.js?v=ddba0ddb'],
-      pkdir: [LGX, 'js/sheet-table.js?v=ed51ca42', 'js/pk-directory.js?v=49f4badb'],
+      pkdir: [LGX, 'js/sheet-table.js?v=ed51ca42', 'js/pk-directory.js?v=6702f947'],
       // Newsletter, December 2026 (Kate, 10 Dec 2026): one file, a snapshot from OneSignal; its tables are Sheets tables and its XLSX and CSV buttons use the spreadsheet writer.
       dnl: [LGX, 'js/report-export.js?v=d7b73ae8', 'js/sheet-table.js?v=ed51ca42', 'js/newsletter-dec.js?v=2a4f2442'],
       // Discounts and Vouchers (23 Oct 2026): one file, and the spreadsheet export its Save as xlsx button uses.
@@ -4049,6 +4049,9 @@ table.tp-cmp td.bad{color:var(--bad)}
     <!-- Kate, 4 Nov 2026: Find a Stylist (Client to Staff Matching) in Tools. Kate, 18 Nov 2026: now a dashboard page, so the main sidebar stays: the Team Home page (hub/find-stylist, still the door
          from its Team Home card) shown in a frame with ?embed=1 (view-findstylist). Its row has a new key (the old one was the link out) and data-nav-sub="Operations", so a menu she saved lists it in Operations. -->
     <a class="nav-sub" data-tool-min="1" data-nav-sub="Operations" href="/?view=findstylist" onclick="if(trsPlain(event)){event.preventDefault();showView('findstylist', this)}">Find a Stylist</a>
+    <!-- Kate, 14 Dec 2026: Sell a gift and Gift tracker in Tools > Operations (December gifting). Two Team Home pages (hub/gift-sell, hub/gift-tracker) in frames with ?embed=1. Sell a gift is for Front Desk, Call Centre and Leadership (data-tool-min is the OLD level number: 1 = everyone signed in, the page itself checks Front Desk or Call Centre), the tracker for Leadership and up. -->
+    <a class="nav-sub" data-tool-min="1" data-nav-sub="Operations" href="/?view=giftsell" onclick="if(trsPlain(event)){event.preventDefault();showView('giftsell', this)}">Sell a gift</a>
+    <a class="nav-sub" data-tool-min="2" data-nav-sub="Operations" href="/?view=gifttracker" onclick="if(trsPlain(event)){event.preventDefault();showView('gifttracker', this)}">Gift tracker</a>
     <!-- Kate, 3 Dec 2026: League standings in Tools > Operations. The Stylist, Junior and Beautician league pages as a PDF and a PNG, made each day by the n8n workflow "League PDFs to dashboard" into the private bucket league-files.
          The Team Home page (hub/leagues, still its Numbers card) is shown in a frame with ?embed=1 (view-leagues) so the main sidebar stays. data-tool-min is the OLD level number (2 = Leadership and up), the same as its kb_sections row. -->
     <a class="nav-sub" data-tool-min="2" data-nav-sub="Operations" href="/?view=leagues" onclick="if(trsPlain(event)){event.preventDefault();showView('leagues', this)}">League standings</a>
@@ -4768,6 +4771,16 @@ table.tp-cmp td.bad{color:var(--bad)}
        data-src, not src: loaded on first open only. -->
   <div id="view-findstylist" style="display:none">
     <iframe id="findStylistFrame" title="Find a stylist" scrolling="no" data-src="/hub/find-stylist?embed=1"
+      style="width:100%;height:calc(100vh - 160px);min-height:560px;border:none;display:block;background:transparent"></iframe>
+  </div>
+
+  <!-- SELL A GIFT and GIFT TRACKER (Kate, 14 Dec 2026): the Team Home pages hub/gift-sell and hub/gift-tracker in same-origin frames with ?embed=1, loaded on first open. -->
+  <div id="view-giftsell" style="display:none">
+    <iframe id="giftSellFrame" title="Sell a gift" scrolling="no" data-src="/hub/gift-sell?embed=1"
+      style="width:100%;height:calc(100vh - 160px);min-height:560px;border:none;display:block;background:transparent"></iframe>
+  </div>
+  <div id="view-gifttracker" style="display:none">
+    <iframe id="giftTrackerFrame" title="Gift tracker" scrolling="no" data-src="/hub/gift-tracker?embed=1"
       style="width:100%;height:calc(100vh - 160px);min-height:560px;border:none;display:block;background:transparent"></iframe>
   </div>
 
@@ -5876,6 +5889,23 @@ function showView(view, el){
         } catch (e) {}
       });
       ff.setAttribute('src', ff.dataset.src);
+    }
+  }
+  // Kate, 14 Dec 2026: Sell a gift and Gift tracker. Each frame loads on first opening; it takes the page's height and the dashboard's light or dark, then follows both.
+  if (view === 'giftsell' || view === 'gifttracker') {
+    const gf = document.getElementById(view === 'giftsell' ? 'giftSellFrame' : 'giftTrackerFrame');
+    if (gf && !gf.getAttribute('src') && gf.dataset.src) {
+      gf.addEventListener('load', () => {
+        try {
+          const d = gf.contentDocument, root = d.documentElement;
+          const paint = () => { const t = document.documentElement.getAttribute('data-theme'); if (t) root.setAttribute('data-theme', t); else root.removeAttribute('data-theme'); };
+          const fit = () => { if (d.body) gf.style.height = Math.max(560, d.body.scrollHeight) + 'px'; };
+          paint(); fit();
+          new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+          new d.defaultView.ResizeObserver(fit).observe(d.body);
+        } catch (e) {}
+      });
+      gf.setAttribute('src', gf.dataset.src);
     }
   }
   // Kate, 3 Dec 2026: League standings. The frame loads on first opening; it takes the page's height and the dashboard's light or dark, then follows both.
