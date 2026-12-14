@@ -9,6 +9,8 @@
   try { var t = localStorage.getItem('trs-theme'); if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t); } catch (e) {}
   // The dashboard shows this page in a frame (Campaigns Directory) with ?embed=1, so the main sidebar stays: no header or footer then.
   try { if (/[?&]embed=1\b/.test(location.search)) document.documentElement.classList.add('mx-embed'); } catch (e) {}
+  // Kate, 14 Dec 2026: ?full=1 is the sheet on its own, the whole window, opened in a new tab from the Open full screen button.
+  try { if (/[?&]full=1\b/.test(location.search)) document.documentElement.classList.add('cs-full'); } catch (e) {}
 </script>
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/assets/favicon-96x96.png" sizes="96x96" type="image/png">
@@ -31,6 +33,12 @@
   html.mx-embed body{min-height:0;background:transparent}
   html.mx-embed .wrap{max-width:none;padding:6px 0 0}
   html.mx-embed .cs-frame{height:calc(100vh - 210px)}
+  .cs-btn.cs-link{text-decoration:none;display:inline-flex;align-items:center}
+  html.cs-full .kb-head,html.cs-full .kb-foot,html.cs-full .kb-page-title,html.cs-full .cs-bar,html.cs-full .cs-stat{display:none!important}
+  html.cs-full body{min-height:0;background:var(--surface)}
+  html.cs-full .wrap{max-width:none;padding:0;margin:0}
+  html.cs-full .cs-frame{height:100vh;min-height:0;border:0;border-radius:0}
+  html.cs-full .cs-empty{margin:24px}
   @media (max-width:640px){.cs-frame{height:calc(100vh - 250px);min-height:480px}.cs-btn{min-height:44px}}
 </style>
 </head>
@@ -85,6 +93,7 @@
     url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
     box.innerHTML = '<iframe class="cs-frame" id="csFrame" title="December offers: call centre and reception cheat sheet" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe>';
     $('csFrame').src = url;
+    if (/[?&]full=1\b/.test(location.search)) document.title = 'December offers cheat sheet · Tara Rose Salons';
     try { var t = await stamp(); meta.textContent = t ? 'Updated ' + when(t) + ' (UAE time). Internal, for the team only.' : 'Internal, for the team only.'; } catch (e) { meta.textContent = 'Internal, for the team only.'; }
   }
   async function replaceSheet(file) {
@@ -103,7 +112,7 @@
     if (KB.allowed.indexOf(KEY) < 0) { notFound(); return; }   // also "View as" below the level that may open it
     var canManage = KB.level >= 5;
     main.innerHTML = KB.titleIcon('campaigns', 'December offers cheat sheet') +
-      '<div class="cs-bar"><span class="cs-meta" id="csMeta"></span>' + (canManage
+      '<div class="cs-bar"><span class="cs-meta" id="csMeta"></span><a class="cs-btn cs-link" id="csFull" href="/hub/dec-cheat-sheet?full=1" target="_blank" rel="noopener">Open full screen</a>' + (canManage
         ? '<button type="button" class="cs-btn" id="csReplace">Replace the sheet</button><input type="file" id="csFile" accept=".html,.htm,text/html" hidden>' : '') + '</div>' +
       '<p class="cs-stat" id="csStat" role="status" aria-live="polite" hidden></p><div id="csBox"></div>';
     if (canManage) {
