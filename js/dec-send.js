@@ -365,6 +365,31 @@
   }
   function rn(v, metric, title, f) { var t = n(v); return (window.TRSD && Number(v) > 0 && DR.res && DR.res.drill && metric) ? window.TRSD.num(t, drillSpec(metric, title, null, f)) : t; }
   function pct(a, b) { return b > 0 ? (a * 100 / b) : 0; }
+  // Why they did not arrive (Kate, 14 Dec 2026: "make adhd friendly"). One row per reason, biggest first: the number, what it means in plain words, whether we paid, and a bar to see
+  // the size at a glance. respond.io's own wording and code stay one tap away in the tooltip. A reason we do not know yet shows respond.io's words as they are.
+  var WHY = [
+    { re: /131049/, head: 'Meta’s marketing limit', say: 'Meta caps how many marketing messages one person gets. Hers was full, so it did not go out.', free: true },
+    { re: /130472/, head: 'Held back by a Meta test', say: 'Her number is part of an experiment Meta runs, so it held our message back.', free: true },
+    { re: /undeliverable|131026/i, head: 'WhatsApp could not deliver it', say: 'Her number may not be on WhatsApp, or her WhatsApp is out of date.' },
+    { re: /loading|redis/i, head: 'respond.io was busy for a moment', say: 'A hiccup on their side, not a problem with her number.' }
+  ];
+  function whyHtml(reasons, failed) {
+    var rows = (reasons || []).slice(0, 5).map(function (x) {
+      var raw = String(x.reason || 'No reason given'), m = null, k;
+      for (k = 0; k < WHY.length; k++) if (WHY[k].re.test(raw)) { m = WHY[k]; break; }
+      return { n: Number(x.n || 0), raw: raw, m: m };
+    });
+    if (!rows.length) return '';
+    var top = Math.max.apply(null, rows.map(function (x) { return x.n; })) || 1, free = rows.reduce(function (a, x) { return a + (x.m && x.m.free ? x.n : 0); }, 0);
+    var h = '<p class="dsw-sum"><b>' + n(failed || rows.reduce(function (a, x) { return a + x.n; }, 0)) + '</b> messages did not arrive.' + (free ? ' <b>' + n(free) + '</b> of them cost us nothing.' : '') + ' Biggest reason first.</p><ul class="dsw">';
+    rows.forEach(function (x) {
+      var code = (x.raw.match(/\b\d{5,6}\b/) || [''])[0];
+      h += '<li class="dsw-r' + (x.m && x.m.free ? ' free' : '') + '" title="respond.io says: ' + esc(x.raw) + '"><b class="dsw-n">' + n(x.n) + '</b><div class="dsw-t"><strong>' + esc(x.m ? x.m.head : x.raw) + '</strong>' +
+        (x.m && x.m.free ? '<em class="dsw-tag">Not charged</em>' : '') + (x.m ? '<span>' + esc(x.m.say) + '</span>' : '') + (code && x.m ? '<small>Meta code ' + esc(code) + '</small>' : '') +
+        '<i class="dsw-bar"><u style="width:' + Math.max(3, Math.round(x.n * 100 / top)) + '%"></u></i></div></li>';
+    });
+    return h + '</ul>';
+  }
   function one(x) { return (Math.round(x * 10) / 10).toFixed(1); }
   var SMOOTH_AVG = 1000;   // about AED 1,000 a smoothing after 20% off (868 / 1,028 / 1,120 / 1,280 by length); an estimate, and the page says so
   // Results in the November standard (docs/BLAST-REPORT-STANDARD.md, Kate 11 Dec 2026: "base its format and UI on November database blasts for uniformity"): nine sections in the same order,
@@ -396,7 +421,11 @@
     if (!DR.res) return '<div class="nvb-rs" id="decRs"><div class="cbl-card nvb-rs-sec"><h3>December smoothing results</h3><p class="nvb-small">' + (DR.err ? 'Results did not load: ' + esc(DR.err) : 'Reading the numbers…') + '</p></div></div>';
     var r = DR.res, t = r.total || {}, sent = Number(t.sent || 0), read = Number(t.read || 0), dlv = Number(t.delivered || 0), reached = read + dlv, failed = Number(t.failed || 0), stop = Number(t.stop || 0), rate = Number(r.rate || 0.21);
     var booked = Number(t.booked_smooth || 0), paidAll = Number(t.paid_aed || 0), paidSm = Number(t.smooth_paid_aed || 0), unc = Number(t.unconfirmed || 0), spent = Math.max(sent - failed, 0) * rate;
-    var qd = window.decQaData ? window.decQaData() : null, wrote = qd && qd.read ? qd.chats : Number(t.replied || 0), wroteNote = qd && qd.read ? 'read from the chats, ' + n(qd.read) + ' of ' + n(qd.of) + ' clients read so far' : (Number(t.wa_after || 0) ? 'a reply or text since the send' : 'read after the next WhatsApp check (last ' + esc(r.wa_check ? dubaiStamp(r.wa_check) : 'never') + ')');
+    var qd = window.decQaData ? window.decQaData() : null, rep = Number(t.replied || 0), chatsN = qd && qd.read ? Number(qd.chats || 0) : 0;
+    // Wrote back (Kate, 14 Dec 2026: "0? imposible"). Two readers count it: the WhatsApp status check (everyone, but only 'she wrote something since the send') and the chat reader
+    // (the actual chats, but only the clients read so far). The bigger of the two is the honest floor. A 0 from a chat reader that read clients and saved none is not a count, so it shows a dash.
+    var wrote = Math.max(rep, chatsN), wroteOk = !(qd && qd.read && !chatsN && !rep && !Number(t.wa_after || 0)),
+      wroteNote = !wroteOk ? 'not counted yet: the chat reader has read ' + n(qd.read) + ' of ' + n(qd.of) + ' clients and saved no chat' : (qd && qd.read ? 'at least this many, ' + n(qd.read) + ' of ' + n(qd.of) + ' clients read so far' : (Number(t.wa_after || 0) ? 'a reply or text since the send' : 'read after the next WhatsApp check (last ' + esc(r.wa_check ? dubaiStamp(r.wa_check) : 'never') + ')'));
     var cell = function (l, v, note) { return '<div><small>' + esc(l) + '</small><b>' + v + '</b><span class="cbl-live">' + note + '</span></div>'; };
     var SN = {}, GN = {}; SALONS.forEach(function (x) { SN[x[0]] = x[1]; }); GROUPS.forEach(function (x) { GN[x[0]] = x[1]; });
     var days = DR.days || [], salons = r.salons || [], groups = r.groups || [], pace = r.pace || [];
@@ -408,23 +437,23 @@
     var M1 = [['Accepted by respond.io', rn(sent, 'sent_all', 'Accepted by respond.io'), 'one message per client'],
       ['Delivered or read', rn(reached, 'reached', 'Delivered or read'), one(pct(reached, sent)) + '% of accepted' + (unc ? ', ' + n(unc) + ' not confirmed yet' : '')],
       ['Did not arrive', rn(failed, 'failed_dlv', 'Did not arrive'), one(pct(failed, sent)) + '% of accepted. Mostly Meta’s marketing limit: not charged'],
-      ['Wrote back', n(wrote), wroteNote],
+      ['Wrote back', wroteOk ? n(wrote) : '–', wroteNote],
       ['Booked a smoothing', n(booked), 'a smoothing booked from today on'],
       ['STOP', rn(stop, 'stop', 'Wrote STOP'), one(pct(stop, sent)) + '% of accepted. Limit ' + esc(String((r.gate || {}).stop_pct || 2)) + '%'],
-      ['Paid so far', 'AED ' + n(Math.round(paidAll)), n(t.paid_clients) + ' clients, smoothing AED ' + n(Math.round(paidSm)) + ' from ' + n(t.smooth_paid_clients)],
+      ['Paid so far', 'AED ' + n(Math.round(paidAll)), n(t.paid_clients) + ' clients, everything they bought. Smoothing is AED ' + n(Math.round(paidSm)) + ' of it, from ' + n(t.smooth_paid_clients)],
       ['Spent (at most)', 'AED ' + n(Math.round(spent)), 'at AED ' + rate + ' a delivered message']];
     out += rsSec('1. The campaign so far', 'How many went out, what came back and what it cost.',
       rvOn('s1') === 'table' ? tbl('rs-s1', [{ l: 'Measure', v: function (m) { return m[0]; } }, { l: 'Count', v: function (m) { return m[1].replace(/<[^>]+>/g, ''); }, h: function (m) { return m[1]; } }, { l: 'What it is', v: function (m) { return m[2].replace(/<[^>]+>/g, ''); }, h: function (m) { return m[2]; } }], M1, null)
         : '<div class="nvb-rs-nums">' + M1.map(function (m) { return cell(m[0], m[1], m[2]); }).join('') + '</div>', '', rvToggle('s1'));
 
     // 2. Did the message arrive?
-    var why = (r.reasons || []).slice(0, 5).map(function (x) { return '<li>' + n(x.n) + ' · ' + esc(String(x.reason || 'No reason given')) + '</li>'; }).join('');
+    var why = whyHtml(r.reasons || [], failed);
     var bar = salons.map(function (e) { return rbar(SN[e.salon] || e.salon || 'Unknown', e); }).join('');
     var dbar = days.map(function (e) { return rbar(dmy(e.d), e); }).join('');
     var inner2 = '<div class="nvb-rs-nums">' + cell('Read', rn(read, 'read', 'Read'), one(pct(read, sent)) + '% of accepted') + cell('Delivered, not read yet', rn(dlv, 'delivered_only', 'Delivered, not read yet'), one(pct(dlv, sent)) + '% arrived') + cell('Not confirmed yet', rn(unc, 'unconfirmed', 'Not confirmed yet'), 'accepted, no delivery report yet') + cell('Failed', '<span class="f">' + rn(failed, 'failed_dlv', 'Did not arrive') + '</span>', one(pct(failed, sent)) + '% of accepted, never counted as delivered') + '</div>';
     inner2 += rvOn('s2') === 'table' ? '<h4 class="nvb-h4">By salon</h4>' + tbl('rs-s2a', dlvCols('Salon', function (e) { return SN[e.salon] || e.salon || 'Unknown'; }, function (e) { return { salon: e.salon }; }, function (e) { return SN[e.salon] || e.salon || 'Unknown'; }), salons, null) + '<h4 class="nvb-h4">By day sent</h4>' + (days.length ? tbl('rs-s2b', dlvCols('Day', function (e) { return dmy(e.d); }, function (e) { return { day: e.d }; }, function (e) { return dmy(e.d); }), days, null) : '<p class="nvb-small">Day figures wait for migrations/dec_results_days.sql.</p>')
       : '<div class="nvb-rs-two"><div><h4>By salon</h4><div class="nvb-rs-bars">' + bar + '</div></div><div><h4>By day sent</h4><div class="nvb-rs-bars">' + (dbar || '<p class="nvb-small">Waiting for the day figures.</p>') + '</div></div></div>' + BARLEG;
-    out += rsSec('2. Did the message arrive?', 'Whether the messages reached the phones: read, delivered, not confirmed yet, or failed.', inner2 + (why ? '<h4 class="nvb-h4">Why they did not arrive</h4><ul class="nvb-small">' + why + '</ul>' : ''),
+    out += rsSec('2. Did the message arrive?', 'Whether the messages reached the phones: read, delivered, not confirmed yet, or failed.', inner2 + (why ? '<h4 class="nvb-h4">Why they did not arrive</h4>' + why : ''),
       'From respond.io’s delivery report for each message, read again every few minutes while the statuses arrive; Meta keeps updating a status for 24 hours. A client who wrote back still counts by what happened to the message.', rvToggle('s2'));
 
     // 3. Booked ahead: who has paid a deposit
@@ -432,12 +461,12 @@
 
     // 4. Money from the bookings
     var cpb = booked > 0 ? spent / booked : null, est = booked * SMOOTH_AVG;
-    var M4 = [['Paid at the till so far', 'AED ' + n(Math.round(paidAll)), n(t.paid_clients) + ' clients, anything they bought'], ['Smoothing paid', 'AED ' + n(Math.round(paidSm)), n(t.smooth_paid_clients) + ' clients'],
+    var M4 = [['Paid at the till so far', 'AED ' + n(Math.round(paidAll)), n(t.paid_clients) + ' clients. Everything they bought, smoothing included'], ['Smoothing paid', 'AED ' + n(Math.round(paidSm)), n(t.smooth_paid_clients) + ' clients. Only the smoothing part of the figure on the left'],
       ['Booked, not paid yet (estimate)', 'AED ' + n(Math.round(est)), n(booked) + ' booked at about AED ' + n(SMOOTH_AVG) + ' each'], ['What it took to get a booking', cpb != null ? 'AED ' + n(Math.round(cpb)) : '–', cpb != null ? 'spent AED ' + n(Math.round(spent)) + ' over ' + n(booked) + ' bookings' : 'no booking yet'],
       ['Spent (at most)', 'AED ' + n(Math.round(spent)), 'at AED ' + rate + ' a delivered message'], ['Paid for every AED 1 spent', spent > 0 ? 'AED ' + one((paidSm + est) / spent) : '–', 'smoothing paid plus the booked estimate']];
     out += rsSec('4. Money from the bookings', 'What has been paid, what is booked, and what it cost to get it.',
       rvOn('s4') === 'table' ? tbl('rs-s4', [{ l: 'Measure', v: function (m) { return m[0]; } }, { l: 'Figure', v: function (m) { return m[1]; } }, { l: 'What it is', v: function (m) { return m[2]; } }], M4, null) : '<div class="nvb-rs-nums">' + M4.map(function (m) { return cell(m[0], m[1], m[2]); }).join('') + '</div>',
-      'Cost is an estimate: the booked value uses about AED ' + n(SMOOTH_AVG) + ' a smoothing after 20% off. Bookings are a daily snapshot, so today’s show tomorrow morning.', rvToggle('s4'));
+      'Paid at the till counts every service and product, smoothing included. Smoothing paid is only the smoothing part of it. Cost is an estimate: the booked value uses about AED ' + n(SMOOTH_AVG) + ' a smoothing after 20% off. Bookings are a daily snapshot, so today’s show tomorrow morning.', rvToggle('s4'));
 
     // 5. By group (the audience groups; one message each)
     var gfor = function (e) { return e.grp != null && e.grp !== '' && !e.salon ? { grp: e.grp } : { salon: e.salon }; }, gname = function (e) { return e.salon && !e.grp ? (SN[e.salon] || e.salon) : (GN[e.grp] || e.grp); };

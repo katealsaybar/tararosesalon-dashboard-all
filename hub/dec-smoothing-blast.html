@@ -516,6 +516,20 @@ button:disabled{cursor:default}
 .nvb .nvb-rs-sec h4{margin:0 0 6px;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted2)}
 .nvb .nvb-rs-lead{margin:0 0 10px;font-size:14px;color:var(--muted);max-width:76ch}
 .nvb .nvb-rs-note{margin:10px 0 0;max-width:80ch;line-height:1.5}
+/* Why they did not arrive (Kate, 14 Dec 2026, ADHD-friendly): one row per reason, number first, plain words, a bar for the size. */
+.nvb .dsw-sum{margin:0 0 10px;font-size:15px;color:var(--text);line-height:1.5}
+.nvb .dsw{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.nvb .dsw-r{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:start;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.nvb .dsw-n{font-family:'Playfair Display',serif;font-size:28px;font-weight:500;line-height:1.1;text-align:right;font-variant-numeric:tabular-nums}
+.nvb .dsw-t{display:grid;gap:3px;min-width:0}
+.nvb .dsw-t strong{font-size:15px;font-weight:600;line-height:1.35}
+.nvb .dsw-t span{font-size:14px;color:var(--muted);line-height:1.45;max-width:60ch}
+.nvb .dsw-t small{font-size:12px;color:var(--muted2)}
+.nvb .dsw-tag{justify-self:start;font-style:normal;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--nv-good-bg);color:var(--nv-good)}
+.nvb .dsw-bar{display:block;height:6px;border-radius:999px;background:var(--border);margin-top:6px;overflow:hidden}
+.nvb .dsw-bar u{display:block;height:100%;border-radius:999px;background:var(--nv-warn);text-decoration:none}
+.nvb .dsw-r.free .dsw-bar u{background:var(--nv-good)}
+@media (max-width:560px){.nvb .dsw-r{grid-template-columns:48px minmax(0,1fr);gap:10px;padding:10px 12px}.nvb .dsw-n{font-size:24px}}
 .nvb .nvb-rs-nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--border);border:1px solid var(--border);border-radius:12px;overflow:hidden}
 .nvb .nvb-rs-nums>div{background:var(--surface);padding:12px 16px;display:grid;gap:2px;align-content:start;min-width:0}
 .nvb .nvb-rs-nums small{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted2)}
@@ -1240,7 +1254,7 @@ html.mx-embed body{background:transparent}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/auth.js?v=3823f956"></script>
-<script src="/js/dec-send.js?v=c3ccd0e4"></script>
+<script src="/js/dec-send.js?v=2a03e028"></script>
 <script src="/js/drill.js?v=c336d431"></script>
 <script src="/js/sheet-table.js?v=ed51ca42"></script>
 <script src="/js/dec-qa.js?v=4d016d73"></script>
