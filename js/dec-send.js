@@ -365,6 +365,26 @@
   }
   function rn(v, metric, title, f) { var t = n(v); return (window.TRSD && Number(v) > 0 && DR.res && DR.res.drill && metric) ? window.TRSD.num(t, drillSpec(metric, title, null, f)) : t; }
   function pct(a, b) { return b > 0 ? (a * 100 / b) : 0; }
+  // The money figures open the clients behind them (Kate, 14 Dec 2026: "Paid at the till so far, must be clickable so we could see what type of services these clients have booked").
+  // dec_paid_drill (migrations/dec_paid_drill.sql, Level 5) counts exactly like the figure. Two views: the clients with what each one paid for, and the same money by type of service.
+  function paidSpec(metric, title) {
+    var got = null, load = async function () { return got || (got = await rpc('dec_paid_drill', { p_metric: metric })); };
+    var sn = {}, gn = {}; SALONS.forEach(function (x) { sn[x[0]] = x[1]; }); GROUPS.forEach(function (x) { gn[x[0]] = x[1]; });
+    return { title: 'December smoothing: ' + title, sub: 'What each client paid at the till since her message went out. Names and phone numbers, Level 5 only.', cur: 'AED', views: [
+      { id: 'clients', label: 'Clients', load: async function () {
+        var r = await load();
+        var rows = (r.rows || []).map(function (x) { var d = String(x.ph || '').replace(/[^\d+]/g, ''); return { c: x.c || '', ph: d ? (d.charAt(0) === '+' ? d : '+' + d) : '', s: sn[x.s] || x.s || '', g: gn[x.g] || x.g || '', aed: Number(x.aed || 0), d: x.d || '', cats: x.cats || '', it: x.it || '' }; });
+        return { cols: [{ k: 'c', l: 'Client' }, { k: 'ph', l: 'Phone' }, { k: 's', l: 'Salon' }, { k: 'g', l: 'Group' }, { k: 'aed', l: 'Paid', t: 'aed' }, { k: 'd', l: 'Last visit', t: 'date' }, { k: 'cats', l: 'What type of service' }, { k: 'it', l: 'Every line paid' }], rows: rows,
+          empty: 'Nobody here yet.', note: r.total > rows.length ? 'Showing the first ' + n(rows.length) + ' of ' + n(r.total) + '.' : '' };
+      } },
+      { id: 'mix', label: 'By type of service', load: async function () {
+        var r = await load();
+        var rows = (r.mix || []).map(function (x) { return { cat: x.cat || '', fam: x.kind === 'product' ? 'Product' : 'Service', clients: Number(x.clients || 0), lines: Number(x.lines || 0), aed: Number(x.aed || 0) }; });
+        return { cols: [{ k: 'cat', l: 'Type of service' }, { k: 'fam', l: 'Service or product' }, { k: 'clients', l: 'Clients', t: 'num' }, { k: 'lines', l: 'Lines', t: 'num' }, { k: 'aed', l: 'Paid', t: 'aed' }], rows: rows,
+          empty: 'Nothing paid yet.', note: 'A client who paid for two types counts once under each, so the Clients column does not add up to the total.' };
+      } }] };
+  }
+  function pn(text, count, metric, title) { return (window.TRSD && Number(count) > 0 && DR.res && DR.res.drill) ? window.TRSD.num(text, paidSpec(metric, title)) : text; }
   // Why they did not arrive (Kate, 14 Dec 2026: "make adhd friendly"). One row per reason, biggest first: the number, what it means in plain words, whether we paid, and a bar to see
   // the size at a glance. respond.io's own wording and code stay one tap away in the tooltip. A reason we do not know yet shows respond.io's words as they are.
   var WHY = [
@@ -440,7 +460,7 @@
       ['Wrote back', wroteOk ? n(wrote) : '–', wroteNote],
       ['Booked a smoothing', n(booked), 'a smoothing booked from today on'],
       ['STOP', rn(stop, 'stop', 'Wrote STOP'), one(pct(stop, sent)) + '% of accepted. Limit ' + esc(String((r.gate || {}).stop_pct || 2)) + '%'],
-      ['Paid so far', 'AED ' + n(Math.round(paidAll)), n(t.paid_clients) + ' clients, everything they bought. Smoothing is AED ' + n(Math.round(paidSm)) + ' of it, from ' + n(t.smooth_paid_clients)],
+      ['Paid so far', pn('AED ' + n(Math.round(paidAll)), t.paid_clients, 'paid', 'Paid so far'), n(t.paid_clients) + ' clients, everything they bought. Smoothing is AED ' + n(Math.round(paidSm)) + ' of it, from ' + n(t.smooth_paid_clients)],
       ['Spent (at most)', 'AED ' + n(Math.round(spent)), 'at AED ' + rate + ' a delivered message']];
     out += rsSec('1. The campaign so far', 'How many went out, what came back and what it cost.',
       rvOn('s1') === 'table' ? tbl('rs-s1', [{ l: 'Measure', v: function (m) { return m[0]; } }, { l: 'Count', v: function (m) { return m[1].replace(/<[^>]+>/g, ''); }, h: function (m) { return m[1]; } }, { l: 'What it is', v: function (m) { return m[2].replace(/<[^>]+>/g, ''); }, h: function (m) { return m[2]; } }], M1, null)
@@ -461,11 +481,11 @@
 
     // 4. Money from the bookings
     var cpb = booked > 0 ? spent / booked : null, est = booked * SMOOTH_AVG;
-    var M4 = [['Paid at the till so far', 'AED ' + n(Math.round(paidAll)), n(t.paid_clients) + ' clients. Everything they bought, smoothing included'], ['Smoothing paid', 'AED ' + n(Math.round(paidSm)), n(t.smooth_paid_clients) + ' clients. Only the smoothing part of the figure on the left'],
+    var M4 = [['Paid at the till so far', 'AED ' + n(Math.round(paidAll)), n(t.paid_clients) + ' clients. Everything they bought, smoothing included', pn('AED ' + n(Math.round(paidAll)), t.paid_clients, 'paid', 'Paid at the till so far')], ['Smoothing paid', 'AED ' + n(Math.round(paidSm)), n(t.smooth_paid_clients) + ' clients. Only the smoothing part of the figure on the left', pn('AED ' + n(Math.round(paidSm)), t.smooth_paid_clients, 'paid_smooth', 'Smoothing paid')],
       ['Booked, not paid yet (estimate)', 'AED ' + n(Math.round(est)), n(booked) + ' booked at about AED ' + n(SMOOTH_AVG) + ' each'], ['What it took to get a booking', cpb != null ? 'AED ' + n(Math.round(cpb)) : '–', cpb != null ? 'spent AED ' + n(Math.round(spent)) + ' over ' + n(booked) + ' bookings' : 'no booking yet'],
       ['Spent (at most)', 'AED ' + n(Math.round(spent)), 'at AED ' + rate + ' a delivered message'], ['Paid for every AED 1 spent', spent > 0 ? 'AED ' + one((paidSm + est) / spent) : '–', 'smoothing paid plus the booked estimate']];
     out += rsSec('4. Money from the bookings', 'What has been paid, what is booked, and what it cost to get it.',
-      rvOn('s4') === 'table' ? tbl('rs-s4', [{ l: 'Measure', v: function (m) { return m[0]; } }, { l: 'Figure', v: function (m) { return m[1]; } }, { l: 'What it is', v: function (m) { return m[2]; } }], M4, null) : '<div class="nvb-rs-nums">' + M4.map(function (m) { return cell(m[0], m[1], m[2]); }).join('') + '</div>',
+      rvOn('s4') === 'table' ? tbl('rs-s4', [{ l: 'Measure', v: function (m) { return m[0]; } }, { l: 'Figure', v: function (m) { return m[1]; }, h: function (m) { return m[3] || esc(m[1]); } }, { l: 'What it is', v: function (m) { return m[2]; } }], M4, null) : '<div class="nvb-rs-nums">' + M4.map(function (m) { return cell(m[0], m[3] || m[1], m[2]); }).join('') + '</div>',
       'Paid at the till counts every service and product, smoothing included. Smoothing paid is only the smoothing part of it. Cost is an estimate: the booked value uses about AED ' + n(SMOOTH_AVG) + ' a smoothing after 20% off. Bookings are a daily snapshot, so today’s show tomorrow morning.', rvToggle('s4'));
 
     // 5. By group (the audience groups; one message each)
