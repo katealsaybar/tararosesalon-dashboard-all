@@ -30,7 +30,9 @@ const PKD_LISTS = [
     { view: 'dec499', name: 'Database Blasts, December: 499 Mix and Match', what: 'The AED 499 Mix and Match beauty package: Abu Dhabi and Dubai artwork, buttons, who gets it, set-up checks and the live results.', ran: 'From 16 Dec 2026', key: '2026-12-16' },
     { view: 'declost', name: 'Database Blasts, December: Lost 999, part 2', what: 'Lost clients with no colour in 24 months, AED 999: the message, tier B, buttons, set-up checks and the live results.', ran: 'From 16 Dec 2026', key: '2026-12-16' },
     { view: 'decgifting', name: 'Database Blasts, December: Gifting', what: 'The six gift ideas to the 6 month list: message, buttons, friend referrals, set-up checks and the live results.', ran: 'From 17 Dec 2026', key: '2026-12-17' },
-    { view: 'deccheatsheet', name: 'December Offers Cheat Sheet (Call Centre and Reception)', what: 'The team’s quick guide to the December offers: which offer she is answering, what to say, and the links. Private, for the team only.', ran: '15 to 24 Dec 2026', key: '2026-12-15' },
+    { view: 'deccheatsheet', name: 'December Offers Cheat Sheet (Call Centre and Reception)', what: 'The team’s quick guide to the December offers: which offer she is answering, what to say, and the links. Private, for the team only.', ran: '15 to 24 Dec 2026', key: '2026-12-18' },
+    { view: 'giftsell', name: 'Sell a gift', what: 'The December gift till: pick the gift, take the giver and receiver, save it, then copy the card and the WhatsApp message to send.', ran: 'From 14 Dec 2026', key: '2026-12-18' },
+    { view: 'gifttracker', name: 'Gift tracker', what: 'Every gift saved on Sell a gift, from sold to sent to redeemed, with what is still to send and what expires soon.', ran: 'From 14 Dec 2026', key: '2026-12-18' },
     { view: 'decnewsletter', name: 'Newsletter, December 2026', what: 'The December email sent from OneSignal in stages: who got it, what each message did, and every button in it. A snapshot read on 10 Dec 2026.', ran: '9 to 10 Dec 2026', key: '2026-12-09' }] },
   { id: 'pd-packages', tbl: 'pdtab', title: 'Packages', rail: 'Packages', packages: true },
   { id: 'pd-courses', tbl: 'pdc', title: 'Courses', rail: 'Courses', what: 'Courses are sold once and used over several visits: Glow Club, and every course on the Phorest Courses list.', rows: [
@@ -38,9 +40,7 @@ const PKD_LISTS = [
     { view: 'coursesperf', name: 'Courses Performance', what: 'Every prepaid course sold at the till and the sessions used, with Glow Club kept apart.', ran: '2026', key: '2026-01-01' }] },
   { id: 'pd-offers', tbl: 'pdo', title: 'Offers', rail: 'Offers', what: 'The deals and discount codes that are neither a blast, a package nor a course.', rows: [
     { view: 'dealsperf', name: 'Active Deals Performance', what: 'The 2026 brochure deals: what each offer sold, per branch.', ran: '2026', key: '2026-01-01' },
-    { view: 'discountsvouchers', name: 'Discounts and Vouchers', what: 'Phorest’s Discounts and Client Vouchers lists, archived ones included, with balances and what is outstanding.', ran: '2026', key: '2026-01-01' },
-    { view: 'giftsell', name: 'Sell a gift', what: 'The December gift till: pick the gift, take the giver and receiver, save it, then copy the card and the WhatsApp message to send.', ran: 'From 14 Dec 2026', key: '2026-12-14' },
-    { view: 'gifttracker', name: 'Gift tracker', what: 'Every gift saved on Sell a gift, from sold to sent to redeemed, with what is still to send and what expires soon.', ran: 'From 14 Dec 2026', key: '2026-12-14' }] }
+    { view: 'discountsvouchers', name: 'Discounts and Vouchers', what: 'Phorest’s Discounts and Client Vouchers lists, archived ones included, with balances and what is outstanding.', ran: '2026', key: '2026-01-01' }] }
 ];
 const PKD_SORTS = [['fs-1', 'Oldest first', 'fs', 1], ['fs--1', 'Newest first', 'fs', -1], ['g-1', 'A to Z', 'g', 1], ['g--1', 'Z to A', 'g', -1],
   ['s--1', 'Packages: most sales', 's', -1], ['a--1', 'Packages: most AED', 'a', -1], ['own', 'A column heading', '', 0]];
