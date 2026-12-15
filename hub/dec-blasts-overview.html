@@ -1571,7 +1571,7 @@ html.mx-embed body{background:transparent}
 <button class="totop" id="totop" type="button" aria-label="Back to top of page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Top</button>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/auth.js?v=3823f956"></script>
-<script src="/js/dec-blasts-msgs.js?v=61591fff"></script>
+<script src="/js/dec-blasts-msgs.js?v=ffeaf0ba"></script>
 <script>
 /* kit: assets/pill-select.js, the site's own dropdown (inlined so every select here is the soft pill menu) */
 /* kit: assets/pill-select.js, the site's own dropdown (inlined so every select here is the soft pill menu) */
@@ -2575,7 +2575,7 @@ var LIVESENDER={};
 function applyLive(id,d){
   var b=bl(id);if(!b)return;
   if(d.sender&&typeof d.sender.on!=='undefined')LIVESENDER=d.sender;
-  LIVE[id]=d;b.live=d;
+  LIVE[id]=d;b.live=(id==='smoothing')||hasSent(d);
   if(d.def!=null){b.def=!!d.def;b.tpl=!!d.tpl_ok;b.img=!!d.img}
   if(Number(d.list_all)>0){
     b.plan=d.list.slice();b.loaded=true;b.planSrc='list';
