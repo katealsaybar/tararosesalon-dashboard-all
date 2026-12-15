@@ -1,4 +1,4 @@
--- NOT APPLIED. Written 15 Dec 2026 for Kate to say yes to. Do not run before she does.
+-- APPLIED on Supabase gvijxenafoowajqktqvd on 15 Dec 2026 after Kate said yes (gift_can_read now follows gift_can_sell; gift_tracker_get and gift_event_add follow it).
 -- Front Desk and Call Centre (Level 1) may open the Gift tracker and add its steps (sent, used, note), the same people who may already
 -- sell a gift. Until now the tracker and its steps were Level 2 and up (the seller could only mark their own gift as sent).
 -- One rule is changed: gift_can_read() becomes the same rule as gift_can_sell(). gift_tracker_get() and gift_event_add() already ask
