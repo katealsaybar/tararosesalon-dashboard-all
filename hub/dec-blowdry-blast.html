@@ -1095,6 +1095,30 @@ html,body{overflow-anchor:none}
 .nvb .ds-fun{margin-bottom:6px}
 .nvb .ds-how{display:grid;gap:6px;margin-top:12px}
 .nvb .ds-how .nvb-small{margin:0}
+.nvb .nvb-pg input,.nvb .nvb-pg select{min-height:44px;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);font:600 15px inherit}
+.nvb .nvb-pg input,.nvb .nvb-pg select{width:100%;min-width:0;box-sizing:border-box}
+.nvb .nvb-pace .nvb-sbtns{align-items:center}
+.nvb .nvb-pg input:disabled,.nvb .nvb-pg select:disabled,.nvb .nvb-btn:disabled{opacity:.45;cursor:not-allowed}
+.nvb .ds-snd .ds-wave{border-top:1px solid var(--border);margin-top:14px;padding-top:12px}
+.nvb .ds-snd .ds-wave h4,.nvb .ds-snd .ds-prev h4{margin:0 0 6px;font:600 15px/1.3 Inter,system-ui,sans-serif}
+.nvb .ds-pks{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.nvb .ds-pk{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:0 16px;min-height:44px;font:inherit;font-size:14.5px;font-weight:600;cursor:pointer}
+.nvb .ds-pk.on{background:var(--text);border-color:var(--text);color:var(--bg)}
+.nvb .ds-snd .nvb-btn{min-height:44px}
+.nvb .ds-snd .nvb-btn[disabled]{opacity:.5;cursor:not-allowed}
+.nvb .ds-ask{border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--surface)}
+.nvb .ds-ask p{margin:0 0 8px}
+.nvb .ds-prev{margin-top:12px;padding-top:10px;border-top:1px dashed var(--border)}
+.nvb .ds-snd .nvb-btn.ds-red{background:#b3261e;border-color:#b3261e;color:#fff}
+.nvb .ds-snd .nvb-sbtns{margin:8px 0}
+.nvb .ds-snd{display:grid;gap:14px}
+.nvb .ds-snd .nvb-sc{margin:10px 0}
+.nvb .ds-snd .nvb-sc>div span,.nvb .ds-snd .nvb-sr small,.nvb .ds-snd .nvb-sr>span,.nvb .ds-snd .nvb-fold>summary small{font-size:13px}
+.nvb .ds-snd .nvb-sc>div b span.dn{font-size:inherit;line-height:inherit;color:inherit}
+.nvb .ds-snd .nvb-fold .ds-wave{border-top:0;margin-top:0;padding-top:0}
+.nvb .ds-snd .nvb-sm input[type=text]{min-height:44px;font-size:16px}
+.nvb .ds-snd .cbl-big-x{min-height:44px}
+@media(max-width:620px){.nvb .ds-pk{flex:1 1 calc(50% - 8px)}}
 @media(max-width:620px){
   .nvb .ds-h{display:none}
   .nvb .ds-r{grid-template-columns:minmax(0,1fr);gap:0;padding:10px 0 6px}
@@ -1575,6 +1599,7 @@ html.mx-embed body{background:transparent}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/auth.js?v=3823f956"></script>
 <script src="/js/dec-blasts-msgs.js?v=ffeaf0ba"></script>
+<script src="/js/dec-send.js?v=a838cb57"></script>
 <script>
 /* kit: assets/pill-select.js, the site's own dropdown (inlined so every select here is the soft pill menu) */
 /* kit: assets/pill-select.js, the site's own dropdown (inlined so every select here is the soft pill menu) */
@@ -2566,10 +2591,11 @@ function sendSec(){
      '<div><small>Hours</small><b>'+esc(B.hours)+'</b><span>Dubai. The worker runs 9:00 to 18:59.</span></div>';
   }
   var send='<div class="cbl-card cbl-when nvb-send"><h3>Send from the site</h3><p class="nvb-small">Sending stays on the December send panel (Level 5). This page only reads. '+(B.loaded?'':'The list is not loaded, so nothing can be sent yet.')+'</p><div class="nvb-sbtns"><button type="button" class="nvb-btn pri" disabled>Send…</button></div></div>';
+  if(window.decSendHtml)return secN('bp-send','Sending','Is it ready, is sending on, and how far did it get?',stepsFor(B)+'<div style="margin-top:12px">'+decSendHtml()+'</div>'+prog,'');
   return secN('bp-send','Sending','Is it ready, is sending on, and how far did it get?',stepsFor(B)+'<div class="db-tiles" style="margin-top:12px">'+tiles+'</div>'+prog+send,'');
 }
 function whenSec(){
-  return secN('bp-when','When it goes out','When does it go out, and how?',kvs([['Day and time',esc(P.when)],['Forecast',esc(finishLine())],['Hours',esc(B.hours)+', Dubai'],['Who sends','The call centre, from the main number (channel 572200)']]));
+  return secN('bp-when','When it goes out','When does it go out, and how?',kvs([['Day and time',esc(P.when)],['Forecast',esc(finishLine())],['Hours',esc(B.hours)+', Dubai'],['Who sends','The call centre, from the main number (channel 572200)']])+(window.decSendPaceHtml?decSendPaceHtml():''));
 }
 function blastMain(){
   SECN=0;
