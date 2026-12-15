@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<!-- kit: hub-page (a Team Home tool for Leadership, Kate 14 Dec 2026 hub rules: one line, tiles that filter, one table, one gift open at a time) -->
+<!-- kit: hub-page (a Team Home tool for Front Desk, the Call Centre and Leadership, Kate 14 Dec 2026 hub rules: one line, tiles that filter, one table, one gift open at a time) -->
 <title>Gift tracker · Team Home</title>
 <script>
   try { if (/[?&]embed=1\b/.test(location.search)) document.documentElement.classList.add('mx-embed'); } catch (e) {}
@@ -21,12 +21,19 @@
 <style>
 /* GIFT TRACKER (Kate, 14 Dec 2026). Every gift saved on Sell a gift, from sold to redeemed. Scoped to #gtApp. */
 :root,#gtApp{--good:#2E7D5B;--good-bg:#E4F1EA;--bad:#B3261E;--bad-bg:rgba(179,38,30,.11);--warn:#8A5A00;--warn-bg:rgba(214,158,46,.18);--ring:#0f766e;
-  --shadow:0 1px 2px rgba(26,26,26,.05),0 10px 28px -8px rgba(26,26,26,.10);max-width:1100px;margin:0 auto;padding:18px 10px 40px}
+  --shadow:0 1px 2px rgba(26,26,26,.05),0 10px 28px -8px rgba(26,26,26,.10)}
+#gtApp{max-width:1100px;margin:0 auto;padding:18px 10px 40px}
 :root[data-theme="dark"] #gtApp{--good:#7fd3ae;--good-bg:rgba(127,211,174,.16);--bad:#ff9b92;--bad-bg:rgba(255,155,146,.15);--warn:#f0c26a;--warn-bg:rgba(240,194,106,.16);--ring:#99F6E4;--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px -8px rgba(0,0,0,.35)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #gtApp{--good:#7fd3ae;--good-bg:rgba(127,211,174,.16);--bad:#ff9b92;--bad-bg:rgba(255,155,146,.15);--warn:#f0c26a;--warn-bg:rgba(240,194,106,.16);--ring:#99F6E4}}
 #gtApp button,#gtApp input{font:inherit;color:inherit}
 #gtApp :focus-visible{outline:2px solid var(--ring);outline-offset:2px}
-html.mx-embed body{background:transparent}
+html.mx-embed,html.mx-embed body{background:transparent}
+/* dashboard kit inside the frame (Kate, 15 Dec 2026): the shell's tokens, 10px cards, content on the masthead's edges */
+html.mx-embed body{font-family:'Inter',system-ui,sans-serif}
+html.mx-embed #gtApp{max-width:none;margin:0;padding:4px 0 40px}
+html.mx-embed #gtApp .tile,html.mx-embed #gtApp .det{border-radius:10px}
+html.mx-embed #gtApp .tile[aria-pressed="true"]{border-color:var(--text);box-shadow:0 0 0 1px var(--text),var(--shadow)}
+html.mx-embed #gtApp .btn.pri{background:var(--text);color:var(--bg);border-color:var(--text)}
 #gtApp h1{font-family:'Playfair Display',Georgia,serif;font-weight:500;font-size:28px;line-height:1.2;margin:2px 0 2px}
 #gtApp .sub{color:var(--muted);margin:0 0 14px;font-size:16px;line-height:1.4}
 html.mx-embed #gtApp h1,html.mx-embed #gtApp .sub{display:none}
@@ -49,6 +56,7 @@ html.mx-embed #gtApp h1,html.mx-embed #gtApp .sub{display:none}
 #gtApp .st.s-used{background:var(--good-bg);color:var(--good)}
 #gtApp .st.s-exp{background:var(--bad-bg);color:var(--bad)}
 #gtApp .codebtn{background:none;border:0;padding:0;min-height:30px;font-weight:700;letter-spacing:.03em;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+@media (max-width:760px){#gtApp .codebtn{min-height:44px}}
 #gtApp .sx-pg{margin-top:10px}
 @media (min-width:761px){#gtApp .sx-t td:nth-child(2){white-space:nowrap}}
 #gtApp .msg{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:22px 18px;text-align:center;font-size:16px;line-height:1.5}
@@ -131,7 +139,7 @@ html.mx-embed #gtApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
   function friendly(m) {
     m = String(m || '');
     if (/Could not find the function|schema cache|does not exist/i.test(m)) return {k: 'off', t: 'Gift forms are not switched on yet. Nothing has been saved, so there is nothing to show. Tell Kate.'};
-    if (/Leadership and up only|permission denied|JWT|not authenticated/i.test(m)) return {k: 'lock', t: 'The tracker is for Leadership and up. Ask your manager for a gift\'s steps.'};
+    if (/Leadership and up only|Front Desk, Call Centre and Leadership only|permission denied|JWT|not authenticated/i.test(m)) return {k: 'lock', t: 'The tracker is for Front Desk, the Call Centre and Leadership. Ask your manager for a gift\'s steps.'};
     return {k: 'err', t: 'The gifts did not load. Try again in a minute.'};
   }
   async function load(keep) {
@@ -203,7 +211,7 @@ html.mx-embed #gtApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
       var r = await sb().rpc('gift_event_add', {p_code: OPEN, p_kind: kind, p_detail: detail || '', p_salon: salon || ''});
       if (r.error) throw new Error(r.error.message);
       await load(true); toast(kind === 'sent' ? 'Marked as sent' : kind === 'used' ? 'Marked as redeemed' : 'Note saved');
-    } catch (e) { toast(/Leadership/.test(String(e.message)) ? 'Leadership and up only' : 'Not saved. Try again.'); }
+    } catch (e) { toast(/Leadership/.test(String(e.message)) ? 'Front Desk, Call Centre and Leadership only' : 'Not saved. Try again.'); }
   }
   function csvq(v) { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
   function csv() {

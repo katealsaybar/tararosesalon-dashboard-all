@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en-GB">
 <head>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;800&family=Playfair+Display&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;800&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sell a gift · Team Home</title>
@@ -28,14 +28,14 @@
   --text:#FAF8F3;--muted:rgba(250,248,243,.68);--muted2:rgba(250,248,243,.5);--accent:#99F6E4;--accent-fg:#2D2E37;
   --good:#99F6E4;--good-bg:rgba(153,246,228,.12);--bad:#FF9B9B;--bad-bg:rgba(255,155,155,.12);--warn:#FFB27A;--warn-bg:rgba(255,178,122,.12);--info:#C4B5FD;--info-bg:rgba(196,181,253,.13);
   --bar:rgba(250,248,243,.22);--bar2:#99F6E4;
-  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px -8px rgba(0,0,0,.35);--stage:#1D1E26;color-scheme:dark;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px -8px rgba(0,0,0,.35);--stage:#1D1E26;
 }}
 :root[data-theme="dark"]{
   --bg:#2D2E37;--surface:#383944;--surface2:#3f4052;--border:rgba(250,248,243,.09);--border2:rgba(250,248,243,.05);
   --text:#FAF8F3;--muted:rgba(250,248,243,.68);--muted2:rgba(250,248,243,.5);--accent:#99F6E4;--accent-fg:#2D2E37;
   --good:#99F6E4;--good-bg:rgba(153,246,228,.12);--bad:#FF9B9B;--bad-bg:rgba(255,155,155,.12);--warn:#FFB27A;--warn-bg:rgba(255,178,122,.12);--info:#C4B5FD;--info-bg:rgba(196,181,253,.13);
   --bar:rgba(250,248,243,.22);--bar2:#99F6E4;
-  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px -8px rgba(0,0,0,.35);--stage:#1D1E26;color-scheme:dark;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px -8px rgba(0,0,0,.35);--stage:#1D1E26;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -130,6 +130,13 @@ textarea.in{padding:10px 14px;min-height:92px;resize:vertical}
 @media (hover:hover){.vbtn:hover .vh,.vbtn:focus-visible .vh{transform:translateY(-5px);box-shadow:0 0 0 2px #74e3c4,0 0 24px 3px rgba(116,227,196,.5),0 22px 36px -16px rgba(0,0,0,.55)}}
 @media (prefers-reduced-motion:reduce){.vbtn .vh{transition:none}.vbtn:hover .vh{transform:none}}
 .sum.saved{position:static}
+.prsw{min-height:40px;border-radius:999px;border:1px solid var(--border);background:var(--surface);padding:0 16px;font-weight:600;font-size:14.5px;cursor:pointer;color:var(--muted)}
+.prbar{display:flex;justify-content:flex-start;margin:0 0 12px}
+.prbar.on{align-items:center;gap:12px;justify-content:space-between;background:var(--warn-bg);border:1px solid var(--warn);border-radius:10px;padding:10px 14px;color:var(--text);position:sticky;top:var(--gsh,0px);z-index:25}
+.prbar .prt{font-size:15px;line-height:1.4}.prbar .prt b{color:var(--warn)}
+.prbar .btn{min-height:44px;flex:0 0 auto}
+body.pr .gc .frame{position:relative}
+body.pr .gc .frame:after{content:'PRACTICE';position:absolute;left:0;right:0;top:46%;text-align:center;font:800 17mm/1 Arial,sans-serif;letter-spacing:2mm;color:rgba(200,30,30,.38);transform:rotate(-24deg);pointer-events:none}
 #vmodal{position:fixed;inset:0;z-index:300;background:rgba(10,10,12,.78);display:flex;align-items:center;justify-content:center;padding:16px}
 #vmodal[hidden]{display:none}
 #vmodal .vm{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;max-width:100%}
@@ -222,7 +229,21 @@ html[data-theme=dark] .totop{box-shadow:0 0 0 1px #99F6E4,0 6px 18px rgba(0,0,0,
 
 /* ---- live page (Kate, 14 Dec 2026) ---- */
 html.mx-embed .bar0,html.mx-embed .totop,html.mx-embed #theme{display:none!important}
-html.mx-embed body{background:transparent}
+html.mx-embed,html.mx-embed body{background:transparent}
+/* dashboard kit inside the frame (Kate, 15 Dec 2026: "mukhang ndi sya part ng ui"): the shell's own tokens, 10px cards, the same pick pills, content on the masthead's edges */
+html.mx-embed body{padding:0;font-family:'Inter',system-ui,sans-serif;line-height:1.6;--serif:'Playfair Display',Georgia,serif}
+html.mx-embed .wrap{max-width:none;margin:0;padding:4px 0 40px}
+html.mx-embed .card{border-radius:10px;padding:20px}
+html.mx-embed .sum{position:static}
+html.mx-embed .opt,html.mx-embed .res button,html.mx-embed .ring,html.mx-embed .emo button{border-radius:10px}
+html.mx-embed .opt,html.mx-embed .res button,html.mx-embed .in,html.mx-embed .btn,html.mx-embed .chp{border-width:1px}
+html.mx-embed .in{border-radius:10px;min-height:44px}
+html.mx-embed .btn{min-height:44px}
+html.mx-embed .prog button{min-height:40px;padding:8px 16px;font-weight:600;font-size:14.5px}
+html.mx-embed .prog button[aria-current="step"],html.mx-embed .opt[aria-pressed="true"],html.mx-embed .chp[aria-pressed="true"],html.mx-embed .btn.pri{background:var(--text);color:var(--bg);border-color:var(--text)}
+html.mx-embed .opt[aria-pressed="true"] small{color:inherit}
+html.mx-embed .q{font-size:26px}
+@media (max-width:760px){html.mx-embed .wrap{padding:4px 0 40px}html.mx-embed .prog button{min-height:44px}html.mx-embed .nav{position:static;background:transparent;padding:0;margin:16px 0 0}}
 html.mx-embed .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
 html.mx-embed #vmodal{align-items:flex-start;padding-top:calc(var(--emb-top,0px) + 12px)}
 .vact{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap}
@@ -249,7 +270,7 @@ html.mx-embed #vmodal{align-items:flex-start;padding-top:calc(var(--emb-top,0px)
   <button class="tg" type="button" id="theme">Dark</button>
 </div></header>
 <div class="wrap" id="wrap">
-  <main class="main"><nav class="prog" id="prog" aria-label="Steps"></nav><section class="card" id="card" aria-live="polite"></section></main>
+  <main class="main"><div id="prbar"></div><nav class="prog" id="prog" aria-label="Steps"></nav><section class="card" id="card" aria-live="polite"></section></main>
   <aside class="sum card" id="sum" aria-label="So far"></aside>
 </div>
 <div class="toast" id="toast" hidden></div>
@@ -605,15 +626,17 @@ var VIEW = [
     if (S.saved) return doneView();
     var nm = itemName();
     ensureCode();
-    var h = '<h2 class="q">Ring it up in Phorest</h2><p class="sub">Copy the name. Use it as it is.' + (S.kind === 'vo' ? ' Old vouchers with a balance: honour them. Six months is for new vouchers only.' : '') + '</p><div class="refbox" style="margin:0 0 12px"><div class="rk">Reference number for the buyer</div><div class="codebox" id="refc">' + esc(S.code) + '</div><p class="rt">Write it on her receipt.</p><button class="btn" type="button" data-copy="' + esc(S.code) + '">Copy number</button></div><div class="ring"><div class="k">Phorest item</div><div class="v" id="pn">' + esc(nm) + '</div><button class="btn" type="button" data-copy="' + esc(nm) + '">Copy item name</button></div>';
+    var h = '<h2 class="q">' + (PR ? 'Practice: do not ring this up' : 'Ring it up in Phorest') + '</h2><p class="sub">' + (PR ? 'This is how the real step looks. Do not use these in Phorest. Nothing is saved. ' : '') + 'Copy the name. Use it as it is.' + (S.kind === 'vo' ? ' Old vouchers with a balance: honour them. Six months is for new vouchers only.' : '') + '</p><div class="refbox" style="margin:0 0 12px"><div class="rk">Reference number for the buyer</div><div class="codebox" id="refc">' + esc(S.code) + '</div><p class="rt">' + (PR ? 'Practice number. It is not real.' : 'Write it on her receipt.') + '</p><button class="btn" type="button" data-copy="' + esc(S.code) + '">Copy number</button></div><div class="ring"><div class="k">Phorest item</div><div class="v" id="pn">' + esc(nm) + '</div><button class="btn" type="button" data-copy="' + esc(nm) + '">Copy item name</button></div>';
     if (S.kind === 'vo') h += '<div class="ring"><div class="k">Amount</div><div class="v">AED ' + n0(S.amt) + '</div><button class="btn" type="button" data-copy="' + S.amt + '">Copy amount</button></div><div class="ring"><div class="k">Expiry date. Phorest shows 6 months, leave it</div><div class="v">' + esc(ds(addM(NOWD, 6))) + '</div></div>';
-    return h + (S.err ? '<p class="saveerr" role="alert">' + esc(S.err) + '</p>' : '') + nav('<button class="btn pri" type="button" data-save="1"' + (S.saving ? ' disabled' : '') + '>' + (S.saving ? 'Saving...' : 'Save gift') + '</button>');
+    return h + (S.err ? '<p class="saveerr" role="alert">' + esc(S.err) + '</p>' : '') + nav('<button class="btn pri" type="button" data-save="1"' + (S.saving ? ' disabled' : '') + '>' + (S.saving ? 'Saving...' : (PR ? 'Finish practice' : 'Save gift')) + '</button>');
   }
 ];
-function ensureCode(){ if (!S.code) { var al = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', c = 'TRG-'; for (var i = 0; i < 6; i++) c += al[Math.floor(Math.random() * al.length)]; S.code = c; } return S.code; }
+var PR = false;
+function ensureCode(){ if (!S.code) { var al = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', c = PR ? 'PRACTICE-' : 'TRG-'; for (var i = 0; i < (PR ? 4 : 6); i++) c += al[Math.floor(Math.random() * al.length)]; S.code = c; } return S.code; }
 function giverName(){ return S.gname; }
 function giverPhone(){ return S.gphone; }
-function doneView(){
+function doneView(){ var h = doneView0(); if (!PR) return h; return h.replace('<h2>Saved</h2>', '<h2>Practice done</h2>').replace('Reference number for the buyer', 'Practice number. Not real').replace(/Give this number to [^<]*<\/p>/, 'Nothing was saved. Do not give this number to anyone.</p>').replace('She quotes it for any question about this gift.', ''); }
+function doneView0(){
   var who = S.to === 'rcv' ? esc(S.rname) : esc(giverName()), nx = S.to === 'rcv' ? 'Send the card to ' + who + ' on WhatsApp' + (S.remail ? ' and by email' : '') + '.' : 'Send the card to ' + who + ' on WhatsApp, to pass on.';
   return '<div class="done"><h2>Saved</h2><div class="refbox"><div class="rk">Reference number for the buyer</div><div class="codebox">' + esc(S.code) + '</div><p class="rt">Give this number to ' + esc(giverName()) + '. Write it on her receipt.</p><p class="rt">She quotes it for any question about this gift.</p><button class="btn" type="button" data-copy="' + esc(S.code) + '">Copy number</button></div><p class="sub">' + nx + '</p><p class="tag">Not rung up in Phorest yet? Do it now.</p><div class="nav"><button class="btn pri" type="button" data-vopen="1">Card and message</button><span class="sp"></span>' + (S.sent ? '<span class="sent">Marked as sent</span>' : '<button class="btn" type="button" data-sent="1">I sent it</button>') + '</div><div class="nav"><button class="btn" type="button" data-undo="1">Undo</button><span class="sp"></span><button class="btn" type="button" data-again="1">Sell another gift</button></div></div>';
 }
@@ -683,7 +706,10 @@ function drawSum(){
   $('#sum').classList.toggle('saved', !!S.saved);
   if (S.saved) { $('#sum').innerHTML += '<button type="button" class="vbtn" data-vopen="1" aria-label="See the card and the messages"><span class="vh">' + cardHtml() + '</span><span class="vcap">Tap to see the card and what she gets</span></button>'; fitCards(); }
 }
+function PRTAG(){ return PR ? 'PRACTICE, DO NOT SEND\n\n' : ''; }
+function drawPr(){ var b = $('#prbar'); if (!b) return; b.className = PR ? 'prbar on' : 'prbar'; b.innerHTML = PR ? '<div class="prt"><b>Practice.</b> Nothing is saved, sent or rung up.</div><button class="btn" type="button" data-prac="1">Leave practice</button>' : '<button class="prsw" type="button" data-prac="1" aria-pressed="false">Practice mode</button>'; }
 function draw(){
+  drawPr();
   $('#prog').innerHTML = STEPS.map(function (s, i) { return '<button type="button" data-step="' + i + '"' + (i === S.step ? ' aria-current="step"' : '') + (i > S.step && !ok(S.step) ? ' disabled' : '') + ' class="' + (i < S.step ? 'done' : '') + '">' + (i + 1) + ' ' + s + '</button>'; }).join('');
   $('#card').innerHTML = VIEW[S.step](); drawSum();
   var sel = $('#othSel'); if (sel && window.TRSPillSelect) { try { TRSPillSelect.enhance(sel); } catch (e) {} }
@@ -703,9 +729,10 @@ document.addEventListener('click', function (e) {
   if (t.closest('[data-undo]')) { doUndo(); return; }
   if (t.closest('[data-sent]')) { doSent(); return; }
   if (t.closest('[data-print]')) { window.print(); return; }
-  if (t.closest('[data-copy-wa]')) { copyText(waText()); return; }
-  if (t.closest('[data-copy-em]')) { var mm = msgParts(); copyText('Subject: ' + plain(mm.subj) + '\n\n' + plain(mm.body) + '\n\nReference number: ' + S.code); return; }
+  if (t.closest('[data-copy-wa]')) { copyText(PRTAG() + waText()); return; }
+  if (t.closest('[data-copy-em]')) { var mm = msgParts(); copyText(PRTAG() + 'Subject: ' + plain(mm.subj) + '\n\n' + plain(mm.body) + '\n\nReference number: ' + S.code); return; }
   if (t.closest('[data-again]')) { S = freshS(); draw(); return; }
+  if (t.closest('[data-prac]')) { PR = !PR; S = freshS(); document.body.classList.toggle('pr', PR); drawPr(); draw(); toast(PR ? 'Practice on. Nothing will be saved.' : 'Practice off. Gifts are saved again.'); return; }
   var hr = t.closest('[data-href]'); if (hr) { location.href = hr.dataset.href; return; } var ta = t.closest('[data-toast]'); if (ta) toast(ta.dataset.toast);
 });
 function copyText(txt){ try { navigator.clipboard.writeText(txt).then(function () { toast('Copied'); }, function () { fb(txt); }); } catch (x) { fb(txt); } }
@@ -721,7 +748,8 @@ function payload(){
 }
 function friendly(m){ m = String(m || ''); if (/Could not find the function|schema cache|does not exist/i.test(m)) return 'Gift forms are not switched on yet. Nothing was saved. Tell Kate.'; if (/JWT|not authenticated|permission denied|Front Desk, Call Centre/i.test(m)) return 'This sign-in cannot save gifts. Sign in as Front Desk, Call Centre or Leadership.'; return 'Not saved: ' + m; }
 async function doSave(){
-  if (S.saving || S.saved) return; S.saving = true; S.err = ''; draw();
+  if (S.saving || S.saved) return;
+  if (PR) { S.saved = true; draw(); return; } S.saving = true; S.err = ''; draw();
   try {
     await whoAmI();
     for (var tries = 0; tries < 4; tries++) {
@@ -734,10 +762,12 @@ async function doSave(){
   S.saving = false; draw();
 }
 async function doUndo(){
+  if (PR) { S.saved = false; S.sent = false; S.code = ''; draw(); toast('Practice undone'); return; }
   try { var r = await sb().rpc('gift_cancel', {p_code: S.code}); if (r.error) throw new Error(r.error.message); S.saved = false; S.sent = false; S.code = ''; draw(); toast('Gift form removed'); }
   catch (e) { toast(/2 hours|Only the person/.test(String(e.message)) ? 'Only the person who saved it can take it back, within 2 hours' : 'Not removed. Try again.'); }
 }
 async function doSent(){
+  if (PR) { S.sent = true; draw(); toast('Practice: marked as sent'); return; }
   try { var r = await sb().rpc('gift_event_add', {p_code: S.code, p_kind: 'sent', p_detail: 'Card sent by hand to ' + (S.to === 'rcv' ? 'the receiver' : 'the giver') + '.', p_salon: S.salon}); if (r.error) throw new Error(r.error.message); S.sent = true; draw(); toast('Marked as sent'); }
   catch (e) { toast('Not marked. Try again.'); }
 }
