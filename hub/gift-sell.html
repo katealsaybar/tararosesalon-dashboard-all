@@ -571,7 +571,7 @@ function offerRows(){
 }
 var SALONS = [['SAA', 'Saadiyat'], ['KCA', 'Khalifa City A'], ['AQ', 'Al Quoz'], ['MC', 'Motor City']];
 var SALKEY = 'trs-gift-salon';
-function freshS(){ var sal = ''; try { sal = localStorage.getItem(SALKEY) || ''; } catch (e) {} return {gemail:'', oq:'', step:0, kind:null, amt:null, price:null, salon:sal, len:null, other:null, gname:'', gphone:'', q:'', to:'giv', rname:'', rphone:'', remail:'', named:null, msgOn:null, msg:'', vno:'', saved:false, sent:false, saving:false, err:'', code:''}; }
+function freshS(){ var sal = ''; try { sal = localStorage.getItem(SALKEY) || ''; } catch (e) {} return {gemail:'', oq:'', step:0, kind:null, amt:null, price:null, salon:sal, len:null, other:null, gname:'', gphone:'', q:'', newR:false, rq:'', rres:null, rbusy:false, rerr:'', rid:null, rpick:false, to:'giv', rname:'', rphone:'', remail:'', named:null, msgOn:null, msg:'', vno:'', saved:false, sent:false, saving:false, err:'', code:''}; }
 var S = freshS();
 var EMOJI = ['\uD83C\uDF81', '\uD83C\uDF89', '\uD83E\uDD42', '\uD83C\uDF82', '\uD83D\uDC90', '\uD83C\uDF38', '\uD83C\uDF39', '\u2728', '\uD83D\uDC96', '\uD83E\uDD0D', '\uD83E\uDEF6', '\uD83D\uDE4F', '\uD83D\uDE0A', '\uD83D\uDE0D', '\uD83E\uDD70', '\uD83D\uDE18', '\uD83E\uDD17', '\uD83D\uDE02', '\uD83E\uDD79', '\uD83D\uDE0E'];
 var STEPS = ['Gift', 'Receiver', 'Delivery', 'Details', 'Ring up'];
@@ -581,7 +581,7 @@ function itemName(){ if (S.kind === 'ot') return S.other || ''; return CAT[S.kin
 function giftLabel(){ if (!S.kind) return ''; if (S.kind === 'vo') return 'Gift Voucher' + (S.amt ? ', AED ' + n0(S.amt) : ''); if (S.kind === 'bd') return 'Blow-dry package' + (S.len ? ', ' + S.len : ''); var o = OTHERS.filter(function (x) { return x[0] === S.other; })[0]; return o ? o[1] : 'Another gift'; }
 function ok(i){
   if (i === 0) { if (!S.salon) return false; var co = chosenOffer(); if (co && co.price && !(S.price > 0)) return false; return S.kind === 'vo' ? S.amt >= 200 : S.kind === 'bd' ? !!S.len : S.kind === 'ot' ? !!S.other : false; }
-  if (i === 1) return S.rname.trim().length > 1 && phoneOk(S.rphone);
+  if (i === 1) return S.newR ? S.rname.trim().length > 1 && phoneOk(S.rphone) : S.rpick;
   if (i === 2) return !!S.to;
   if (i === 3) { return S.gname.trim().length > 1 && phoneOk(S.gphone) && S.msgOn !== null && (!S.msgOn || S.msg.trim().length > 0); }
   return true;
@@ -602,8 +602,9 @@ var VIEW = [
     return h + nav();
   },
   function () {
-    var h = '<h2 class="q">Who is it for?</h2><p class="sub">The receiver. We ring it up under her profile.</p>';
-    h += '<label class="lab" for="rn">Name</label><input class="in" id="rn" value="' + esc(S.rname) + '"><label class="lab" for="rp">WhatsApp mobile</label><input class="in' + (S.rphone && !phoneOk(S.rphone) ? ' bad' : '') + '" id="rp" inputmode="tel" placeholder="05x xxx xxxx" value="' + esc(S.rphone) + '"><div class="err">' + (S.rphone && !phoneOk(S.rphone) ? phoneMsg(S.rphone) : '') + '</div><label class="lab" for="re">Email, if she has one</label><input class="in" id="re" type="email" inputmode="email" placeholder="name@example.com" value="' + esc(S.remail) + '">';
+    var h = '<h2 class="q">Who is it for?</h2><p class="sub">The receiver. ' + (S.newR ? 'Not in Phorest yet. Type her details.' : 'Search Phorest. We ring it up under her profile.') + '</p>';
+    if (S.newR) { h += '<label class="lab" for="rn">Name</label><input class="in" id="rn" value="' + esc(S.rname) + '"><label class="lab" for="rp">WhatsApp mobile</label><input class="in' + (S.rphone && !phoneOk(S.rphone) ? ' bad' : '') + '" id="rp" inputmode="tel" placeholder="05x xxx xxxx" value="' + esc(S.rphone) + '"><div class="err">' + (S.rphone && !phoneOk(S.rphone) ? phoneMsg(S.rphone) : '') + '</div><label class="lab" for="re">Email, if she has one</label><input class="in" id="re" type="email" inputmode="email" placeholder="name@example.com" value="' + esc(S.remail) + '"><button class="link" type="button" data-new="0" style="margin-top:10px">Search Phorest instead</button>'; }
+    else h += '<input class="in" id="rq" type="search" placeholder="Name or mobile" autocomplete="off" value="' + esc(S.rq) + '" aria-label="Search Phorest clients"><div class="rhd"><span>Name</span><span>Phone</span><span>Email</span></div><div class="res" id="rres" aria-live="polite">' + rRows() + '</div><button class="link" type="button" data-new="1">Not in Phorest? Type her details</button>';
     return h + nav();
   },
   function () {
@@ -619,12 +620,36 @@ var VIEW = [
     if (S.saved) return doneView();
     var nm = itemName();
     ensureCode();
-    var h = '<h2 class="q">' + (PR ? 'Practice: do not ring this up' : 'Ring it up in Phorest') + '</h2><p class="sub">' + (PR ? 'This is how the real step looks. Do not use these in Phorest. Nothing is saved. ' : '') + 'Ring it up under the receiver, not the giver. Copy the item name. Use it as it is.' + (S.kind === 'vo' ? ' Old vouchers with a balance: honour them. Six months is for new vouchers only.' : '') + '</p><div class="refbox" style="margin:0 0 12px"><div class="rk">Reference number for the buyer</div><div class="codebox" id="refc">' + esc(S.code) + '</div><p class="rt">' + (PR ? 'Practice number. It is not real.' : 'Write it on her receipt.') + '</p><button class="btn" type="button" data-copy="' + esc(S.code) + '">Copy number</button></div><div class="ring"><div class="k">Ring it up under this profile (the receiver)</div><div class="v">' + esc(S.rname) + '<br>' + esc(S.rphone) + '</div><button class="btn" type="button" data-copy="' + esc(S.rphone) + '">Copy mobile</button></div><div class="ring"><div class="k">Phorest item</div><div class="v" id="pn">' + esc(nm) + '</div><button class="btn" type="button" data-copy="' + esc(nm) + '">Copy item name</button></div>';
+    var h = '<h2 class="q">' + (PR ? 'Practice: do not ring this up' : 'Ring it up in Phorest') + '</h2><p class="sub">' + (PR ? 'This is how the real step looks. Do not use these in Phorest. Nothing is saved. ' : '') + 'Ring it up under the receiver, not the giver. Copy the item name. Use it as it is.' + (S.kind === 'vo' ? ' Old vouchers with a balance: honour them. Six months is for new vouchers only.' : '') + '</p><div class="refbox" style="margin:0 0 12px"><div class="rk">Reference number for the buyer</div><div class="codebox" id="refc">' + esc(S.code) + '</div><p class="rt">' + (PR ? 'Practice number. It is not real.' : 'Write it on her receipt.') + '</p><button class="btn" type="button" data-copy="' + esc(S.code) + '">Copy number</button></div><div class="ring"><div class="k">Ring it up under this profile (the receiver)</div><div class="v">' + esc(S.rname) + '<br>' + esc(S.rphone) + '</div><button class="btn" type="button" data-copy="' + esc(S.rphone) + '">Copy mobile</button></div>' + (S.newR ? '<p class="tag">Not in Phorest yet. Add her as a new client first.</p>' : '') + '<div class="ring"><div class="k">Phorest item</div><div class="v" id="pn">' + esc(nm) + '</div><button class="btn" type="button" data-copy="' + esc(nm) + '">Copy item name</button></div>';
     if (S.kind === 'vo') h += '<div class="ring"><div class="k">Amount</div><div class="v">AED ' + n0(S.amt) + '</div><button class="btn" type="button" data-copy="' + S.amt + '">Copy amount</button></div><div class="ring"><div class="k">Expiry date. Phorest shows 6 months, leave it</div><div class="v">' + esc(ds(addM(NOWD, 6))) + '</div></div>';
     if (PR) h += '<button class="btn" type="button" data-vopen="1" style="margin:4px 0 6px">See the card, WhatsApp and email</button>';
     return h + (S.err ? '<p class="saveerr" role="alert">' + esc(S.err) + '</p>' : '') + nav('<button class="btn pri" type="button" data-save="1"' + (S.saving ? ' disabled' : '') + '>' + (S.saving ? 'Saving...' : (PR ? 'Finish practice' : 'Save gift')) + '</button>');
   }
 ];
+var RT = null, RSEQ = 0, BN = {SAA:'Saadiyat', KCA:'Khalifa City A', MC:'Motor City', AQ:'Al Quoz'};
+function rFull(c){ return ((c.first || '') + ' ' + (c.last || '')).replace(/\s+/g, ' ').trim() || 'No name'; }
+function rFriendly(m){ m = String(m || ''); if (/Could not find the function|schema cache|does not exist/i.test(m)) return 'Client search is not switched on yet. Type her details instead.'; if (/JWT|not authenticated|permission denied|Front Desk, Call Centre/i.test(m)) return 'This sign-in cannot search clients. Type her details instead.'; return 'The search did not work. Try again, or type her details.'; }
+function rRows(){
+  if (S.rbusy) return '<p class="sub">Searching...</p>';
+  if (S.rerr) return '<p class="err" role="alert">' + esc(S.rerr) + '</p>';
+  if (S.rres === null) return '<p class="sub">Type 3 letters of her name, or 4 digits of her mobile.</p>';
+  if (!S.rres.length) return '<p class="sub">No match. Try fewer letters, or type her details.</p>';
+  return S.rres.map(function (c, i) { var vis = (c.branches || []).map(function (b) { return BN[b] || b; }).join(', '); return '<button type="button" data-rpick="' + i + '" aria-pressed="' + (S.rid === c.id) + '"><span><b>' + esc(rFull(c)) + '</b>' + (vis ? '<br><small>' + esc(vis) + '</small>' : '') + '</span><small class="cp">' + esc(c.mobile || 'No mobile') + '</small><small class="ce">' + (c.email ? esc(c.email) : 'No email') + '</small></button>'; }).join('');
+}
+function rDraw(){ var el = $('#rres'); if (el) el.innerHTML = rRows(); }
+function rqInput(v){
+  S.rq = v; clearTimeout(RT); var q = v.trim(), d = q.replace(/\D/g, '');
+  if (q.length < 3 && d.length < 4) { RSEQ++; S.rres = null; S.rbusy = false; S.rerr = ''; rDraw(); return; }
+  S.rbusy = true; S.rerr = ''; rDraw(); RT = setTimeout(function () { rSearch(q); }, 300);
+}
+async function rSearch(q){
+  var my = ++RSEQ;
+  try { var r = await sb().rpc('gift_client_search', {p_q: q, p_limit: 8}); if (my !== RSEQ) return; if (r.error) throw new Error(r.error.message); S.rres = (r.data && r.data.rows) || []; S.rerr = ''; }
+  catch (e) { if (my !== RSEQ) return; S.rres = null; S.rerr = rFriendly(e && e.message); }
+  S.rbusy = false; rDraw();
+}
+function pickR(i){ var c = S.rres && S.rres[i]; if (!c) return; S.rname = rFull(c); S.rphone = c.mobile || ''; S.remail = c.email || ''; S.rid = c.id; S.rpick = true; draw(); }
+function toggleNew(on){ S.newR = on; S.rpick = false; S.rid = null; S.rname = ''; S.rphone = ''; S.remail = ''; draw(); }
 var PR = false;
 function ensureCode(){ if (!S.code) { var al = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', c = PR ? 'PRACTICE-' : 'TRG-'; for (var i = 0; i < (PR ? 4 : 6); i++) c += al[Math.floor(Math.random() * al.length)]; S.code = c; } return S.code; }
 function giverName(){ return S.gname; }
@@ -703,6 +728,8 @@ function draw(){
 document.addEventListener('click', function (e) {
   var em = e.target.closest('[data-emo]'); if (em) { var ta = $('#msg'); if (ta) { var s0 = ta.selectionStart == null ? ta.value.length : ta.selectionStart, s1 = ta.selectionEnd == null ? s0 : ta.selectionEnd, nv = ta.value.slice(0, s0) + em.dataset.emo + ta.value.slice(s1); if (nv.length <= 140) { ta.value = nv; S.msg = nv; $('#cnt').textContent = nv.length; var nb = $('[data-go="1"]'); if (nb) nb.disabled = !ok(S.step); drawSum(); } ta.focus(); var pos = Math.min(s0 + em.dataset.emo.length, ta.value.length); ta.setSelectionRange(pos, pos); } return; }
   var t = e.target, o = t.closest('[data-set]');
+  var rp = t.closest('[data-rpick]'); if (rp) { pickR(+rp.dataset.rpick); return; }
+  var nw = t.closest('[data-new]'); if (nw) { toggleNew(nw.dataset.new === '1'); return; }
   if (o) { var k = o.dataset.set, v = o.dataset.v;
     if (k === 'kind') S.kind = v; else if (k === 'amt') S.amt = +v; else if (k === 'len') S.len = v; else if (k === 'salon') { S.salon = v; try { localStorage.setItem(SALKEY, v); } catch (e) {} } else if (k === 'to') S.to = v; else if (k === 'named') S.named = v; else if (k === 'msgOn') S.msgOn = v === 'y';
     draw(); return; }
@@ -764,6 +791,7 @@ document.addEventListener('input', function (e) {
   else if (id === 'priceIn') { var pv = parseInt(e.target.value.replace(/\D/g, ''), 10); S.price = isFinite(pv) ? pv : null; var pb = $('[data-go="1"]'); if (pb) pb.disabled = !ok(0); drawSum(); }
   else if (id === 'oq') { S.oq = e.target.value; $('#offerList').innerHTML = offerRows(); }
   else if (id === 'gn') S.gname = e.target.value; else if (id === 'gp') S.gphone = e.target.value; else if (id === 'ge') S.gemail = e.target.value; else if (id === 'rn') S.rname = e.target.value; else if (id === 'rp') S.rphone = e.target.value; else if (id === 're') S.remail = e.target.value;
+  else if (id === 'rq') { rqInput(e.target.value); }
   else if (id === 'msg') { S.msg = e.target.value; $('#cnt').textContent = S.msg.length; }
   if (['gn', 'gp', 'rn', 'rp', 're', 'msg'].indexOf(id) >= 0) { var nb = $('[data-go="1"]'); if (nb) nb.disabled = !ok(S.step); drawSum(); }
 });
