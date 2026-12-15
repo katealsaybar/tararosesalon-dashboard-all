@@ -2044,9 +2044,9 @@ var BL=[
   gate:{fail:5,stop:2,min:50,set:false},hours:'13:00 to 18:00',day:0,exDay:0,exStart:815,
   splits:[{l:'Tier A1, blonde or balayage',s:'Tier A1',plan:[835,698,379,218]},{l:'Tier A2, other colour',s:'Tier A2',plan:[347,386,150,94]}],
   groups:[['Tier A1, blonde or balayage',2130],['Tier A2, other colour',977]],reply:'buttons',hand:true},
- {id:'lost2',n:'Lost 999, part 2',short:'Lost part 2',full:'Lost clients, no colour in 24 months, AED 999',c:3,file:'dec-lost-part2-blast.html',dow:'Wed',date:'16 Dec 2026',from:'11:00',start:660,after:'after the 499',
+ {id:'lost2',n:'Lost 999, part 2',short:'Lost part 2',full:'Lost clients, no colour in 24 months, AED 999',c:3,file:'dec-lost-part2-blast.html',dow:'Tue',date:'15 Dec 2026',from:'13:00',start:780,after:'together with part 1',
   plan:[876,839,350,272],planSrc:'list',loaded:true,def:false,tpl:false,img:false,wf:false,terms:false,tplName:'tr_dec_lapsed_999_b',
-  gate:{fail:5,stop:2,min:50,set:false},hours:'11:00 to 18:00, after the 499',day:1,exDay:1,exStart:815,exDone:['blowdry','lapsed1','c499'],
+  gate:{fail:5,stop:2,min:50,set:false},hours:'13:00 to 18:00, together with part 1',day:0,exDay:0,exStart:815,exDone:['blowdry','lapsed1'],
   splits:[{l:'Tier B, no colour in 24 months',s:'Tier B',plan:[876,839,350,272]}],
   groups:[['Tier B, no colour in 24 months',2337]],reply:'buttons',hand:true},
  {id:'c499',n:'499 Mix and Match',short:'499 Mix and Match',full:'499 Mix and Match beauty package',c:4,file:'dec-499-mixmatch-blast.html',dow:'Wed',date:'16 Dec 2026',from:'11:00',start:660,
@@ -2102,7 +2102,7 @@ function costTxt(n){var c=cost(n);return aed(c[0])+' to '+aed(c[1])}
 function hm(m){m=Math.round(m);var h=Math.floor(m/60),mm=m%60;return h+':'+(mm<10?'0':'')+mm}
 function dur(h){var m=Math.round(h*60);return m>=60?Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':''):m+' min'}
 var DAYD=['15 Dec 2026','16 Dec 2026','17 Dec 2026','18 Dec 2026','19 Dec 2026','20 Dec 2026','21 Dec 2026','22 Dec 2026','23 Dec 2026','24 Dec 2026'];
-var QID=['blowdry','lapsed1','c499','lost2','gifting'];   /* queue order: part 2 goes behind the 499 at 11:00 on 16 Dec 2026 (Kate, 14 Dec night, relayed) */
+var QID=['blowdry','lapsed1','lost2','c499','gifting'];   /* queue order: part 2 goes together with part 1 on 15 Dec 2026 and the 499 comes after both (Kate, 15 Dec 2026) */
 function forecast(){
   var rate=PACE/60,items=QID.map(function(id){var b=bl(id);return {id:id,lbl:b.short,rem:qN(b),day:b.day==null?0:b.day,from:b.start}}),fin={},begin={},days=[],d,d0=0,startT=600;
   if(ex()&&S.exId){var xi=QID.indexOf(S.exId),xb=bl(S.exId);var done=xb.exDone||QID.slice(0,xi);items.forEach(function(it){if(done.indexOf(it.id)>-1)it.rem=0});items[xi].rem=sum(exOf(xb).queued);items[xi].day=xb.exDay;items[xi].from=0;d0=xb.exDay;startT=exNow(xb)}
@@ -2349,19 +2349,19 @@ var PAGES={
   note:'Part 1 is the colour clients, tiers A1 and A2, from the draft of 14 Dec 2026. Tier B is part 2.'},
  lost2:{
   listNote:'The list is built for review: 5,444 rows with Motor City (SAA 2,058, KCA 1,923, MC 879, AQ 584). Tiers: A1 2,130, A2 977, B 2,337. Part 1 is A1 and A2, 3,107. Part 2 is tier B, 2,337.',
-  h1:function(){return 'Lost part 2 goes on 16 Dec 2026, after the 499. Its list is built for review, nothing else is set up.'},
+  h1:function(){return 'Lost part 2 goes on 15 Dec 2026, together with part 1. Its list is built for review, nothing else is set up.'},
   h1ex:function(f){return 'Lost part 2 is sending: '+fmt(tried(sent(B.id)))+' of '+fmt(qN(B))+' tried, finishing about '+finTxt('lost2')+'.'},
-  when:'16 Dec 2026, after the 499, which starts at 11:00. It does not go on Tuesday night (Kate, 14 Dec night, relayed). The forecast says when it finishes.',
+  when:'15 Dec 2026 from 13:00, together with part 1, so two people can chat at the same time (Kate, 15 Dec). The 499 comes after both. The forecast says when it finishes.',
   why:['Clients with no colour in 24 months. Emma asked for “all the lost clients”. They go last, so Kate can drop them.','They come last in the same send as part 1, so they are the ones that wait when the window ends.','If we do nothing the 24 Dec deadline leaves them very little time to book and be done.'],
   tpl:'tr_dec_lapsed_999_b, the Lost wording (proposed pairing, Kate to confirm). Not submitted in the draft.',
-  dec:['5,444 clients, with Motor City: Motor City is in (Kate, 14 Dec night, relayed).','Part 2 is tier B (2,337), template tr_dec_lapsed_999_b. It goes on 16 Dec 2026, after the 499 at 11:00, not on Tuesday night (Kate, 14 Dec night, relayed). At 567 an hour the forecast has it finishing on 17 Dec 2026, which pushes Gifting.','The sender stops at 18:00 on 15 Dec 2026 (was 16:00).'],
+  dec:['5,444 clients, with Motor City: Motor City is in (Kate, 14 Dec night, relayed).','Part 2 is tier B (2,337), template tr_dec_lapsed_999_b. It goes on 15 Dec 2026 together with part 1, and the 499 comes after both (Kate, 15 Dec). The queue runs about 567 an hour, so the forecast shows what is left for 16 Dec 2026, which would run ahead of the 499.','The sender stops at 18:00 on 15 Dec 2026 (was 16:00).'],
   open:['A Terms and conditions button (Kate, 14 Dec) makes four buttons. To check: WhatsApp may hide a fourth button, so one of the other three may need to go. Kate decides.','The list was built on 14 Dec. It is rerun on Tuesday morning so booked-ahead clients and opt-outs are current, so the counts can move a little.','The button workflow is not built. Same rules as part 1.'],
   steps:'Tier B',handover:true,
   note:'Part 2 is tier B. If Kate means months since the last visit instead, the counts change. That split is not counted yet.'},
  c499:{
   h1:function(){return 'The 499 Mix and Match goes on 16 Dec 2026 at 11:00. The template is with Meta, the list is not loaded.'},
   h1ex:function(f){return 'The 499 is sending: '+fmt(tried(sent(B.id)))+' of '+fmt(qN(B))+' tried, finishing about '+finTxt('c499')+'.'},
-  when:'16 Dec 2026, launch slot 11:00. It keeps its slot and any 999 leftovers run after it. Two header waves: Abu Dhabi artwork first, then Dubai.',
+  when:'16 Dec 2026, launch slot 11:00. It keeps its slot. Any Lost 999 left over from Tuesday runs first, then the 499. Two header waves: Abu Dhabi artwork first, then Dubai.',
   why:['A beauty package, three picks for AED 499. Beauty clients have not had an offer this month.','It follows the 999, which is still running when it starts. The sender has one queue.','If we do nothing the 999 leftovers push it to the afternoon, and the gifting blast after it slips too.'],
   tpl:'tr_dec_mixmatch_499, submitted to Meta on 14 Dec 2026 with three buttons. Our tick is off until respond.io shows Approved.',
   dec:['It is valid at all salons except Motor City.','A gift uses the redeeming salon’s list.','Both lists come in one “Show me the list” reply.','A chat that taps a button goes to the Hot Lead stage.'],
@@ -2784,7 +2784,7 @@ resWord=function(r){return r?'Live data, read '+LIVENOW:'Waiting for the first s
 
 /* headlines are built from what the database says now, not typed */
 function liveH1(){
-  var order=['blowdry','lapsed1','c499','lost2','gifting'],started=order.filter(function(id){return hasSent(LIVE[id])}),next=order.filter(function(id){return !hasSent(LIVE[id])})[0];
+  var order=['blowdry','lapsed1','lost2','c499','gifting'],started=order.filter(function(id){return hasSent(LIVE[id])}),next=order.filter(function(id){return !hasSent(LIVE[id])})[0];
   if(!next)return 'All five December blasts have started. Smoothing went on 11 Dec 2026.';
   var b=bl(next);
   return (started.length?started.length+' of the 5 December blasts '+(started.length===1?'has':'have')+' started. ':'')+b.short+' is next, on '+b.date+', '+(b.after?b.after:'from '+b.from)+'. '+(b.loaded?'Its list is loaded.':'Its list is not loaded yet.');
