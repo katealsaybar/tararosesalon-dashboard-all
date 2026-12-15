@@ -547,21 +547,18 @@ function ds(d){ return d.getDate() + ' ' + MONTHS[d.getMonth()].slice(0, 3) + ' 
 function iso(d){ return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 function expOf(o){ if (o.r === 'fx') return {text:dl(FX), on:FX}; if (o.r === 'first6') return {text:'Six months from your first visit', on:null}; var d = addM(NOWD, {m6:6, m3:3, m1:1}[o.r]); return {text:dl(d), on:d}; }
 var CAT = {
-  vo:{t:'Gift Voucher', s:'From AED 200. Six months. Services and home care.', phorest:'Voucher GV-0001'},
-  mm:{t:'Mix and Match 499', s:'Any 3 beauty services. Use by 24 Dec.', phorest:'DEC26_Mix and Match 499_GV'},
+  vo:{t:'Gift Voucher', s:'From AED 200. Six months. Hair services, beauty services or retail.', phorest:'Voucher GV-0001'},
   bd:{t:'Blow-dry package', s:'AED 2,500. Three months.', phorest:'DEC26_Unlimited Blow-dry_3 Months_GV'},
   ot:{t:'Another gift', s:'A package, course or offer.', phorest:''}
 };
-var OTHERS = [['DEC26_Treatment Course_3_GV', 'Treatment package, 3 sessions'], ['DEC26_Treatment Course_5_GV', 'Treatment package, 5 sessions'], ['DEC26_Gift a Friend 20%_GV', 'Gift a Friend, 20% off hair services'], ['DEC26_Unlimited Blow-dry_1 Month_GV', 'Blow-dry, 1 month'], ['DEC26_Lapsed 999_GV', 'Highlights or balayage with a haircut']];
+var OTHERS = [['DEC26_Treatment Course_3_GV', 'Treatment package, 3 sessions'], ['DEC26_Treatment Course_5_GV', 'Treatment package, 5 sessions'], ['DEC26_Gift a Friend 20%_GV', 'Gift a Friend, 20% off hair services'], ['DEC26_Unlimited Blow-dry_1 Month_GV', 'Blow-dry, 1 month']];
 var OFFERS = [
-  {k:'vo', kd:'vo', r:'m6', t:'Gift Voucher', s:'From AED 200. Six months. Services and home care.'},
-  {k:'mm', kd:'mm', r:'fx', t:'Mix and Match 499', s:'Any 3 beauty services. Use by 24 Dec.'},
+  {k:'vo', kd:'vo', r:'m6', t:'Gift Voucher', s:'From AED 200. Six months. Hair services, beauty services or retail.'},
   {k:'bd', kd:'bd3', r:'m3', t:'Blow-dry package', s:'AED 2,500. Three months.'},
   {k:'ot', kd:'bd1', r:'m1', price:1, o:'DEC26_Unlimited Blow-dry_1 Month_GV', t:'Blow-dry, 1 month', s:'One month from the day it is bought.'},
   {k:'ot', kd:'t3', r:'first6', price:1, o:'DEC26_Treatment Course_3_GV', t:'Treatment package, 3 sessions', s:'Three sessions.'},
   {k:'ot', kd:'t5', r:'first6', price:1, o:'DEC26_Treatment Course_5_GV', t:'Treatment package, 5 sessions', s:'Five sessions.'},
-  {k:'ot', kd:'ds', r:'m6', o:'DEC26_Gift a Friend 20%_GV', t:'Gift a Friend, 20% off hair services', s:'For the friend. Minimum spend AED 200. Six months from the referral.'},
-  {k:'ot', kd:'lp', r:'fx', price:1, o:'DEC26_Lapsed 999_GV', t:'Highlights or balayage with a haircut', s:'From AED 999. Booked and done by 24 Dec.'}
+  {k:'ot', kd:'ds', r:'m6', o:'DEC26_Gift a Friend 20%_GV', t:'Gift a Friend, 20% off hair services', s:'For the friend. Minimum spend AED 200. Six months from the referral.'}
 ];
 function expiry(){ var o = OFFERS.filter(offerOn)[0]; return o ? expOf(o).text : ''; }
 function chosenOffer(){ return OFFERS.filter(offerOn)[0] || null; }
@@ -574,16 +571,16 @@ function offerRows(){
 }
 var SALONS = [['SAA', 'Saadiyat'], ['KCA', 'Khalifa City A'], ['AQ', 'Al Quoz'], ['MC', 'Motor City']];
 var SALKEY = 'trs-gift-salon';
-function freshS(){ var sal = ''; try { sal = localStorage.getItem(SALKEY) || ''; } catch (e) {} return {gemail:'', oq:'', step:0, kind:null, amt:null, price:null, salon:sal, useAt:null, len:null, other:null, giver:null, gname:'', gphone:'', newG:true, q:'', to:null, rname:'', rphone:'', remail:'', named:null, msgOn:null, msg:'', vno:'', saved:false, sent:false, saving:false, err:'', code:''}; }
+function freshS(){ var sal = ''; try { sal = localStorage.getItem(SALKEY) || ''; } catch (e) {} return {gemail:'', oq:'', step:0, kind:null, amt:null, price:null, salon:sal, len:null, other:null, giver:null, gname:'', gphone:'', newG:true, q:'', to:null, rname:'', rphone:'', remail:'', named:null, msgOn:null, msg:'', vno:'', saved:false, sent:false, saving:false, err:'', code:''}; }
 var S = freshS();
 var EMOJI = ['\uD83C\uDF81', '\uD83C\uDF89', '\uD83E\uDD42', '\uD83C\uDF82', '\uD83D\uDC90', '\uD83C\uDF38', '\uD83C\uDF39', '\u2728', '\uD83D\uDC96', '\uD83E\uDD0D', '\uD83E\uDEF6', '\uD83D\uDE4F', '\uD83D\uDE0A', '\uD83D\uDE0D', '\uD83E\uDD70', '\uD83D\uDE18', '\uD83E\uDD17', '\uD83D\uDE02', '\uD83E\uDD79', '\uD83D\uDE0E'];
 var STEPS = ['Gift', 'Giver', 'Delivery', 'Details', 'Ring up'];
 function phoneMsg(p){ var d = String(p).replace(/[^\d+]/g, ''); if (!d || phoneOk(p)) return ''; if (d.charAt(0) === '+') return d.indexOf('+971') === 0 ? 'UAE numbers look like +971 5x xxx xxxx.' : 'Check the digits after the country code.'; if (d.indexOf('05') === 0) return 'UAE mobiles have 10 digits: 05x xxx xxxx. This has ' + d.length + '.'; return 'UAE mobile: 05x xxx xxxx. Other country: start with + and the country code.'; }
 function phoneOk(p){ var d = String(p).replace(/[^\d+]/g, ''); return /^(\+9715\d{8}|05\d{8}|009715\d{8})$/.test(d) || /^\+(?!971)\d{8,14}$/.test(d); }
 function itemName(){ if (S.kind === 'ot') return S.other || ''; return CAT[S.kind] ? CAT[S.kind].phorest : ''; }
-function giftLabel(){ if (!S.kind) return ''; if (S.kind === 'vo') return 'Gift Voucher' + (S.amt ? ', AED ' + n0(S.amt) : ''); if (S.kind === 'mm') return 'Mix and Match 499' + (S.useAt ? ', ' + S.useAt : ''); if (S.kind === 'bd') return 'Blow-dry package' + (S.len ? ', ' + S.len : ''); var o = OTHERS.filter(function (x) { return x[0] === S.other; })[0]; return o ? o[1] : 'Another gift'; }
+function giftLabel(){ if (!S.kind) return ''; if (S.kind === 'vo') return 'Gift Voucher' + (S.amt ? ', AED ' + n0(S.amt) : ''); if (S.kind === 'bd') return 'Blow-dry package' + (S.len ? ', ' + S.len : ''); var o = OTHERS.filter(function (x) { return x[0] === S.other; })[0]; return o ? o[1] : 'Another gift'; }
 function ok(i){
-  if (i === 0) { if (!S.salon) return false; var co = chosenOffer(); if (co && co.price && !(S.price > 0)) return false; return S.kind === 'vo' ? S.amt >= 200 : S.kind === 'mm' ? !!S.useAt : S.kind === 'bd' ? !!S.len : S.kind === 'ot' ? !!S.other : false; }
+  if (i === 0) { if (!S.salon) return false; var co = chosenOffer(); if (co && co.price && !(S.price > 0)) return false; return S.kind === 'vo' ? S.amt >= 200 : S.kind === 'bd' ? !!S.len : S.kind === 'ot' ? !!S.other : false; }
   if (i === 1) return S.newG ? S.gname.trim().length > 1 && phoneOk(S.gphone) : !!S.giver;
   if (i === 2) return !!S.to;
   if (i === 3) { if (S.to === 'ask') return true; if (S.to === 'rcv') return S.rname.trim().length > 1 && phoneOk(S.rphone) && S.named !== null && S.msgOn !== null && (!S.msgOn || S.msg.trim().length > 0); return S.rname.trim().length > 1 && S.msgOn !== null && (!S.msgOn || S.msg.trim().length > 0); }
@@ -599,7 +596,6 @@ var VIEW = [
     if (chosen) h = '<h2 class="q">Find a gift</h2><div class="opts list"><button type="button" class="opt" aria-pressed="true" data-clear="1"><b>' + chosen.t + '</b><small>' + chosen.s + ' Tap to change.</small></button></div>';
     else h = '<h2 class="q">Find a gift</h2><input class="in" id="oq" type="search" placeholder="Search gifts" aria-label="Search gifts" value="' + esc(S.oq) + '"><div class="opts list" id="offerList">' + offerRows() + '</div>';
     if (S.kind === 'vo') h += '<label class="lab">Amount in AED, from 200</label><div class="chips">' + [200, 300, 500, 1000, 1500].map(function (a) { return chip('amt', a, S.amt, n0(a)); }).join('') + '</div><input class="in" id="amtIn" inputmode="numeric" placeholder="Other amount" value="' + ([200, 300, 500, 1000, 1500].indexOf(S.amt) < 0 && S.amt ? S.amt : '') + '" style="margin-top:10px;max-width:220px"><div class="err" id="amtErr">' + (S.amt && S.amt < 200 ? 'The minimum is AED 200.' : '') + '</div>';
-    if (S.kind === 'mm') h += '<label class="lab">Which salon will it be used at?</label><div class="chips">' + chip('useAt', 'Saadiyat', S.useAt, 'Saadiyat') + chip('useAt', 'Khalifa City A', S.useAt, 'Khalifa City A') + chip('useAt', 'Al Quoz', S.useAt, 'Al Quoz') + chip('useAt', 'Motor City', S.useAt, 'Motor City', true) + '</div><div class="err" style="color:var(--muted)">Not at Motor City. That salon\'s list applies.</div>';
     if (S.kind === 'bd') h += '<label class="lab">Hair length</label><div class="chips">' + ['Short', 'Medium', 'Long', 'X-long'].map(function (l) { return chip('len', l, S.len, l); }).join('') + '</div>';
     if (chosen && chosen.price) h += '<label class="lab" for="priceIn">Price in AED, as rung up</label><input class="in" id="priceIn" inputmode="numeric" placeholder="e.g. 1,650" value="' + (S.price || '') + '" style="max-width:220px">';
     if (chosen) h += '<label class="lab">You are selling at</label><div class="chips">' + SALONS.map(function (x) { return chip('salon', x[0], S.salon, x[1]); }).join('') + '</div>';
@@ -611,7 +607,7 @@ var VIEW = [
     return h + nav();
   },
   function () {
-    return '<h2 class="q">How should it arrive?</h2><p class="sub">Tap one.</p><div class="opts">' + opt('to', 'rcv', S.to, 'To the friend', 'You send her the card.') + opt('to', 'giv', S.to, 'To the giver', 'You send her the card to pass on.') + '</div>' + (S.kind === 'mm' ? '<p class="tag">Ends 24 Dec: choose now, do not wait</p>' : '') + nav();
+    return '<h2 class="q">How should it arrive?</h2><p class="sub">Tap one.</p><div class="opts">' + opt('to', 'rcv', S.to, 'To the friend', 'You send her the card.') + opt('to', 'giv', S.to, 'To the giver', 'You send her the card to pass on.') + '</div>' + nav();
   },
   function () {
     if (S.to === 'ask') return '<h2 class="q">Check her WhatsApp mobile</h2><p class="sub">The link goes here.</p><div class="ring"><div class="k">Giver</div><div class="v">' + esc(giverName()) + '<br>' + esc(giverPhone()) + '</div></div>' + nav();
@@ -643,7 +639,6 @@ function doneView0(){
 }
 
 /* the saved gift: the card, small under So far, big on a tap (same card as gift-card-preview.html) */
-var CARD_LIST = ['60 mins relaxing full body massage', 'LVL lash lift', 'Gel manicure', 'Gel pedicure', 'Deep cleansing facial', 'Eyebrows tint and threading', 'Brow lamination', 'Full leg wax', 'Full arm wax'];
 function cwho(){
   var to = S.rname, from = S.to === 'rcv' && S.named === 'n' ? 'Someone who thinks of you' : giverName();
   return '<div class="r"><div class="f"><span>TO:</span> &nbsp; <b>' + esc(to) + '</b></div></div><div class="r"><div class="f"><span>FROM:</span> &nbsp; <b>' + esc(from) + '</b></div></div>';
@@ -653,13 +648,8 @@ function cardHtml(){
   var top = '<div class="gc"><div class="frame"><div class="panel"><div class="logo"><i></i><b>TARA ROSE</b><span>SALONS</span></div>';
   var foot = function (terms) { return '<div class="serial">GIFT CODE ' + esc(S.code) + '</div><div class="foot">www.tararosesalon.com &nbsp;|&nbsp; @tararosesalon<br><b>Book your appointment: +971 58 155 9679</b><div class="terms">' + terms + ' Full terms at tararosesalon.com/gift-terms</div></div></div></div></div>'; };
   if (S.kind === 'vo') return top + '<div class="band"><h1>GIFT VOUCHER</h1><p>Use at any UAE salon</p></div>' + cwho() +
-    '<div class="r"><div class="f"><span>VALUE:</span> <b>AED ' + n0(S.amt || 0) + '</b></div><div class="f"><span>DATE:</span> <b>' + esc(ds(NOWD)) + '</b></div></div><div class="r"><div class="f"><span>VALID AT:</span> <b>All UAE salons</b></div></div><div class="r"><div class="f"><span>FOR:</span> <b>Any service or home care</b></div></div>' + '<div class="r"><div class="f"><span>USE ON OR BEFORE:</span> <b>' + esc(expiry()) + '</b></div></div>' + cmsg() +
+    '<div class="r"><div class="f"><span>VALUE:</span> <b>AED ' + n0(S.amt || 0) + '</b></div><div class="f"><span>DATE:</span> <b>' + esc(ds(NOWD)) + '</b></div></div><div class="r"><div class="f"><span>VALID AT:</span> <b>All UAE salons</b></div></div><div class="r"><div class="f"><span>FOR:</span> <b>Hair services, beauty services or retail</b></div></div>' + '<div class="r"><div class="f"><span>USE ON OR BEFORE:</span> <b>' + esc(expiry()) + '</b></div></div>' + cmsg() +
     foot('Saadiyat, Khalifa City A, Motor City and Al Quoz. Valid for six months from ' + dl(NOWD) + '.');
-  if (S.kind === 'mm') return top + '<div class="band"><h1>GIFT CARD</h1><p>The AED 499 Beauty Package</p></div>' + cwho() +
-    '<div class="r"><div class="f"><span>YOURS:</span> <b>Any 3 beauty services</b></div></div><p class="small">Choose 3 from the ' + esc(S.useAt || 'salon') + ' list.</p>' + '<div class="r"><div class="f"><span>USE ON OR BEFORE:</span> <b>' + esc(expiry()) + '</b></div></div>' + '<ul class="lst">' + CARD_LIST.map(function (l) { return '<li>' + l + '</li>'; }).join('') + '</ul>' + cmsg() +
-    foot('Use at Saadiyat, Khalifa City A or Al Quoz, not Motor City. The list of the salon you use it at applies.');
-  if (S.kind === 'ot' && S.other === 'DEC26_Lapsed 999_GV') return top + '<div class="band"><h1>GIFT CARD</h1><p>Highlights or balayage with a haircut</p></div>' + cwho() +
-    '<div class="r"><div class="f"><span>YOURS:</span> <b>Highlights or balayage package with a haircut</b></div></div>' + '<ul class="lst"><li>From AED 999</li><li>With our selected hair stylists</li><li>One use, held in the name above</li></ul>' + '<div class="r"><div class="f"><span>BOOKED AND DONE BY:</span> <b>' + esc(expiry()) + '</b></div></div>' + cmsg() + foot('Booked and done by ' + esc(expiry()) + '. Terms of this offer apply.');
   return top + '<div class="band"><h1>GIFT CARD</h1><p>' + esc(giftLabel()) + '</p></div>' + cwho() + '<div class="r"><div class="f"><span>YOURS:</span> <b>' + esc(giftLabel()) + '</b></div></div>' + '<div class="r"><div class="f"><span>USE ON OR BEFORE:</span> <b>' + esc(expiry()) + '</b></div></div>' + cmsg() + foot('Use on or before ' + esc(expiry()) + '. Terms of this offer apply.');
 }
 var EAV = 0; var EMB = false; try { EMB = document.documentElement.classList.contains('mx-embed') && !!window.frameElement && parent !== window; } catch (e) {}
@@ -676,16 +666,15 @@ function fitCards(){
 }
 var MV = 'card';
 function firstName(n){ return String(n || '').trim().split(/\s+/)[0]; }
-function is999(){ return S.kind === 'ot' && S.other === 'DEC26_Lapsed 999_GV'; }
 function msgParts(){
   var f = 'Tara-Rose-Gift-' + S.code + '.pdf', named = S.to === 'rcv' && S.named !== 'n';
-  if (S.to === 'rcv') return {file: f, body: 'Hi ' + esc(firstName(S.rname)) + ', ' + (named ? esc(firstName(giverName())) : 'someone who thinks of you') + ' has sent you a gift from Tara Rose Salons. Your gift card is attached. It has everything you need to book. ' + (is999() ? 'Book it and have it done by ' : 'Use it on or before ') + esc(expiry()) + '.', subj: named ? esc(firstName(giverName())) + ' has sent you a gift' : 'A gift is waiting for you', to: esc(S.rname), mail: S.remail ? esc(S.remail) : ''};
-  return {file: f, body: 'Hi ' + esc(firstName(giverName())) + ', your gift card from Tara Rose Salons is attached, ready for you to pass on. It has everything your friend needs to book. ' + (is999() ? 'It must be booked and done by ' : 'It can be used on or before ') + esc(expiry()) + '.', subj: 'Your gift card, ready to pass on', to: esc(giverName()), mail: S.gemail ? esc(S.gemail) : ''};
+  if (S.to === 'rcv') return {file: f, body: 'Hi ' + esc(firstName(S.rname)) + ', ' + (named ? esc(firstName(giverName())) : 'someone who thinks of you') + ' has sent you a gift from Tara Rose Salons. Your gift card is attached. It has everything you need to book. ' + 'Use it on or before ' + esc(expiry()) + '.', subj: named ? esc(firstName(giverName())) + ' has sent you a gift' : 'A gift is waiting for you', to: esc(S.rname), mail: S.remail ? esc(S.remail) : ''};
+  return {file: f, body: 'Hi ' + esc(firstName(giverName())) + ', your gift card from Tara Rose Salons is attached, ready for you to pass on. It has everything your friend needs to book. ' + 'It can be used on or before ' + esc(expiry()) + '.', subj: 'Your gift card, ready to pass on', to: esc(giverName()), mail: S.gemail ? esc(S.gemail) : ''};
 }
 function modalBody(){
   var m = msgParts();
   if (MV === 'wa') return '<div class="mwrap" id="mwrap"><div class="mscale" id="mscale"><div class="mphone"><div class="sb"><span>11:02</span><span>5G</span></div><div class="wh"><i>TR</i><div><b>Tara Rose Salons</b><small>Business account</small></div></div><div class="wc"><span class="dchip">Today</span><div class="wb"><div class="doc"><i></i><span>' + m.file + '</span></div>' + m.body + '<small>11:02</small></div><div class="wabtn">Gift terms</div></div><div class="wi"><span>Message</span></div></div></div></div><p class="mnote">To ' + m.to + ', ' + esc(S.to === 'rcv' ? S.rphone : giverPhone()) + '. The card is the attached PDF.</p>';
-  if (MV === 'em') return '<div class="mwrap" id="mwrap"><div class="mscale" id="mscale"><div class="mphone mail"><div class="sb"><span>11:02</span><span>5G</span></div><div class="mh"><span class="bk">&lsaquo; Inbox</span></div><div class="mbody"><div class="mfrom"><i>TR</i><div><b>Tara Rose Salons</b><small>' + (m.mail ? 'To ' + m.mail : 'No email on file') + '</small></div></div><div class="msub">' + m.subj + '</div><div class="eml"><div class="elogo"><i></i><b>TARA ROSE</b><span>SALONS</span></div><div class="eband"><h1>YOUR GIFT</h1></div><div class="ebody"><p class="ehi">' + m.body + '</p><div class="euse"><span>' + (is999() ? 'BOOKED AND DONE BY' : 'USE ON OR BEFORE') + '</span><b>' + esc(expiry()) + '</b></div><div class="edoc"><i></i><span>' + m.file + '</span></div><p class="eref">Reference number<br><b>' + esc(S.code) + '</b></p><p class="ebtn">Gift terms</p></div><div class="efoot">www.tararosesalon.com &nbsp;|&nbsp; @tararosesalon<br><b>Book your appointment: +971 58 155 9679</b></div></div></div></div></div></div>' + (m.mail ? '' : '<p class="mnote">No email on file, so this one is not sent. WhatsApp only.</p>');
+  if (MV === 'em') return '<div class="mwrap" id="mwrap"><div class="mscale" id="mscale"><div class="mphone mail"><div class="sb"><span>11:02</span><span>5G</span></div><div class="mh"><span class="bk">&lsaquo; Inbox</span></div><div class="mbody"><div class="mfrom"><i>TR</i><div><b>Tara Rose Salons</b><small>' + (m.mail ? 'To ' + m.mail : 'No email on file') + '</small></div></div><div class="msub">' + m.subj + '</div><div class="eml"><div class="elogo"><i></i><b>TARA ROSE</b><span>SALONS</span></div><div class="eband"><h1>YOUR GIFT</h1></div><div class="ebody"><p class="ehi">' + m.body + '</p><div class="euse"><span>' + 'USE ON OR BEFORE' + '</span><b>' + esc(expiry()) + '</b></div><div class="edoc"><i></i><span>' + m.file + '</span></div><p class="eref">Reference number<br><b>' + esc(S.code) + '</b></p><p class="ebtn">Gift terms</p></div><div class="efoot">www.tararosesalon.com &nbsp;|&nbsp; @tararosesalon<br><b>Book your appointment: +971 58 155 9679</b></div></div></div></div></div></div>' + (m.mail ? '' : '<p class="mnote">No email on file, so this one is not sent. WhatsApp only.</p>');
   return cardHtml();
 }
 function drawModal(){
@@ -719,9 +708,9 @@ document.addEventListener('click', function (e) {
   var em = e.target.closest('[data-emo]'); if (em) { var ta = $('#msg'); if (ta) { var s0 = ta.selectionStart == null ? ta.value.length : ta.selectionStart, s1 = ta.selectionEnd == null ? s0 : ta.selectionEnd, nv = ta.value.slice(0, s0) + em.dataset.emo + ta.value.slice(s1); if (nv.length <= 140) { ta.value = nv; S.msg = nv; $('#cnt').textContent = nv.length; var nb = $('[data-go="1"]'); if (nb) nb.disabled = !ok(S.step); drawSum(); } ta.focus(); var pos = Math.min(s0 + em.dataset.emo.length, ta.value.length); ta.setSelectionRange(pos, pos); } return; }
   var t = e.target, o = t.closest('[data-set]');
   if (o) { var k = o.dataset.set, v = o.dataset.v;
-    if (k === 'kind') S.kind = v; else if (k === 'amt') S.amt = +v; else if (k === 'useAt') S.useAt = v; else if (k === 'len') S.len = v; else if (k === 'salon') { S.salon = v; try { localStorage.setItem(SALKEY, v); } catch (e) {} } else if (k === 'to') S.to = v; else if (k === 'named') S.named = v; else if (k === 'msgOn') S.msgOn = v === 'y';
+    if (k === 'kind') S.kind = v; else if (k === 'amt') S.amt = +v; else if (k === 'len') S.len = v; else if (k === 'salon') { S.salon = v; try { localStorage.setItem(SALKEY, v); } catch (e) {} } else if (k === 'to') S.to = v; else if (k === 'named') S.named = v; else if (k === 'msgOn') S.msgOn = v === 'y';
     draw(); return; }
-  var of = t.closest('[data-offer]'); if (of) { var od = OFFERS[+of.dataset.offer]; S.price = null; S.kind = od.k; S.other = od.o || null; S.amt = null; S.useAt = null; S.len = null; draw(); return; }
+  var of = t.closest('[data-offer]'); if (of) { var od = OFFERS[+of.dataset.offer]; S.price = null; S.kind = od.k; S.other = od.o || null; S.amt = null; S.len = null; draw(); return; }
   if (t.closest('[data-clear]')) { S.kind = null; S.other = null; S.price = null; draw(); return; }
   var g = t.closest('[data-go]'); if (g) { go(S.step + +g.dataset.go); return; }
   var st = t.closest('[data-step]'); if (st) { go(+st.dataset.step); return; }
@@ -742,8 +731,8 @@ var SELLER = ''; try { if (window.TRSAuth && TRSAuth.guard) TRSAuth.guard(); } c
 function sb(){ return window.TRSAuth ? window.TRSAuth.client() : null; }
 async function whoAmI(){ if (SELLER) return SELLER; try { var m = await window.TRSAuth.me(); if (m && m.name) SELLER = m.name; } catch (e) {} if (!SELLER) { try { var u = (await sb().auth.getUser()).data.user; if (u && u.email) SELLER = u.email.split('@')[0].replace(/[._]+/g, ' '); } catch (e) {} } return SELLER; }
 function payload(){
-  var o = chosenOffer(), e = expOf(o), amount = S.kind === 'vo' ? S.amt : S.kind === 'mm' ? 499 : S.kind === 'bd' ? 2500 : o.kd === 'ds' ? 0 : (S.price || 0);
-  return {code:S.code, kind:o.kd, item:itemName(), label:giftLabel(), amount:amount, use_at:S.kind === 'mm' ? S.useAt : '', hair_length:S.kind === 'bd' ? S.len : '', salon:S.salon, sold_by:SELLER,
+  var o = chosenOffer(), e = expOf(o), amount = S.kind === 'vo' ? S.amt : S.kind === 'bd' ? 2500 : o.kd === 'ds' ? 0 : (S.price || 0);
+  return {code:S.code, kind:o.kd, item:itemName(), label:giftLabel(), amount:amount, use_at:'', hair_length:S.kind === 'bd' ? S.len : '', salon:S.salon, sold_by:SELLER,
     giver_name:giverName().trim(), giver_phone:giverPhone().trim(), giver_email:(S.gemail || '').trim(), delivery_to:S.to, receiver_name:S.rname.trim(), receiver_phone:S.to === 'rcv' ? S.rphone.trim() : '', receiver_email:S.to === 'rcv' ? (S.remail || '').trim() : '',
     named:S.to === 'rcv' ? S.named !== 'n' : true, message:S.msgOn ? S.msg.trim() : '', expires_text:e.text, expires_on:e.on ? iso(e.on) : ''};
 }
