@@ -336,15 +336,15 @@
 
   /* The Pace box, under "When it goes out" (Kate, 11 Dec 2026: the same box as the November page, and it saves). Level 5 only: the database checks it.
      The window is in Dubai minutes of the day. The worker's timer runs 11:00 am to 4:59 pm Dubai, so the window is picked inside those hours. */
-  var EVERY = [10, 15, 20, 30, 45, 60], WIN_LO = 660, WIN_HI = 1020, PER_MIN = 48;
+  var EVERY = [1, 5, 10, 15, 20, 30, 45, 60], WIN_LO = 660, WIN_HI = 1020, PER_MIN = 60;
   function paceCur() { var i = DS.info; return DS.pace || { cap: i.slot_cap, mins: i.slot_minutes, from: i.min_from, to: i.min_to }; }
-  function paceOk(p) { return p.cap >= 1 && p.cap <= 1000 && p.cap === Math.floor(p.cap) && p.mins >= 5 && p.mins <= 120 && p.from >= WIN_LO && p.to <= WIN_HI && p.to > p.from; }
+  function paceOk(p) { return p.cap >= 1 && p.cap <= 1000 && p.cap === Math.floor(p.cap) && p.mins >= 1 && p.mins <= 120 && p.from >= WIN_LO && p.to <= WIN_HI && p.to > p.from; }
   function paceSum(p) {
     if (!paceOk(p)) return 'Check the pace: messages from 1 to 1,000, and the window has to end after it starts.';
-    var real = Math.min(p.cap, PER_MIN * p.mins);   // the sender takes PER_MIN a minute (dec_send_config.per_run: 13 until 15 Dec 2026, 48 since the sender works 6 clients at a time), so a bigger number typed here does not go faster
+    var real = Math.min(p.cap, PER_MIN * p.mins);   // the sender takes PER_MIN a minute (dec_send_config.per_run: 13 until 15 Dec 2026, 60 since the sender works 6 clients at a time), so a bigger number typed here does not go faster
     var day = (Math.floor((p.to - 1) / p.mins) - Math.floor(p.from / p.mins) + 1) * real, left = sums().queued;   // the batches that touch the window, as dec_send_claim counts them
     return 'Up to <b>' + n(day) + '</b> a day. Still to send: <b>' + n(left) + '</b>' + (left > 0 && day > 0 ? ', about ' + (left <= day ? 'one day' : Math.ceil(left / day) + ' days') + ' at this pace' : ', nothing is waiting') + '.' +
-      (p.cap > real ? ' The sender takes about ' + PER_MIN + ' a minute, so about ' + n(real) + ' every ' + n(p.mins) + ' minutes is the most that goes.' : '');
+      (p.cap > real ? ' The sender takes about ' + PER_MIN + ' a minute, so about ' + n(real) + ' every ' + n(p.mins) + (p.mins === 1 ? ' minute' : ' minutes') + ' is the most that goes.' : '');
   }
   function paceRead() {
     var g = function (id) { var e = document.getElementById(id); return e ? Number(e.value) : NaN; };
@@ -356,7 +356,7 @@
     var p = paceCur();
     var times = function (sel, lo, hi) { var o = '', seen = false; for (var m = lo; m <= hi; m += 30) { if (m === sel) seen = true; o += '<option value="' + m + '"' + (m === sel ? ' selected' : '') + '>' + hm(m) + '</option>'; } return (seen || isNaN(sel) ? '' : '<option value="' + sel + '" selected>' + hm(sel) + '</option>') + o; };
     var ev = EVERY.indexOf(p.mins) < 0 && !isNaN(p.mins) ? EVERY.concat([p.mins]).sort(function (a, b) { return a - b; }) : EVERY;
-    var ms = ev.map(function (m) { return '<option value="' + m + '"' + (m === p.mins ? ' selected' : '') + '>' + m + ' minutes</option>'; }).join('');
+    var ms = ev.map(function (m) { return '<option value="' + m + '"' + (m === p.mins ? ' selected' : '') + '>' + m + (m === 1 ? ' minute' : ' minutes') + '</option>'; }).join('');
     return '<div class="nvb-pace" id="dsPace"><h4 class="nvb-h4">Pace</h4><p class="nvb-small">How many messages go out, how often and inside which hours (Dubai time, between 11:00 am and 5:00 pm). It applies to messages that have not gone yet.</p>' +
       '<div class="nvb-pg"><label>Messages<input id="dsPcap" type="number" inputmode="numeric" min="1" max="1000" step="10" value="' + (isNaN(p.cap) ? '' : p.cap) + '"></label>' +
       '<label>Every<select id="dsPmin">' + ms + '</select></label>' +
