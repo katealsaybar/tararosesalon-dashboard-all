@@ -130,7 +130,7 @@ window.TRS_PAGE_VERS = /*VERS*/{
   "recruitment": "15e6e88292",
   "novblasts": "ee55a38516",
   "hairrhythm": "cc3f3a4692",
-  "decsmoothing": "b1f3cb362a",
+  "decsmoothing": "32e20065a6",
   "decblasts": "a1c2d2f470",
   "decblowdry": "1f8a198f27",
   "declapsed": "28e1fb6567",
