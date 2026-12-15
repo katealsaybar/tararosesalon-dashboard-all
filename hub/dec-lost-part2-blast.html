@@ -1095,6 +1095,7 @@ html,body{overflow-anchor:none}
 .nvb .ds-fun{margin-bottom:6px}
 .nvb .ds-how{display:grid;gap:6px;margin-top:12px}
 .nvb .ds-how .nvb-small{margin:0}
+@media(min-width:621px){.nvb .ds-n2 .ds-r{grid-template-columns:minmax(0,1.5fr) repeat(2,minmax(0,1fr))}.nvb .ds-n3 .ds-r{grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr))}.nvb .ds-n4 .ds-r{grid-template-columns:minmax(0,1.5fr) repeat(4,minmax(0,1fr))}}
 @media(max-width:620px){
   .nvb .ds-h{display:none}
   .nvb .ds-r{grid-template-columns:minmax(0,1fr);gap:0;padding:10px 0 6px}
@@ -2343,7 +2344,28 @@ function blowRange(){var m=qN(B)/(PACE/60);return hm(585+m)+' to '+hm(600+m)}
 /* clickable counts for Who gets it (Kate, 15 Dec 2026): each wave and group figure opens its counts */
 function splitWin(b,k,i){var sp=b.splits[k],n=sp.plan[i];return win('aud-'+b.id+'-'+SK[i]+'-s'+k,b.n+', '+sp.s+', '+SN[i]+': '+fmt(n),res([{k:'w',l:'What'},{k:'n',l:'Clients',t:'num'}],[{w:sp.l,n:n}],{w:'Total',n:n},b.n+' at '+SN[i]+'.',LAST()))}
 function groupWin(b,gi){var g=b.groups[gi];return win('aud-'+b.id+'-g'+gi,b.n+', '+g[0]+': '+fmt(g[1]),res([{k:'w',l:'What'},{k:'n',l:'Clients',t:'num'}],[{w:g[0],n:g[1]}],{w:'Total',n:g[1]},'Each client is in one group only, the first that fits. The split of a group by salon is not held on this page.',LAST()))}
+/* Who gets it laid out like the smoothing page (15 Dec 2026): a big total, one row per salon, one column per part of the send, every figure opens counts, notes underneath. */
+function audGen(){
+  var tot=sum(B.plan),labs=B.splits.map(function(sp){return sp.s}).concat(['Total']);
+  function cH(k,i,lab){
+    var v,mk;
+    if(k==null){v=i==null?tot:B.plan[i];mk=i==null?null:function(){return salonWin(B,i)}}
+    else{v=i==null?sum(B.splits[k].plan):B.splits[k].plan[i];mk=i==null?function(){return winSal('aud-'+B.id+'-s'+k,B.n+', '+B.splits[k].s,B.splits[k].plan,B.splits[k].l)}:function(){return splitWin(B,k,i)}}
+    return '<span class="ds-c" data-l="'+esc(lab)+'">'+(v>0?(mk?FIG(fmt(v),mk):planFig(B,fmt(v))):'0')+'</span>';
+  }
+  var ks=B.splits.map(function(_,k){return k}).concat([null]);
+  var h='<div class="nvb-bigno">'+planFig(B,fmt(tot))+'</div><p class="nvb-small">clients get this message, split by salon'+(B.splits.length>1?' and part of the send':'')+'. Tap any number to see why it is that number. Client names are not on this page.</p>';
+  h+='<div class="ds-mx ds-n'+(B.splits.length+1)+'"><div class="ds-r ds-h"><span>Salon</span>'+labs.map(function(l){return '<span>'+esc(l)+'</span>'}).join('')+'</div>';
+  SN.forEach(function(s,i){h+='<div class="ds-r"><b>'+esc(s)+'</b>'+ks.map(function(k,x){return cH(k,i,labs[x])}).join('')+'</div>'});
+  h+='<div class="ds-r ds-f"><b>Total</b>'+ks.map(function(k,x){return cH(k,null,labs[x])}).join('')+'</div></div>';
+  h+='<div class="ds-how"><span class="nvb-small"><b>How it goes out.</b> A row is one salon. '+B.splits.map(function(sp){var same=sp.l.toLowerCase().indexOf(sp.s.toLowerCase())===0;return (same?'<b>'+esc(sp.l)+'</b>':'<b>'+esc(sp.s)+'</b>: '+esc(sp.l))+(sp.note?' ('+esc(sp.note.toLowerCase())+')':'')+'.'}).join(' ')+' The list is saved for the send'+(B.loaded?', read from the database '+esc(LIVENOW):', but it is not loaded yet, so these are draft counts of 14 Dec 2026')+'.'+(sent(B.id)?'':' Nothing is queued or sent.')+'</span>'+
+    '<span class="nvb-small"><b>How the split works.</b> Each client sits in one group only, the first that fits, so nobody is counted twice.</span>'+
+    (B.groups.length>1?B.groups.map(function(g,gi){return '<span class="nvb-small"><b>'+esc(g[0])+'.</b> '+(g[1]>0?FIG(fmt(g[1]),function(){return groupWin(B,gi)}):'0')+' clients.</span>'}).join(''):'')+'</div>';
+  return secN('bp-aud','Who gets it','Which clients are in this blast, and how many? '+P.steps+'. '+(P.listNote||(B.loaded?'The list is loaded.':'The list is not loaded: these are the draft counts of 14 Dec 2026.')),
+   h+'<p class="db-note">'+(P.note||B.note||'')+' A client can also be on another blast: the overview counts the pairs.</p>',B.loaded?'Live data, read '+LIVENOW:'Draft counts, list not loaded','');
+}
 function audSec(){
+  if(B.splits&&B.splits.length)return audGen();
   var rows=SN.map(function(s,i){return {i:i,sal:s,t:B.plan[i],cells:B.splits.map(function(sp){return sp.plan[i]})}});
   var cols=[col('sal','Salon','txt',function(r){return r.sal},{sk:function(r){return r.i}})];
   B.splits.forEach(function(sp,k){cols.push(col('s'+k,sp.s,'num',function(r){return r.cells[k]},{disp:function(r){return fmt(r.cells[k])},cell:function(r){var v=r.cells[k];return v>0?FIG(fmt(v),function(){return splitWin(B,k,r.i)}):'0'}}))});
