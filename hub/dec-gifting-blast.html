@@ -1977,7 +1977,7 @@ var BL=[
   plan:[692,708,257,196],planSrc:'list',loaded:true,def:true,tpl:true,img:true,wf:true,terms:true,tplName:'tr_dec_smoothing_v5',
   groups:[['Everyone with a blow-dry or smoothing this year',1853]],tasks:'Resend to clients Meta held back ran on 14 Dec 2026'},
  {id:'blowdry',n:'Blow-dry package',short:'Blow-dry',full:'Blow-dry package, AED 2,500',c:2,file:'dec-blowdry-blast.html',dow:'Tue',date:'15 Dec 2026',from:'9:00',start:600,after:'after the 9:00 call-centre briefing',
-  plan:[932,936,372,303],flag:[176,200,89,46],flagMode:'wave2',planSrc:'draft',loaded:false,def:true,tpl:true,img:true,wf:false,terms:false,valid:'Valid at all four UAE salons.',tplName:'tr_dec_blowdry_package_v2',
+  plan:[932,936,372,303],flag:[176,200,89,46],flagMode:'wave2',planSrc:'draft',loaded:false,def:true,tpl:true,img:true,wf:true,terms:true,valid:'Valid at all four UAE salons.',tplName:'tr_dec_blowdry_package_v2',
   gate:{fail:15,stop:2,min:100,set:true},hours:'9:00 to 18:00',day:0,exDay:0,exStart:600,
   splits:[{l:'Wave 1, not flagged',s:'Wave 1',plan:[756,736,283,257],note:'Goes first'},{l:'Wave 2, flagged (Meta refused her on Friday)',s:'Wave 2, flagged',plan:[176,200,89,46],note:'Waits for Kate',held:true}],
   groups:[['2 or more blow-dries in 12 months',982],['1 blow-dry in 12 months',1561]],reply:'YES',hand:false},
@@ -2273,7 +2273,7 @@ var PAGES={
   h1:function(){return 'Blow-dry goes on 15 Dec 2026, at about 9:45 to 10:00. Its list is not loaded yet.'},
   h1ex:function(f){return 'Blow-dry wave 1 is sending: '+fmt(tried(sent(B.id)))+' of '+fmt(qN(B))+' tried, finishing about '+finTxt('blowdry')+'.'},
   when:'15 Dec 2026, from 9:00 in the sender. Kate sends after the 9:00 call-centre briefing and the test to her own number, so it starts about 9:45 to 10:00.',
-  why:['One AED 2,500 package for clients who already have a blow-dry habit. It is the first blast of the week and it sets the sender for the others.','It goes first on 15 Dec 2026. If it runs late, the 999 blast at 13:00 starts late on the same number.','The 2,543 are not loaded, the YES reply route is not checked, and the call centre hears about it after the first messages are out.'],
+  why:['One AED 2,500 package for clients who already have a blow-dry habit. It is the first blast of the week and it sets the sender for the others.','It goes first on 15 Dec 2026. If it runs late, the 999 blast at 13:00 starts late on the same number.','The list is loaded and the test to Kate’s own number worked, so the YES reply route is checked. The call centre is briefed at 9:00, before the first messages go out.'],
   tpl:'tr_dec_blowdry_package_v2, with an image header and a YES reply, no buttons. Our tick is on. Meta’s own status is not on this page. Kate wants two buttons on top (Terms and conditions, Message us to buy): a new template version.',
   dec:['A YES or a tap on Message us to buy goes to the call centre team (Kate, 14 Dec).','It works at any of the four UAE salons.','Wave 2 (511 flagged) is decided after wave 1 is reviewed. It is Kate’s call.','The wording stays “selected stylists”, with no names (Emma, 10 Dec 2026).','The list is loaded on the morning of the send, on Kate’s go.','The David call covers how a YES reaches the call centre. The rule: no chat is ever left Unassigned, and each campaign has its own assigning workflow.','The test goes to Kate’s own number.','Buying cut-off: 24 Dec 2026, until the salon closes (Kate, 14 Dec night, relayed).'],
   open:['Two buttons, Terms and conditions and Message us to buy (Kate, 14 Dec): Approved v2 has none, so they need a new template version submitted to Meta and approved. Or the send keeps v2 with YES only.','After a tap on Terms and conditions with no follow-through, assign the chat to the call centre after 1 hour (proposed, Kate to confirm).','Public-holiday and deposit wording: to confirm with Emma or Tara.'],
@@ -2337,18 +2337,21 @@ function finishLine(){
 }
 function blowRange(){var m=qN(B)/(PACE/60);return hm(585+m)+' to '+hm(600+m)}
 /* ---- section 2: who gets it ---- */
+/* clickable counts for Who gets it (Kate, 15 Dec 2026): each wave and group figure opens its counts */
+function splitWin(b,k,i){var sp=b.splits[k],n=sp.plan[i];return win('aud-'+b.id+'-'+SK[i]+'-s'+k,b.n+', '+sp.s+', '+SN[i]+': '+fmt(n),res([{k:'w',l:'What'},{k:'n',l:'Clients',t:'num'}],[{w:sp.l,n:n}],{w:'Total',n:n},b.n+' at '+SN[i]+'.',LAST()))}
+function groupWin(b,gi){var g=b.groups[gi];return win('aud-'+b.id+'-g'+gi,b.n+', '+g[0]+': '+fmt(g[1]),res([{k:'w',l:'What'},{k:'n',l:'Clients',t:'num'}],[{w:g[0],n:g[1]}],{w:'Total',n:g[1]},'Each client is in one group only, the first that fits. The split of a group by salon is not held on this page.',LAST()))}
 function audSec(){
   var rows=SN.map(function(s,i){return {i:i,sal:s,t:B.plan[i],cells:B.splits.map(function(sp){return sp.plan[i]})}});
   var cols=[col('sal','Salon','txt',function(r){return r.sal},{sk:function(r){return r.i}})];
-  B.splits.forEach(function(sp,k){cols.push(col('s'+k,sp.s,'num',function(r){return r.cells[k]},{disp:function(r){return fmt(r.cells[k])},cell:function(r){return fmt(r.cells[k])}}))});
+  B.splits.forEach(function(sp,k){cols.push(col('s'+k,sp.s,'num',function(r){return r.cells[k]},{disp:function(r){return fmt(r.cells[k])},cell:function(r){var v=r.cells[k];return v>0?FIG(fmt(v),function(){return splitWin(B,k,r.i)}):'0'}}))});
   cols.push(col('t','Total','num',function(r){return r.t},{disp:function(r){return fmt(r.t)},cell:function(r){return r.t>0?FIG(fmt(r.t),function(){return salonWin(B,r.i)}):'0'}}));
-  var tb=tbl('aud',cols,rows,{label:'Audience by salon and group',total:function(rs){var o={sal:'Everyone',t:fmt(sum(rs.map(function(r){return r.t})))};B.splits.forEach(function(sp,k){o['s'+k]=fmt(sum(rs.map(function(r){return r.cells[k]})))});return o}});
+  var tb=tbl('aud',cols,rows,{label:'Audience by salon and group',total:function(rs){var arrOf=function(get){return SN.map(function(_,i){var r=rs.filter(function(x){return x.i===i})[0];return r?get(r):0})};var tA=arrOf(function(r){return r.t}),tN=sum(tA);var o={sal:'Everyone',t:tN>0?FIG(fmt(tN),function(){return winSal('aud-'+B.id+'-all',B.n+', everyone',tA,B.full)}):'0'};B.splits.forEach(function(sp,k){var a=arrOf(function(r){return r.cells[k]}),n=sum(a);o['s'+k]=n>0?FIG(fmt(n),function(){return winSal('aud-'+B.id+'-s'+k,B.n+', '+sp.s,a,sp.l)}):'0'});return o}});
   var tot=sum(B.plan),seg=B.plan.map(function(x,i){return '<i style="width:'+pc(x,tot)+'%;background:var(--s'+(i+1)+')"></i>'}).join('');
   var tip=B.n+' by salon: '+SN.map(function(n,i){return n+' '+fmt(B.plan[i])}).join(', ')+'.';
-  var grp=B.groups.length>1?'<h4 style="margin-top:14px">Groups, for reporting only</h4><p class="db-note" style="margin:0 0 6px">'+B.groups.map(function(g){return esc(g[0])+' '+fmt(g[1])}).join(' · ')+'. Each client is in one group, the first that fits. The split of a group by salon is not held on this page.</p>':'';
+  var grp=B.groups.length>1?'<h4 style="margin-top:14px">Groups, for reporting only</h4><p class="db-note" style="margin:0 0 6px">'+B.groups.map(function(g,gi){return esc(g[0])+' '+(g[1]>0?FIG(fmt(g[1]),function(){return groupWin(B,gi)}):'0')}).join(' · ')+'. Each client is in one group, the first that fits. The split of a group by salon is not held on this page.</p>':'';
   var splitNote=B.splits.map(function(sp){return '<b>'+esc(sp.s)+'</b>: '+esc(sp.l)+(sp.note?' ('+esc(sp.note.toLowerCase())+')':'')}).join(' · ');
   return secN('bp-aud','Who gets it','Which clients are in this blast, and how many? '+P.steps+'. '+(P.listNote||(B.loaded?'The list is loaded.':'The list is not loaded: these are the draft counts of 14 Dec 2026.')),
-   '<div class="db-fit"><span class="chip">'+planFig(B,fmt(tot))+' in all</span>'+(B.flag?'<span class="chip">'+fmt(sum(B.flag))+' flagged: Meta refused them on Friday (typed, not read from the database)</span>':'')+'</div>'+tb+'<p class="db-note">'+splitNote+'. A salon total opens how it splits. A single salon and group is the last step: counts only.</p><div class="db-pr hv" tabindex="0" data-tip="'+esc(tip)+'" style="margin-top:10px"><div class="db-bar" aria-hidden="true">'+seg+'</div><div class="db-lg">'+SK.map(function(k,i){return '<span><i class="sw" style="background:var(--s'+(i+1)+')"></i>'+k+' '+fmt(B.plan[i])+'</span>'}).join('')+'</div></div>'+grp,
+   '<div class="db-fit"><span class="chip">'+planFig(B,fmt(tot))+' in all</span>'+(B.flag?'<span class="chip">'+FIG(fmt(sum(B.flag)),function(){return winSal('aud-'+B.id+'-flag',B.n+', flagged',B.flag,'Meta refused them on Friday.')})+' flagged: Meta refused them on Friday (typed, not read from the database)</span>':'')+'</div>'+tb+'<p class="db-note">'+splitNote+'. A salon total opens how it splits. A single salon and group is the last step: counts only.</p><div class="db-pr hv" tabindex="0" data-tip="'+esc(tip)+'" style="margin-top:10px"><div class="db-bar" aria-hidden="true">'+seg+'</div><div class="db-lg">'+SK.map(function(k,i){return '<span><i class="sw" style="background:var(--s'+(i+1)+')"></i>'+k+' '+(B.plan[i]>0?FIG(fmt(B.plan[i]),function(){return salonWin(B,i)}):'0')+'</span>'}).join('')+'</div></div>'+grp,
    (P.note||B.note||'')+' A client can also be on another blast: the overview counts the pairs.',B.loaded?'Live data, read '+LIVENOW:'Draft counts, list not loaded','');
 }
 
@@ -2445,7 +2448,7 @@ var PG={kind:'blast',exId:CFG_ID,gkey:'trsGuideSeen:dec-blasts',subs:{blasts:BV,
 function audienceLine(){
   var n=sum(B.plan),c=cost(n);
   return '<p class="nvb-small nvb-lines"><b>Audience: '+planFig(B,fmt(n))+' clients.</b> One message per client, '+esc(B.date)+', from '+esc(B.from)+'. Estimated WhatsApp cost '+aed(c[0])+' to '+aed(c[1])+': a message that is not delivered is not charged.</p>'+
-   '<p class="nvb-small nvb-counted">'+(B.loaded?'List read from the database, '+LIVENOW+', read-only.':'Draft counts of 14 Dec 2026, typed by the session that owns this blast. The list is not in the database yet.')+' Nothing on this page sends, queues or changes anything.</p>';
+   '<p class="nvb-small nvb-counted">'+(B.loaded?'List read from the database, '+LIVENOW+', read-only.':'Draft counts of 14 Dec 2026, typed by the session that owns this blast. The list is not in the database yet.')+' Nothing on this page sends, queues or changes anything. <button type="button" class="hrb-btn" id="decRefresh">Refresh the numbers</button></p>';
 }
 function headHtml(){
   var f=forecast(),h1=ex()?P.h1ex(f):P.h1();
@@ -2869,6 +2872,14 @@ var KEEP=null;(function(){var m=/#keep=([^#]*)/.exec(location.hash);if(!m)return
   if(KEEP.dk)document.documentElement.setAttribute('data-theme','dark')})();
 
 decBoot(function(){render();decRestore();if(!gSeen()&&!/nogu/.test(location.search)&&!EMB)setTimeout(gOpen,700)});
+/* Refresh the numbers (Kate, 15 Dec 2026): reads the same counts again without waiting for the page cache */
+function decRefresh(btn){
+  var ids=wantIds();if(btn){btn.disabled=true;btn.textContent='Reading...'}
+  Promise.all(ids.map(function(id){return decRpc('dec_blast_live',{p_blast:DBID[id]}).then(function(d){applyLive(id,d)})})).then(function(){
+    LIVENOW=dubai(new Date().toISOString(),true);render();decRestore();
+  }).catch(function(){if(btn){btn.disabled=false;btn.textContent='Did not load, try again'}});
+}
+document.addEventListener('click',function(e){var t=e.target&&e.target.closest&&e.target.closest('#decRefresh');if(t)decRefresh(t)});
 
 /* back to top: shows after 600px, smooth scroll, focus goes to the page heading */
 (function(){var t=document.getElementById('totop');if(!t)return;
