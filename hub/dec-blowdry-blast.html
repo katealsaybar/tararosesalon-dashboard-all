@@ -2594,7 +2594,7 @@ function sendSec(){
      '<div><small>Hours</small><b>'+esc(B.hours)+'</b><span>Dubai. The worker runs 9:00 to 18:59.</span></div>';
   }
   var send='<div class="cbl-card cbl-when nvb-send"><h3>Send from the site</h3><p class="nvb-small">Sending stays on the December send panel (Level 5). This page only reads. '+(B.loaded?'':'The list is not loaded, so nothing can be sent yet.')+'</p><div class="nvb-sbtns"><button type="button" class="nvb-btn pri" disabled>Send…</button></div></div>';
-  if(window.decSendHtml)return secN('bp-send','Sending','Is it ready, is sending on, and how far did it get?',stepsFor(B)+'<div style="margin-top:12px">'+decSendHtml()+'</div>'+prog,'');
+  if(window.decSendHtml){window.DEC_PAGE_DEF=!!B.def;window.DEC_PAGE_LABEL=B.n;return secN('bp-send','Sending','Is it ready, is sending on, and how far did it get?',stepsFor(B)+'<div style="margin-top:12px">'+decSendHtml()+'</div>'+prog,'');}   // DEC_PAGE_* tell the panel which blast this page is, so it offers Point the sender here when the sender sits on another blast
   return secN('bp-send','Sending','Is it ready, is sending on, and how far did it get?',stepsFor(B)+'<div class="db-tiles" style="margin-top:12px">'+tiles+'</div>'+prog+send,'');
 }
 function whenSec(){
@@ -2691,6 +2691,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){closePop();
    is on the page. Nothing here sends, queues or changes anything. A blast with no sends yet shows "Waiting for the first send". If the function cannot be read, the page says so and
    offers Try again: it never falls back to made-up numbers. */
 var DBID={smoothing:'dec-smoothing',blowdry:'dec-blowdry',lapsed1:'dec-lapsed',lost2:'dec-lost',c499:'dec-499',gifting:'dec-gifting'};
+window.DEC_PAGE_BLAST=DBID[CFG_ID];
 var LIVE={},LIVENOW='';
 function decRpc(name,args){
   var c=window.TRSAuth&&window.TRSAuth.client&&window.TRSAuth.client();
