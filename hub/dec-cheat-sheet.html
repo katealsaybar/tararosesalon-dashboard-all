@@ -101,7 +101,13 @@
   async function draw() {
     var box = $('csBox'), meta = $('csMeta');
     box.innerHTML = '<p class="kb-meta">Loading…</p>';
-    var r = await KB.client.storage.from(BUCKET).download(FILE);
+    // Kate, 15 Dec 2026: a replaced sheet kept showing the old file for up to an hour (the storage cache). A signed link is a new address every time, so the team always reads the file that was last saved.
+    var r;
+    try {
+      var su = await KB.client.storage.from(BUCKET).createSignedUrl(FILE, 120);
+      var rr = su && su.data && su.data.signedUrl ? await fetch(su.data.signedUrl, { cache: 'no-store' }) : null;
+      r = rr && rr.ok ? { data: await rr.blob() } : await KB.client.storage.from(BUCKET).download(FILE);
+    } catch (e) { r = await KB.client.storage.from(BUCKET).download(FILE); }
     if (r.error || !r.data) {
       meta.textContent = '';
       box.innerHTML = '<div class="cs-empty"><p><b>The cheat sheet is not here yet.</b></p><p>' + (KB.level >= 5
