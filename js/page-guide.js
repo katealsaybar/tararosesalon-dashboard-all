@@ -162,6 +162,11 @@
       { id: 'gs-save', need: 1, find: function () { return inFrame('giftSellFrame', '#sum'); },
         title: 'Ring it up, then save', text: 'On the last step you ring the gift up in Phorest with the item name shown, then tap Save gift. You get a reference number to give the buyer. Nothing is sent from here: copy the card or the WhatsApp text and send it yourself.' }
     ],
+    // December cheat sheet (Kate, 15 Dec 2026): the private sheet for Call Centre and Reception, in a frame.
+    deccheat: [
+      { id: 'dc-sheet', need: 1, find: function () { return inFrame('decCheatFrame', '#csBox'); },
+        title: 'The December offers, in one place', text: 'This is the sheet to read from while you are on the phone or at the desk: what each December offer is, who it is for, and what to say. Scroll inside it. Open full screen gives you more room.' }
+    ],
     gifttracker: [
       { id: 'gt-tiles', need: 1, find: function () { return inFrame('giftTrackerFrame', '#gtTiles'); },
         title: 'What needs you first', text: 'To send is every gift whose card has not been marked as sent. Tap Expire in 7 days to see what runs out soon. Tap a tile again to go back to All gifts.' },

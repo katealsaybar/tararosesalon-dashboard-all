@@ -21,8 +21,8 @@
 <link rel="shortcut icon" href="assets/favicon.ico">
 <link rel="apple-touch-icon" href="assets/favicon-96x96.png">
 <!-- The list of dashboard pages (names, levels, address slugs, flags): read by the address handling just below and by everything after. -->
-<script src="js/pages.js?v=4bebc7c3"></script>
-<script src="js/page-dates.js?v=2fdc6cf6"></script>
+<script src="js/pages.js?v=d68bc318"></script>
+<script src="js/page-dates.js?v=5513f721"></script>
 <script src="js/page-status.js?v=d16ab3ee"></script>
 <!-- Kate, 19 Nov 2026: offers a refresh when the page someone is on was edited and pushed while it was open (js/page-refresh.js, page-versions.json). -->
 <script src="js/page-refresh.js?v=449920b0"></script>
@@ -3675,7 +3675,7 @@ table.tp-cmp td.bad{color:var(--bad)}
 <script src="/assets/theme-fade.js"></script>
 <script src="/assets/pill-select.js?v=759948a4"></script>
 <!-- Kate, 18 Nov 2026: the first-time guide on every report (page-guide.js, page_guide_* in Supabase). showView() calls TRSGuide.maybe(view). -->
-<script src="/js/page-guide.js?v=674f0f96"></script>
+<script src="/js/page-guide.js?v=91a785a6"></script>
 <script src="js/site-track.js?v=fce53cc1" defer></script>
 </head>
 <body>
@@ -4049,9 +4049,6 @@ table.tp-cmp td.bad{color:var(--bad)}
     <!-- Kate, 4 Nov 2026: Find a Stylist (Client to Staff Matching) in Tools. Kate, 18 Nov 2026: now a dashboard page, so the main sidebar stays: the Team Home page (hub/find-stylist, still the door
          from its Team Home card) shown in a frame with ?embed=1 (view-findstylist). Its row has a new key (the old one was the link out) and data-nav-sub="Operations", so a menu she saved lists it in Operations. -->
     <a class="nav-sub" data-tool-min="1" data-nav-sub="Operations" href="/?view=findstylist" onclick="if(trsPlain(event)){event.preventDefault();showView('findstylist', this)}">Find a Stylist</a>
-    <!-- Kate, 14 Dec 2026: Sell a gift and Gift tracker in Tools > Operations (December gifting). Two Team Home pages (hub/gift-sell, hub/gift-tracker) in frames with ?embed=1. Sell a gift is for Front Desk, Call Centre and Leadership (data-tool-min is the OLD level number: 1 = everyone signed in, the page itself checks Front Desk or Call Centre), the tracker for Leadership and up. -->
-    <a class="nav-sub" data-tool-min="1" data-nav-sub="Operations" href="/?view=giftsell" onclick="if(trsPlain(event)){event.preventDefault();showView('giftsell', this)}">Sell a gift</a>
-    <a class="nav-sub" data-tool-min="1" data-nav-sub="Operations" href="/?view=gifttracker" onclick="if(trsPlain(event)){event.preventDefault();showView('gifttracker', this)}">Gift tracker</a>
     <!-- Kate, 3 Dec 2026: League standings in Tools > Operations. The Stylist, Junior and Beautician league pages as a PDF and a PNG, made each day by the n8n workflow "League PDFs to dashboard" into the private bucket league-files.
          The Team Home page (hub/leagues, still its Numbers card) is shown in a frame with ?embed=1 (view-leagues) so the main sidebar stays. data-tool-min is the OLD level number (2 = Leadership and up), the same as its kb_sections row. -->
     <a class="nav-sub" data-tool-min="2" data-nav-sub="Operations" href="/?view=leagues" onclick="if(trsPlain(event)){event.preventDefault();showView('leagues', this)}">League standings</a>
@@ -4072,6 +4069,13 @@ table.tp-cmp td.bad{color:var(--bad)}
          data-nav-sub="HR" puts them in an HR sub-section when a saved Rearrange Menu layout has one. -->
     <div class="nav-subhead">HR</div>
     <a class="nav-sub" data-tool-min="4" data-nav-sub="HR" href="/?view=leavecal" onclick="if(trsPlain(event)){event.preventDefault();showView('leavecal', this)}">Leave &amp; Holiday Calendar</a>
+    <!-- Kate, 15 Dec 2026: a December 2026 sub-section in Tools for the December gifting pages: Sell a gift (the gift till), Gift tracker and the December cheat sheet. data-nav-sub is the hint nav-layout.js uses. -->
+    <div class="nav-subhead">December 2026</div>
+    <!-- Kate, 14 Dec 2026: Sell a gift and Gift tracker in Tools > December 2026 (December gifting). Two Team Home pages (hub/gift-sell, hub/gift-tracker) in frames with ?embed=1. Sell a gift is for Front Desk, Call Centre and Leadership (data-tool-min is the OLD level number: 1 = everyone signed in, the page itself checks Front Desk or Call Centre), the tracker for Leadership and up. -->
+    <a class="nav-sub" data-tool-min="1" data-nav-sub="December 2026" href="/?view=giftsell" onclick="if(trsPlain(event)){event.preventDefault();showView('giftsell', this)}">Sell a gift</a>
+    <a class="nav-sub" data-tool-min="1" data-nav-sub="December 2026" href="/?view=gifttracker" onclick="if(trsPlain(event)){event.preventDefault();showView('gifttracker', this)}">Gift tracker</a>
+    <!-- Kate, 15 Dec 2026: December cheat sheet in Tools > December 2026. The Team Home page hub/dec-cheat-sheet (the private sheet for Call Centre and Reception, from the bucket team-sheets) in a frame with ?embed=1 (view-deccheat). Same reach as Sell a gift: Front Desk, Call Centre and Leadership. -->
+    <a class="nav-sub" data-tool-min="1" data-nav-sub="December 2026" href="/?view=deccheat" onclick="if(trsPlain(event)){event.preventDefault();showView('deccheat', this)}">December cheat sheet</a>
   </div>
 
   <!-- Logout button -->
@@ -4782,6 +4786,11 @@ table.tp-cmp td.bad{color:var(--bad)}
   <div id="view-gifttracker" style="display:none">
     <iframe id="giftTrackerFrame" title="Gift tracker" scrolling="no" data-src="/hub/gift-tracker?embed=1"
       style="width:100%;height:calc(100vh - 160px);min-height:560px;border:none;display:block;background:transparent"></iframe>
+  </div>
+  <!-- DECEMBER CHEAT SHEET (Kate, 15 Dec 2026): hub/dec-cheat-sheet in a same-origin frame with ?embed=1, loaded on first open. The sheet itself is in the private bucket team-sheets and is fetched signed in. The page keeps its own height (it fills the frame), so the frame has a fixed height and follows only the dashboard's light or dark. -->
+  <div id="view-deccheat" style="display:none">
+    <iframe id="decCheatFrame" title="December cheat sheet" scrolling="no" data-src="/hub/dec-cheat-sheet?embed=1"
+      style="width:100%;height:calc(100vh - 120px);min-height:620px;border:none;display:block;background:transparent"></iframe>
   </div>
 
   <!-- LEAGUE STANDINGS (Kate, 3 Dec 2026): Team Home's League standings page (hub/leagues) in a same-origin frame with ?embed=1 (no header or footer), so the main sidebar stays.
@@ -5957,6 +5966,21 @@ function showView(view, el){
         } catch (e) {}
       });
       gf.setAttribute('src', gf.dataset.src);
+    }
+  }
+  // Kate, 15 Dec 2026: December cheat sheet. The frame loads on first opening and follows the dashboard's light or dark (no height fitting: the page fills the frame).
+  if (view === 'deccheat') {
+    const cf = document.getElementById('decCheatFrame');
+    if (cf && !cf.getAttribute('src') && cf.dataset.src) {
+      cf.addEventListener('load', () => {
+        try {
+          const root = cf.contentDocument.documentElement;
+          const paint = () => { const t = document.documentElement.getAttribute('data-theme'); if (t) root.setAttribute('data-theme', t); else root.removeAttribute('data-theme'); };
+          paint();
+          new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+        } catch (e) {}
+      });
+      cf.setAttribute('src', cf.dataset.src);
     }
   }
   // Kate, 3 Dec 2026: League standings. The frame loads on first opening; it takes the page's height and the dashboard's light or dark, then follows both.

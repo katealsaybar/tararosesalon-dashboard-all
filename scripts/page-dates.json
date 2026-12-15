@@ -89,6 +89,11 @@
   "fp": "97968b896376",
   "modified": "2026-12-15"
  },
+ "deccheat": {
+  "created": "2026-12-14",
+  "fp": "53ff04e3c973",
+  "modified": "2026-12-14"
+ },
  "deccheatsheet": {
   "created": "2026-12-14",
   "fp": "0c2e78faaa36",
@@ -146,7 +151,7 @@
  },
  "gifttracker": {
   "created": "2026-12-14",
-  "fp": "8cadd11ee24f",
+  "fp": "ba660fb0de16",
   "modified": "2026-12-15"
  },
  "glowclub": {
