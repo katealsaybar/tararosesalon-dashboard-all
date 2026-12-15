@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script>try{if(/[?&]embed=1\b/.test(location.search))document.documentElement.classList.add('mx-embed')}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Database Blasts, December: Lost 999, part 2</title>
+<title>Database Blasts, December: Lost 999</title>
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/assets/favicon-96x96.png" sizes="96x96" type="image/png">
 <link rel="apple-touch-icon" href="/assets/favicon-96x96.png">
@@ -2044,7 +2044,7 @@ var BL=[
   gate:{fail:5,stop:2,min:50,set:false},hours:'13:00 to 18:00',day:0,exDay:0,exStart:815,
   splits:[{l:'Tier A1, blonde or balayage',s:'Tier A1',plan:[835,698,379,218]},{l:'Tier A2, other colour',s:'Tier A2',plan:[347,386,150,94]}],
   groups:[['Tier A1, blonde or balayage',2130],['Tier A2, other colour',977]],reply:'buttons',hand:true},
- {id:'lost2',n:'Lost 999, part 2',short:'Lost part 2',full:'Lost clients, no colour in 24 months, AED 999',c:3,file:'dec-lost-part2-blast.html',dow:'Tue',date:'15 Dec 2026',from:'13:00',start:780,after:'together with part 1',
+ {id:'lost2',n:'Lost 999',short:'Lost 999',full:'Lost clients, no colour in 24 months, AED 999',c:3,file:'dec-lost-part2-blast.html',dow:'Tue',date:'15 Dec 2026',from:'13:00',start:780,after:'together with part 1',
   plan:[876,839,350,272],planSrc:'list',loaded:true,def:false,tpl:false,img:false,wf:false,terms:false,tplName:'tr_dec_lapsed_999_b',
   gate:{fail:5,stop:2,min:50,set:false},hours:'13:00 to 18:00, together with part 1',day:0,exDay:0,exStart:815,exDone:['blowdry','lapsed1'],
   splits:[{l:'Tier B, no colour in 24 months',s:'Tier B',plan:[876,839,350,272]}],
@@ -2349,8 +2349,8 @@ var PAGES={
   note:'Part 1 is the colour clients, tiers A1 and A2, from the draft of 14 Dec 2026. Tier B is part 2.'},
  lost2:{
   listNote:'The list is built for review: 5,444 rows with Motor City (SAA 2,058, KCA 1,923, MC 879, AQ 584). Tiers: A1 2,130, A2 977, B 2,337. Part 1 is A1 and A2, 3,107. Part 2 is tier B, 2,337.',
-  h1:function(){return 'Lost part 2 goes on 15 Dec 2026, together with part 1. Its list is built for review, nothing else is set up.'},
-  h1ex:function(f){return 'Lost part 2 is sending: '+fmt(tried(sent(B.id)))+' of '+fmt(qN(B))+' tried, finishing about '+finTxt('lost2')+'.'},
+  h1:function(){return 'Lost 999 goes on 15 Dec 2026, together with Lapsed. Its list is built for review, nothing else is set up.'},
+  h1ex:function(f){return 'Lost 999 is sending: '+fmt(tried(sent(B.id)))+' of '+fmt(qN(B))+' tried, finishing about '+finTxt('lost2')+'.'},
   when:'15 Dec 2026 from 13:00, together with part 1, so two people can chat at the same time (Kate, 15 Dec). The 499 comes after both. The forecast says when it finishes.',
   why:['Clients with no colour in 24 months. Emma asked for “all the lost clients”. They go last, so Kate can drop them.','They come last in the same send as part 1, so they are the ones that wait when the window ends.','If we do nothing the 24 Dec deadline leaves them very little time to book and be done.'],
   tpl:'tr_dec_lapsed_999_b, the Lost wording (proposed pairing, Kate to confirm). Not submitted in the draft.',
@@ -2567,7 +2567,7 @@ function phoneOne(M,body,label){
 function partName(){return B.id==='lapsed1'?'LAPSED':B.id==='lost2'?'LOST':''}
 function partNote(){
   if(B.id==='lapsed1')return '<div class="db-pick"><b>This page is LAPSED</b> (part 1 of the 999 blast): clients who had colour in the last 24 months, '+fmt(sum(B.plan))+' clients, 15 Dec 2026 at 13:00. The other page is <a href="dec-lost-part2-blast.html">LOST</a>.</div>';
-  if(B.id==='lost2')return '<div class="db-pick"><b>This page is LOST</b> (part 2 of the 999 blast): clients with no colour in 24 months, '+fmt(sum(B.plan))+' clients, goes after Lapsed. The other page is <a href="dec-lapsed-part1-blast.html">LAPSED</a>.</div>';
+  if(B.id==='lost2')return '<div class="db-pick"><b>This page is LOST</b>: clients with no colour in 24 months, '+fmt(sum(B.plan))+' clients, goes after Lapsed. The other page is <a href="dec-lapsed-part1-blast.html">LAPSED</a>.</div>';
   return '';
 }
 function msgSec(){

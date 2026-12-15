@@ -1988,7 +1988,7 @@ var BL=[
   gate:{fail:5,stop:2,min:50,set:false},hours:'13:00 to 18:00',day:0,exDay:0,exStart:815,
   splits:[{l:'Tier A1, blonde or balayage',s:'Tier A1',plan:[835,698,379,218]},{l:'Tier A2, other colour',s:'Tier A2',plan:[347,386,150,94]}],
   groups:[['Tier A1, blonde or balayage',2130],['Tier A2, other colour',977]],reply:'buttons',hand:true},
- {id:'lost2',n:'Lost 999, part 2',short:'Lost part 2',full:'Lost clients, no colour in 24 months, AED 999',c:3,file:'dec-lost-part2-blast.html',dow:'Tue',date:'15 Dec 2026',from:'13:00',start:780,after:'together with part 1',
+ {id:'lost2',n:'Lost 999',short:'Lost 999',full:'Lost clients, no colour in 24 months, AED 999',c:3,file:'dec-lost-part2-blast.html',dow:'Tue',date:'15 Dec 2026',from:'13:00',start:780,after:'together with part 1',
   plan:[876,839,350,272],planSrc:'list',loaded:true,def:false,tpl:false,img:false,wf:false,terms:false,tplName:'tr_dec_lapsed_999_b',
   gate:{fail:5,stop:2,min:50,set:false},hours:'13:00 to 18:00, together with part 1',day:0,exDay:0,exStart:815,exDone:['blowdry','lapsed1'],
   splits:[{l:'Tier B, no colour in 24 months',s:'Tier B',plan:[876,839,350,272]}],
@@ -2349,7 +2349,7 @@ function slotHtml(id,time,name,extra){
 function weekHtml(){
   var cols=[
    ['Mon','14 Dec 2026','<div class="db-slot isdone" style="--bc:var(--c1)"><div class="db-sh"><span class="db-sn"><span class="db-dot"></span>Smoothing resend</span></div><div class="db-sm">'+fmt(SMS.resent.reduce(function(a,b){return a+b},0))+' clients Meta had held back were sent again</div><div><span class="chip good">Done</span></div></div>'],
-   ['Tue','15 Dec 2026',slotHtml('blowdry','9:00','Blow-dry')+slotHtml('lapsed1','13:00','Lapsed 999, part 1')+slotHtml('lost2','13:00','Lost 999, part 2')],
+   ['Tue','15 Dec 2026',slotHtml('blowdry','9:00','Blow-dry')+slotHtml('lapsed1','13:00','Lapsed 999, part 1')+slotHtml('lost2','13:00','Lost 999')],
    ['Wed','16 Dec 2026',slotHtml('c499','11:00','499 Mix and Match')],
    ['Thu','17 Dec 2026',slotHtml('gifting','11:00','Gifting')],
    ['Fri','18 Dec 2026','<div class="db-quiet">Quiet day, kept clear in the approved calendar.</div>']];
