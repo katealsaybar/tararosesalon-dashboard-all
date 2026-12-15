@@ -2518,7 +2518,7 @@ function phoneOne(M,body,label){
     PH.log.forEach(function(k){
       var R=M.rep,nm=function(t){return esc(t).replace(/\{\{1\}\}/g,'Layla').replace(/\n/g,'<br>')};
       var bub=function(t){return '<div class="cbl-bub cbl-rep"><div class="cbl-body">'+nm(t)+'</div><div class="cbl-time">11:41 am</div></div>'};
-      if(k==='tc'){rep+='<div class="cbl-out">'+esc(M.btns[0])+'<span>11:41 am</span></div>'+bub(R.tcLead)+R.terms.map(function(g){return bub(g.join('\n'))}).join('')+bub(R.tcClose)+'<button type="button" class="cbl-fb" data-a="ll:bk">'+esc(M.btns[1])+'</button><div class="cbl-notify">'+esc(R.tcNote)+'</div>'}
+      if(k==='tc'){rep+='<div class="cbl-out">'+esc(M.btns[0])+'<span>11:41 am</span></div>'+bub(R.tcLead)+'<div class="cbl-bub cbl-rep"><div class="cbl-body"><a href="'+R.tcImg+'" target="_blank" rel="noopener"><img src="'+R.tcImg+'" alt="Terms and conditions, as the picture the client gets" style="width:100%;display:block;border-radius:6px"></a></div><div class="cbl-time">11:41 am</div></div>'+bub(R.tcClose)+'<button type="button" class="cbl-fb" data-a="ll:bk">'+esc(M.btns[1])+'</button><div class="cbl-notify">'+esc(R.tcNote)+'</div>'}
       else{rep+='<div class="cbl-out">'+esc(M.btns[1])+'<span>11:44 am</span></div>'+bub(R.bk)+'<div class="cbl-notify">'+esc(R.bkNote)+'</div>'}
     });
     if(PH.log.length)rep+='<button type="button" class="nvb-btn" style="margin:10px auto;display:block" data-a="llx:1">Start again</button>';
@@ -2559,6 +2559,7 @@ function tplSec(){
 function replySec(){
   var btn=BTN[B.id]||[];
   var st=['She taps '+(btn.length?btn.map(function(x){return '“'+x+'”'}).join(', '):'a button')+' or types a reply.','respond.io opens a chat on the main number and tags it for the campaign.','The chat is assigned to a person. The rule: every chat that taps a button ends up assigned to someone, never left Unassigned. Each campaign has its own assigning workflow.','The coordinator replies, then books her in Phorest. A booking made this way is counted in Results.'];
+  if(B.id==='lost2'||B.id==='lapsed1')st=['She taps Read the T&Cs or Book my colour.','respond.io opens a chat on the main number and tags it for the campaign (dec26-999-terms or dec26-999-book).','The chat is assigned to the call centre team. Never left Unassigned.','Read the T&Cs: she gets a short lead-in, then the terms as one picture (PNG, not long text messages), then “Would you like to book, or talk to our team?” with a Book my colour button.','Book my colour: she is asked which salon is closest. The chat is marked needs-reply and the team calls back within 1 hour.','The call centre replies, then books her in Phorest. A booking made this way is counted in Results.'];
   if(B.id==='blowdry')st=['She types YES, or taps Message us to buy (proposed button).','respond.io opens a chat on the main number and tags it for the campaign.','The chat is assigned to the call centre team. Never left Unassigned.','If she taps Terms and conditions (proposed button), she gets the terms. If she does not follow through within 1 hour, the chat is assigned to the call centre (proposed, Kate to confirm).','The call centre replies, then books her in Phorest. A booking made this way is counted in Results.'];
   return secN('bp-reply','If she replies','What happens in WhatsApp when she taps or types?','<ol class="nvb-flowsteps">'+st.map(function(x){return '<li><span>'+esc(x)+'</span></li>'}).join('')+'</ol>'+
    '<p class="nvb-small" style="margin-top:14px">'+(B.wf?'The reply workflow is built and tested.':'The reply workflow is not built and tested yet.')+' Results shows how many chats are waiting, assigned and left Unassigned.</p>');
@@ -2566,7 +2567,7 @@ function replySec(){
 function termsSec(){
   return secN('bp-terms','Terms and conditions','What are the terms that go with this blast?',
    kvs([['Valid at',esc(B.valid||'Not decided yet')],['Terms ready',B.terms?'Yes':'Not ready']])+
-   '<p class="nvb-small">The terms wording is kept in the blast’s own terms and PDF session. It is not copied here.</p>');
+   ((B.id==='lost2'||B.id==='lapsed1')&&MSGS[B.id]&&MSGS[B.id].rep?'<p class="nvb-small">This is the picture the client gets when she taps Read the T&Cs. Tap it to open it full size.</p><a href="'+MSGS[B.id].rep.tcImg+'" target="_blank" rel="noopener"><img src="'+MSGS[B.id].rep.tcImg+'" alt="Terms and conditions" style="width:100%;max-width:420px;display:block;border-radius:8px"></a>':'<p class="nvb-small">The terms wording is kept in the blast’s own terms and PDF session. It is not copied here.</p>'));
 }
 function sendSec(){
   var s=sent(B.id),g=gateOf(B),tiles,prog='';
