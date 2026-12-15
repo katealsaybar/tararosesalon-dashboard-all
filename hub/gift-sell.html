@@ -571,25 +571,25 @@ function offerRows(){
 }
 var SALONS = [['SAA', 'Saadiyat'], ['KCA', 'Khalifa City A'], ['AQ', 'Al Quoz'], ['MC', 'Motor City']];
 var SALKEY = 'trs-gift-salon';
-function freshS(){ var sal = ''; try { sal = localStorage.getItem(SALKEY) || ''; } catch (e) {} return {gemail:'', oq:'', step:0, kind:null, amt:null, price:null, salon:sal, len:null, other:null, giver:null, gname:'', gphone:'', newG:true, q:'', to:null, rname:'', rphone:'', remail:'', named:null, msgOn:null, msg:'', vno:'', saved:false, sent:false, saving:false, err:'', code:''}; }
+function freshS(){ var sal = ''; try { sal = localStorage.getItem(SALKEY) || ''; } catch (e) {} return {gemail:'', oq:'', step:0, kind:null, amt:null, price:null, salon:sal, len:null, other:null, gname:'', gphone:'', q:'', to:'giv', rname:'', rphone:'', remail:'', named:null, msgOn:null, msg:'', vno:'', saved:false, sent:false, saving:false, err:'', code:''}; }
 var S = freshS();
 var EMOJI = ['\uD83C\uDF81', '\uD83C\uDF89', '\uD83E\uDD42', '\uD83C\uDF82', '\uD83D\uDC90', '\uD83C\uDF38', '\uD83C\uDF39', '\u2728', '\uD83D\uDC96', '\uD83E\uDD0D', '\uD83E\uDEF6', '\uD83D\uDE4F', '\uD83D\uDE0A', '\uD83D\uDE0D', '\uD83E\uDD70', '\uD83D\uDE18', '\uD83E\uDD17', '\uD83D\uDE02', '\uD83E\uDD79', '\uD83D\uDE0E'];
-var STEPS = ['Gift', 'Giver', 'Delivery', 'Details', 'Ring up'];
+var STEPS = ['Gift', 'Receiver', 'Delivery', 'Details', 'Ring up'];
 function phoneMsg(p){ var d = String(p).replace(/[^\d+]/g, ''); if (!d || phoneOk(p)) return ''; if (d.charAt(0) === '+') return d.indexOf('+971') === 0 ? 'UAE numbers look like +971 5x xxx xxxx.' : 'Check the digits after the country code.'; if (d.indexOf('05') === 0) return 'UAE mobiles have 10 digits: 05x xxx xxxx. This has ' + d.length + '.'; return 'UAE mobile: 05x xxx xxxx. Other country: start with + and the country code.'; }
 function phoneOk(p){ var d = String(p).replace(/[^\d+]/g, ''); return /^(\+9715\d{8}|05\d{8}|009715\d{8})$/.test(d) || /^\+(?!971)\d{8,14}$/.test(d); }
 function itemName(){ if (S.kind === 'ot') return S.other || ''; return CAT[S.kind] ? CAT[S.kind].phorest : ''; }
 function giftLabel(){ if (!S.kind) return ''; if (S.kind === 'vo') return 'Gift Voucher' + (S.amt ? ', AED ' + n0(S.amt) : ''); if (S.kind === 'bd') return 'Blow-dry package' + (S.len ? ', ' + S.len : ''); var o = OTHERS.filter(function (x) { return x[0] === S.other; })[0]; return o ? o[1] : 'Another gift'; }
 function ok(i){
   if (i === 0) { if (!S.salon) return false; var co = chosenOffer(); if (co && co.price && !(S.price > 0)) return false; return S.kind === 'vo' ? S.amt >= 200 : S.kind === 'bd' ? !!S.len : S.kind === 'ot' ? !!S.other : false; }
-  if (i === 1) return S.newG ? S.gname.trim().length > 1 && phoneOk(S.gphone) : !!S.giver;
+  if (i === 1) return S.rname.trim().length > 1 && phoneOk(S.rphone);
   if (i === 2) return !!S.to;
-  if (i === 3) { if (S.to === 'ask') return true; if (S.to === 'rcv') return S.rname.trim().length > 1 && phoneOk(S.rphone) && S.named !== null && S.msgOn !== null && (!S.msgOn || S.msg.trim().length > 0); return S.rname.trim().length > 1 && S.msgOn !== null && (!S.msgOn || S.msg.trim().length > 0); }
+  if (i === 3) { return S.gname.trim().length > 1 && phoneOk(S.gphone) && S.msgOn !== null && (!S.msgOn || S.msg.trim().length > 0); }
   return true;
 }
 function go(i){ if (i > S.step) { for (var k = S.step; k < i; k++) if (!ok(k)) return; } S.step = Math.max(0, Math.min(4, i)); draw(); }
 function opt(id, val, cur, b, s, dis){ return '<button type="button" class="opt" data-set="' + id + '" data-v="' + esc(val) + '" aria-pressed="' + (cur === val) + '"' + (dis ? ' disabled' : '') + '><b>' + b + '</b>' + (s ? '<small>' + s + '</small>' : '') + '</button>'; }
 function chip(id, val, cur, txt, dis){ return '<button type="button" class="chp" data-set="' + id + '" data-v="' + esc(val) + '" aria-pressed="' + (String(cur) === String(val)) + '"' + (dis ? ' disabled' : '') + '>' + txt + '</button>'; }
-function nav(last){ return '<div class="nav">' + (S.step ? '<button class="btn" type="button" data-go="-1">Back</button>' : '') + (S.kind ? '<button class="link" type="button" data-again="1" style="padding:0 10px">Start over</button>' : '') + '<span class="sp"></span>' + (last || '<button class="btn pri" type="button" data-go="1"' + (ok(S.step) ? '' : ' disabled') + '>' + ['Next: giver', 'Next: delivery', 'Next: details', 'Next: ring it up'][S.step] + '</button>') + '</div>'; }
+function nav(last){ return '<div class="nav">' + (S.step ? '<button class="btn" type="button" data-go="-1">Back</button>' : '') + (S.kind ? '<button class="link" type="button" data-again="1" style="padding:0 10px">Start over</button>' : '') + '<span class="sp"></span>' + (last || '<button class="btn pri" type="button" data-go="1"' + (ok(S.step) ? '' : ' disabled') + '>' + ['Next: receiver', 'Next: delivery', 'Next: details', 'Next: ring it up'][S.step] + '</button>') + '</div>'; }
 var VIEW = [
   function () {
     var chosen = OFFERS.filter(offerOn)[0], h;
@@ -602,18 +602,15 @@ var VIEW = [
     return h + nav();
   },
   function () {
-    var h = '<h2 class="q">Who is paying?</h2><p class="sub">The giver.</p>';
-    h += '<label class="lab" for="gn">Name</label><input class="in" id="gn" value="' + esc(S.gname) + '"><label class="lab" for="gp">WhatsApp mobile</label><input class="in' + (S.gphone && !phoneOk(S.gphone) ? ' bad' : '') + '" id="gp" inputmode="tel" placeholder="05x xxx xxxx" value="' + esc(S.gphone) + '"><div class="err">' + (S.gphone && !phoneOk(S.gphone) ? phoneMsg(S.gphone) : '') + '</div><label class="lab" for="ge">Email, if she has one</label><input class="in" id="ge" type="email" inputmode="email" placeholder="name@example.com" value="' + esc(S.gemail) + '">';
+    var h = '<h2 class="q">Who is it for?</h2><p class="sub">The receiver. We ring it up under her profile.</p>';
+    h += '<label class="lab" for="rn">Name</label><input class="in" id="rn" value="' + esc(S.rname) + '"><label class="lab" for="rp">WhatsApp mobile</label><input class="in' + (S.rphone && !phoneOk(S.rphone) ? ' bad' : '') + '" id="rp" inputmode="tel" placeholder="05x xxx xxxx" value="' + esc(S.rphone) + '"><div class="err">' + (S.rphone && !phoneOk(S.rphone) ? phoneMsg(S.rphone) : '') + '</div><label class="lab" for="re">Email, if she has one</label><input class="in" id="re" type="email" inputmode="email" placeholder="name@example.com" value="' + esc(S.remail) + '">';
     return h + nav();
   },
   function () {
-    return '<h2 class="q">How should it arrive?</h2><p class="sub">Tap one.</p><div class="opts">' + opt('to', 'rcv', S.to, 'To the friend', 'You send her the card.') + opt('to', 'giv', S.to, 'To the giver', 'You send her the card to pass on.') + '</div>' + nav();
+    return '<h2 class="q">How does it arrive?</h2><p class="sub">The giver gets the card. She passes it on herself.</p><div class="opts">' + opt('to', 'giv', S.to, 'To the giver', 'You send her the card on WhatsApp.') + '</div>' + nav();
   },
   function () {
-    if (S.to === 'ask') return '<h2 class="q">Check her WhatsApp mobile</h2><p class="sub">The link goes here.</p><div class="ring"><div class="k">Giver</div><div class="v">' + esc(giverName()) + '<br>' + esc(giverPhone()) + '</div></div>' + nav();
-    var h = '<h2 class="q">' + (S.to === 'rcv' ? 'Who is it for?' : 'Anything to add?') + '</h2>';
-    if (S.to === 'rcv') h += '<p class="sub">Her WhatsApp mobile is needed to send it.</p><label class="lab" for="rn">Name</label><input class="in" id="rn" value="' + esc(S.rname) + '"><label class="lab" for="rp">WhatsApp mobile</label><input class="in' + (S.rphone && !phoneOk(S.rphone) ? ' bad' : '') + '" id="rp" inputmode="tel" placeholder="05x xxx xxxx" value="' + esc(S.rphone) + '"><div class="err">' + (S.rphone && !phoneOk(S.rphone) ? phoneMsg(S.rphone) : '') + '</div><label class="lab" for="re">Email, if she wants it there too</label><input class="in" id="re" type="email" value="' + esc(S.remail) + '"><label class="lab">Show the giver\'s name?</label><div class="opts">' + opt('named', 'y', S.named, 'Show giver\'s name', 'It says who it is from.') + opt('named', 'n', S.named, 'Keep it private', 'It says "A gift for you".') + '</div>';
-    else h += '<p class="sub">It comes to the giver to pass on.</p><label class="lab" for="rn">Who is it for? Their name goes on the card</label><input class="in" id="rn" value="' + esc(S.rname) + '">';
+    var h = '<h2 class="q">Who is giving it?</h2><p class="sub">The card comes to her WhatsApp to pass on.</p><label class="lab" for="gn">Name</label><input class="in" id="gn" value="' + esc(S.gname) + '"><label class="lab" for="gp">WhatsApp mobile</label><input class="in' + (S.gphone && !phoneOk(S.gphone) ? ' bad' : '') + '" id="gp" inputmode="tel" placeholder="05x xxx xxxx" value="' + esc(S.gphone) + '"><div class="err">' + (S.gphone && !phoneOk(S.gphone) ? phoneMsg(S.gphone) : '') + '</div><label class="lab" for="ge">Email, if she wants it there too</label><input class="in" id="ge" type="email" inputmode="email" placeholder="name@example.com" value="' + esc(S.gemail) + '">';
     h += '<label class="lab">A message?</label><div class="opts">' + opt('msgOn', 'n', S.msgOn === null ? null : S.msgOn ? 'y' : 'n', 'No message', '') + opt('msgOn', 'y', S.msgOn === null ? null : S.msgOn ? 'y' : 'n', 'Add a message', 'A code name is fine.') + '</div>';
     if (S.msgOn) h += '<textarea class="in" id="msg" maxlength="140" aria-label="Message" placeholder="Short and sweet">' + esc(S.msg) + '</textarea><div class="emo" role="group" aria-label="Add an emoji">' + EMOJI.map(function (x) { return '<button type="button" data-emo="' + x + '" aria-label="Add ' + x + '">' + x + '</button>'; }).join('') + '</div><div class="err" style="color:var(--muted)"><span id="cnt">' + S.msg.length + '</span> of 140</div>';
     return h + nav();
@@ -622,7 +619,7 @@ var VIEW = [
     if (S.saved) return doneView();
     var nm = itemName();
     ensureCode();
-    var h = '<h2 class="q">' + (PR ? 'Practice: do not ring this up' : 'Ring it up in Phorest') + '</h2><p class="sub">' + (PR ? 'This is how the real step looks. Do not use these in Phorest. Nothing is saved. ' : '') + 'Copy the name. Use it as it is.' + (S.kind === 'vo' ? ' Old vouchers with a balance: honour them. Six months is for new vouchers only.' : '') + '</p><div class="refbox" style="margin:0 0 12px"><div class="rk">Reference number for the buyer</div><div class="codebox" id="refc">' + esc(S.code) + '</div><p class="rt">' + (PR ? 'Practice number. It is not real.' : 'Write it on her receipt.') + '</p><button class="btn" type="button" data-copy="' + esc(S.code) + '">Copy number</button></div><div class="ring"><div class="k">Phorest item</div><div class="v" id="pn">' + esc(nm) + '</div><button class="btn" type="button" data-copy="' + esc(nm) + '">Copy item name</button></div>';
+    var h = '<h2 class="q">' + (PR ? 'Practice: do not ring this up' : 'Ring it up in Phorest') + '</h2><p class="sub">' + (PR ? 'This is how the real step looks. Do not use these in Phorest. Nothing is saved. ' : '') + 'Ring it up under the receiver, not the giver. Copy the item name. Use it as it is.' + (S.kind === 'vo' ? ' Old vouchers with a balance: honour them. Six months is for new vouchers only.' : '') + '</p><div class="refbox" style="margin:0 0 12px"><div class="rk">Reference number for the buyer</div><div class="codebox" id="refc">' + esc(S.code) + '</div><p class="rt">' + (PR ? 'Practice number. It is not real.' : 'Write it on her receipt.') + '</p><button class="btn" type="button" data-copy="' + esc(S.code) + '">Copy number</button></div><div class="ring"><div class="k">Ring it up under this profile (the receiver)</div><div class="v">' + esc(S.rname) + '<br>' + esc(S.rphone) + '</div><button class="btn" type="button" data-copy="' + esc(S.rphone) + '">Copy mobile</button></div><div class="ring"><div class="k">Phorest item</div><div class="v" id="pn">' + esc(nm) + '</div><button class="btn" type="button" data-copy="' + esc(nm) + '">Copy item name</button></div>';
     if (S.kind === 'vo') h += '<div class="ring"><div class="k">Amount</div><div class="v">AED ' + n0(S.amt) + '</div><button class="btn" type="button" data-copy="' + S.amt + '">Copy amount</button></div><div class="ring"><div class="k">Expiry date. Phorest shows 6 months, leave it</div><div class="v">' + esc(ds(addM(NOWD, 6))) + '</div></div>';
     if (PR) h += '<button class="btn" type="button" data-vopen="1" style="margin:4px 0 6px">See the card, WhatsApp and email</button>';
     return h + (S.err ? '<p class="saveerr" role="alert">' + esc(S.err) + '</p>' : '') + nav('<button class="btn pri" type="button" data-save="1"' + (S.saving ? ' disabled' : '') + '>' + (S.saving ? 'Saving...' : (PR ? 'Finish practice' : 'Save gift')) + '</button>');
@@ -634,13 +631,13 @@ function giverName(){ return S.gname; }
 function giverPhone(){ return S.gphone; }
 function doneView(){ var h = doneView0(); if (!PR) return h; return h.replace('<h2>Saved</h2>', '<h2>Practice done</h2>').replace('Reference number for the buyer', 'Practice number. Not real').replace(/Give this number to [^<]*<\/p>/, 'Nothing was saved. Do not give this number to anyone.</p>').replace('She quotes it for any question about this gift.', ''); }
 function doneView0(){
-  var who = S.to === 'rcv' ? esc(S.rname) : esc(giverName()), nx = S.to === 'rcv' ? 'Send the card to ' + who + ' on WhatsApp' + (S.remail ? ' and by email' : '') + '.' : 'Send the card to ' + who + ' on WhatsApp, to pass on.';
-  return '<div class="done"><h2>Saved</h2><div class="refbox"><div class="rk">Reference number for the buyer</div><div class="codebox">' + esc(S.code) + '</div><p class="rt">Give this number to ' + esc(giverName()) + '. Write it on her receipt.</p><p class="rt">She quotes it for any question about this gift.</p><button class="btn" type="button" data-copy="' + esc(S.code) + '">Copy number</button></div><p class="sub">' + nx + '</p><p class="tag">Not rung up in Phorest yet? Do it now.</p><div class="nav"><button class="btn pri" type="button" data-vopen="1">Card and message</button><span class="sp"></span>' + (S.sent ? '<span class="sent">Marked as sent</span>' : '<button class="btn" type="button" data-sent="1">I sent it</button>') + '</div><div class="nav"><button class="btn" type="button" data-undo="1">Undo</button><span class="sp"></span><button class="btn" type="button" data-again="1">Sell another gift</button></div></div>';
+  var who = esc(giverName()), nx = 'Send the card to ' + who + ' on WhatsApp' + (S.gemail ? ' and by email' : '') + ', to pass on.';
+  return '<div class="done"><h2>Saved</h2><div class="refbox"><div class="rk">Reference number for the buyer</div><div class="codebox">' + esc(S.code) + '</div><p class="rt">Give this number to ' + esc(giverName()) + '. Write it on her receipt.</p><p class="rt">She quotes it for any question about this gift.</p><button class="btn" type="button" data-copy="' + esc(S.code) + '">Copy number</button></div><p class="sub">' + nx + '</p><p class="tag">Not rung up in Phorest yet? Do it now, under ' + esc(S.rname) + '&rsquo;s profile.</p><div class="nav"><button class="btn pri" type="button" data-vopen="1">Card and message</button><span class="sp"></span>' + (S.sent ? '<span class="sent">Marked as sent</span>' : '<button class="btn" type="button" data-sent="1">I sent it</button>') + '</div><div class="nav"><button class="btn" type="button" data-undo="1">Undo</button><span class="sp"></span><button class="btn" type="button" data-again="1">Sell another gift</button></div></div>';
 }
 
 /* the saved gift: the card, small under So far, big on a tap (same card as gift-card-preview.html) */
 function cwho(){
-  var to = S.rname, from = S.to === 'rcv' && S.named === 'n' ? 'Someone who thinks of you' : giverName();
+  var to = S.rname, from = giverName();
   return '<div class="r"><div class="f"><span>TO:</span> &nbsp; <b>' + esc(to) + '</b></div></div><div class="r"><div class="f"><span>FROM:</span> &nbsp; <b>' + esc(from) + '</b></div></div>';
 }
 function cmsg(){ return '<div class="msg">MESSAGE:<i>' + esc(S.msgOn ? S.msg : '') + '</i></div>'; }
@@ -667,13 +664,12 @@ function fitCards(){
 var MV = 'card';
 function firstName(n){ return String(n || '').trim().split(/\s+/)[0]; }
 function msgParts(){
-  var f = 'Tara-Rose-Gift-' + S.code + '.pdf', named = S.to === 'rcv' && S.named !== 'n';
-  if (S.to === 'rcv') return {file: f, body: 'Hi ' + esc(firstName(S.rname)) + ', ' + (named ? esc(firstName(giverName())) : 'someone who thinks of you') + ' has sent you a gift from Tara Rose Salons. Your gift card is attached. It has everything you need to book. ' + 'Use it on or before ' + esc(expiry()) + '.', subj: named ? esc(firstName(giverName())) + ' has sent you a gift' : 'A gift is waiting for you', to: esc(S.rname), mail: S.remail ? esc(S.remail) : ''};
+  var f = 'Tara-Rose-Gift-' + S.code + '.pdf';
   return {file: f, body: 'Hi ' + esc(firstName(giverName())) + ', your gift card from Tara Rose Salons is attached, ready for you to pass on. It has everything your friend needs to book. ' + 'It can be used on or before ' + esc(expiry()) + '.', subj: 'Your gift card, ready to pass on', to: esc(giverName()), mail: S.gemail ? esc(S.gemail) : ''};
 }
 function modalBody(){
   var m = msgParts();
-  if (MV === 'wa') return '<div class="mwrap" id="mwrap"><div class="mscale" id="mscale"><div class="mphone"><div class="sb"><span>11:02</span><span>5G</span></div><div class="wh"><i>TR</i><div><b>Tara Rose Salons</b><small>Business account</small></div></div><div class="wc"><span class="dchip">Today</span><div class="wb"><div class="doc"><i></i><span>' + m.file + '</span></div>' + m.body + '<small>11:02</small></div><div class="wabtn">Gift terms</div></div><div class="wi"><span>Message</span></div></div></div></div><p class="mnote">To ' + m.to + ', ' + esc(S.to === 'rcv' ? S.rphone : giverPhone()) + '. The card is the attached PDF.</p>';
+  if (MV === 'wa') return '<div class="mwrap" id="mwrap"><div class="mscale" id="mscale"><div class="mphone"><div class="sb"><span>11:02</span><span>5G</span></div><div class="wh"><i>TR</i><div><b>Tara Rose Salons</b><small>Business account</small></div></div><div class="wc"><span class="dchip">Today</span><div class="wb"><div class="doc"><i></i><span>' + m.file + '</span></div>' + m.body + '<small>11:02</small></div><div class="wabtn">Gift terms</div></div><div class="wi"><span>Message</span></div></div></div></div><p class="mnote">To ' + m.to + ', ' + esc(giverPhone()) + '. The card is the attached PDF.</p>';
   if (MV === 'em') return '<div class="mwrap" id="mwrap"><div class="mscale" id="mscale"><div class="mphone mail"><div class="sb"><span>11:02</span><span>5G</span></div><div class="mh"><span class="bk">&lsaquo; Inbox</span></div><div class="mbody"><div class="mfrom"><i>TR</i><div><b>Tara Rose Salons</b><small>' + (m.mail ? 'To ' + m.mail : 'No email on file') + '</small></div></div><div class="msub">' + m.subj + '</div><div class="eml"><div class="elogo"><i></i><b>TARA ROSE</b><span>SALONS</span></div><div class="eband"><h1>YOUR GIFT</h1></div><div class="ebody"><p class="ehi">' + m.body + '</p><div class="euse"><span>' + 'USE ON OR BEFORE' + '</span><b>' + esc(expiry()) + '</b></div><div class="edoc"><i></i><span>' + m.file + '</span></div><p class="eref">Reference number<br><b>' + esc(S.code) + '</b></p><p class="ebtn">Gift terms</p></div><div class="efoot">www.tararosesalon.com &nbsp;|&nbsp; @tararosesalon<br><b>Book your appointment: +971 58 155 9679</b></div></div></div></div></div></div>' + (m.mail ? '' : '<p class="mnote">No email on file, so this one is not sent. WhatsApp only.</p>');
   return cardHtml();
 }
@@ -691,7 +687,7 @@ document.addEventListener('click', function (e) { var vt = e.target.closest('[da
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('#vmodal').hidden) closeCard(); });
 addEventListener('resize', fitCards);
 function drawSum(){
-  var rows = [['Gift', giftLabel()], ['Phorest item', itemName()], ['Expires', expiry()], ['Giver', giverName()], ['Arrives', S.to === 'rcv' ? 'To ' + (S.rname || 'the friend') : S.to === 'giv' ? 'To the giver' : S.to === 'ask' ? 'Giver chooses' : ''], ['Name shown', S.to === 'rcv' && S.named ? (S.named === 'y' ? 'Yes' : 'No') : ''], ['Message', S.msgOn === true ? 'Yes' : S.msgOn === false ? 'None' : '']].filter(function (r) { return r[1]; });
+  var rows = [['Gift', giftLabel()], ['Phorest item', itemName()], ['Expires', expiry()], ['Receiver', S.rname], ['Giver', giverName()], ['Arrives', S.step >= 2 ? 'To the giver' : ''], ['Message', S.msgOn === true ? 'Yes' : S.msgOn === false ? 'None' : '']].filter(function (r) { return r[1]; });
   $('#sum').innerHTML = '<h2>So far</h2>' + (rows.length ? '<dl>' + rows.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('') + '</dl>' : '<p class="sub" style="margin:0">Nothing yet.</p>');
   $('#sum').classList.toggle('saved', !!S.saved);
   if (S.saved || (PR && S.step >= 4)) { $('#sum').innerHTML += '<button type="button" class="vbtn" data-vopen="1" aria-label="See the card and the messages"><span class="vh">' + cardHtml() + '</span><span class="vcap">Tap to see the card and what she gets</span></button>'; fitCards(); }
@@ -733,8 +729,8 @@ async function whoAmI(){ if (SELLER) return SELLER; try { var m = await window.T
 function payload(){
   var o = chosenOffer(), e = expOf(o), amount = S.kind === 'vo' ? S.amt : S.kind === 'bd' ? 2500 : o.kd === 'ds' ? 0 : (S.price || 0);
   return {code:S.code, kind:o.kd, item:itemName(), label:giftLabel(), amount:amount, use_at:'', hair_length:S.kind === 'bd' ? S.len : '', salon:S.salon, sold_by:SELLER,
-    giver_name:giverName().trim(), giver_phone:giverPhone().trim(), giver_email:(S.gemail || '').trim(), delivery_to:S.to, receiver_name:S.rname.trim(), receiver_phone:S.to === 'rcv' ? S.rphone.trim() : '', receiver_email:S.to === 'rcv' ? (S.remail || '').trim() : '',
-    named:S.to === 'rcv' ? S.named !== 'n' : true, message:S.msgOn ? S.msg.trim() : '', expires_text:e.text, expires_on:e.on ? iso(e.on) : ''};
+    giver_name:giverName().trim(), giver_phone:giverPhone().trim(), giver_email:(S.gemail || '').trim(), delivery_to:'giv', receiver_name:S.rname.trim(), receiver_phone:S.rphone.trim(), receiver_email:(S.remail || '').trim(),
+    named:true, message:S.msgOn ? S.msg.trim() : '', expires_text:e.text, expires_on:e.on ? iso(e.on) : ''};
 }
 function friendly(m){ m = String(m || ''); if (/Could not find the function|schema cache|does not exist/i.test(m)) return 'Gift forms are not switched on yet. Nothing was saved. Tell Kate.'; if (/JWT|not authenticated|permission denied|Front Desk, Call Centre/i.test(m)) return 'This sign-in cannot save gifts. Sign in as Front Desk, Call Centre or Leadership.'; return 'Not saved: ' + m; }
 async function doSave(){
@@ -758,7 +754,7 @@ async function doUndo(){
 }
 async function doSent(){
   if (PR) { S.sent = true; draw(); toast('Practice: marked as sent'); return; }
-  try { var r = await sb().rpc('gift_event_add', {p_code: S.code, p_kind: 'sent', p_detail: 'Card sent by hand to ' + (S.to === 'rcv' ? 'the receiver' : 'the giver') + '.', p_salon: S.salon}); if (r.error) throw new Error(r.error.message); S.sent = true; draw(); toast('Marked as sent'); }
+  try { var r = await sb().rpc('gift_event_add', {p_code: S.code, p_kind: 'sent', p_detail: 'Card sent by hand to the giver.', p_salon: S.salon}); if (r.error) throw new Error(r.error.message); S.sent = true; draw(); toast('Marked as sent'); }
   catch (e) { toast('Not marked. Try again.'); }
 }
 function fb(txt){ var a = document.createElement('textarea'); a.value = txt; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); toast('Copied'); } catch (e) { toast('Copy it by hand'); } a.remove(); }
