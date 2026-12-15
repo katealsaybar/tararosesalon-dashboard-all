@@ -14,6 +14,8 @@
     GROUPS.length = 0;
     g.forEach(function (c) { GROUPS.push([c, GLABEL[c] || String(c).replace(/[-_]+/g, ' ').replace(/^./, function (m) { return m.toUpperCase(); })]); });
   }
+  // A blast page sets window.DEC_PAGE_BLAST (its dec_blast_defs id). When the sender (dec_send_config.blast_id) is pointed at another blast, the panel shows one plain line and no controls. Smoothing sets nothing, so it behaves as before.
+  function foreign() { var pb = window.DEC_PAGE_BLAST, i = DS.info; return !!(pb && i && i.blast && i.blast !== pb); }
   function blastName() { return (DS.info && DS.info.blast_label) || 'December smoothing'; }
   function blastLine() { return (DS.info && DS.info.blast_line) || 'December smoothing: 20% off until 24 December'; }
   function winFrom(i) { return i.blast_from != null ? i.blast_from : i.min_from; }
@@ -252,6 +254,7 @@
     var open = '<div class="ds-snd" id="dsSnd">';
     if (DS.na) return open + '<div class="cbl-card cbl-when nvb-send"><h3>Send from the site</h3><p class="nvb-small">Sending from this page is for Level 5 only. Kate sends it.</p></div></div>';
     var i = DS.info;
+    if (foreign()) return open + '<div class="cbl-card cbl-when nvb-send"><h3>Send from the site</h3><p class="nvb-small"><b>The sender is pointed at ' + esc(i.blast_label || i.blast) + ', not at this blast.</b> Nothing can be sent from this page, and there is no Send button here. It can send this blast once it is pointed here.</p></div></div>';
     if (!i) return open + '<div class="cbl-card cbl-when nvb-send"><h3>Send from the site</h3><p class="nvb-small">' + (DS.err ? 'It did not load: ' + esc(DS.err) : 'Loading…') + '</p></div></div>';
     var live = !i.dry_run, on = i.enabled, t = sums(), some = !!(DS.sal || DS.grp);
     var g = i.gate || {}, gs = Number(g.sent || 0), gf = Number(g.failed || 0), gp = Number(g.stop || 0);
@@ -335,6 +338,7 @@
     return { cap: g('dsPcap'), mins: g('dsPmin'), from: g('dsPfrom'), to: g('dsPto') };
   }
   window.decSendPaceHtml = function () {
+    if (foreign()) return '<div class="nvb-pace" id="dsPace"><h4 class="nvb-h4">Pace</h4><p class="nvb-small">The pace box is for the blast the sender is pointed at, and that is ' + esc(DS.info.blast_label || DS.info.blast) + ' now. It shows here once the sender is pointed at this blast.</p></div>';
     var i = DS.info; if (!i || DS.na) return '';
     var p = paceCur();
     var times = function (sel, lo, hi) { var o = '', seen = false; for (var m = lo; m <= hi; m += 30) { if (m === sel) seen = true; o += '<option value="' + m + '"' + (m === sel ? ' selected' : '') + '>' + hm(m) + '</option>'; } return (seen || isNaN(sel) ? '' : '<option value="' + sel + '" selected>' + hm(sel) + '</option>') + o; };
