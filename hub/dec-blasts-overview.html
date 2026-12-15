@@ -1978,29 +1978,24 @@ var BL=[
  {id:'smoothing',n:'Smoothing',short:'Smoothing',full:'December smoothing, 20% off',c:1,file:'dec-smoothing-blast.html',live:true,dow:'Fri',date:'11 Dec 2026',from:'11:30',
   plan:[692,708,257,196],planSrc:'list',loaded:true,def:true,tpl:true,img:true,wf:true,terms:true,tplName:'tr_dec_smoothing_v5',
   groups:[['Everyone with a blow-dry or smoothing this year',1853]],tasks:'Resend to clients Meta held back ran on 14 Dec 2026'},
- {id:'blowdry',n:'Blow-dry package',short:'Blow-dry',full:'Blow-dry package, AED 2,500',c:2,file:'dec-blowdry-blast.html',dow:'Tue',date:'15 Dec 2026',from:'9:00',start:600,after:'after the 9:00 call-centre briefing',
+ {id:'lost2',n:'Lost 999',short:'Lost 999',full:'Lost clients, no colour in 24 months, AED 999',c:2,file:'dec-lost-part2-blast.html',dow:'Tue',date:'15 Dec 2026',from:'14:00',start:840,after:'2 PM and 4 PM',
+  plan:[876,839,350,272],planSrc:'list',loaded:true,def:false,tpl:false,img:false,wf:false,terms:false,tplName:'tr_dec_lost_lapse_999_v2',valid:'All four salons: Mamsha al Saadiyat, Khalifa City A, Al Quoz and Motor City.',
+  gate:{fail:5,stop:2,min:50,set:false},hours:'14:00 and 16:00, to 18:00',day:0,exDay:0,exStart:855,exDone:[],
+  splits:[{l:'Send 1, 2 PM',s:'2 PM',plan:[438,420,175,136]},{l:'Send 2, 4 PM',s:'4 PM',plan:[438,419,175,136]}],
+  groups:[['Tier B, no colour in 24 months',2337]],reply:'buttons',hand:true},
+ {id:'blowdry',n:'Blow-dry package',short:'Blow-dry',full:'Blow-dry package, AED 2,500',c:3,file:'dec-blowdry-blast.html',dow:'Wed',date:'16 Dec 2026',from:'13:00',start:780,after:'1 PM and 5 PM, wave 3 on Thu 17 Dec at 11 AM',
   plan:[932,936,372,303],flag:[176,200,89,46],flagMode:'wave2',planSrc:'draft',loaded:false,def:true,tpl:true,img:true,wf:true,terms:true,valid:'Valid at all four UAE salons.',tplName:'tr_dec_blowdry_package_v2',
-  gate:{fail:15,stop:2,min:100,set:true},hours:'9:00 to 18:00',day:0,exDay:0,exStart:600,
+  gate:{fail:15,stop:2,min:100,set:true},hours:'13:00 and 17:00, to 18:00',day:1,exDay:1,exStart:780,
   splits:[{l:'Wave 1, not flagged',s:'Wave 1',plan:[756,736,283,257],note:'Goes first'},{l:'Wave 2, flagged (Meta refused her on Friday)',s:'Wave 2, flagged',plan:[176,200,89,46],note:'Waits for Kate',held:true}],
   groups:[['2 or more blow-dries in 12 months',982],['1 blow-dry in 12 months',1561]],reply:'YES',hand:false},
- {id:'lapsed1',n:'Lapsed 999, part 1',short:'Lapsed part 1',full:'Lapsed clients with colour history, AED 999',c:3,file:'dec-lapsed-part1-blast.html',dow:'Tue',date:'15 Dec 2026',from:'13:00',start:780,
-  plan:[1182,1084,529,312],planSrc:'list',loaded:true,def:false,tpl:false,img:false,wf:false,terms:false,tplName:'tr_dec_lapsed_999_a',
-  gate:{fail:5,stop:2,min:50,set:false},hours:'13:00 to 18:00',day:0,exDay:0,exStart:815,
+ {id:'lapsed1',n:'Lapse 999',short:'Lapse 999',full:'Lapsed clients with colour history, AED 999',c:4,file:'dec-lapsed-part1-blast.html',dow:'Thu',date:'17 Dec 2026',from:'11:00',start:660,after:'11 AM, 2 PM and 4 PM',
+  plan:[1182,1084,529,312],planSrc:'list',loaded:true,def:false,tpl:false,img:false,wf:false,terms:false,tplName:'tr_dec_lost_lapse_999_v2',valid:'All four salons: Mamsha al Saadiyat, Khalifa City A, Al Quoz and Motor City.',
+  gate:{fail:5,stop:2,min:50,set:false},hours:'11:00, 14:00 and 16:00, to 18:00',day:2,exDay:2,exStart:675,
   splits:[{l:'Tier A1, blonde or balayage',s:'Tier A1',plan:[835,698,379,218]},{l:'Tier A2, other colour',s:'Tier A2',plan:[347,386,150,94]}],
   groups:[['Tier A1, blonde or balayage',2130],['Tier A2, other colour',977]],reply:'buttons',hand:true},
- {id:'lost2',n:'Lost 999',short:'Lost 999',full:'Lost clients, no colour in 24 months, AED 999',c:3,file:'dec-lost-part2-blast.html',dow:'Tue',date:'15 Dec 2026',from:'13:00',start:780,after:'together with part 1',
-  plan:[876,839,350,272],planSrc:'list',loaded:true,def:false,tpl:false,img:false,wf:false,terms:false,tplName:'tr_dec_lapsed_999_b',
-  gate:{fail:5,stop:2,min:50,set:false},hours:'13:00 to 18:00, together with part 1',day:0,exDay:0,exStart:815,exDone:['blowdry','lapsed1'],
-  splits:[{l:'Tier B, no colour in 24 months',s:'Tier B',plan:[876,839,350,272]}],
-  groups:[['Tier B, no colour in 24 months',2337]],reply:'buttons',hand:true},
- {id:'c499',n:'499 Mix and Match',short:'499 Mix and Match',full:'499 Mix and Match beauty package',c:4,file:'dec-499-mixmatch-blast.html',dow:'Wed',date:'16 Dec 2026',from:'11:00',start:660,
-  plan:[693,568,0,181],planSrc:'draft',loaded:false,def:false,tpl:false,img:false,wf:false,terms:false,valid:'Valid at all salons except Motor City.',tplName:'tr_dec_mixmatch_499',
-  gate:{fail:5,stop:2,min:50,set:false},hours:'11:00 to 18:00',day:1,exDay:1,exStart:660,
-  splits:[{l:'Abu Dhabi artwork, first header wave',s:'Abu Dhabi artwork',plan:[693,568,0,0]},{l:'Dubai artwork, second header wave',s:'Dubai artwork',plan:[0,0,0,181]}],
-  groups:[['Abu Dhabi list (Saadiyat, Khalifa City A)',1261],['Dubai list (Al Quoz)',181]],note:'Motor City cannot honour either list. Booked-ahead clients left out.',reply:'buttons',hand:true,tplSub:'Submitted to Meta on 14 Dec 2026'},
- {id:'gifting',n:'Gifting',short:'Gifting',full:'Gifting, six gift ideas, 6 month list',c:5,file:'dec-gifting-blast.html',dow:'Thu',date:'17 Dec 2026',from:'11:00',start:660,
+ {id:'gifting',n:'Gifting',short:'Gifting',full:'Gifting, six gift ideas, 6 month list',c:5,file:'dec-gifting-blast.html',dow:'Fri',date:'18 Dec 2026',from:'11:00',start:660,after:'Fri 18 Dec and Sun 20 Dec, 11:00 each',
   plan:[1779,1782,742,535],flag:[132,144,76,35],flagMode:'last',planSrc:'list',loaded:true,def:false,tpl:false,img:false,wf:false,terms:false,tplName:'tr_dec_gifting_v2',
-  gate:{fail:5,stop:2,min:50,set:false},hours:'11:00 to 20:00, approved in principle',day:2,exDay:2,exStart:660,
+  gate:{fail:5,stop:2,min:50,set:false},hours:'11:00 to 20:00, approved in principle',day:3,exDay:3,exStart:660,
   splits:[{l:'Sent first',s:'Sent first',plan:[1647,1638,666,500]},{l:'Flagged, sent last (Meta refused her on Friday)',s:'Flagged, last',plan:[132,144,76,35],note:'Last in the queue'}],
   groups:[['One message for everyone',4838]],
   note:'The 6 month list, loaded on 14 Dec 2026. 1,292 of them are booked ahead. Final audience not signed off.',valid:'The gift voucher is valid at all UAE salons. The AED 499 Mix and Match gift is valid at all salons except Motor City.',unapproved:true,reply:'buttons',hand:true}
@@ -2046,7 +2041,7 @@ function costTxt(n){var c=cost(n);return aed(c[0])+' to '+aed(c[1])}
 function hm(m){m=Math.round(m);var h=Math.floor(m/60),mm=m%60;return h+':'+(mm<10?'0':'')+mm}
 function dur(h){var m=Math.round(h*60);return m>=60?Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':''):m+' min'}
 var DAYD=['15 Dec 2026','16 Dec 2026','17 Dec 2026','18 Dec 2026','19 Dec 2026','20 Dec 2026','21 Dec 2026','22 Dec 2026','23 Dec 2026','24 Dec 2026'];
-var QID=['blowdry','lapsed1','lost2','c499','gifting'];   /* queue order: part 2 goes together with part 1 on 15 Dec 2026 and the 499 comes after both (Kate, 15 Dec 2026) */
+var QID=['lost2','blowdry','lapsed1','gifting'];   /* queue order, one day each (Kate, Zoom of 15 Dec 2026): Lost Tue 15, blow-dry Wed 16, Lapse Thu 17, gifting Fri 18 and Sun 20. The 499 Mix and Match is parked. */
 function forecast(){
   var rate=PACE/60,items=QID.map(function(id){var b=bl(id);return {id:id,lbl:b.short,rem:qN(b),day:b.day==null?0:b.day,from:b.start}}),fin={},begin={},days=[],d,d0=0,startT=600;
   if(ex()&&S.exId){var xi=QID.indexOf(S.exId),xb=bl(S.exId);var done=xb.exDone||QID.slice(0,xi);items.forEach(function(it){if(done.indexOf(it.id)>-1)it.rem=0});items[xi].rem=sum(exOf(xb).queued);items[xi].day=xb.exDay;items[xi].from=0;d0=xb.exDay;startT=exNow(xb)}
@@ -2156,7 +2151,7 @@ var SMR={wrote:[19,17,3,0],booked:[111,101,77,29],paid:[20,21,18,4],rev:[15077,1
 /* made-up rates for the example view only */
 var RATE={blowdry:{w:.05,b:.10,p:.30,t:2500},lapsed1:{w:.035,b:.07,p:.30,t:999},lost2:{w:.02,b:.04,p:.30,t:999},c499:{w:.045,b:.09,p:.30,t:549},gifting:{w:.03,b:.05,p:.30,t:380},smoothing:{w:.03,b:.2,p:.2,t:850}};
 var ITEMS={blowdry:[['Blow-dry package, AED 2,500',1]],lapsed1:[['Colour offer, AED 999',.7],['Other colour services',.3]],lost2:[['Colour offer, AED 999',.6],['Other colour services',.4]],c499:[['Mix and Match, AED 499',.8],['Other beauty services',.2]],gifting:[['Gift vouchers',.55],['AED 499 beauty package',.25],['Treatment gifts',.2]],smoothing:[['Smoothing treatments',1]]};
-var BTN={blowdry:['Terms and conditions','Message us to buy'],lapsed1:['Show me the offer','Book my colour','Help me choose','Terms and conditions'],lost2:['Show me the offer','Book my colour','Help me choose','Terms and conditions'],c499:['Show me the list','Book my 3 picks','Mix and Match terms'],gifting:['I’d like to order a gift','Help me choose','Terms'],smoothing:['Reply']};
+var BTN={blowdry:['Terms and conditions','Message us to buy'],lapsed1:['Read the T&Cs','Book my colour'],lost2:['Read the T&Cs','Book my colour'],c499:['Show me the list','Book my 3 picks','Mix and Match terms'],gifting:['I’d like to order a gift','Help me choose','Terms'],smoothing:['Reply']};
 function perSalon(s,k){return SN.map(function(_,i){return s[k][i]})}
 /* the results of one blast: arrays [SAA,KCA,MC,AQ], or null while nothing has been sent. mode 'ov' = a finished example for every unsent blast. */
 function RES(b,mode){
@@ -2276,7 +2271,7 @@ var PG={kind:'ov',exId:'blowdry',gkey:'trsGuideSeen:dec-blasts',
  {sel:'#jnside .side-nav|.side-col .side-nav|#jnrail',text:'On this page lists the sections: Right now, The week, The blasts, Blast to results, Who gets what, Did it arrive, What it costs and About this page. Tap one to jump to it.'},
  {sel:'.db-pages',text:'Every blast has its own page. Tap a name here, or the Open page button on a card, to see that blast alone.'},
  {sel:'#db-1',text:'Right now is the next blast and the sender: on or paused, the failure gate, the pace and when the queue should finish.'},
- {sel:'#db-2',text:'The week shows the approved slots from Tuesday to Friday. Under it, Does it fit? says how much the 18:00 stop pushes into the next day. The Sender stops at buttons test 16:00 and 21:00.'},
+ {sel:'#db-2',text:'The week shows the slots from Tuesday to Sunday. Under it, Does it fit? says how much the 18:00 stop pushes into the next day. The Sender stops at buttons test 16:00 and 21:00.'},
  {sel:'#db-3 .db-bl',text:'Each blast has its own card with six tick marks. A red cross is what still stops it going out. Tap any figure to see the counts behind it, by salon.'},
  {sel:'#db-flow th',text:'Blast to results puts every blast side by side: sent, arrived, wrote back, booked, paid, revenue and cost. Each count shows its share of the step named under it. Sort a column to see which blast earned the most.'},
  {sel:'#db-4 th',text:'Every table heading has the Google Sheets menu: sort, filter by condition, filter by values. Tap a salon figure for how it splits.'},
@@ -2287,7 +2282,7 @@ var PG={kind:'ov',exId:'blowdry',gkey:'trsGuideSeen:dec-blasts',
 
 function whyHtml(){
   return '<section class="why-wall" aria-label="Why this page"><div class="why-wall-g">'+
-   '<div class="why-wall-i"><div class="why-wall-n">01</div><div class="why-wall-t">Why this page</div><div class="why-wall-b">Five WhatsApp blasts leave this week from one number, and the smoothing page only knows smoothing. This is the one place that shows all of them side by side: who gets what, what has gone, what failed and why.</div></div>'+
+   '<div class="why-wall-i"><div class="why-wall-n">01</div><div class="why-wall-t">Why this page</div><div class="why-wall-b">Four WhatsApp blasts leave this week from one number, and the smoothing page only knows smoothing. This is the one place that shows all of them side by side: who gets what, what has gone, what failed and why.</div></div>'+
    '<div class="why-wall-i"><div class="why-wall-n">02</div><div class="why-wall-t">Why now</div><div class="why-wall-b">From 15 Dec 2026 the sends share one queue, and the queue only runs from 9:00 to 18:00. What does not fit rolls into the next day, then into the day we meant to keep quiet.</div></div>'+
    '<div class="why-wall-i"><div class="why-wall-n">03</div><div class="why-wall-t">If we do nothing</div><div class="why-wall-b">We learn that a blast is late or paused from a coordinator or a client, one page at a time, and nobody sees early that the week does not fit.</div></div>'+
    '</div></section>';
@@ -2349,10 +2344,11 @@ function slotHtml(id,time,name,extra){
 function weekHtml(){
   var cols=[
    ['Mon','14 Dec 2026','<div class="db-slot isdone" style="--bc:var(--c1)"><div class="db-sh"><span class="db-sn"><span class="db-dot"></span>Smoothing resend</span></div><div class="db-sm">'+fmt(SMS.resent.reduce(function(a,b){return a+b},0))+' clients Meta had held back were sent again</div><div><span class="chip good">Done</span></div></div>'],
-   ['Tue','15 Dec 2026',slotHtml('blowdry','9:00','Blow-dry')+slotHtml('lapsed1','13:00','Lapsed 999, part 1')+slotHtml('lost2','13:00','Lost 999')],
-   ['Wed','16 Dec 2026',slotHtml('c499','11:00','499 Mix and Match')],
-   ['Thu','17 Dec 2026',slotHtml('gifting','11:00','Gifting')],
-   ['Fri','18 Dec 2026','<div class="db-quiet">Quiet day, kept clear in the approved calendar.</div>']];
+   ['Tue','15 Dec 2026',slotHtml('lost2','14:00 and 16:00','Lost 999')],
+   ['Wed','16 Dec 2026',slotHtml('blowdry','13:00 and 17:00','Blow-dry')],
+   ['Thu','17 Dec 2026',slotHtml('lapsed1','11:00, 14:00 and 16:00','Lapse 999')+'<div class="db-quiet">Blow-dry wave 3 at 11:00.</div>'],
+   ['Fri','18 Dec 2026',slotHtml('gifting','11:00','Gifting, first half')],
+   ['Sun','20 Dec 2026','<div class="db-quiet">Gifting, second half, 11:00.</div>']];
   return '<div class="db-cal">'+cols.map(function(c,i){return '<div class="db-day'+(i===(ex()?1:0)?' today':'')+'"><div class="db-dh"><b>'+c[0]+'</b><span>'+c[1]+'</span></div>'+c[2]+'</div>'}).join('')+'</div>';
 }
 function fitTable(){
@@ -2402,7 +2398,7 @@ function blastCard(b){
    '<div class="db-pr hv" tabindex="0" data-tip="'+esc(tip)+'"><div class="db-bar" aria-hidden="true">'+seg+'</div><div class="db-lg">'+SK.map(function(k,i){return '<span><i class="sw" style="background:var(--s'+(i+1)+')"></i>'+k+' '+fmt(b.plan[i])+'</span>'}).join('')+(b.note?'<span>'+esc(b.note)+'</span>':'')+'</div></div></article>';
 }
 function blastsSec(){
-  return sec('db-3','3. The blasts','Five blasts in the order they go. The 999 goes in two parts. Tick marks are what the database knows, or what is typed by hand, never what Meta says.',BL.map(blastCard).join(''),
+  return sec('db-3','3. The blasts','Four blasts in the order they go: Lost, blow-dry, Lapse and gifting. Lost and Lapse are two separate blasts on two days. Tick marks are what the database knows, or what is typed by hand, never what Meta says.',BL.map(blastCard).join(''),
    'Template tick is our own switch in the sender, set by hand after respond.io shows Approved. It is not Meta’s status. Workflow and terms ticks are typed by hand.');
 }
 
@@ -2422,7 +2418,7 @@ function audTable(){
    col('fl','Flagged','num',function(r){return r.fl},{disp:function(r){return fmt(r.fl)},cell:function(r){return r.fl?FIG(fmt(r.fl),function(){return winSal('flag','Flagged',r.b.flag,r.b.id==='blowdry'?'Wave 2: Meta refused her on Friday and none of her December messages has arrived since.':'Meta refused her on Friday. She stays in and is sent last.')}):'0'}})
   ],rows,{label:'Audience by blast and salon',total:function(rs){var o={n:'All blasts',t:fmt(sum(rs.map(function(r){return r.t}))),fl:fmt(sum(rs.map(function(r){return r.fl})))};['a','k','m','q'].forEach(function(k){o[k]=fmt(sum(rs.map(function(r){return r[k]})))});return o}});
 }
-var OVL=[['Smoothing and blow-dry',1290,'Counted by the blow-dry session, 14 Dec 2026: 1,290 of the 2,543 also got the smoothing message.'],['Smoothing and lapsed 999 (both parts)',356,'Counted by the lapsed session, 14 Dec 2026: 356 of 5,470 (all four salons).'],['Smoothing and 499',null],['Smoothing and gifting',null],['Blow-dry and lapsed 999',null],['Blow-dry and 499',null],['Blow-dry and gifting',null],['Lapsed 999 and 499',null],['Lapsed 999 and gifting',null],['499 and gifting',null]];
+var OVL=[['Smoothing and blow-dry',1290,'Counted by the blow-dry session, 14 Dec 2026: 1,290 of the 2,543 also got the smoothing message.'],['Smoothing and Lost and Lapse 999 (both)',356,'Counted by the lapsed session, 14 Dec 2026: 356 of 5,470 (all four salons).'],['Smoothing and gifting',null],['Blow-dry and lapsed 999',null],['Blow-dry and gifting',null],['Lapsed 999 and gifting',null],];
 function ovlTable(){
   var rows=OVL.map(function(o,i){return {i:i,p:o[0],n:o[1]==null?-1:o[1],has:o[1]!=null,src:o[2]||'Needs both lists loaded'}});
   return tbl('ovl',[col('p','Pair of blasts','txt',function(r){return r.p},{sk:function(r){return r.i}}),
@@ -2463,7 +2459,7 @@ function costTable(){
 function costSec(){
   var all=BL.filter(function(b){return b.id!=='smoothing'}),n=sum(all.map(function(b){return sum(b.plan)})),c=cost(n),g=sum(bl('gifting').plan),cg=cost(n-g);
   return sec('db-6','7. What it costs','An estimate of the WhatsApp bill for the new sends. Meta charges for delivered messages only.',
-   '<div class="db-tiles"><div><small>Messages planned</small><b>'+fmt(n)+'</b><span>Blow-dry with wave 2, the 999 in two parts, the 499 and gifting.</span></div><div><small>If a quarter fail</small><b>'+aed(c[0])+'</b><span>About a quarter of Friday’s tries did not arrive.</span></div><div><small>If all arrive</small><b>'+aed(c[1])+'</b><span>'+fmt(n)+' × USD '+USD_MSG+' × AED '+AED_USD+'.</span></div><div><small>Without gifting</small><b>'+aed(cg[0])+' to '+fmt(cg[1])+'</b><span>Gifting is the one not signed off.</span></div></div>'+costTable(),
+   '<div class="db-tiles"><div><small>Messages planned</small><b>'+fmt(n)+'</b><span>Blow-dry with wave 2, Lost 999, Lapse 999 and gifting.</span></div><div><small>If a quarter fail</small><b>'+aed(c[0])+'</b><span>About a quarter of Friday’s tries did not arrive.</span></div><div><small>If all arrive</small><b>'+aed(c[1])+'</b><span>'+fmt(n)+' × USD '+USD_MSG+' × AED '+AED_USD+'.</span></div><div><small>Without gifting</small><b>'+aed(cg[0])+' to '+fmt(cg[1])+'</b><span>Gifting is the one not signed off.</span></div></div>'+costTable(),
    'USD 0.046 a delivered marketing message and AED 3.81 to the dollar, as given on 14 Dec 2026. These are estimates, Meta’s own invoice is the truth. The balance on the number is not on this page.');
 }
 
@@ -2624,10 +2620,10 @@ resWord=function(r){return r?'Live data, read '+LIVENOW:'Waiting for the first s
 
 /* headlines are built from what the database says now, not typed */
 function liveH1(){
-  var order=['blowdry','lapsed1','lost2','c499','gifting'],started=order.filter(function(id){return hasSent(LIVE[id])}),next=order.filter(function(id){return !hasSent(LIVE[id])})[0];
-  if(!next)return 'All five December blasts have started. Smoothing went on 11 Dec 2026.';
+  var order=['lost2','blowdry','lapsed1','gifting'],started=order.filter(function(id){return hasSent(LIVE[id])}),next=order.filter(function(id){return !hasSent(LIVE[id])})[0];
+  if(!next)return 'All four December blasts have started. Smoothing went on 11 Dec 2026.';
   var b=bl(next);
-  return (started.length?started.length+' of the 5 December blasts '+(started.length===1?'has':'have')+' started. ':'')+b.short+' is next, on '+b.date+', '+(b.after?b.after:'from '+b.from)+'. '+(b.loaded?'Its list is loaded.':'Its list is not loaded yet.');
+  return (started.length?started.length+' of the 4 December blasts '+(started.length===1?'has':'have')+' started. ':'')+b.short+' is next, on '+b.date+', '+(b.after?b.after:'from '+b.from)+'. '+(b.loaded?'Its list is loaded.':'Its list is not loaded yet.');
 }
 function liveBlastH1(){
   var d=LIVE[B.id],s=d&&hasSent(d)?tried(sent(B.id)):0,bits=[];
@@ -2728,7 +2724,7 @@ function calCard(){
 function sideColHtml(){
   var o=S.pills.bl,oc=S.pills.cal;
   var cal='<div class="nvb-pwrap">'+pillBtn('cal','Calendar',MN[S.cal.m]+' '+S.cal.y,oc,false)+(oc?calCard():'')+'</div>';
-  var list='<div class="cbl-tabs cbl-card">'+(o?'<p class="cbl-hint nvb-mh"><b>Five blasts this week</b> and one already sent.</p><p class="cbl-hint"><a href="dec-blasts-overview.html">Open the whole week</a></p>':'')+'<div>'+BL.map(function(b){
+  var list='<div class="cbl-tabs cbl-card">'+(o?'<p class="cbl-hint nvb-mh"><b>Four blasts this week</b> and one already sent.</p><p class="cbl-hint"><a href="dec-blasts-overview.html">Open the whole week</a></p>':'')+'<div>'+BL.map(function(b){
     var on=CUR&&b===CUR;
     return '<div class="cbl-tab'+(on?' on':'')+'"><a href="'+b.file+'" style="padding-left:12px"><span>'+esc(b.short)+'</span><small>'+(b.live?'sent, ':'to send, ')+esc(b.date.replace(' 2026',''))+'</small></a><span class="cbl-dot'+(b.live?' ok':'')+'" title="'+(b.live?'Sent':'Not sent yet')+'"></span></div>';
   }).join('')+'</div></div>';
