@@ -2035,7 +2035,7 @@ var BL=[
   plan:[692,708,257,196],planSrc:'list',loaded:true,def:true,tpl:true,img:true,wf:true,terms:true,tplName:'tr_dec_smoothing_v5',
   groups:[['Everyone with a blow-dry or smoothing this year',1853]],tasks:'Resend to clients Meta held back ran on 14 Dec 2026'},
  {id:'lost2',n:'Lost 999',short:'Lost 999',full:'Lost clients, no colour in 24 months, AED 999',c:2,file:'dec-lost-part2-blast.html',dow:'Tue',date:'15 Dec 2026',from:'14:00',start:840,after:'2 PM and 4 PM',
-  plan:[876,839,350,272],planSrc:'list',loaded:true,def:false,tpl:false,img:false,wf:false,terms:false,tplName:'tr_dec_lost_lapse_999_v2',valid:'All four salons: Mamsha al Saadiyat, Khalifa City A, Al Quoz and Motor City.',
+  plan:[876,839,350,272],planSrc:'list',loaded:true,def:false,tpl:false,img:false,noHdr:true,wf:false,terms:true,tplName:'tr_dec_lost_lapse_999_v2',valid:'All four salons: Mamsha al Saadiyat, Khalifa City A, Al Quoz and Motor City.',
   gate:{fail:5,stop:2,min:50,set:false},hours:'14:00 and 16:00, to 18:00',day:0,exDay:0,exStart:855,exDone:[],
   splits:[{l:'Send 1, 2 PM',s:'2 PM',plan:[438,420,175,136]},{l:'Send 2, 4 PM',s:'4 PM',plan:[438,419,175,136]}],
   groups:[['Tier B, no colour in 24 months',2337]],reply:'buttons',hand:true},
@@ -2045,7 +2045,7 @@ var BL=[
   splits:[{l:'Wave 1, not flagged',s:'Wave 1',plan:[756,736,283,257],note:'Goes first'},{l:'Wave 2, flagged (Meta refused her on Friday)',s:'Wave 2, flagged',plan:[176,200,89,46],note:'Waits for Kate',held:true}],
   groups:[['2 or more blow-dries in 12 months',982],['1 blow-dry in 12 months',1561]],reply:'YES',hand:false},
  {id:'lapsed1',n:'Lapse 999',short:'Lapse 999',full:'Lapsed clients with colour history, AED 999',c:4,file:'dec-lapsed-part1-blast.html',dow:'Thu',date:'17 Dec 2026',from:'11:00',start:660,after:'11 AM, 2 PM and 4 PM',
-  plan:[1182,1084,529,312],planSrc:'list',loaded:true,def:false,tpl:false,img:false,wf:false,terms:false,tplName:'tr_dec_lost_lapse_999_v2',valid:'All four salons: Mamsha al Saadiyat, Khalifa City A, Al Quoz and Motor City.',
+  plan:[1182,1084,529,312],planSrc:'list',loaded:true,def:false,tpl:false,img:false,noHdr:true,wf:false,terms:true,tplName:'tr_dec_lost_lapse_999_v2',valid:'All four salons: Mamsha al Saadiyat, Khalifa City A, Al Quoz and Motor City.',
   gate:{fail:5,stop:2,min:50,set:false},hours:'11:00, 14:00 and 16:00, to 18:00',day:2,exDay:2,exStart:675,
   splits:[{l:'Tier A1, blonde or balayage',s:'Tier A1',plan:[835,698,379,218]},{l:'Tier A2, other colour',s:'Tier A2',plan:[347,386,150,94]}],
   groups:[['Tier A1, blonde or balayage',2130],['Tier A2, other colour',977]],reply:'buttons',hand:true},
@@ -2170,7 +2170,7 @@ function costFig(n,lo){var c=cost(n);return aed(lo?c[0]:c[1])}
 /* ---- parts both the overview and the blast pages draw ---- */
 function readySteps(b,sendDoneTxt,sending){
   function li(cls,t,hand){return '<li class="'+cls+'"><i aria-hidden="true">'+(cls==='ok'?'✓':cls==='no'?'✕':cls==='go'?'›':'•')+'</i><span>'+esc(t)+(hand?' <b class="db-flag">by hand</b>':'')+'</span></li>'}
-  return '<ul class="db-steps" aria-label="Ready to send?">'+li(b.loaded?'ok':'no',b.loaded?'List loaded':'List not loaded')+li(b.def?'ok':'no',b.def?'Set up in the sender':'Not set up in the sender')+li(b.tpl?'ok':'no',b.tpl?'Template ticked approved':'Template not ticked')+li(b.img?'ok':'no',b.img?'Header image set':'No header image set')+li(b.wf?'ok':'no',b.wf?'Workflow tested':'Workflow not tested',true)+li(b.terms?'ok':'no',b.terms?'Terms ready':'Terms not ready',true)+li(sendDoneTxt?'ok':sending?'go':'na',sendDoneTxt?'Sent':sending?'Sending now':'Not started')+'</ul>';
+  return '<ul class="db-steps" aria-label="Ready to send?">'+li(b.loaded?'ok':'no',b.loaded?'List loaded':'List not loaded')+li(b.def?'ok':'no',b.def?'Set up in the sender':'Not set up in the sender')+li(b.tpl?'ok':'no',b.tpl?'Template ticked approved':'Template not ticked')+li(b.img?'ok':'no',b.img?(b.noHdr?'No header needed, text only template':'Header image set'):'No header image set')+li(b.wf?'ok':'no',b.wf?'Workflow tested':'Workflow not tested',true)+li(b.terms?'ok':'no',b.terms?'Terms ready':'Terms not ready',true)+li(sendDoneTxt?'ok':sending?'go':'na',sendDoneTxt?'Sent':sending?'Sending now':'Not started')+'</ul>';
 }
 
 function stepsFor(b){return readySteps(b,b.id==='smoothing',b.id==='blowdry'&&ex())}
@@ -2578,7 +2578,7 @@ function msgSec(){
 }
 function tplSec(){
   return secN('bp-tpl','Template in respond.io','What exactly is the template, and is it ready?',
-   kvs([['Name',esc(B.tplName||'Not named yet')],['Our tick',B.tpl?'Ticked approved':'Not ticked'],['Header image',B.img?'Set':'Not set'],['Set up in the sender',B.def?'Yes, in the blast setup':'Not yet']])+
+   kvs([['Name',esc(B.tplName||'Not named yet')],['Our tick',B.tpl?'Ticked approved':'Not ticked'],['Header image',B.img?(B.noHdr?'Not needed, text only template':'Set'):'Not set'],['Set up in the sender',B.def?'Yes, in the blast setup':'Not yet']])+
    '<p class="nvb-small">Meta’s own approval status is not stored here. It lives in respond.io, so the tick above is ours.</p>');
 }
 function replySec(){
@@ -2737,7 +2737,7 @@ function applyLive(id,d){
   var b=bl(id);if(!b)return;
   if(d.sender&&typeof d.sender.on!=='undefined')LIVESENDER=d.sender;
   LIVE[id]=d;b.live=(id==='smoothing')||hasSent(d);
-  if(d.def!=null){b.def=!!d.def;b.tpl=!!d.tpl_ok;b.img=!!d.img}
+  if(d.def!=null){b.def=!!d.def;b.tpl=!!d.tpl_ok;b.img=!!d.img||!!b.noHdr}
   if(Number(d.list_all)>0){
     b.plan=d.list.slice();b.loaded=true;b.planSrc='list';
     var mix=d.mix||{},tot=sum(b.plan);
