@@ -164,7 +164,7 @@
     ],
     // December cheat sheet (Kate, 15 Dec 2026): the private sheet for Call Centre and Reception, in a frame.
     deccheat: [
-      { id: 'dc-sheet', need: 1, find: function () { return inFrame('decCheatFrame', '#csBox'); },
+      { id: 'dc-sheet', need: 1, find: function () { return inFrame('decCheatFrameSb', '#csBox'); },
         title: 'The December offers, in one place', text: 'This is the sheet to read from while you are on the phone or at the desk: what each December offer is, who it is for, and what to say. Scroll inside it. Open full screen gives you more room.' }
     ],
     gifttracker: [

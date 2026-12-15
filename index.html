@@ -22,7 +22,7 @@
 <link rel="apple-touch-icon" href="assets/favicon-96x96.png">
 <!-- The list of dashboard pages (names, levels, address slugs, flags): read by the address handling just below and by everything after. -->
 <script src="js/pages.js?v=c59a422b"></script>
-<script src="js/page-dates.js?v=5bff5f45"></script>
+<script src="js/page-dates.js?v=8e14c103"></script>
 <script src="js/page-status.js?v=d16ab3ee"></script>
 <!-- Kate, 19 Nov 2026: offers a refresh when the page someone is on was edited and pushed while it was open (js/page-refresh.js, page-versions.json). -->
 <script src="js/page-refresh.js?v=449920b0"></script>
@@ -3675,7 +3675,7 @@ table.tp-cmp td.bad{color:var(--bad)}
 <script src="/assets/theme-fade.js"></script>
 <script src="/assets/pill-select.js?v=759948a4"></script>
 <!-- Kate, 18 Nov 2026: the first-time guide on every report (page-guide.js, page_guide_* in Supabase). showView() calls TRSGuide.maybe(view). -->
-<script src="/js/page-guide.js?v=91a785a6"></script>
+<script src="/js/page-guide.js?v=9a1fb5d9"></script>
 <script src="js/site-track.js?v=fce53cc1" defer></script>
 </head>
 <body>
@@ -4787,7 +4787,7 @@ table.tp-cmp td.bad{color:var(--bad)}
   </div>
   <!-- DECEMBER CHEAT SHEET (Kate, 15 Dec 2026): hub/dec-cheat-sheet in a same-origin frame with ?embed=1, loaded on first open. The sheet itself is in the private bucket team-sheets and is fetched signed in. The page keeps its own height (it fills the frame), so the frame has a fixed height and follows only the dashboard's light or dark. -->
   <div id="view-deccheat" style="display:none">
-    <iframe id="decCheatFrame" title="December cheat sheet" scrolling="no" data-src="/hub/dec-cheat-sheet?embed=1"
+    <iframe id="decCheatFrameSb" title="December cheat sheet" scrolling="no" data-src="/hub/dec-cheat-sheet?embed=1"
       style="width:100%;height:calc(100vh - 120px);min-height:620px;border:none;display:block;background:transparent"></iframe>
   </div>
 
@@ -5968,7 +5968,7 @@ function showView(view, el){
   }
   // Kate, 15 Dec 2026: December cheat sheet. The frame loads on first opening and follows the dashboard's light or dark (no height fitting: the page fills the frame).
   if (view === 'deccheat') {
-    const cf = document.getElementById('decCheatFrame');
+    const cf = document.getElementById('decCheatFrameSb');
     if (cf && !cf.getAttribute('src') && cf.dataset.src) {
       cf.addEventListener('load', () => {
         try {

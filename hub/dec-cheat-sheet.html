@@ -33,6 +33,9 @@
   html.mx-embed body{min-height:0;background:transparent}
   html.mx-embed .wrap{max-width:none;padding:6px 0 0}
   html.mx-embed .cs-frame{height:calc(100vh - 210px)}
+  /* Kate, 15 Dec 2026: "cheat sheet doesnt match color ui of dashboard". In the dashboard frame: no second title (the masthead has it), and the sheet sits on the shell's own colour with no box round it. */
+  html.mx-embed .kb-page-title,html.mx-embed h1.kb-title{display:none}
+  html.mx-embed .cs-frame{border:0;border-radius:0;background:transparent}
   .cs-btn.cs-link{text-decoration:none;display:inline-flex;align-items:center}
   html.cs-full .kb-head,html.cs-full .kb-foot,html.cs-full .kb-page-title,html.cs-full .cs-bar,html.cs-full .cs-stat{display:none!important}
   html.cs-full body{min-height:0;background:var(--surface)}
@@ -55,7 +58,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/auth.js?v=3823f956"></script>
 <script src="/assets/theme-fade.js"></script>
-<script src="/hub/hub.js?v=efbb88b5"></script>
+<script src="/hub/hub.js?v=dc13d726"></script>
 <script src="/js/visits.js?v=e33b3a0d"></script>
 <script>
 (function () {
@@ -74,6 +77,26 @@
     var f = (r.data || []).filter(function (x) { return x.name === 'dec-cheat-sheet.html'; })[0];
     return f ? (f.updated_at || f.created_at || '') : '';
   }
+  // Kate, 15 Dec 2026: the sheet is a file of its own with its own near-black dark colours, logo and Dark switch. Shown in the dashboard it takes the dashboard's colours instead
+  // (the shell's background, cards, borders and greys, light and dark), drops its own logo and Dark switch (the masthead has them), and follows the dashboard's light or dark
+  // when that changes (a message from this page; the sheet answers only to its parent). Nothing of the sheet's words is here; only its colour names are.
+  var DK = '--paper:#2D2E37;--cream:#383944;--stone:#3f4052;--hair:rgba(250,248,243,.09);--card:#383944;--ink:#FAF8F3;--ink-soft:rgba(250,248,243,.72);--mint-soft:rgba(153,246,228,.12);--lav-soft:rgba(196,181,253,.13);--coral-soft:rgba(255,155,155,.12);--lime:rgba(238,243,199,.12)';
+  var SKIN = ':root,:root[data-theme="light"]{--paper:#FAF7F0;--cream:#F4F1E9;--stone:#E8E2D6;--hair:#E8E2D6;--card:#fff;--ink:#1A1A1A;--ink-soft:#565049}' +
+    ':root[data-theme="dark"]{' + DK + '}' +
+    '@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){' + DK + '}}' +
+    '.card,.toc{border-radius:10px}';
+  var SKIN_EMB = '.logo,.themebtn{display:none!important}.wrap{max-width:1100px;margin:0;padding:6px 0 70px}';
+  var LISTEN = '<script>addEventListener("message",function(e){if(e.source!==parent)return;var d=e.data;if(d&&(d.trsTheme==="dark"||d.trsTheme==="light"))document.documentElement.setAttribute("data-theme",d.trsTheme)})<\/script>';
+  function skin(html, emb) {
+    var css = '<style id="dash-skin">' + SKIN + (emb ? SKIN_EMB : '') + '</style>';
+    html = /<\/head>/i.test(html) ? html.replace(/<\/head>/i, function () { return css + '</head>'; }) : css + html;
+    return emb ? (/<\/body>/i.test(html) ? html.replace(/<\/body>/i, function () { return LISTEN + '</body>'; }) : html + LISTEN) : html;
+  }
+  function pushTheme() {
+    var f = $('csFrame'), th = document.documentElement.getAttribute('data-theme');
+    if (f && f.contentWindow && (th === 'dark' || th === 'light')) f.contentWindow.postMessage({ trsTheme: th }, '*');
+  }
+  try { new MutationObserver(pushTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); } catch (e) {}
   async function draw() {
     var box = $('csBox'), meta = $('csMeta');
     box.innerHTML = '<p class="kb-meta">Loading…</p>';
@@ -86,6 +109,8 @@
       return;
     }
     var html = await r.data.text();
+    var EMB = document.documentElement.classList.contains('mx-embed');
+    html = skin(html, EMB);
     // The sheet follows the dashboard's light or dark on opening (it has its own Dark switch too).
     var th = document.documentElement.getAttribute('data-theme');
     if (th === 'dark' || th === 'light') html = html.replace(/<html\b([^>]*)>/i, function (m, a) { return '<html' + a.replace(/\sdata-theme="[^"]*"/i, '') + ' data-theme="' + th + '">'; });
@@ -93,6 +118,7 @@
     url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
     box.innerHTML = '<iframe class="cs-frame" id="csFrame" title="December offers: call centre and reception cheat sheet" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe>';
     $('csFrame').src = url;
+    $('csFrame').onload = pushTheme;
     if (/[?&]full=1\b/.test(location.search)) document.title = 'December offers cheat sheet · Tara Rose Salons';
     try { var t = await stamp(); meta.textContent = t ? 'Updated ' + when(t) + ' (UAE time). Internal, for the team only.' : 'Internal, for the team only.'; } catch (e) { meta.textContent = 'Internal, for the team only.'; }
   }
