@@ -85,7 +85,8 @@
     ':root[data-theme="dark"]{' + DK + '}' +
     '@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){' + DK + '}}' +
     '.card,.toc{border-radius:10px}';
-  var SKIN_EMB = '.logo,.themebtn{display:none!important}.wrap{max-width:1100px;margin:0;padding:6px 0 70px}';
+  // The sheet's own "Jump to" rail is fixed at the left from 1240px wide (left 24px, 176px wide), so from there the page starts 216px in; under 1240px it is a Contents button and the page takes the full width.
+  var SKIN_EMB = '.logo,.themebtn{display:none!important}.wrap{max-width:1100px;margin:0;padding:6px 0 70px}@media (min-width:1240px){.wrap{margin-left:216px}}';
   var LISTEN = '<script>addEventListener("message",function(e){if(e.source!==parent)return;var d=e.data;if(d&&(d.trsTheme==="dark"||d.trsTheme==="light"))document.documentElement.setAttribute("data-theme",d.trsTheme)})<\/script>';
   function skin(html, emb) {
     var css = '<style id="dash-skin">' + SKIN + (emb ? SKIN_EMB : '') + '</style>';
