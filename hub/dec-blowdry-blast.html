@@ -5,6 +5,9 @@
 <script>try{if(/[?&]embed=1\b/.test(location.search))document.documentElement.classList.add('mx-embed')}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Database Blasts, December: Blow-dry package</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-96x96.png" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="/assets/favicon-96x96.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
@@ -2340,7 +2343,33 @@ function blowRange(){var m=qN(B)/(PACE/60);return hm(585+m)+' to '+hm(600+m)}
 /* clickable counts for Who gets it (Kate, 15 Dec 2026): each wave and group figure opens its counts */
 function splitWin(b,k,i){var sp=b.splits[k],n=sp.plan[i];return win('aud-'+b.id+'-'+SK[i]+'-s'+k,b.n+', '+sp.s+', '+SN[i]+': '+fmt(n),res([{k:'w',l:'What'},{k:'n',l:'Clients',t:'num'}],[{w:sp.l,n:n}],{w:'Total',n:n},b.n+' at '+SN[i]+'.',LAST()))}
 function groupWin(b,gi){var g=b.groups[gi];return win('aud-'+b.id+'-g'+gi,b.n+', '+g[0]+': '+fmt(g[1]),res([{k:'w',l:'What'},{k:'n',l:'Clients',t:'num'}],[{w:g[0],n:g[1]}],{w:'Total',n:g[1]},'Each client is in one group only, the first that fits. The split of a group by salon is not held on this page.',LAST()))}
+/* Blow-dry only: Who gets it laid out like the smoothing page (15 Dec 2026). Salon rows; columns are the two groups, the two waves and the total. Every figure opens counts, no names. */
+var GWK=['regular','single'],GWL=['2 or more blow-dries in 12 months','1 blow-dry in 12 months'],GWS=['2+ blow-dries','1 blow-dry'],WVL=['Wave 1, not flagged, goes first','Wave 2, flagged, waits for Kate'],WVS=['Wave 1','Wave 2, flagged'];
+function gwN(g,w,i){var s=0;GWK.forEach(function(k,gi){if(g!=null&&g!==gi)return;['w1','w2'].forEach(function(wn,wi){if(w!=null&&w!==wi)return;SK.forEach(function(_,j){if(i!=null&&i!==j)return;s+=((B.gw[k]||{})[wn]||[])[j]||0})})});return s}
+function gwWin(g,w,i){
+  var t=gwN(g,w,i),bits=[B.n],rows=[],lab;
+  if(i!=null)bits.push(SN[i]);if(g!=null)bits.push(GWL[g]);if(w!=null)bits.push(WVS[w]);
+  if(i==null){lab='Salon';SN.forEach(function(s,j){var n=gwN(g,w,j);rows.push(cell({w:s},'n',n,n>0?gwWin(g,w,j):null))})}
+  else if(g==null){lab='Group';GWL.forEach(function(l,gi){var n=gwN(gi,w,i);rows.push(cell({w:l},'n',n,n>0?gwWin(gi,w,i):null))})}
+  else if(w==null){lab='Wave';WVL.forEach(function(l,wi){var n=gwN(g,wi,i);rows.push(cell({w:l},'n',n,n>0?gwWin(g,wi,i):null))})}
+  else{lab='What';rows.push({w:bits.slice(1).join(', '),n:t})}
+  return win('aud-bd-'+[g,w,i].join('-'),bits.join(', ')+': '+fmt(t),res([{k:'w',l:lab},{k:'n',l:'Clients',t:'num'}],rows,{w:'Total',n:t},'Each client sits in one group only, the first that fits. Wave 2 is the clients Meta refused on Friday.',LAST()));
+}
+function audBd(){
+  var tot=sum(B.plan),labs=[GWS[0],GWS[1],WVS[0],WVS[1],'Total'],cols=[[0,null],[1,null],[null,0],[null,1],[null,null]];
+  function cellH(g,w,i,lab){var n=gwN(g,w,i);return '<span class="ds-c" data-l="'+esc(lab)+'">'+(n>0?FIG(fmt(n),function(){return gwWin(g,w,i)}):'0')+'</span>'}
+  var h='<div class="nvb-bigno">'+FIG(fmt(tot),function(){return gwWin(null,null,null)})+'</div><p class="nvb-small">clients get this message, split by salon, group and wave. Tap any number to see why it is that number. Client names are not on this page.</p>';
+  h+='<div class="ds-mx"><div class="ds-r ds-h"><span>Salon</span>'+labs.map(function(l){return '<span>'+esc(l)+'</span>'}).join('')+'</div>';
+  SN.forEach(function(s,i){h+='<div class="ds-r"><b>'+esc(s)+'</b>'+cols.map(function(c,k){return cellH(c[0],c[1],i,labs[k])}).join('')+'</div>'});
+  h+='<div class="ds-r ds-f"><b>Total</b>'+cols.map(function(c,k){return cellH(c[0],c[1],null,labs[k])}).join('')+'</div></div>';
+  h+='<div class="ds-how"><span class="nvb-small"><b>Send in waves.</b> A row is one salon. Wave 1 ('+fmt(gwN(null,0,null))+') goes first. Wave 2 ('+fmt(gwN(null,1,null))+') is the clients Meta refused on Friday, and it waits until Kate has seen how wave 1 went. The list is saved for the send, read from the database '+esc(LIVENOW)+'.'+(sent(B.id)?'':' Nothing is queued or sent.')+'</span>'+
+    '<span class="nvb-small"><b>How the split works.</b> Each client sits in one group only, the first that fits, so nobody is counted twice.</span>'+
+    '<span class="nvb-small"><b>2+ blow-dries.</b> Two or more blow-dries in the last 12 months.</span><span class="nvb-small"><b>1 blow-dry.</b> One blow-dry in the last 12 months.</span></div>';
+  return secN('bp-aud','Who gets it','Which clients are in this blast, and how many? '+P.steps+'. '+(P.listNote||(B.loaded?'The list is loaded.':'The list is not loaded: these are the draft counts of 14 Dec 2026.')),
+   h+'<p class="db-note">'+(P.note||B.note||'')+' A client can also be on another blast: the overview counts the pairs.</p>',B.loaded?'Live data, read '+LIVENOW:'Draft counts, list not loaded','');
+}
 function audSec(){
+  if(B.id==='blowdry'&&B.gw)return audBd();
   var rows=SN.map(function(s,i){return {i:i,sal:s,t:B.plan[i],cells:B.splits.map(function(sp){return sp.plan[i]})}});
   var cols=[col('sal','Salon','txt',function(r){return r.sal},{sk:function(r){return r.i}})];
   B.splits.forEach(function(sp,k){cols.push(col('s'+k,sp.s,'num',function(r){return r.cells[k]},{disp:function(r){return fmt(r.cells[k])},cell:function(r){var v=r.cells[k];return v>0?FIG(fmt(v),function(){return splitWin(B,k,r.i)}):'0'}}))});
@@ -2672,6 +2701,11 @@ function applyLive(id,d){
       b.splits=[{l:'Sent first',s:'Sent first',plan:b.plan.map(function(x,i){return x-(b.flag?b.flag[i]:0)})},{l:'Flagged, sent last (Meta refused her on Friday)',s:'Flagged, last',plan:(b.flag||[0,0,0,0]).slice(),note:'Last in the queue'}];
     }else if(id==='smoothing'){
       b.groups=[['Everyone with a blow-dry or smoothing this year',tot]];
+    }else if(id==='blowdry'&&d.grpwave&&d.grpwave.regular&&d.grpwave.single){
+      var R=d.grpwave.regular,S2=d.grpwave.single,add=function(a,c){return a.map(function(x,i){return x+c[i]})};
+      b.gw=d.grpwave;
+      b.splits[0].plan=add(R.w1,S2.w1);b.splits[1].plan=add(R.w2,S2.w2);b.flag=b.splits[1].plan.slice();
+      b.groups=[['2 or more blow-dries in 12 months',sum(R.w1)+sum(R.w2)],['1 blow-dry in 12 months',sum(S2.w1)+sum(S2.w2)]];
     }
   }else if(id!=='smoothing'){b.loaded=false}
   if(id==='smoothing'&&hasSent(d))SMS=liveSMS(d);
