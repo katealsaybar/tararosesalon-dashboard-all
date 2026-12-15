@@ -194,14 +194,20 @@
   function askOk() {
     var a = DS.ask; if (!a || DS.busy) return false;
     var typedOk = !a.need || String(DS.typed).trim().toUpperCase().replace(/\s+/g, ' ') === a.need.toUpperCase();
-    if (a.kind === 'live') return typedOk;
+    if (a.kind === 'live' || a.kind === 'point') return typedOk && !(a.kind === 'point' && (!window.DEC_PAGE_BLAST || !foreign() || sums().queued > 0));
     if (a.kind === 'resend') return !!a.pv && !a.err && a.pv.ok > 0 && typedOk && !((DS.info && DS.info.blocks) || []).length;
     return !!a.pv && !a.err && a.pv.ok > 0 && typedOk && !(a.live && ((DS.info && DS.info.blocks) || []).length);
   }
   function modalHtml() {
     var a = DS.ask, i = DS.info; if (!a || !i) return '';
     var head, body, foot;
-    if (a.kind === 'live') {
+    if (a.kind === 'point') {
+      head = 'Point the sender at ' + a.label + '?';
+      body = '<p>The sender is pointed at <b>' + esc(i.blast_label || i.blast) + '</b> now. After this, the panel on every December page works on <b>' + esc(a.label) + '</b>: its list, its template and its hours.</p>' +
+        '<p class="nvb-small">This queues nothing and sends nothing. Sending stays ' + (!i.enabled ? 'off' : i.dry_run ? 'on, dry run' : 'on, live') + ', and a real send still needs its own typed SEND and number. The wave setting goes back to everyone.</p>' +
+        '<label class="nvb-sl" for="dsTyped">Type <b>POINT</b> to confirm</label><input id="dsTyped" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" value="' + esc(DS.typed) + '">';
+      foot = '<button type="button" class="nvb-btn pri" data-ds="askgo"' + (askOk() ? '' : ' disabled') + '>Point the sender here</button>';
+    } else if (a.kind === 'live') {
       head = 'Go live?';
       body = '<p>Right now every message sent from here is a <b>dry run</b>: nothing reaches a client. Going live means the next blast you queue sends real WhatsApp messages to real clients, from ' + esc(i.channel) + '.</p>' +
         '<label class="nvb-sl" for="dsTyped">Type <b>LIVE</b> to go live</label><input id="dsTyped" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" value="' + esc(DS.typed) + '">' +
@@ -254,7 +260,14 @@
     var open = '<div class="ds-snd" id="dsSnd">';
     if (DS.na) return open + '<div class="cbl-card cbl-when nvb-send"><h3>Send from the site</h3><p class="nvb-small">Sending from this page is for Level 5 only. Kate sends it.</p></div></div>';
     var i = DS.info;
-    if (foreign()) return open + '<div class="cbl-card cbl-when nvb-send"><h3>Send from the site</h3><p class="nvb-small"><b>The sender is pointed at ' + esc(i.blast_label || i.blast) + ', not at this blast.</b> Nothing can be sent from this page, and there is no Send button here. It can send this blast once it is pointed here.</p></div></div>';
+    if (foreign()) {
+      var fq = sums().queued, fdef = window.DEC_PAGE_DEF !== false, fwhy = fq > 0 ? n(fq) + ' messages are still queued for ' + (i.blast_label || i.blast) + '. Let them go or cancel them on that blast first.' : !fdef ? 'This blast is not set up in the sender yet (no template, image and hours saved for it), so the sender cannot be pointed here.' : '';
+      return open + '<div class="cbl-card cbl-when nvb-send"><h3>Send from the site</h3><p class="nvb-small"><b>The sender is pointed at ' + esc(i.blast_label || i.blast) + ', not at this blast.</b> Nothing can be sent from this page until it is pointed here. Pointing it only changes which blast the panel works on: it does not queue or send anything, and sending stays as it is (' + (!i.enabled ? 'off' : i.dry_run ? 'on, dry run' : 'on, live') + ').</p>' +
+        (fwhy ? '<p class="nvb-small nvb-err" role="alert">' + esc(fwhy) + '</p>' : '') +
+        (DS.err ? '<p class="nvb-err nvb-small" role="alert">' + esc(DS.err) + '</p>' : '') +
+        (DS.note ? '<p class="nvb-small" role="status">' + esc(DS.note) + '</p>' : '') +
+        '<div class="nvb-sbtns">' + btn('pointask', 'Point the sender at this blast…', { pri: true, off: DS.busy || !!fwhy }) + '</div></div>' + modalHtml() + '</div>';
+    }
     if (!i) return open + '<div class="cbl-card cbl-when nvb-send"><h3>Send from the site</h3><p class="nvb-small">' + (DS.err ? 'It did not load: ' + esc(DS.err) : 'Loading…') + '</p></div></div>';
     var live = !i.dry_run, on = i.enabled, t = sums(), some = !!(DS.sal || DS.grp);
     var g = i.gate || {}, gs = Number(g.sent || 0), gf = Number(g.failed || 0), gp = Number(g.stop || 0);
@@ -605,11 +618,13 @@
       return;
     }
     if (p[0] === 'golive') { DS.typed = ''; DS.err = ''; DS.ask = { kind: 'live', need: 'LIVE' }; redraw(); return; }
+    if (p[0] === 'pointask') { if (!foreign() || sums().queued > 0 || window.DEC_PAGE_DEF === false) return; DS.typed = ''; DS.err = ''; DS.ask = { kind: 'point', need: 'POINT', target: window.DEC_PAGE_BLAST, label: window.DEC_PAGE_LABEL || window.DEC_PAGE_BLAST }; redraw(); return; }
     if (p[0] === 'askno') { DS.ask = null; DS.typed = ''; redraw(); return; }
     if (p[0] === 'askgo') {
       var a = DS.ask; if (!a || !askOk()) return;
       DS.ask = null; var typed = DS.typed; DS.typed = '';
-      if (a.kind === 'live') call('dec_send_config_set', { p_patch: { dry_run: false }, p_confirm: typed });
+      if (a.kind === 'point') call('dec_send_set_blast', { p_blast: a.target, p_flag: 'all' }, function (r) { setGroups(DS.info); DS.sal = null; DS.grp = null; DS.aud = null; DS.prev = null; DS.note = 'The sender is now pointed at ' + a.label + '. Nothing was queued or sent.'; });
+      else if (a.kind === 'live') call('dec_send_config_set', { p_patch: { dry_run: false }, p_confirm: typed });
       else if (a.kind === 'resend') call('dec_send_resend', { p_confirm: typed }, function (r) { DS.note = 'Queued again: ' + n(r.queued) + ' messages. They go out inside the hours, about ' + n(i.slot_cap) + ' every ' + n(i.slot_minutes) + ' minutes.'; });
       else if (!a.live) call('dec_send_enqueue', { p_salon: DS.sal, p_grp: DS.grp }, function (r) { DS.note = 'Queued as a dry run: ' + n(r.queued) + ' rows. Nothing goes to any client.'; });
       else call('dec_send_enqueue', { p_salon: DS.sal, p_grp: DS.grp, p_confirm: typed }, function (r) { DS.note = 'Queued: ' + n(r.queued) + ' messages (' + r.wave + '). They go out inside the hours, about ' + n(i.slot_cap) + ' every ' + n(i.slot_minutes) + ' minutes.'; });

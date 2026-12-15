@@ -1628,7 +1628,7 @@ html.mx-embed body{background:transparent}
 <button class="totop" id="totop" type="button" aria-label="Back to top of page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Top</button>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/auth.js?v=3823f956"></script>
-<script src="/js/dec-send.js?v=a12c5d54"></script>
+<script src="/js/dec-send.js?v=7910dbd3"></script>
 <script src="/js/dec-blasts-msgs.js?v=ffeaf0ba"></script>
 <script>
 /* kit: assets/pill-select.js, the site's own dropdown (inlined so every select here is the soft pill menu) */
@@ -2617,7 +2617,7 @@ function sendSec(){
   }
   if(!s&&window.decSendHtml)tiles='';   // before the first send the real panel below says it all; these tiles were typed defaults (5% gate, 'pointed at blow-dry')
   var send='<div class="cbl-card cbl-when nvb-send"><h3>Send from the site</h3><p class="nvb-small">Sending stays on the December send panel (Level 5). This page only reads. '+(B.loaded?'':'The list is not loaded, so nothing can be sent yet.')+'</p><div class="nvb-sbtns"><button type="button" class="nvb-btn pri" disabled>Send…</button></div></div>';
-  if(window.decSendHtml)send=decSendHtml();   // the real panel (js/dec-send.js), Level 5 only; the line above is the old read-only card, kept for a page opened without that file
+  if(window.decSendHtml){window.DEC_PAGE_DEF=!!B.def;window.DEC_PAGE_LABEL=B.n;send=decSendHtml();}   // the real panel (js/dec-send.js), Level 5 only; the line above is the old read-only card, kept for a page opened without that file
   return secN('bp-send','Sending','Is it ready, is sending on, and how far did it get?',stepsFor(B)+(tiles?'<div class="db-tiles" style="margin-top:12px">'+tiles+'</div>':'')+prog+send,'');
 }
 function whenSec(){
