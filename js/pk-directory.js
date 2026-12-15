@@ -114,7 +114,16 @@ const pkdCol = (k, l, t, raw, disp, cell, x) => ({ k, l, t, raw, disp, cell, x }
 function pkdMake(id, rows, cols, extra) {
   if (typeof TRSheet === 'undefined' || !document.getElementById(id)) return null;
   const old = pkdTs[id];
-  const T = TRSheet.table(Object.assign({ id, el: '#' + id, rows: () => rows, cols, limit: 10 }, extra || {}));
+  // Kate, 15 Dec 2026: a list over 10 rows was cut off with no way to the rest (Lost part 2, Gifting and the gift pages sat below row 10 of Message blasts). Every table opens on 20 rows and gets the pager under it: 1 to 15 of 15, Rows, Previous, Next.
+  const own = extra && extra.after;
+  const T = TRSheet.table(Object.assign({ id, el: '#' + id, rows: () => rows, cols, limit: 20 }, extra || {}, {
+    after: (T2, rs, all) => {
+      const tb = document.getElementById(id); if (!tb) return;
+      let pg = document.getElementById(id + 'Pg');
+      if (!pg) { pg = document.createElement('div'); pg.id = id + 'Pg'; pg.className = 'sx-pg'; tb.insertAdjacentElement('afterend', pg); }
+      TRSheet.pager(pg, T2, rs, 'rows');
+      if (own) own(T2, rs, all);
+    } }));
   T.sort = old ? old.sort : { k: 'fs', dir: 1 }; if (old) { T.f = old.f; T.more = old.more; }
   pkdTs[id] = T; T.draw(); return T;
 }
