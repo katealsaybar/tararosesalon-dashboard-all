@@ -2388,7 +2388,8 @@ function audBdW(){
     SN.forEach(function(s,i){h+='<div class="ds-r"><b>'+esc(s)+'</b>'+ws.map(function(w,k){return cellW(w,i,f,labs[k])}).join('')+'</div>'});
     return h+'<div class="ds-r ds-f"><b>Total</b>'+ws.map(function(w,k){return cellW(w,null,f,labs[k])}).join('')+'</div></div>';
   }
-  var h='<div class="nvb-bigno">'+FIG(fmt(per[0]),function(){return wvWin(0,null,false)})+'</div><p class="nvb-small">clients in each wave. There are 3 waves, so '+FIG(fmt(tot),function(){return wvWin(null,null,false)})+' clients get this message in all. Tap any number to see why it is that number. Client names are not on this page.</p>';
+  var h='<div class="nvb-bigno">'+FIG(fmt(tot),function(){return wvWin(null,null,false)})+'</div><p class="nvb-small">clients get this message, in 3 waves of '+per.map(function(x,w){return FIG(fmt(x),function(){return wvWin(w,null,false)})}).join(', ')+'. Tap any number to see why it is that number. Client names are not on this page.</p>';
+  h+='<div class="db-nums">'+[0,1,2].map(function(w){return '<div><small>'+WVN[w]+'</small><b>'+FIG(fmt(per[w]),function(){return wvWin(w,null,false)})+'</b><em>'+esc(WVT[w])+'. '+FIG(fmt(wvN(w,null,true)),function(){return wvWin(w,null,true)})+' flagged</em></div>'}).join('')+'</div>';
   h+=tbl4(false);
   h+='<h4 style="margin-top:18px">Flagged inside each wave</h4><p class="db-note" style="margin:0 0 4px">Meta refused these on Friday. They are already counted in the table above, and they go out with their wave.</p>'+tbl4(true);
   h+='<div class="ds-how"><span class="nvb-small"><b>Send in 3 waves.</b> A row is one salon. '+[0,1,2].map(function(w){return '<b>'+WVN[w]+'</b> ('+fmt(per[w])+', '+fmt(wvN(w,null,true))+' flagged) goes '+esc(WVT[w])}).join('; ')+'. Wave 2 and wave 3 are released into the sender only after the wave before is queued. The list was read from the database '+esc(LIVENOW)+'.'+(sent(B.id)?'':' Nothing is queued or sent.')+'</span>'+
@@ -2747,7 +2748,7 @@ function applyLive(id,d){
   var b=bl(id);if(!b)return;
   if(d.sender&&typeof d.sender.on!=='undefined')LIVESENDER=d.sender;
   LIVE[id]=d;b.live=(id==='smoothing')||hasSent(d);
-  if(id==='blowdry'){b.waves=(d.waves&&d.waves.w1)?d.waves:null;if(b.waves)b.flagMode='waves'}  /* 3 waves of 846, flagged inside each wave (16 Dec 2026): nothing is held back for a later wave by the queue */
+  if(id==='blowdry'){b.waves=(d.waves&&d.waves.w1)?d.waves:null}
   if(d.def!=null){b.def=!!d.def;b.tpl=!!d.tpl_ok;b.img=!!d.img||!!b.noHdr;if(b.tplLock){b.def=false;b.tpl=false}}
   if(Number(d.list_all)>0){
     b.plan=d.list.slice();b.loaded=true;b.planSrc='list';
@@ -2770,6 +2771,8 @@ function applyLive(id,d){
       b.groups=[['2 or more blow-dries in 12 months',sum(R.w1)+sum(R.w2)],['1 blow-dry in 12 months',sum(S2.w1)+sum(S2.w2)]];
     }
   }else if(id!=='smoothing'){b.loaded=false}
+  /* Blow-dry, 16 Dec 2026 (Kate): the audience is all 3 waves, 2,538, not just the 846 in the sender. The rows parked for wave 2 and wave 3 are held, so the queue (plan minus held) is what the sender carries now. */
+  if(id==='blowdry'&&b.waves&&b.loaded){var tw=[0,0,0,0];['w1','w2','w3'].forEach(function(k){((b.waves[k]||{}).all||[]).forEach(function(x,i){tw[i]+=x||0})});var cur=b.plan.slice();b.plan=tw;b.flag=tw.map(function(x,i){return Math.max(0,x-cur[i])});b.flagMode='wave2'}
   if(id==='smoothing'&&hasSent(d))SMS=liveSMS(d);
 }
 /* what the page asks for: the overview needs every blast, a blast page only its own (and smoothing, which the overview and calendar mention) */
