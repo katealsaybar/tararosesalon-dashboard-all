@@ -1630,7 +1630,7 @@ html.mx-embed body{background:transparent}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/auth.js?v=3823f956"></script>
 <script src="/js/dec-send.js?v=7a9d5ec1"></script>
-<script src="/js/dec-blasts-msgs.js?v=9c5a835c"></script>
+<script src="/js/dec-blasts-msgs.js?v=ebc9fa7b"></script>
 <script>
 /* kit: assets/pill-select.js, the site's own dropdown (inlined so every select here is the soft pill menu) */
 /* kit: assets/pill-select.js, the site's own dropdown (inlined so every select here is the soft pill menu) */
@@ -2046,7 +2046,7 @@ var BL=[
   splits:[{l:'Wave 1, not flagged',s:'Wave 1',plan:[756,736,283,257],note:'Goes first'},{l:'Wave 2, flagged (Meta refused her on Friday)',s:'Wave 2, flagged',plan:[176,200,89,46],note:'Waits for Kate',held:true}],
   groups:[['2 or more blow-dries in 12 months',982],['1 blow-dry in 12 months',1561]],reply:'YES',hand:false},
  {id:'lapsed1',n:'Lapse 999',short:'Lapse 999',full:'Lapsed clients with colour history, AED 999',c:4,file:'dec-lapsed-part1-blast.html',dow:'Thu',date:'17 Dec 2026',from:'11:00',start:660,after:'11 AM, 2 PM and 4 PM',
-  plan:[1182,1084,529,312],planSrc:'list',loaded:true,def:false,tpl:false,img:false,wf:false,terms:true,tplName:'tr_dec_lapsed_999_a',valid:'All four salons: Mamsha al Saadiyat, Khalifa City A, Al Quoz and Motor City.',
+  plan:[1182,1084,529,312],planSrc:'list',loaded:true,def:false,tpl:false,img:false,wf:true,terms:true,tplName:'tr_dec_lapsed_999_b',valid:'All four salons: Mamsha al Saadiyat, Khalifa City A, Al Quoz and Motor City.',
   gate:{fail:5,stop:2,min:50,set:false},hours:'11:00, 14:00 and 16:00, to 18:00',day:2,exDay:2,exStart:675,
   splits:[{l:'Tier A1, blonde or balayage',s:'Tier A1',plan:[835,698,379,218]},{l:'Tier A2, other colour',s:'Tier A2',plan:[347,386,150,94]}],
   groups:[['Tier A1, blonde or balayage',2130],['Tier A2, other colour',977]],reply:'buttons',hand:true},
@@ -2338,7 +2338,7 @@ var PAGES={
   h1ex:function(f){return 'Lapse 999 is sending: '+fmt(tried(sent(B.id)))+' of '+fmt(qN(B))+' tried, finishing about '+finTxt('lapsed1')+'.'},
   when:'Thu 17 Dec 2026, in three sends: 11 AM, 2 PM and 4 PM. It goes on its own day, after Lost (Tue 15 Dec) and blow-dry (Wed 16 Dec). Tier A1 goes first, then A2.',
   why:['Colour clients who have not been in for 18 weeks or more. In October the colour win-back was the blast that brought money in.','It goes on Thu 17 Dec 2026 and the offer ends on 24 Dec 2026, so there are seven days left for the service itself.','If we do nothing these colour clients hear nothing from us before the offer ends.'],
-  tpl:'tr_dec_lost_lapse_999_v2: the same template as Lost, flat AED 999, two buttons (Read the T&Cs, Book my colour). Its Meta status is in respond.io, this page does not know it.',
+  tpl:'tr_dec_lapsed_999_b, the same template as Lost: Approved on 14 Dec, with the 999 poster as its header. The text says starts from AED 999. Three buttons: Show me the offer, Book my colour, Help me choose; the reply flow also answers Read the T&Cs.',
   dec:['5,444 clients on the list, with Motor City: Motor City is in (Kate, 14 Dec night, relayed).','Lapse is tiers A1 and A2 (3,107). It goes on Thu 17 Dec 2026, at 11 AM, 2 PM and 4 PM (Zoom with Christa, 15 Dec).','The price is a flat AED 999. Booked and done by 24 December. The 24th is a working day (Kate, 15 Dec).','The sender stops at 18:00 (was 16:00).'],
   open:['The button workflow is not built. Read the T&Cs and Book my colour each need an exact-match reply (see the reply spec, 15 Dec).','The list was built on 14 Dec. It is rerun on the morning of the send so booked-ahead clients and opt-outs are current, so the counts can move a little.','Check the stylists’ open slots for 18 to 24 Dec 2026: the offer ends 24 Dec.','The artwork still says FROM 999 AED ONLY and Today until December 24 only. It has to match the message.'],
   steps:'Tier A1 then A2',handover:true,
