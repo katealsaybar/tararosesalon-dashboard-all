@@ -5,6 +5,9 @@
    The page (hub/dec-smoothing-blast.html) calls window.decSendHtml() where the Sending card goes and window.decSendBind() is wired by this file itself. */
 (function () {
   'use strict';
+
+  /* the card's own styles, so every December blast page gets them from this one file (own .rt- prefix, no kit class reused) */
+  (function () { if (document.getElementById('dsRouteCss')) return; var st = document.createElement('style'); st.id = 'dsRouteCss'; st.textContent = '.rt{display:grid;gap:10px}\n.rt h3{margin:0}\n.rt-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 14px;padding:12px 0;border-top:1px solid var(--border)}\n.rt-who b{display:block;font-size:15px}\n.rt-who span{display:block;font-size:13px;color:var(--muted)}\n.rt-seg{display:flex;width:270px;background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:3px;gap:2px}\n.rt-seg button{flex:1 1 0;font:inherit;font-size:13.5px;font-weight:600;color:var(--muted);background:transparent;border:1px solid transparent;border-radius:999px;padding:0 14px;min-height:34px;cursor:pointer;white-space:nowrap}\n.rt-seg button[aria-pressed="true"]{background:var(--surface);color:var(--text);border-color:var(--text);box-shadow:var(--shadow)}\n.rt-seg button:disabled{opacity:.45;cursor:default}\n.rt-st{grid-column:1 / -1;display:flex;gap:8px;align-items:center;flex-wrap:wrap}\n.rt-tm{grid-column:1 / -1;margin:0}\n.rt-t{min-height:34px;padding:0 14px;font-size:13px}\n.rt-sum{display:flex;gap:8px;flex-wrap:wrap;padding-top:2px}\n.rt .chip{display:inline-block;font-size:12.5px;color:var(--muted);background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:3px 11px}\n.rt .chip.warn{background:var(--warn-bg);color:var(--warn);border-color:transparent}\n@media (max-width:640px){\n  .rt-row{grid-template-columns:minmax(0,1fr)}\n  .rt-seg{width:100%}\n  .rt-seg button{min-height:44px;font-size:14px;padding:0 8px;white-space:normal;line-height:1.2}\n  .rt .nvb-sbtns .nvb-btn,.rt-t{min-height:44px}\n  .rt .chip{font-size:13px}\n}'; (document.head || document.documentElement).appendChild(st); })();
   var SALONS = [['SAA', 'Saadiyat'], ['KCA', 'Khalifa City A'], ['MC', 'Motor City'], ['AQ', 'Al Quoz']];
   var GROUPS = [['smoothing', 'Smoothing'], ['lapsed', 'Lapsed'], ['regular', 'Regular blow-dry'], ['single', 'One blow-dry']];
   var GLABEL = { smoothing: 'Smoothing', lapsed: 'Lapsed', regular: 'Regular blow-dry', single: 'One blow-dry' };
@@ -20,7 +23,7 @@
   function blastLine() { return (DS.info && DS.info.blast_line) || 'December smoothing: 20% off until 24 December'; }
   function winFrom(i) { return i.blast_from != null ? i.blast_from : i.min_from; }
   function winTo(i) { return i.blast_to != null ? i.blast_to : i.min_to; }
-  var DS = { aud: null, audBusy: false, info: null, na: false, loading: false, busy: false, err: '', sal: null, grp: null, prev: null, ask: null, typed: '', test: null, note: '', timer: null, fold: {}, pace: null, paceMsg: '', paceErr: '' };
+  var DS = { aud: null, audBusy: false, info: null, na: false, loading: false, busy: false, err: '', sal: null, grp: null, prev: null, ask: null, typed: '', test: null, note: '', timer: null, fold: {}, pace: null, paceMsg: '', paceErr: '', route: null, rtMsg: '', rtTest: {} };
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function n(x) { return Number(x || 0).toLocaleString('en-GB'); }
@@ -36,7 +39,7 @@
   async function load(quiet) {
     if (DS.loading) return;
     DS.loading = true;
-    try { DS.info = await rpc('dec_send_info'); setGroups(DS.info); DS.na = false; DS.err = ''; }
+    try { DS.info = await rpc('dec_send_info'); setGroups(DS.info); DS.na = false; DS.err = ''; try { DS.route = await rpc('dec_send_route_info'); } catch (e2) { DS.route = null; } }
     catch (e) { var m = String(e.message || e); if (/Level 5/i.test(m)) DS.na = true; else if (!DS.info) { DS.na = false; DS.err = m; } }
     DS.loading = false;
     var typing = isTyping();
@@ -210,7 +213,7 @@
       foot = '<button type="button" class="nvb-btn pri" data-ds="askgo"' + (askOk() ? '' : ' disabled') + '>Point the sender here</button>';
     } else if (a.kind === 'live') {
       head = 'Go live?';
-      body = '<p>Right now every message sent from here is a <b>dry run</b>: nothing reaches a client. Going live means the next blast you queue sends real WhatsApp messages to real clients, from ' + esc(i.channel) + '.</p>' +
+      body = '<p>Right now every message sent from here is a <b>dry run</b>: nothing reaches a client. Going live means the next blast you queue sends real WhatsApp messages to real clients, from ' + fromTxt(i) + '.</p>' +
         '<label class="nvb-sl" for="dsTyped">Type <b>LIVE</b> to go live</label><input id="dsTyped" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" value="' + esc(DS.typed) + '">' +
         '<p class="nvb-small">Sending also has to be switched on, and each send still asks for its own typed confirmation.</p>';
       foot = '<button type="button" class="nvb-btn pri" data-ds="askgo"' + (askOk() ? '' : ' disabled') + '>Go live</button>';
@@ -233,7 +236,7 @@
         sndRow('Not yet, 24 hours have not passed', rp ? n(rwait) + (rwait && rp.next_ready ? '<small> · the first is ready ' + esc(dubaiStamp(rp.next_ready)) + ' Dubai time</small>' : '') : '…') +
         sndRow('Left out', rp ? n(rother) + (rother ? '<small> · ' + Object.keys(rsk).filter(function (k) { return k.indexOf('Waiting') !== 0; }).map(function (k) { return n(rsk[k]) + ' ' + esc(k.toLowerCase()); }).join(', ') + '</small>' : '') : '…') +
         sndRow('Sending time', rmins == null ? '…' : (rn ? 'about ' + (rmins >= 120 ? (Math.round(rmins / 6) / 10) + ' hours' : rmins + ' minutes') : 'nothing to send') + '<small> · ' + n(i.slot_cap) + ' every ' + n(i.slot_minutes) + ' minutes, ' + hm(winFrom(i)) + ' to ' + hm(winTo(i)) + '</small>') +
-        sndRow('From', esc(i.channel)) + '</div>' +
+        sndRow('From', fromTxt(i)) + '</div>' +
         '<label class="nvb-sl" for="dsTyped">Type <b>RESEND</b> to confirm</label><input id="dsTyped" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" value="' + esc(DS.typed) + '">' +
         '<p class="nvb-small">The same message, word for word, once more to a client Meta held back (131049 or 130472), 24 hours after the first try. Never a third time. A number WhatsApp cannot reach is not retried. Anyone who wrote STOP, wrote back, opted out or was messaged in the last 24 hours is left out.</p>';
       foot = '<button type="button" class="nvb-btn pri" data-ds="askgo"' + (askOk() ? '' : ' disabled') + '>Send again' + (rn == null ? '' : ' to ' + n(rn)) + '</button>';
@@ -252,7 +255,7 @@
         sndRow('Header image', i.has_image ? 'The header photo for this blast' : 'Not set yet') +
         sndRow('Cost, at most', nq == null ? '…' : 'AED ' + n(Math.round(nq * RATE_AED)) + '<small> · about USD ' + n(Math.round(nq * RATE_USD)) + '; an undelivered message is not charged</small>') +
         sndRow('Sending time', nq == null ? '…' : esc(hrs) + '<small> · ' + n(i.slot_cap) + ' every ' + n(i.slot_minutes) + ' minutes, ' + hm(winFrom(i)) + ' to ' + hm(winTo(i)) + (ahead ? ', after the ' + n(ahead) + ' already queued' : '') + '</small>') +
-        sndRow('From', esc(i.channel)) + '</div>' +
+        (rtRows() && pv ? fromRowsHtml(pv.cells) : sndRow('From', fromTxt(i))) + '</div>' +
         (live && blocks.length ? '<p class="nvb-err nvb-small" role="alert">Still to do before it can go: ' + blocks.map(esc).join('; ').toLowerCase() + '.</p>' : '') +
         (live && a.need ? '<label class="nvb-sl" for="dsTyped">Type <b>' + esc(a.need) + '</b> to confirm</label><input id="dsTyped" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" value="' + esc(DS.typed) + '">' : '') +
         '<p class="nvb-small">' + (i.cross_rules ? 'Anyone on an opt-out list, written to in the last 24 hours, or whose last message failed, is dropped again at queue time and once more just before their message goes.' : 'Anyone on an opt-out list, who wrote STOP, or whose last message in this blast failed, is dropped again at queue time and once more just before their message goes. Clients on another December blast are NOT dropped.') + '</p>';
@@ -284,6 +287,63 @@
       rows + body + '</div>';
   }
 
+
+  /* Which number sends it (Kate, 16 Dec 2026; migrations/dec_send_branch_route.sql). One switch per salon: its clients go from the call centre number or from that salon's own number.
+     A client only ever goes from HER OWN salon's number. A salon number can be switched on only after a test from that number went through for this blast (templates belong to the number). */
+  function rtRows() { return (DS.route && DS.route.length) ? DS.route : null; }
+  function rtOwnOn() { var r = rtRows(); return r ? r.filter(function (x) { return x.on; }) : []; }
+  function fromTxt(i) {   // the "From" line everywhere: the call centre number, plus the salon numbers that are switched on
+    var on = rtOwnOn(); if (!on.length) return esc(i.channel);
+    return esc(i.channel) + ' and the own number of ' + on.map(function (x) { return esc(x.label); }).join(', ');
+  }
+  function fromRowsHtml(cells) {   // the split of a wave by number, for the confirm window
+    var r = rtRows(); if (!r) return '';
+    var by = {}; (cells || []).forEach(function (c) { by[c.s] = (by[c.s] || 0) + Number(c.n || 0); });
+    var cc = 0, parts = [];
+    r.forEach(function (x) { var k = by[x.salon] || 0; if (x.on) { if (k) parts.push(esc(x.label) + ' ' + n(k) + ' from ' + esc(x.number)); } else cc += k; });
+    return sndRow('From', (cc ? 'Call centre ' + n(cc) : '') + (cc && parts.length ? ' · ' : '') + parts.join(' · ') + (parts.length ? '<small> · each client goes from her own salon’s number</small>' : ''));
+  }
+  function routeHtml() {
+    var r = rtRows(); if (!r || foreign()) return '';
+    var own = 0, cc = 0, rows = '', waitMoved = 0;
+    r.forEach(function (x) {
+      var on = !!x.on; if (on) own += Number(x.list_n || 0); else cc += Number(x.list_n || 0); waitMoved += Number(x.waiting_own || 0);
+      var t = DS.rtTest[x.salon] || '';
+      rows += '<div class="rt-row"><div class="rt-who"><b>' + esc(x.label) + '</b><span>' + n(x.list_n) + ' clients on this list' + (Number(x.waiting) ? ' · ' + n(x.waiting) + ' waiting to go' : '') + '</span></div>' +
+        '<div class="rt-seg" role="group" aria-label="Number that sends ' + esc(x.label) + '">' +
+        '<button type="button" data-ds="rt:' + x.salon + ':0" aria-pressed="' + (on ? 'false' : 'true') + '"' + (DS.busy ? ' disabled' : '') + '>Call centre</button>' +
+        '<button type="button" data-ds="rt:' + x.salon + ':1" aria-pressed="' + (on ? 'true' : 'false') + '"' + (DS.busy || !x.ready ? ' disabled' : '') + '>Own number</button></div>' +
+        '<div class="rt-st">' + (on ? '<span class="chip good">Sends from ' + esc(x.number) + '</span>' : '<span class="chip">Sends from the call centre</span>') +
+        (x.ready ? '' : '<span class="chip warn">Not tested from this number yet</span><button type="button" class="nvb-btn rt-t" data-ds="rttest:' + x.salon + '"' + ((DS.busy || !i0().test_set) ? ' disabled' : '') + '>Test from ' + esc(x.number) + '</button>') + '</div>' +
+        (t ? '<p class="nvb-small rt-tm" role="status">' + esc(t) + '</p>' : '') + '</div>';
+    });
+    return '<div class="cbl-card cbl-when nvb-send rt" id="dsRoute"><h3>Which number sends it?</h3>' +
+      '<p class="nvb-small">A salon’s clients can go from that salon’s own number. Their replies then land with that salon’s team.</p>' +
+      '<div class="nvb-sbtns"><button type="button" class="nvb-btn" data-ds="rtall:0"' + (DS.busy ? ' disabled' : '') + '>All from the call centre</button><button type="button" class="nvb-btn" data-ds="rtall:1"' + (DS.busy ? ' disabled' : '') + '>Each salon from its own number</button></div>' +
+      rows +
+      '<div class="rt-sum"><span class="chip">Call centre sends ' + n(cc) + '</span><span class="chip' + (own ? ' good' : '') + '">Salon numbers send ' + n(own) + '</span></div>' +
+      (DS.rtMsg ? '<p class="nvb-small" role="status">' + esc(DS.rtMsg) + '</p>' : '') +
+      '<p class="nvb-small">The automatic button reply only runs on the call centre number. A tap on a salon number is answered by that salon’s team. Messages still waiting move with the switch; messages already sent stay as they are.</p>' +
+      '<p class="nvb-small">A salon number can be switched on once a test from it has gone through for this blast. The test goes to Kate’s own number, and needs sending switched on.</p></div>';
+  }
+  function i0() { return DS.info || {}; }
+  async function rtTest(salon) {
+    DS.rtTest[salon] = 'Sending the test…'; DS.busy = true; redraw();
+    try {
+      var id = await rpc('dec_send_route_test', { p_salon: salon });
+      for (var k = 0; k < 30; k++) {
+        await new Promise(function (r) { setTimeout(r, 2000); });
+        var s = await rpc('dec_send_test_get', { p_id: id });
+        if (!s) break;
+        if (s.dry && s.status === 'sent') { DS.rtTest[salon] = 'Dry run: it went through the queue, nothing was posted. Go live to test for real.'; break; }
+        if (s.status === 'sent') { DS.route = await rpc('dec_send_route_ready', { p_salon: salon, p_ready: true }); DS.rtTest[salon] = 'Sent to Kate’s number from this salon, so the template is there. You can switch this salon on.'; break; }
+        if (s.status === 'failed' || s.status === 'skipped') { DS.rtTest[salon] = 'It did not go: ' + (s.error || s.status) + '. The template is probably not on this number yet.'; break; }
+        DS.rtTest[salon] = 'Waiting for the sender… (sending has to be on)'; redraw();
+      }
+    } catch (e) { DS.rtTest[salon] = 'The test did not start: ' + (e.message || e); }
+    DS.busy = false; redraw();
+  }
+
   window.decSendHtml = function () {
     if (!DS.info && !DS.na && !DS.loading && !DS.err) load();
     var open = '<div class="ds-snd" id="dsSnd">';
@@ -306,7 +366,7 @@
     var h = open + '<div class="cbl-card nvb-sbar"><div class="nvb-sbar-top"><h3>Sending from the site</h3><span class="chip ' + st[0] + '">' + st[1] + '</span>' +
       (i.dry_run ? '<span class="chip warn">Dry run: nothing goes to any client</span>' : '<span class="chip bad">Live: real messages</span>') + '</div>' +
       statusHtml() +
-      '<p class="nvb-small">One number: ' + esc(i.channel) + '. About ' + n(i.slot_cap) + ' every ' + n(i.slot_minutes) + ' minutes, ' + hm(winFrom(i)) + ' to ' + hm(winTo(i)) + ' Dubai time. A failed message is never retried and nobody is written to twice inside 24 hours.</p>' +
+      '<p class="nvb-small">' + (rtOwnOn().length ? 'From: ' : 'One number: ') + fromTxt(i) + '. About ' + n(i.slot_cap) + ' every ' + n(i.slot_minutes) + ' minutes, ' + hm(winFrom(i)) + ' to ' + hm(winTo(i)) + ' Dubai time. A failed message is never retried and nobody is written to twice inside 24 hours.</p>' +
       '<p class="nvb-small nvb-gate">The gate pauses everything if STOP replies pass ' + n(i.stop_pct) + '% or failed messages pass ' + n(i.fail_pct) + '% of what has been sent (judged once ' + n(i.gate_min) + ' have gone). So far: <b>' +
       n(gs) + '</b> sent, <b>' + n(gf) + '</b> failed (' + pctOf(gf, gs) + '), <b>' + n(gp) + '</b> STOP (' + pctOf(gp, gs) + ').</p>' +
       (i.paused ? '<p class="nvb-err nvb-small" role="alert"><b>' + esc(i.paused_reason || 'Paused') + '.</b> Look at the STOP and failed counts before you resume.</p>' : '') +
@@ -322,6 +382,7 @@
       '</div>';
 
     h += releaseHtml();
+    h += routeHtml();
     // 2. the card: Send from the site
     var total = t.sent + t.queued + t.failed + t.skipped, done = t.sent + t.failed + t.skipped, gone = t.sent + t.failed, deliv = 0, any = ((i.cells || []).length > 0), act = t.queued > 0;
     (i.cells || []).forEach(function (c) { deliv += Number(c.delivered || 0); });
@@ -650,6 +711,9 @@
     if (p[0] === 'golive') { DS.typed = ''; DS.err = ''; DS.ask = { kind: 'live', need: 'LIVE' }; redraw(); return; }
     if (p[0] === 'pointask') { if (!foreign() || sums().queued > 0 || window.DEC_PAGE_DEF === false) return; DS.typed = ''; DS.err = ''; DS.ask = { kind: 'point', need: 'POINT', target: window.DEC_PAGE_BLAST, label: window.DEC_PAGE_LABEL || window.DEC_PAGE_BLAST }; redraw(); return; }
     if (p[0] === 'relask') { var rw = Number(p[1]); var ro = (window.DEC_WAVES || {})['w' + rw] || {}, rs = 0; (ro.all || []).forEach(function (x) { rs += Number(x || 0); }); DS.typed = ''; DS.err = ''; DS.note = ''; DS.ask = { kind: 'release', need: 'RELEASE WAVE ' + rw, wave: rw, size: rs }; redraw(); return; }
+    if (p[0] === 'rt') { call('dec_send_route_set', { p_salon: p[1], p_on: p[2] === '1' }, function (r) { DS.route = r.route; var nm = ((DS.route || []).filter(function (x) { return x.salon === p[1]; })[0] || {}).label || p[1]; DS.rtMsg = nm + (p[2] === '1' ? ' now sends from its own number.' : ' now sends from the call centre.') + (r.moved ? ' ' + n(r.moved) + ' waiting messages moved with it.' : ''); DS.aud = null; DS.prev = null; }); return; }
+    if (p[0] === 'rtall') { call('dec_send_route_all', { p_on: p[1] === '1' }, function (r) { DS.route = r.route; DS.rtMsg = (p[1] === '1' ? 'Every salon with a tested number now sends from its own number.' : 'Every salon now sends from the call centre.') + (r.skipped && r.skipped.length ? ' Not switched on, not tested yet: ' + r.skipped.join(', ') + '.' : '') + (r.moved ? ' ' + n(r.moved) + ' waiting messages moved.' : ''); }); return; }
+    if (p[0] === 'rttest') { rtTest(p[1]); return; }
     if (p[0] === 'askno') { DS.ask = null; DS.typed = ''; redraw(); return; }
     if (p[0] === 'askgo') {
       var a = DS.ask; if (!a || !askOk()) return;

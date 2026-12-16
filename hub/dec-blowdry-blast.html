@@ -1601,7 +1601,7 @@ html.mx-embed body{background:transparent}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/auth.js?v=3823f956"></script>
 <script src="/js/dec-blasts-msgs.js?v=680f1c59"></script>
-<script src="/js/dec-send.js?v=7a9d5ec1"></script>
+<script src="/js/dec-send.js?v=54757ec4"></script>
 <script>
 /* kit: assets/pill-select.js, the site's own dropdown (inlined so every select here is the soft pill menu) */
 /* kit: assets/pill-select.js, the site's own dropdown (inlined so every select here is the soft pill menu) */
@@ -2630,7 +2630,7 @@ function sendSec(){
   return secN('bp-send','Sending','Is it ready, is sending on, and how far did it get?',stepsFor(B)+'<div class="db-tiles" style="margin-top:12px">'+tiles+'</div>'+prog+send,'');
 }
 function whenSec(){
-  return secN('bp-when','When it goes out','When does it go out, and how?',kvs([['Day and time',esc(P.when)],['Forecast',esc(finishLine())],['Hours',esc(B.hours)+', Dubai'],['Who sends','The call centre, from the main number (channel 572200)']])+(window.decSendPaceHtml?decSendPaceHtml():''));
+  return secN('bp-when','When it goes out','When does it go out, and how?',kvs([['Day and time',esc(P.when)],['Forecast',esc(finishLine())],['Hours',esc(B.hours)+', Dubai'],['Who sends','The call centre number (channel 572200), or a salon\u2019s own number for that salon\u2019s clients where it is switched on in the sender']])+(window.decSendPaceHtml?decSendPaceHtml():''));
 }
 function blastMain(){
   SECN=0;
