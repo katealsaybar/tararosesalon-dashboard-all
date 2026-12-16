@@ -159,38 +159,72 @@
     });
     return h + '</div>';
   }
+  // "Who would get it now" (Kate, 16 Dec 2026, ADHD friendly): one big number, the sum in four short lines, two switches that name their action, one small table.
+  (function () {
+    if (document.getElementById('dsAudCss')) return;
+    var st = document.createElement('style'); st.id = 'dsAudCss';
+    st.textContent = [
+      '.nvb .ds-prog{display:grid;border:1px solid var(--border);border-radius:12px;overflow:hidden;margin:8px 0}',
+      '.nvb .ds-pr{display:grid;grid-template-columns:minmax(110px,1.1fr) repeat(4,minmax(0,1fr));gap:4px 10px;padding:9px 12px;border-top:1px solid var(--border);align-items:baseline;font-size:13.5px}',
+      '.nvb .ds-pr:first-child{border-top:0}.nvb .ds-ph{font-weight:600;font-size:13px;background:var(--surface)}.nvb .ds-pr i{opacity:.55;font-style:normal}',
+      '@media (max-width:620px){.nvb .ds-ph{display:none}.nvb .ds-pr{grid-template-columns:minmax(0,1fr)}.nvb .ds-pr [data-l]::before{content:attr(data-l) ": ";font-weight:600}}',
+      '.nvb .ds-who{display:grid;gap:16px}',
+      '.nvb .dw-big{display:grid;gap:2px}.nvb .dw-big b{font:600 40px/1.05 "Playfair Display",Georgia,serif}.nvb .dw-big span{font-size:16px;font-weight:600}',
+      '.nvb .dw-sum{display:grid;border:1px solid var(--border);border-radius:12px;overflow:hidden;margin:0}',
+      '.nvb .dw-sum>div{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:11px 14px;border-top:1px solid var(--border);font-size:15px}',
+      '.nvb .dw-sum>div:first-child{border-top:0}.nvb .dw-sum b{font-variant-numeric:tabular-nums}',
+      '.nvb .dw-sum .dw-out b{color:var(--muted)}.nvb .dw-sum .dw-end{background:var(--surface);font-weight:700}',
+      '.nvb .dw-what{font-size:14px}.nvb .dw-what summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}',
+      '.nvb .dw-what ul{margin:0 0 4px;padding-left:20px;display:grid;gap:4px}',
+      '.nvb .dw-sw{display:grid;gap:10px}',
+      '.nvb .dw-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:12px 14px;border:1px solid var(--border);border-radius:12px}',
+      '.nvb .dw-row strong{font-size:15px}.nvb .dw-row small{grid-column:1;font-size:13px;color:var(--muted)}',
+      '.nvb .dw-row .nvb-btn{grid-column:2;grid-row:1 / span 2;white-space:nowrap}',
+      '.nvb .dw-st{display:inline-block;margin-left:8px;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:700;background:var(--surface2,var(--surface));border:1px solid var(--border)}',
+      '.nvb .dw-st.on{background:var(--text);color:var(--bg);border-color:var(--text)}',
+      '.nvb .dw-h{margin:0;font:600 15px/1.3 Inter,system-ui,sans-serif}',
+      '.nvb .dw-tw{overflow-x:auto;border:1px solid var(--border);border-radius:12px}',
+      '.nvb .dw-t{width:100%;border-collapse:collapse;font-size:14.5px}',
+      '.nvb .dw-t th,.nvb .dw-t td{padding:11px 12px;border-top:1px solid var(--border);text-align:right;font-variant-numeric:tabular-nums;vertical-align:baseline}',
+      '.nvb .dw-t th:first-child,.nvb .dw-t td:first-child{text-align:left}',
+      '.nvb .dw-t thead th{border-top:0;background:var(--surface);font-size:13px;font-weight:600;line-height:1.25}',
+      '.nvb .dw-t tfoot td{background:var(--surface);font-weight:700}',
+      '.nvb .dw-t tbody th{white-space:nowrap;font-weight:700}',
+      '@media (max-width:620px){.nvb .dw-row{grid-template-columns:minmax(0,1fr)}.nvb .dw-row .nvb-btn{grid-column:1;grid-row:auto;width:100%}.nvb .dw-t th,.nvb .dw-t td{padding:10px 8px}.nvb .dw-big b{font-size:36px}}'
+    ].join('\n');
+    (document.head || document.documentElement).appendChild(st);
+  })();
   function audienceHtml() {
-    var i = DS.info, a = DS.aud;
-    if (!a) return '<div class="ds-wave"><h4>Who goes</h4><p class="nvb-small">Counting the audience…</p></div>';
+    var a = DS.aud;
+    if (!a) return '<div class="ds-wave"><p class="nvb-small">Counting…</p></div>';
     var T = { std: 0, booked: 0, base: 0, gap: 0, other: 0, go: 0 };
     (a.cells || []).forEach(function (c) { ['std', 'booked', 'base', 'gap', 'other', 'go'].forEach(function (k) { T[k] += Number(c[k] || 0); }); });
     var bk = !!a.include_booked, gp = !!a.gap_rule;
-    var h = '<div class="ds-wave"><h4>Who goes</h4><div class="ds-aud-big"><b>' + n(T.go) + '</b> clients would get it if a wave of everyone were queued now.</div>' +
-      '<p class="nvb-small">The saved list has ' + n(T.std + T.booked) + ' (' + n(T.std) + ' plus ' + n(T.booked) + ' with a booking from the day it was built). Booked ahead are <b>' + (bk ? 'in' : 'out') + '</b>. ' +
-      'The 14-day gap rule is <b>' + (gp ? 'on' : 'off') + '</b>: it ' + (gp ? 'removes ' : 'would remove ') + '<b>' + n(T.gap) + '</b> who were messaged in the last 14 days. ' +
-      'The last checks (opted out, not on WhatsApp, messaged in the last 24 hours, no usable name) remove <b>' + n(T.other) + '</b>.</p>' +
-      '<div class="nvb-sbtns">' + btn('booked', bk ? 'Booked ahead: IN (' + n(T.booked) + '). Tap to leave out' : 'Booked ahead: OUT. Tap to include ' + n(T.booked), { off: DS.busy }) +
-      btn('gap', gp ? '14-day gap rule: ON. Tap to switch off' : '14-day gap rule: OFF. Tap to switch on', { off: DS.busy }) + '</div>';
-    h += '<div class="ds-prog ds-aud" role="table" aria-label="Who goes, by salon and group"><div class="ds-pr ds-ph" role="row"><span>Salon</span>';
-    GROUPS.forEach(function (g) { h += '<span>' + esc(g[1]) + '</span>'; });
-    h += '<span>Total</span></div>';
-    function cellTxt(go, gap) { return n(go) + (gap ? ' <small>(gap ' + n(gap) + ')</small>' : ''); }
+    function line(l, v, cls) { return '<div class="' + (cls || '') + '"><span>' + l + '</span><b>' + v + '</b></div>'; }
+    var h = '<div class="ds-wave ds-who">';
+    h += '<div class="dw-big"><b>' + n(T.go) + '</b><span>would get it now</span></div>';
+    h += '<div class="dw-sum" role="group" aria-label="How the number is worked out">' + line('On the list', n(T.base)) +
+      line('Checks take out', '−' + n(T.other), 'dw-out') + (gp && T.gap ? line('14-day rule takes out', '−' + n(T.gap), 'dw-out') : '') + line('Goes now', n(T.go), 'dw-end') + '</div>';
+    h += '<details class="dw-what"><summary>What do the checks take out?</summary><ul><li>Clients who opted out</li><li>Clients not on WhatsApp</li><li>Messaged in the last 24 hours</li><li>No usable name</li></ul></details>';
+    h += '<div class="dw-sw">' +
+      '<div class="dw-row"><strong>Booked ahead clients<span class="dw-st' + (bk ? ' on' : '') + '">' + (bk ? 'In' : 'Out') + '</span></strong><small>' + n(T.booked) + ' on the list</small>' +
+      btn('booked', bk ? 'Leave them out' : 'Include them', { off: DS.busy }) + '</div>' +
+      '<div class="dw-row"><strong>14-day gap<span class="dw-st' + (gp ? ' on' : '') + '">' + (gp ? 'On' : 'Off') + '</span></strong><small>' + (gp ? 'Took out ' : 'Would take out ') + n(T.gap) + ' messaged lately</small>' +
+      btn('gap', gp ? 'Switch off' : 'Switch on', { off: DS.busy }) + '</div></div>';
+    h += '<h5 class="dw-h">By salon</h5><div class="dw-tw"><table class="dw-t"><thead><tr><th scope="col">Salon</th>';
+    GROUPS.forEach(function (g) { h += '<th scope="col">' + esc(g[1]) + '</th>'; });
+    h += '<th scope="col">Total</th></tr></thead><tbody>';
     SALONS.forEach(function (s) {
-      var row = '', tg = 0, tgap = 0;
+      var row = '', tg = 0;
       GROUPS.forEach(function (g) {
-        var c = (a.cells || []).filter(function (x) { return x.s === s[0] && x.g === g[0]; })[0] || { go: 0, gap: 0 };
-        tg += Number(c.go || 0); tgap += Number(c.gap || 0);
-        row += '<span data-l="' + esc(g[1]) + '">' + cellTxt(c.go, c.gap) + '</span>';
+        var c = (a.cells || []).filter(function (x) { return x.s === s[0] && x.g === g[0]; })[0] || { go: 0 };
+        tg += Number(c.go || 0); row += '<td>' + n(c.go) + '</td>';
       });
-      h += '<div class="ds-pr" role="row"><span><b>' + esc(s[1]) + '</b></span>' + row + '<span data-l="Total"><b>' + cellTxt(tg, tgap) + '</b></span></div>';
+      h += '<tr><th scope="row">' + esc(s[1]) + '</th>' + row + '<td><b>' + n(tg) + '</b></td></tr>';
     });
-    var frow = '';
-    GROUPS.forEach(function (g) {
-      var go = 0, gap = 0; (a.cells || []).forEach(function (x) { if (x.g === g[0]) { go += Number(x.go || 0); gap += Number(x.gap || 0); } });
-      frow += '<span data-l="' + esc(g[1]) + '">' + cellTxt(go, gap) + '</span>';
-    });
-    h += '<div class="ds-pr ds-pt" role="row"><span><b>All salons</b></span>' + frow + '<span data-l="Total"><b>' + cellTxt(T.go, T.gap) + '</b></span></div></div>';
-    h += '<p class="nvb-small">Each cell is who goes now. "gap" is how many of that cell the 14-day rule ' + (gp ? 'removed' : 'would remove') + '.</p></div>';
+    h += '</tbody><tfoot><tr><td>All salons</td>';
+    GROUPS.forEach(function (g) { var go = 0; (a.cells || []).forEach(function (x) { if (x.g === g[0]) go += Number(x.go || 0); }); h += '<td>' + n(go) + '</td>'; });
+    h += '<td>' + n(T.go) + '</td></tr></tfoot></table></div></div>';
     return h;
   }
   function previewHtml() {

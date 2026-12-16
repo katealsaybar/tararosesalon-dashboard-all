@@ -1,13 +1,11 @@
--- 16 Dec 2026 (Kate: "hmm accurate ba talaga to", then "fix na rin lahat para sa smoothing and lost clients"). Read only, counts only.
--- Changes dec_blast_live_core(p_blast), the one function behind the Results figures of every December blast page. Two counting bugs fixed:
---   1. "Booked or came in" counted ANY booking from today on, so clients who were already booked ahead when the list was built (294 of the 1,156 blow-dry clients) counted as results.
---      Now a booking only counts when the client was NOT booked ahead on the list (dec_blast_list.booked_ahead = false) and the booking is for the offer
---      (blow-dry: blow-dry service; smoothing: smooth, defrizz, keratin, liquid glass; lost 999: colour, highlights, balayage, tint, toner, ombre, babylight).
---   2. "Paid" and "Revenue" counted ANY till spend since the first send day. Now only the offer counts
---      (blow-dry: the JC_ Unlimited Blow-dry package lines; smoothing: smoothing and keratin lines; lost 999: colour services).
---   booked = a new booking for the offer, OR paid for the offer. Other blasts (gifting, lapsed, 499) keep the old any-spend rule but get fix 1 (new bookings only).
--- Same output keys, so no page code changes. Rolling back: take def from dec_sender_backup where batch = 'dec_blast_live_core_16dec'.
--- APPLIED on Supabase gvijxenafoowajqktqvd, 16 Dec 2026. The old function is saved in dec_sender_backup (batch dec_blast_live_core_16dec).
+-- 16 Dec 2026 (Kate: "hmm accurate ba talaga to", then "ok lang i count kahit hindi galing sa smoothing or highlight/balayage, sinisiguro ko lang nag book sila ng any service or bumili ng retail due to the blasts"). Read only, counts only.
+-- Changes dec_blast_live_core(p_blast), the one function behind the Results figures of every December blast page. One counting bug fixed:
+--   "Booked or came in" and "Paid" counted clients who were ALREADY booked ahead when the list was built (294 of the 1,156 blow-dry clients), so their visit was not caused by the blast.
+--   Now a client on the list with booked_ahead = true (dec_blast_list) counts for nothing; everyone else counts for ANY service booked from today on, and ANY spend at the till
+--   (services and retail) from the day of the first send. booked = a new booking, OR paid. Same output keys, so no page code changes.
+-- (First version the same day counted the offer only: blow-dry package, smoothing lines, colour. Kate ruled any service and any retail instead.)
+-- Rolling back: take def from dec_sender_backup where batch = 'dec_blast_live_core_16dec' (the original) or 'dec_blast_live_core_16dec_anyspend' (offer only).
+-- APPLIED on Supabase gvijxenafoowajqktqvd, 16 Dec 2026, with dec_results_core (smoothing page) given the same booked ahead exclusion on its Paid figure.
 
 insert into public.dec_sender_backup (batch, fn, def)
 select 'dec_blast_live_core_16dec', 'dec_blast_live_core', pg_get_functiondef(oid)
@@ -20,16 +18,7 @@ begin
   if p_blast is null or p_blast !~ '^dec-[a-z0-9]+$' then raise exception 'Unknown blast'; end if;
   with
   sal(code, ord) as (values ('SAA', 1), ('KCA', 2), ('MC', 3), ('AQ', 4)),
-  cfg as (
-    select case p_blast when 'dec-blowdry' then '(blow ?-?dry|blast dry)'
-                        when 'dec-smoothing' then '(smooth|defrizz|keratin|liquid glass|frizz-free|straighten|sleek)'
-                        when 'dec-lost' then '(colour|color|highlight|balayage|tint|toner|ombre|babylight)'
-                        else '.' end as bk_re,
-           case p_blast when 'dec-blowdry' then 'unlimited[ _-]*blow'
-                        when 'dec-smoothing' then '(smooth|defrizz|keratin|liquid glass|frizz-free|straighten|sleek)'
-                        else null end as pay_re,
-           case p_blast when 'dec-lost' then 'colour' when 'dec-smoothing' then 'keratin' else null end as pay_family,
-           (p_blast in ('dec-blowdry', 'dec-smoothing', 'dec-lost')) as offer_only),
+  cfg as (select '.'::text as bk_re, null::text as pay_re, null::text as pay_family, false as offer_only),
   lst as (select salon, count(*) as n, count(*) filter (where left_out is null) as ok from public.dec_blast_list where blast_id = p_blast group by salon),
   j as (
     select x.id, x.salon, x.client_key, x.sent_at, x.status, x.delivery, x.err_code, x.stop, x.retried_at,
@@ -82,7 +71,7 @@ begin
     select fs.salon, (bk.k is not null) as ahead,
            (pay.k is not null and pay.spent > 0 and pay.vis) as paid,
            case when pay.spent > 0 and pay.vis then pay.spent else 0 end as spent
-    from fs left join bk on bk.k = fs.k left join pay on pay.k = fs.k),
+    from fs left join bk on bk.k = fs.k left join pay on pay.k = fs.k and fs.k not in (select k from pre)),
   yc as (select salon, count(*) filter (where ahead or paid) as booked, count(*) filter (where paid) as paid, round(coalesce(sum(spent), 0)) as rev from y group by salon)
   select jsonb_build_object(
     'blast', p_blast,
