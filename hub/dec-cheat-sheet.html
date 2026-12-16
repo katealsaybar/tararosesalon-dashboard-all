@@ -47,7 +47,7 @@
 </head>
 <body class="kb-wait">
 <!-- December offers cheat sheet (Kate, 14 Dec 2026): the call centre and reception cheat sheet for the December offers, shown from the private Storage bucket
-     team-sheets (latest/dec-cheat-sheet.html, migrations/dec_cheat_sheet.sql). Nothing of the sheet is in this repo, which is public. Who may open it is kb_sections
+     team-sheets (latest/dec-cheat-sheet.html, migrations/dec_cheat_sheet.sql). Nothing of the sheet is in this repo, which is public. ?full=1 is open with no sign-in (16 Dec 2026, Kate). Who may open it is kb_sections
      'dec-cheat-sheet' (kb_can_read), the same rule as the bucket policy. The file is fetched here, signed in, and shown in a sandboxed frame (scripts allowed, no access
      to this page, to the sign-in or to storage). Level 6 (database 5) can replace the file from this page. -->
 <div class="wrap">
@@ -56,10 +56,21 @@
   <footer class="kb-foot">For the Tara Rose Salons team only. <a href="/privacy/">Privacy</a></footer>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="/js/auth.js?v=3823f956"></script>
-<script src="/assets/theme-fade.js"></script>
-<script src="/hub/hub.js?v=dc13d726"></script>
-<script src="/js/visits.js?v=e33b3a0d"></script>
+<script>
+// Kate, 16 Dec 2026: ?full=1 (the sheet on its own, full window) opens with no sign-in, for the salon teams. The file is the one object the anon read policy
+// team_sheets_public_read allows (migrations/dec_cheat_sheet_public_read.sql). The normal /hub/dec-cheat-sheet page keeps the sign-in, the access rule and the Replace button.
+var CS_PUBLIC = /[?&]full=1\b/.test(location.search);
+if (CS_PUBLIC) {
+  document.body.classList.remove('kb-wait');
+  window.KB = {
+    esc: function (t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); },
+    client: supabase.createClient('https://gvijxenafoowajqktqvd.supabase.co', 'sb_publishable_e5o0vPayb-6552oARTeu7Q_KoqfT7xO', { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } }),
+    ready: Promise.resolve(), allowed: ['dec-cheat-sheet'], level: 0, titleIcon: function () { return ''; }
+  };
+} else {
+  ['/js/auth.js?v=3823f956', '/assets/theme-fade.js', '/hub/hub.js?v=dc13d726', '/js/visits.js?v=e33b3a0d'].forEach(function (u) { document.write('<script src="' + u + '"><\/script>'); });
+}
+</script>
 <script>
 (function () {
   var main = document.getElementById('kbMain'), esc = KB.esc, BUCKET = 'team-sheets', FILE = 'latest/dec-cheat-sheet.html', KEY = 'dec-cheat-sheet';
@@ -158,6 +169,6 @@
 </script>
 
 <!-- Kate, 9 Nov 2026: the notification bell, on every signed-in page. -->
-<script src="/js/notifications.js?v=b9ee12e6"></script>
+<script>if (!CS_PUBLIC) document.write('<script src="/js/notifications.js?v=b9ee12e6"><\/script>');</script>
 </body>
 </html>
