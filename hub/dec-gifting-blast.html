@@ -1630,7 +1630,7 @@ html.mx-embed body{background:transparent}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/auth.js?v=3823f956"></script>
 <script src="/js/dec-send.js?v=7a9d5ec1"></script>
-<script src="/js/dec-blasts-msgs.js?v=e7aa5d0a"></script>
+<script src="/js/dec-blasts-msgs.js?v=199b6619"></script>
 <script>
 /* kit: assets/pill-select.js, the site's own dropdown (inlined so every select here is the soft pill menu) */
 /* kit: assets/pill-select.js, the site's own dropdown (inlined so every select here is the soft pill menu) */
@@ -2563,8 +2563,8 @@ function phoneOne(M,body,label){
       var out=function(t,tm){return '<div class="cbl-out">'+esc(t)+'<span>'+(tm||'11:41 am')+'</span></div>'};
       var tcb='<button type="button" class="cbl-fb" data-a="ll:tc">Read the T&amp;Cs</button>';
       if(k==='tc'){rep+=out('Read the T&Cs')+bub(R.tcLead)+'<div class="cbl-bub cbl-rep"><div class="cbl-body"><a href="'+R.tcImg+'" target="_blank" rel="noopener"><img src="'+R.tcImg+'" alt="Terms and conditions, as the picture the client gets" style="width:100%;display:block;border-radius:6px"></a></div><div class="cbl-time">11:41 am</div></div>'+bub(R.tcClose)+'<button type="button" class="cbl-fb" data-a="ll:bk">Book my colour</button><div class="cbl-notify">'+esc(R.tcNote)+'</div>'}
-      else if(k==='of'){rep+=out('Show me the offer')+bub(R.of)+tcb+'<div class="cbl-notify">'+esc(R.ofNote)+'</div>'}
-      else if(k==='hp'){rep+=out('Help me choose','11:44 am')+bub(R.hp)+bub(R.ask)+tcb+'<div class="cbl-notify">'+esc(R.hpNote)+'</div>'}
+      else if(k==='of'){rep+=out('Show me the offer')+bub(R.of)+'<button type="button" class="cbl-fb" data-a="ll:bk">Book my colour</button>'+tcb+'<div class="cbl-notify">'+esc(R.ofNote)+'</div>'}
+      else if(k==='hp'){rep+=out('Help me choose','11:44 am')+bub(R.hp)+'<div class="cbl-notify">'+esc(R.hpNote)+'</div>'}
       else{rep+=out('Book my colour','11:44 am')+bub(R.bk)+bub(R.ask)+tcb+'<div class="cbl-notify">'+esc(R.bkNote)+'</div>'}
     });
     if(PH.log.length)rep+='<button type="button" class="nvb-btn" style="margin:10px auto;display:block" data-a="llx:1">Start again</button>';
