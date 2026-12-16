@@ -1,0 +1,9 @@
+-- 16 Dec 2026 (Kate said yes in chat): dec_blowdry_release_wave counts the "90 percent of the earlier wave is queued" check only over the salons that have a live message in dec-blowdry.
+-- Why: Kate left Khalifa City A out of the wave 1 send on purpose, so wave 1 sat at 525 of 846 (62 percent) and "Release wave 2" refused. Counted over the salons actually sent (Saadiyat, Motor City, Al Quoz) it is 525 of 527.
+-- Unchanged: Level 5 (dec_send_guard), the typed words RELEASE WAVE N, "release the earlier wave first", "already released". It still queues and sends NOTHING.
+-- Waves 2 and 3 of KCA stay parked unless a salon is added by sending it; the page's Send only some still picks the salons.
+-- APPLIED on Supabase gvijxenafoowajqktqvd, 16 Dec 2026. The old function is saved in dec_sender_backup (batch dec_release_wave_salons_16dec).
+-- Roll back: take def from dec_sender_backup where batch = 'dec_release_wave_salons_16dec' and fn = 'dec_blowdry_release_wave', or re-run migrations/dec_blowdry_release_wave.sql.
+-- The function text itself is the one in the database (pg_get_functiondef('public.dec_blowdry_release_wave(integer,text)'::regprocedure)): the 90 percent select became
+--   select coalesce(array_agg(distinct j.salon), '{}') into sal from dec_send_jobs j where j.blast_id='dec-blowdry' and not coalesce(j.is_test,false) and not coalesce(j.dry,false) and j.status not in ('cancelled','canceled');
+--   ... and w.wave = p_wave - 1 and l.salon = any(sal)
