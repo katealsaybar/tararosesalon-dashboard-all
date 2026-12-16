@@ -58,6 +58,8 @@ button:disabled{cursor:default}
 @media (min-width:9000px){.jn-rail{display:none}
 .lg-side{display:block;position:fixed;top:150px;left:8px;width:150px;z-index:20}}
 @media (min-width:1100px) and (max-width:1499.98px){.jn-rail{display:none}}
+/* Kate, 16 Dec 2026: "nawala yung mini side bar navi". Shown in the dashboard (embed) the page is as wide as the window, and zoomed out that is over 1500px, where the fixed rail is hidden in embed and the left column below 1500 no longer applies: no On this page nav at all. Same left column, from 1500px up, embed only. */
+@media (min-width:1500px){html.mx-embed .hrb{display:grid;grid-template-columns:150px minmax(0,1fr);column-gap:14px}html.mx-embed .hrb>*{grid-column:2;min-width:0}html.mx-embed .hrb>.side-col{display:block;grid-column:1;grid-row:1 / span 30;position:sticky;top:60px;align-self:start;max-height:calc(100vh - 80px);overflow-y:auto}}
 .sec{scroll-margin-top:120px;padding-top:6px}
 .why-wall{margin:18px 0 0}
 .why-wall-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
