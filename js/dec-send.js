@@ -306,7 +306,10 @@
     var body;
     if (!next) body = '<p class="nvb-small">All three waves are released.</p>';
     else {
-      var pt = size[next - 1], pq = qd[next - 1], ok = pt > 0 && pq >= pt * 0.9;
+      // Kate, 16 Dec 2026: the check counts only the salons that really have a live message (a salon left out of the send, like KCA on 16 Dec, does not hold the next wave back). Same rule as dec_blowdry_release_wave.
+      var pt = size[next - 1], pq = qd[next - 1], po = W['w' + (next - 1)] || {};
+      if (po.qs && po.all) { var st2 = 0, sq2 = 0; po.qs.forEach(function (x, ix) { if (Number(x || 0) > 0) { st2 += Number(po.all[ix] || 0); sq2 += Number(x || 0); } }); if (st2 > 0) { pt = st2; pq = sq2; } }
+      var ok = pt > 0 && pq >= pt * 0.9;
       body = ok ? '<div class="nvb-sbtns">' + btn('relask:' + next, 'Release wave ' + next + '…', { pri: true, off: DS.busy }) + '</div>'
         : '<p class="nvb-small nvb-err" role="alert">Wave ' + (next - 1) + ' is not queued yet (' + n(pq) + ' of ' + n(pt) + '). Queue it first, then release wave ' + next + '.</p>';
     }

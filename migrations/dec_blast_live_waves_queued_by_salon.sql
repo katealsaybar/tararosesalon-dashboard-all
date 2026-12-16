@@ -1,0 +1,5 @@
+-- 16 Dec 2026 (Kate): dec_blast_live waves.wN gets one more key, qs = queued (live message) clients per salon [SAA, KCA, MC, AQ]. Read only, counts only, blow-dry only.
+-- Why: js/dec-send.js releaseHtml() checks "90 percent of the earlier wave is queued" only over the salons that have a live message, the same rule as dec_blowdry_release_wave
+-- (migrations/dec_blowdry_release_wave_sent_salons_only.sql). Without it the page hid the Release button because KCA, left out on purpose, held wave 1 at 525 of 846.
+-- APPLIED on Supabase gvijxenafoowajqktqvd, 16 Dec 2026. The old function is saved in dec_sender_backup (batch dec_blast_live_qs_16dec).
+-- Roll back: re-run migrations/dec_blast_live_waves.sql (the same function without qs); the page falls back to the old total when qs is missing.
