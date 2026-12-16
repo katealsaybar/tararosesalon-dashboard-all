@@ -2199,7 +2199,7 @@ function RES(b,mode){
 }
 function resWord(r){return r?(r.real?'Real data, read 14 Dec 2026':'Example numbers, made up'):'Waiting for the first send'}
 /* the funnel steps. feed = what supplies it today */
-var FEED={list:['live','dec_blast_list'],sent:['live','dec_send_jobs'],arr:['live','dec_send_jobs, delivery status from respond.io'],wrote:['partly','lost_wa_status last_in. Reads replies only after a status check since the send. Button taps need a respond.io feed that is not built'],booked:['live','client_bookings (Phorest, six times a day)'],paid:['live','sales_transaction_lines (Phorest, nightly)']};
+var FEED={list:['live','dec_blast_list'],sent:['live','dec_send_jobs'],arr:['live','dec_send_jobs, delivery status from respond.io'],wrote:['live','respond.io chats (dec_blast_chat, read about every 2 minutes) and lost_wa_status last_in, whichever is higher'],booked:['live','client_bookings (Phorest, six times a day)'],paid:['live','sales_transaction_lines (Phorest, nightly)']};
 function funnel(b,mode){
   var r=RES(b,mode);
   var rows=[
@@ -2250,19 +2250,24 @@ function secN(id,title,lead,inner,note){SECN++;return '<div class="cbl-card nvb-
 /* ---- replies, taps and the call centre ---- */
 function repliesSec(){
   var f=funnel(B,'page'),r=f.r,wrote=r?sum(r.wrote):null,arr=r?sum(r.arr):0,btn=BTN[B.id];
+  var ch=r&&r.real?r.chats:null,chOk=!!(ch&&Number(ch.checked)>0),taps=chOk?sum(ch.taps):null,
+    tapTile=(r&&r.fake)?'<span class="db-wait">see below</span>':(chOk?(taps?FIG(fmt(taps),function(){return winSal('tp-'+B.id,'Tapped a button',ch.taps,B.full)}):'0'):'<span class="db-wait">'+(r?'reading':'Waiting')+'</span>'),
+    tapSub=chOk?pc(taps,Math.max(1,sum(r.arr)))+'% of those who got it. Read from respond.io.':'respond.io chats are read every 2 minutes. Nothing read yet.';
   var tiles='<div class="db-tiles"><div><small>Wrote back or tapped</small><b>'+(r?(wrote?FIG(fmt(wrote),function(){return winSal('rp-'+B.id,'Wrote back or tapped a button',r.wrote,B.full)}):'0'):'Waiting')+'</b><span>'+(r?pc(wrote,arr)+'% of those who got it.':'Nothing sent yet.')+'</span></div>'+
-   '<div><small>Tapped a button</small><b><span class="db-wait">'+(r&&r.fake?'see below':'feed to build')+'</span></b><span>respond.io message history, not read here yet.</span></div>'+
+   '<div><small>Tapped a button</small><b>'+tapTile+'</b><span>'+tapSub+'</span></div>'+
    '<div><small>Asked to stop</small><b>'+(r?(sum(r.stop)?FIG(fmt(sum(r.stop)),function(){return winSal('stp-'+B.id,'Asked to stop',r.stop,B.full)}):'0'):'Waiting')+'</b><span>'+(r?pc(sum(r.stop),sum(r.sent))+'% of those tried.':'Nothing sent yet.')+'</span></div>'+
-   '<div><small>Checked since the send</small><b>'+(r&&r.checked?fmt(r.checked):r?'–':'Waiting')+'</b><span>'+(r&&r.checked?'of '+fmt(sum(r.sent))+': replies show only for those checked.':'The WhatsApp status check reads replies.')+'</span></div></div>';
+   '<div><small>Chats read</small><b>'+(chOk?fmt(ch.checked):r?'–':'Waiting')+'</b><span>'+(chOk?'of '+fmt(ch.of)+' clients who got it. Replies and taps show only for those read.':'respond.io chats are read every 2 minutes.')+'</span></div></div>';
   var btns='';
   if(r&&r.fake){var parts=alloc(Math.round(wrote*.6),btn.map(function(_,i){return btn.length-i}));btns='<h4 style="margin-top:14px">Button taps</h4><div class="db-fl3">'+btn.map(function(x,i){return '<div class="db-hr"><div class="db-hl"><b>'+esc(x)+'</b></div><div class="db-ht"><i style="width:'+pc(parts[i],Math.max(1,wrote))+'%;background:var(--text)"></i></div><div class="db-hn">'+fmt(parts[i])+'</div></div>'}).join('')+'</div>'}
-  else btns='<p class="db-note" style="margin-top:10px"><b>Button taps by button</b> ('+btn.map(esc).join(', ')+') need a respond.io feed that is not built yet.</p>';
+  else if(chOk){var bb=ch.by_btn||{},names=btn.slice();Object.keys(bb).forEach(function(k){if(names.indexOf(k)<0)names.push(k)});var cnt=function(k){return bb[k]?sum(bb[k]):0};names.sort(function(a,b){return cnt(b)-cnt(a)});var tmx=Math.max(1,cnt(names[0]));
+    btns='<h4 style="margin-top:14px">Button taps</h4><div class="db-fl3">'+names.map(function(k){var c=cnt(k);return '<div class="db-hr"><div class="db-hl"><b>'+esc(k)+'</b></div><div class="db-ht"><i style="width:'+pc(c,tmx)+'%;background:var(--text)"></i></div><div class="db-hn">'+(c?FIG(fmt(c),function(){return winSal('bt-'+B.id+'-'+k.replace(/\W+/g,''),'Tapped '+k,bb[k],B.full)}):'0')+'</div></div>'}).join('')+'</div><p class="db-note">A client who taps two buttons counts under each, so the rows can add up to more than Tapped a button.</p>'}
+  else btns='<p class="db-note" style="margin-top:10px"><b>Button taps by button</b> ('+btn.map(esc).join(', ')+') show once respond.io chats have been read.</p>';
   /* chats the call centre must answer */
-  var need=r?wrote:null,asg=r&&r.fake?Math.round(wrote*.85):null,wait=r&&r.fake?wrote-asg-0:null,una=r&&r.fake?0:null;
-  function ct(l,v,sub,bad){return '<div><small>'+l+'</small><b'+(bad?' class="bad"':'')+'>'+(v==null?'<span class="db-wait">'+(r?'feed to build':'Waiting')+'</span>':fmt(v))+'</b><span>'+sub+'</span></div>'}
-  var chats='<h4 style="margin-top:14px">Chats the call centre has to answer</h4><div class="db-tiles">'+ct('Chats opened',need,'Every reply or tap is a chat.')+ct('Assigned to a person',asg,'Someone has it.')+ct('Waiting for a reply',wait,'needs-reply tag, not answered yet.')+ct('Left Unassigned',una,'The rule: always 0.',una>0)+'</div>';
+  var need=r?wrote:null,asg=r&&r.fake?Math.round(wrote*.85):(chOk?sum(ch.assigned):null),wait=r&&r.fake?wrote-asg-0:(chOk?sum(ch.waiting):null),una=r&&r.fake?0:(chOk?sum(ch.unassigned):null);
+  function ct(l,v,sub,bad){return '<div><small>'+l+'</small><b'+(bad?' class="bad"':'')+'>'+(v==null?'<span class="db-wait">'+(r?'reading':'Waiting')+'</span>':fmt(v))+'</b><span>'+sub+'</span></div>'}
+  var chats='<h4 style="margin-top:14px">Chats the call centre has to answer</h4><div class="db-tiles">'+ct('Chats opened',need,'Every reply or tap is a chat.')+ct('Assigned to a person',asg,'Someone has it.')+ct('Waiting for a reply',wait,'The last message in the chat is hers, nobody has answered yet.')+ct('Left Unassigned',una,'The rule: always 0.',una>0)+'</div>';
   return secN('bp-rep','Replies, taps and chats','Who wrote back or tapped a button, and has every chat been taken by a person?',tiles+btns+chats,
-   'Rule from Kate: every chat that taps a button ends up assigned to a person, never Unassigned. Each campaign may have its own assigning workflow. The chat figures need a small respond.io sync that is not built yet.',resWord(r),r&&r.real?'warn':r?'':'');
+   'Rule from Kate: every chat that taps a button ends up assigned to a person, never Unassigned. Each campaign may have its own assigning workflow. '+(chOk?'Chat figures are read from respond.io about every 2 minutes (last read '+(ch.last?new Date(ch.last).toLocaleString('en-GB',{timeZone:'Asia/Dubai',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'never')+', Dubai time). '+(sum(ch.unknown)?fmt(sum(ch.unknown))+' chats are not checked for a person yet. ':'')+'Counts only, no names.':'The chat figures fill in once respond.io chats have been read.'),resWord(r),r&&r.real?'warn':r?'':'');
 }
 
 /* ---- what was sold (Kate, 16 Dec 2026): the till lines behind Revenue, by item. Read from dec_blast_live (migrations/dec_blast_live_sold.sql). Counts only, no client name. ---- */
@@ -2813,7 +2818,7 @@ function decBoot(go){
 RES=function(b){
   var d=LIVE[b.id];if(!hasSent(d))return null;
   var sA=SN.map(function(_,i){return d.read[i]+d.del[i]+d.wait[i]+d.bad[i]}),aA=SN.map(function(_,i){return d.read[i]+d.del[i]});
-  return {real:true,sent:sA,arr:aA,wrote:d.wrote,booked:d.booked,paid:d.paid,rev:d.rev,sold:d.sold,soldCat:d.sold_cat,soldTotal:d.sold_total,stop:d.stop,checked:d.checked};
+  return {real:true,sent:sA,arr:aA,wrote:(d.chats&&d.chats.replied?d.wrote.map(function(x,i){return Math.max(x,d.chats.replied[i]||0)}):d.wrote),chats:d.chats,booked:d.booked,paid:d.paid,rev:d.rev,sold:d.sold,soldCat:d.sold_cat,soldTotal:d.sold_total,stop:d.stop,checked:d.checked};
 };
 function sent(id){var d=LIVE[id];return hasSent(d)?liveSMS(d):null}
 resWord=function(r){return r?'Live data, read '+LIVENOW:'Waiting for the first send'};
