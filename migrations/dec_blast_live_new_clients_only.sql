@@ -1,12 +1,12 @@
--- 16 Dec 2026 (Kate: "hmm accurate ba talaga to", then "ok lang i count kahit hindi galing sa smoothing or highlight/balayage, sinisiguro ko lang nag book sila ng any service or bumili ng retail due to the blasts", then "bilangin mo lang yung mga galing sa blast na yun, 87 clients worth halos 78-80k"). Read only, counts only.
+-- 16 Dec 2026 (Kate: "hmm accurate ba talaga to", then "ok lang i count kahit hindi galing sa smoothing or highlight/balayage, sinisiguro ko lang nag book sila ng any service o bumili ng retail due to the blasts", then "hindi dapat kasama yung nag book bago ang blast"). Read only, counts only.
 -- Changes dec_blast_live_core(p_blast), the one function behind the Results figures of every December blast page.
---   BOOKED: a booking from today on, for ANY service, counts only when the client was NOT already booked ahead when the list was built (dec_blast_list.booked_ahead = false).
---   PAID: ANY spend at the till (services and retail) from the day of the first send, from every client who was sent the blast. Booked ahead clients COUNT here
---   (304 of the 1,573 smoothing clients were booked ahead and were sent it). Smoothing: 87 clients, AED 76,371, the same as before.
+--   A client who was already booked ahead when the list was built (dec_blast_list.booked_ahead = true) counts for NOTHING: not Booked, not Paid. Her visit was planned before the blast.
+--   Everyone else on the list counts for ANY service booked from today on, and ANY spend at the till (services and retail) from the day of her first send.
 --   booked or came in = a new booking, OR paid. Same output keys, so no page code changes.
--- (Two earlier versions the same day: offer only; any spend but booked ahead excluded from Paid. Kate ruled both too strict.)
+--   Smoothing, 16 Dec 2026: 17 clients, AED 7,684 (304 of the 1,573 sent were booked ahead; with them it was 87 clients, AED 76,371).
+-- (Earlier versions the same day: offer only; then Paid counted booked ahead clients too. Kate ruled the final rule above.)
 -- Rolling back: dec_sender_backup batches 'dec_blast_live_core_16dec' (the original) and 'dec_blast_live_core_16dec_anyspend' (offer only).
--- APPLIED on Supabase gvijxenafoowajqktqvd, 16 Dec 2026, with dec_results_core (smoothing page): booked a smoothing leaves out booked ahead clients; Paid is every sent client.
+-- APPLIED on Supabase gvijxenafoowajqktqvd, 16 Dec 2026, with dec_results_core (smoothing page): booked a smoothing and Paid both leave out booked ahead clients.
 
 insert into public.dec_sender_backup (batch, fn, def)
 select 'dec_blast_live_core_16dec', 'dec_blast_live_core', pg_get_functiondef(oid)
@@ -72,7 +72,7 @@ begin
     select fs.salon, (bk.k is not null) as ahead,
            (pay.k is not null and pay.spent > 0 and pay.vis) as paid,
            case when pay.spent > 0 and pay.vis then pay.spent else 0 end as spent
-    from fs left join bk on bk.k = fs.k left join pay on pay.k = fs.k),
+    from fs left join bk on bk.k = fs.k left join pay on pay.k = fs.k and fs.k not in (select k from pre)),
   yc as (select salon, count(*) filter (where ahead or paid) as booked, count(*) filter (where paid) as paid, round(coalesce(sum(spent), 0)) as rev from y group by salon)
   select jsonb_build_object(
     'blast', p_blast,
