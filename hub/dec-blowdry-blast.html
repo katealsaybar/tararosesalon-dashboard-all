@@ -1088,6 +1088,7 @@ html,body{overflow-anchor:none}
 .nvb .ds-r{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(5,minmax(0,1fr));gap:8px;padding:8px 0;border-bottom:1px solid color-mix(in srgb,var(--border) 55%,transparent);align-items:baseline}
 .nvb .ds-r>b{font-family:inherit;font-weight:600;font-size:14px}
 .nvb .ds-r>span,.nvb .ds-c{text-align:right;font-variant-numeric:tabular-nums}
+@media(min-width:621px){.nvb .ds-n4 .ds-r{grid-template-columns:minmax(0,1.5fr) repeat(4,minmax(0,1fr))}}
 .nvb .ds-h{color:var(--muted2);font-size:13px;border-bottom:1px solid var(--border)}
 .nvb .ds-h>span:first-child{text-align:left}
 .nvb .ds-f{border-bottom:0;font-weight:600}
@@ -1599,7 +1600,7 @@ html.mx-embed body{background:transparent}
 <button class="totop" id="totop" type="button" aria-label="Back to top of page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Top</button>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/auth.js?v=3823f956"></script>
-<script src="/js/dec-blasts-msgs.js?v=28cd5d28"></script>
+<script src="/js/dec-blasts-msgs.js?v=a8c1eb9d"></script>
 <script src="/js/dec-send.js?v=56ea6301"></script>
 <script>
 /* kit: assets/pill-select.js, the site's own dropdown (inlined so every select here is the soft pill menu) */
@@ -2178,7 +2179,7 @@ var SMR={wrote:[19,17,3,0],booked:[111,101,77,29],paid:[20,21,18,4],rev:[15077,1
 /* made-up rates for the example view only */
 var RATE={blowdry:{w:.05,b:.10,p:.30,t:2500},lapsed1:{w:.035,b:.07,p:.30,t:999},lost2:{w:.02,b:.04,p:.30,t:999},c499:{w:.045,b:.09,p:.30,t:549},gifting:{w:.03,b:.05,p:.30,t:380},smoothing:{w:.03,b:.2,p:.2,t:850}};
 var ITEMS={blowdry:[['Blow-dry package, AED 2,500',1]],lapsed1:[['Colour offer, AED 999',.7],['Other colour services',.3]],lost2:[['Colour offer, AED 999',.6],['Other colour services',.4]],c499:[['Mix and Match, AED 499',.8],['Other beauty services',.2]],gifting:[['Gift vouchers',.55],['AED 499 beauty package',.25],['Treatment gifts',.2]],smoothing:[['Smoothing treatments',1]]};
-var BTN={blowdry:['Terms and conditions','Message us to buy'],lapsed1:['Show me the offer','Book my colour','Help me choose'],lost2:['Show me the offer','Book my colour','Help me choose'],c499:['Show me the list','Book my 3 picks','Mix and Match terms'],gifting:['I’d like to order a gift','Help me choose','Terms'],smoothing:['Reply']};
+var BTN={blowdry:['Message us to buy','Gift to someone special','Terms and conditions'],lapsed1:['Show me the offer','Book my colour','Help me choose'],lost2:['Show me the offer','Book my colour','Help me choose'],c499:['Show me the list','Book my 3 picks','Mix and Match terms'],gifting:['I’d like to order a gift','Help me choose','Terms'],smoothing:['Reply']};
 function perSalon(s,k){return SN.map(function(_,i){return s[k][i]})}
 /* the results of one blast: arrays [SAA,KCA,MC,AQ], or null while nothing has been sent. mode 'ov' = a finished example for every unsent blast. */
 function RES(b,mode){
@@ -2298,10 +2299,10 @@ var PAGES={
   h1ex:function(f){return 'Blow-dry wave 1 is sending: '+fmt(tried(sent(B.id)))+' of '+fmt(qN(B))+' tried, finishing about '+finTxt('blowdry')+'.'},
   when:'Wed 16 Dec 2026, at 1 PM and 5 PM, then wave 3 on Thu 17 Dec 2026 at 11 AM. Kate sends after the test to her own number.',
   why:['One AED 2,500 package for clients who already have a blow-dry habit.','It goes on Wed 16 Dec 2026, a day after Lost and a day before Lapse, on the same number. If it runs late, the next blast starts late.','The list is loaded and the test to Kate’s own number worked, so the YES reply route is checked.'],
-  tpl:'tr_dec_blowdry_package_v2, with an image header and a YES reply, no buttons. Our tick is on. Meta’s own status is not on this page. Kate wants two buttons on top (Terms and conditions, Message us to buy): a new template version.',
-  dec:['A YES or a tap on Message us to buy goes to the call centre team (Kate, 14 Dec).','It works at any of the four UAE salons.','Wave 2 (511 flagged) is decided after wave 1 is reviewed. It is Kate’s call.','The wording stays “selected stylists”, with no names (Emma, 10 Dec 2026).','The list is loaded on the morning of the send, on Kate’s go.','The David call covers how a YES reaches the call centre. The rule: no chat is ever left Unassigned, and each campaign has its own assigning workflow.','The test goes to Kate’s own number.','Buying cut-off: 24 Dec 2026, until the salon closes (Kate, 14 Dec night, relayed).'],
-  open:['Two buttons, Terms and conditions and Message us to buy (Kate, 14 Dec): Approved v2 has none, so they need a new template version submitted to Meta and approved. Or the send keeps v2 with YES only.','After a tap on Terms and conditions with no follow-through, assign the chat to the call centre after 1 hour (proposed, Kate to confirm).','Public-holiday and deposit wording: to confirm with Emma or Tara.'],
-  steps:'Wave 1 then wave 2',handover:false},
+  tpl:'tr_dec_blowdry_package_v4, with an image header and three quick-reply buttons (Message us to buy, Gift to someone special, Terms and conditions). v3 is the same without the Tabby line. Meta’s own status is not on this page.',
+  dec:['A YES, a tap on Message us to buy or a tap on Gift to someone special goes to the call centre team (Kate, 14 Dec, buttons updated 16 Dec).','It works at any of the four UAE salons.','Three random waves of 846 (Kate, 15 Dec): wave 1 Wed 16 Dec 13:00, wave 2 Wed 16 Dec 17:00, wave 3 Thu 17 Dec. Flagged clients are spread through every wave.','The wording is “blow-dry specialists”, with no names (Zoom with Christa, 15 Dec 2026).','The list is loaded on the morning of the send, on Kate’s go.','The David call covers how a YES reaches the call centre. The rule: no chat is ever left Unassigned, and each campaign has its own assigning workflow.','The test goes to Kate’s own number.','Buying cut-off: 24 Dec 2026, until the salon closes (Kate, 14 Dec night, relayed).'],
+  open:['After a tap on Terms and conditions with no follow-through, assign the chat to the call centre after 1 hour (proposed, Kate to confirm).','Public-holiday and deposit wording: to confirm with Emma or Tara.'],
+  steps:'Wave 1, then wave 2, then wave 3',handover:false},
  lapsed1:{
   listNote:'The list is built for review: 5,444 rows with Motor City (SAA 2,058, KCA 1,923, MC 879, AQ 584). Tiers: A1 2,130, A2 977, B 2,337. Lapse is A1 and A2, 3,107. Lost is tier B, 2,337.',
   h1:function(){return 'Lapse 999 goes on Thu 17 Dec 2026, at 11 AM, 2 PM and 4 PM. Its list is built for review, nothing else is set up.'},
@@ -2367,6 +2368,34 @@ function gwWin(g,w,i){
   else{lab='What';rows.push({w:bits.slice(1).join(', '),n:t})}
   return win('aud-bd-'+[g,w,i].join('-'),bits.join(', ')+': '+fmt(t),res([{k:'w',l:lab},{k:'n',l:'Clients',t:'num'}],rows,{w:'Total',n:t},'Each client sits in one group only, the first that fits. Wave 2 is the clients Meta refused on Friday.',LAST()));
 }
+/* Blow-dry, 16 Dec 2026 (Kate): three random waves of 846. Salon rows; columns are wave 1, wave 2, wave 3 and the total; a second table shows how many in each wave are flagged. Every figure opens counts, no names. */
+var WVN=['Wave 1','Wave 2','Wave 3'],WVT=['Wed 16 Dec, 13:00','Wed 16 Dec, 17:00','Thu 17 Dec, 11:00'];
+function wvN(w,i,f){var s=0;['w1','w2','w3'].forEach(function(k,x){if(w!=null&&w!==x)return;var o=(B.waves||{})[k];if(!o)return;SK.forEach(function(_,j){if(i!=null&&i!==j)return;s+=(((f?o.flag:o.all)||[])[j])||0})});return s}
+function wvWin(w,i,f){
+  var t=wvN(w,i,f),bits=[B.n],rows=[],lab;
+  if(w!=null)bits.push(WVN[w]);if(i!=null)bits.push(SN[i]);if(f)bits.push('flagged');
+  if(i==null){lab='Salon';SN.forEach(function(s,j){var n=wvN(w,j,f);rows.push(cell({w:s},'n',n,n>0?wvWin(w,j,f):null))})}
+  else if(w==null){lab='Wave';WVN.forEach(function(l,x){var n=wvN(x,i,f);rows.push(cell({w:l},'n',n,n>0?wvWin(x,i,f):null))})}
+  else if(!f){lab='What';rows.push(cell({w:'Not flagged'},'n',wvN(w,i,false)-wvN(w,i,true),null));rows.push(cell({w:'Flagged'},'n',wvN(w,i,true),null))}
+  else{lab='What';rows.push({w:bits.slice(1).join(', '),n:t})}
+  return win('aud-bdw-'+[w,i,f?1:0].join('-'),bits.join(', ')+': '+fmt(t),res([{k:'w',l:lab},{k:'n',l:'Clients',t:'num'}],rows,{w:'Total',n:t},'The list was split into 3 random waves of equal size, not by salon. Flagged clients are the ones Meta refused on Friday: they are spread through every wave and are counted in the wave numbers.',LAST()));
+}
+function audBdW(){
+  var per=[0,1,2].map(function(w){return wvN(w,null,false)}),tot=sum(per),labs=['Wave 1','Wave 2','Wave 3','Total'],ws=[0,1,2,null];
+  function cellW(w,i,f,lab){var n=wvN(w,i,f);return '<span class="ds-c" data-l="'+esc(lab)+'">'+(n>0?FIG(fmt(n),function(){return wvWin(w,i,f)}):'0')+'</span>'}
+  function tbl4(f){
+    var h='<div class="ds-mx ds-n4"><div class="ds-r ds-h"><span>Salon</span>'+labs.map(function(l){return '<span>'+esc(l)+'</span>'}).join('')+'</div>';
+    SN.forEach(function(s,i){h+='<div class="ds-r"><b>'+esc(s)+'</b>'+ws.map(function(w,k){return cellW(w,i,f,labs[k])}).join('')+'</div>'});
+    return h+'<div class="ds-r ds-f"><b>Total</b>'+ws.map(function(w,k){return cellW(w,null,f,labs[k])}).join('')+'</div></div>';
+  }
+  var h='<div class="nvb-bigno">'+FIG(fmt(per[0]),function(){return wvWin(0,null,false)})+'</div><p class="nvb-small">clients in each wave. There are 3 waves, so '+FIG(fmt(tot),function(){return wvWin(null,null,false)})+' clients get this message in all. Tap any number to see why it is that number. Client names are not on this page.</p>';
+  h+=tbl4(false);
+  h+='<h4 style="margin-top:18px">Flagged inside each wave</h4><p class="db-note" style="margin:0 0 4px">Meta refused these on Friday. They are already counted in the table above, and they go out with their wave.</p>'+tbl4(true);
+  h+='<div class="ds-how"><span class="nvb-small"><b>Send in 3 waves.</b> A row is one salon. '+[0,1,2].map(function(w){return '<b>'+WVN[w]+'</b> ('+fmt(per[w])+', '+fmt(wvN(w,null,true))+' flagged) goes '+esc(WVT[w])}).join('; ')+'. Wave 2 and wave 3 are released into the sender only after the wave before is queued. The list was read from the database '+esc(LIVENOW)+'.'+(sent(B.id)?'':' Nothing is queued or sent.')+'</span>'+
+    '<span class="nvb-small"><b>How the split works.</b> Each client sits in one wave only, chosen at random, so nobody is counted twice and no salon is favoured.</span></div>';
+  return secN('bp-aud','Who gets it','Which clients are in this blast, and how many? '+P.steps+'. '+(P.listNote||(B.loaded?'The list is loaded.':'The list is not loaded: these are the draft counts of 14 Dec 2026.')),
+   h+'<p class="db-note">'+(P.note||B.note||'')+' A client can also be on another blast: the overview counts the pairs.</p>',B.loaded?'Live data, read '+LIVENOW:'Draft counts, list not loaded','');
+}
 function audBd(){
   var tot=sum(B.plan),labs=[GWS[0],GWS[1],WVS[0],WVS[1],'Total'],cols=[[0,null],[1,null],[null,0],[null,1],[null,null]];
   function cellH(g,w,i,lab){var n=gwN(g,w,i);return '<span class="ds-c" data-l="'+esc(lab)+'">'+(n>0?FIG(fmt(n),function(){return gwWin(g,w,i)}):'0')+'</span>'}
@@ -2381,6 +2410,7 @@ function audBd(){
    h+'<p class="db-note">'+(P.note||B.note||'')+' A client can also be on another blast: the overview counts the pairs.</p>',B.loaded?'Live data, read '+LIVENOW:'Draft counts, list not loaded','');
 }
 function audSec(){
+  if(B.id==='blowdry'&&B.waves)return audBdW();
   if(B.id==='blowdry'&&B.gw)return audBd();
   var rows=SN.map(function(s,i){return {i:i,sal:s,t:B.plan[i],cells:B.splits.map(function(sp){return sp.plan[i]})}});
   var cols=[col('sal','Salon','txt',function(r){return r.sal},{sk:function(r){return r.i}})];
@@ -2512,7 +2542,7 @@ function phoneOne(M,body,label){
   var hdr=im?'<img class="cbl-hdr" src="'+im+'" alt="The header artwork of the message">':'<div class="cbl-hdr db-wah0">Header artwork<br><small>not given yet</small></div>';
   var LL=(B.id==='lost2'||B.id==='lapsed1')&&M.rep;
   var flow=(B.id==='blowdry'),T=PH.tap;var TP={lapsed1:'TRS Dec 2026 T&Cs - Lapsed 999.pdf',lost2:'TRS Dec 2026 T&Cs - Lapsed 999.pdf',c499:'TRS Dec 2026 T&Cs - Mix and Match 499.pdf',gifting:'TRS Dec 2026 T&Cs - Gifting.pdf'};
-  var btn=flow?['Terms and conditions','Message us to buy'].map(function(x,i){var k=i?'bn':'tc';return '<button type="button" class="cbl-fb'+(T===k?' tapped':'')+'" data-a="bdt:'+k+'">'+esc(x)+'</button>'}).join(''):(BTN[B.id]||[]).map(function(x){return /terms/i.test(x)?'<button type="button" class="cbl-fb'+(T==='tc'?' tapped':'')+'" data-a="bdt:tc">'+esc(x)+'</button>':'<div class="cbl-fb" style="cursor:default">'+esc(x)+'</div>'}).join('');
+  var btn=flow?['Message us to buy','Gift to someone special','Terms and conditions'].map(function(x,i){var k=['bn','gf','tc'][i];return '<button type="button" class="cbl-fb'+(T===k?' tapped':'')+'" data-a="bdt:'+k+'">'+esc(x)+'</button>'}).join(''):(BTN[B.id]||[]).map(function(x){return /terms/i.test(x)?'<button type="button" class="cbl-fb'+(T==='tc'?' tapped':'')+'" data-a="bdt:tc">'+esc(x)+'</button>':'<div class="cbl-fb" style="cursor:default">'+esc(x)+'</div>'}).join('');
   var rep='';
   if(LL){
     var KEY={'Show me the offer':'of','Book my colour':'bk','Help me choose':'hp','Read the T&Cs':'tc'};
@@ -2531,10 +2561,10 @@ function phoneOne(M,body,label){
   }
   if(!flow&&!LL&&T==='tc'){var bt=(BTN[B.id]||[]).filter(function(x){return /terms/i.test(x)})[0]||'Terms';rep='<div class="cbl-out">'+esc(bt)+'<span>11:41 am</span></div><div class="cbl-bub cbl-rep"><div class="cbl-body"><i>The terms and conditions go out here ('+esc(TP[B.id]||'the terms PDF')+'). The wording is in that file, not copied into this page.</i></div><div class="cbl-time">11:41 am</div></div>'}
   if(flow&&T){
-    var rt=(T==='tc');
-    rep='<div class="cbl-out">'+(T==='yes'?'YES':rt?'Terms and conditions':'Message us to buy')+'<span>11:41 am</span></div>'+
-      (rt?'<div class="cbl-bub cbl-rep"><div class="cbl-body"><i>The terms of the three-month blow-dry package go out here. The wording is in the terms draft, not copied into this page.</i></div><div class="cbl-time">11:41 am</div></div><div class="cbl-notify">No tap or reply within 1 hour: assigned to the call centre team (proposed, Kate to confirm)</div>'
-       :'<div class="cbl-bub cbl-rep"><div class="cbl-body">'+esc(M.reply).replace(/\{\{first name\}\}/g,'Layla')+'</div><div class="cbl-time">11:44 am</div></div><div class="cbl-notify">Assigned to the call centre team in respond.io</div>');
+    var rt=(T==='tc'),rg=(T==='gf');
+    rep='<div class="cbl-out">'+(T==='yes'?'YES':rt?'Terms and conditions':rg?'Gift to someone special':'Message us to buy')+'<span>11:41 am</span></div>'+
+      (rt?'<div class="cbl-bub cbl-rep"><div class="cbl-body"><i>The call centre sends the link to the blow-dry terms page. The wording is on that page, not copied here.</i></div><div class="cbl-time">11:41 am</div></div><div class="cbl-notify">No tap or reply within 1 hour: assigned to the call centre team (proposed, Kate to confirm)</div>'
+       :'<div class="cbl-bub cbl-rep"><div class="cbl-body">'+esc(rg?M.replyGift:M.reply).replace(/\{\{first name\}\}/g,'Layla')+'</div><div class="cbl-time">11:44 am</div></div><div class="cbl-notify">Assigned to the call centre team in respond.io</div>');
   }
   return '<div class="cbl-lane">'+(label?'<div class="db-wal" style="text-align:center">'+esc(label)+'</div>':'')+'<div class="cbl-phone-wrap"><div class="cbl-phone"><div class="cbl-screen">'+
    '<div class="cbl-status"><span>11:32</span><span class="ic">5G <span class="cbl-batt"></span></span></div>'+
@@ -2551,7 +2581,7 @@ function partNote(){
 function msgSec(){
   var btn=BTN[B.id]||[],M=MSGS[B.id];
   var tog=(B.id==='c499')?'<div class="db-segrow" role="group" aria-label="Which artwork"><button type="button" class="nvb-btn'+(PH.art==='ad'?' pri':'')+'" data-a="art:ad" aria-pressed="'+(PH.art==='ad')+'">Abu Dhabi artwork<small>Saadiyat, Khalifa City A</small></button><button type="button" class="nvb-btn'+(PH.art==='dxb'?' pri':'')+'" data-a="art:dxb" aria-pressed="'+(PH.art==='dxb')+'">Dubai artwork<small>Al Quoz</small></button></div>':'';
-  var repb=(M&&M.reply)?'<div class="db-segrow" role="group" aria-label="What she does"><button type="button" class="nvb-btn'+(PH.tap==='yes'?' pri':'')+'" data-a="bdt:yes" aria-pressed="'+(PH.tap==='yes')+'">She types YES</button><button type="button" class="nvb-btn'+(PH.tap==='bn'?' pri':'')+'" data-a="bdt:bn" aria-pressed="'+(PH.tap==='bn')+'">She taps Message us to buy</button><button type="button" class="nvb-btn'+(PH.tap==='tc'?' pri':'')+'" data-a="bdt:tc" aria-pressed="'+(PH.tap==='tc')+'">She taps Terms and conditions</button></div><p class="db-note"><b>Proposed, not in the Approved v2:</b> the two buttons need a new template version. YES and Message us to buy go to the call centre. After Terms and conditions with no follow-through, the chat goes to the call centre after 1 hour.</p>':'';
+  var repb=(M&&M.reply)?'<div class="db-segrow" role="group" aria-label="What she does"><button type="button" class="nvb-btn'+(PH.tap==='yes'?' pri':'')+'" data-a="bdt:yes" aria-pressed="'+(PH.tap==='yes')+'">She types YES</button><button type="button" class="nvb-btn'+(PH.tap==='bn'?' pri':'')+'" data-a="bdt:bn" aria-pressed="'+(PH.tap==='bn')+'">She taps Message us to buy</button><button type="button" class="nvb-btn'+(PH.tap==='gf'?' pri':'')+'" data-a="bdt:gf" aria-pressed="'+(PH.tap==='gf')+'">She taps Gift to someone special</button><button type="button" class="nvb-btn'+(PH.tap==='tc'?' pri':'')+'" data-a="bdt:tc" aria-pressed="'+(PH.tap==='tc')+'">She taps Terms and conditions</button></div><p class="db-note"><b>Buttons on v3 and v4:</b> Message us to buy, Gift to someone special and Terms and conditions are all quick replies. YES, Message us to buy and Gift to someone special go to the call centre. After Terms and conditions with no follow-through, the chat goes to the call centre after 1 hour (proposed, Kate to confirm).</p>':'';
   var ph=M?'<div class="cbl-phones nvb-onephone">'+phoneOne(M,M.body,'')+'</div>':'';
   return secN('bp-msg','The message','What does she read on her phone, and what can she tap?',
    (M?partNote()+''+'<p class="db-note">'+esc(M.imgnote)+'</p>'+tog+ph+repb+'<p class="nvb-small">'+esc(M.src)+(M.rep?' Layla stands in for {{1}}. Tap a button to see what she gets back. This is a preview':' Layla and Salons stand in for {{1}} and {{2}}. This is a preview')+' of the words only: the template itself lives in respond.io.</p>':'')+
@@ -2566,7 +2596,7 @@ function replySec(){
   var btn=BTN[B.id]||[];
   var st=['She taps '+(btn.length?btn.map(function(x){return '“'+x+'”'}).join(', '):'a button')+' or types a reply.','respond.io opens a chat on the main number and tags it for the campaign.','The chat is assigned to a person. The rule: every chat that taps a button ends up assigned to someone, never left Unassigned. Each campaign has its own assigning workflow.','The coordinator replies, then books her in Phorest. A booking made this way is counted in Results.'];
   if(B.id==='lost2'||B.id==='lapsed1')st=['She taps Show me the offer, Book my colour or Help me choose.','respond.io opens a chat on the main number and tags it for the campaign (dec26-999-offer, dec26-999-book, dec26-999-help or dec26-999-terms).','The chat is assigned to the call centre team. Never left Unassigned.','Show me the offer: she gets the offer reply and a Read the T&Cs button.','Book my colour or Help me choose: she is asked for her salon, date and time, then “Would you like to read the terms?” with a Read the T&Cs button. The chat is marked needs-reply and the team calls back within 1 hour.','Read the T&Cs: she gets a short lead-in, then the terms as one picture (PNG, not long text messages), then “Would you like to book, or talk to our team?” with a Book my colour button.','The call centre replies, then books her in Phorest. A booking made this way is counted in Results.'];
-  if(B.id==='blowdry')st=['She types YES, or taps Message us to buy (proposed button).','respond.io opens a chat on the main number and tags it for the campaign.','The chat is assigned to the call centre team. Never left Unassigned.','If she taps Terms and conditions (proposed button), she gets the terms. If she does not follow through within 1 hour, the chat is assigned to the call centre (proposed, Kate to confirm).','The call centre replies, then books her in Phorest. A booking made this way is counted in Results.'];
+  if(B.id==='blowdry')st=['She types YES, or taps Message us to buy or Gift to someone special.','respond.io opens a chat on the main number and tags it for the campaign.','The chat is assigned to the call centre team. Never left Unassigned.','If she taps Terms and conditions, she gets the link to the terms. If she does not follow through within 1 hour, the chat is assigned to the call centre (proposed, Kate to confirm).','The call centre replies, then books her in Phorest. A booking made this way is counted in Results.'];
   return secN('bp-reply','If she replies','What happens in WhatsApp when she taps or types?','<ol class="nvb-flowsteps">'+st.map(function(x){return '<li><span>'+esc(x)+'</span></li>'}).join('')+'</ol>'+
    '<p class="nvb-small" style="margin-top:14px">'+(B.wf?'The reply workflow is built and tested.':'The reply workflow is not built and tested yet.')+' Results shows how many chats are waiting, assigned and left Unassigned.</p>');
 }
@@ -2717,6 +2747,7 @@ function applyLive(id,d){
   var b=bl(id);if(!b)return;
   if(d.sender&&typeof d.sender.on!=='undefined')LIVESENDER=d.sender;
   LIVE[id]=d;b.live=(id==='smoothing')||hasSent(d);
+  if(id==='blowdry'){b.waves=(d.waves&&d.waves.w1)?d.waves:null;if(b.waves)b.flagMode='waves'}  /* 3 waves of 846, flagged inside each wave (16 Dec 2026): nothing is held back for a later wave by the queue */
   if(d.def!=null){b.def=!!d.def;b.tpl=!!d.tpl_ok;b.img=!!d.img||!!b.noHdr;if(b.tplLock){b.def=false;b.tpl=false}}
   if(Number(d.list_all)>0){
     b.plan=d.list.slice();b.loaded=true;b.planSrc='list';
