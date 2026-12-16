@@ -23,7 +23,7 @@
   function blastLine() { return (DS.info && DS.info.blast_line) || 'December smoothing: 20% off until 24 December'; }
   function winFrom(i) { return i.blast_from != null ? i.blast_from : i.min_from; }
   function winTo(i) { return i.blast_to != null ? i.blast_to : i.min_to; }
-  var DS = { aud: null, audBusy: false, info: null, na: false, loading: false, busy: false, err: '', sal: null, grp: null, prev: null, ask: null, typed: '', test: null, note: '', timer: null, fold: {}, pace: null, paceMsg: '', paceErr: '', route: null, rtMsg: '', rtTest: {} };
+  var DS = { aud: null, audBusy: false, info: null, na: false, loading: false, busy: false, err: '', sal: [], grp: [], prev: null, ask: null, typed: '', test: null, note: '', timer: null, fold: {}, pace: null, paceMsg: '', paceErr: '', route: null, rtMsg: '', rtTest: {} };
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function n(x) { return Number(x || 0).toLocaleString('en-GB'); }
@@ -33,7 +33,34 @@
   function hm(min) { var h = Math.floor(min / 60), m = min % 60, ap = h >= 12 ? 'pm' : 'am'; h = h % 12 || 12; return h + (m ? ':' + (m < 10 ? '0' : '') + m : '') + ' ' + ap; }
   function salName(c) { for (var i = 0; i < SALONS.length; i++) if (SALONS[i][0] === c) return SALONS[i][1]; return 'All salons'; }
   function grpName(c) { for (var i = 0; i < GROUPS.length; i++) if (GROUPS[i][0] === c) return GROUPS[i][1]; return 'All groups'; }
-  function waveName() { return salName(DS.sal) + (DS.sal ? '' : '') + ', ' + grpName(DS.grp).toLowerCase(); }
+  function listName(sel, all, nm) { return sel.length ? sel.map(nm).join(' + ') : all; }
+  function waveName() { return listName(DS.sal, 'All salons', salName) + ', ' + listName(DS.grp, 'All groups', grpName).toLowerCase(); }
+  function combos() { var ss = DS.sal.length ? DS.sal : [null], gg = DS.grp.length ? DS.grp : [null], o = []; ss.forEach(function (s) { gg.forEach(function (g) { o.push({ s: s, g: g }); }); }); return o; }
+  async function previewMulti() {   // one preview per salon and group picked, added together
+    var parts = [], tot = { total: 0, ok: 0, skip: {}, cells: [], parts: parts };
+    var cs = combos();
+    for (var k = 0; k < cs.length; k++) {
+      var r = await rpc('dec_send_preview', { p_salon: cs[k].s, p_grp: cs[k].g });
+      tot.total += Number(r.total || 0); tot.ok += Number(r.ok || 0);
+      Object.keys(r.skip || {}).forEach(function (q) { tot.skip[q] = (tot.skip[q] || 0) + Number(r.skip[q]); });
+      tot.cells = tot.cells.concat(r.cells || []); parts.push({ s: cs[k].s, g: cs[k].g, ok: Number(r.ok || 0) });
+    }
+    tot.confirm = 'SEND ' + tot.ok; return tot;
+  }
+  async function enqueueMulti(a, typed) {   // one queue call per salon and group picked, each with its own count to confirm
+    var parts = (a.pv && a.pv.parts) || combos().map(function (c) { return { s: c.s, g: c.g, ok: 0 }; }), q = 0, waves = [];
+    for (var k = 0; k < parts.length; k++) {
+      var x = parts[k]; if (a.live && !x.ok) continue;
+      var args = { p_salon: x.s, p_grp: x.g }; if (a.live) args.p_confirm = 'SEND ' + x.ok;
+      var r = await rpc('dec_send_enqueue', args); q += Number(r.queued || 0); if (r.wave) waves.push(r.wave);
+    }
+    return { queued: q, wave: waves.join('; ') };
+  }
+  async function cancelMulti() {
+    var c = 0, cs = combos();
+    for (var k = 0; k < cs.length; k++) { var r = await rpc('dec_send_cancel', { p_salon: cs[k].s, p_grp: cs[k].g }); c += Number(r.cancelled || 0); }
+    return { cancelled: c };
+  }
 
   function isTyping() { var a = document.activeElement; return !!(a && (a.id === 'dsTyped' || /^dsP(cap|min|from|to)$/.test(a.id || ''))); }   // the 20 second refresh never redraws under her cursor
   async function load(quiet) {
@@ -60,7 +87,7 @@
   }
   async function call(fn, args, after) {
     if (DS.busy) return; DS.busy = true; DS.err = ''; redraw();
-    try { var r = await rpc(fn, args); if (r && r.cells && r.dry_run != null) DS.info = r; else await load(true); if (after) after(r); }
+    try { var r = typeof fn === 'function' ? await fn() : await rpc(fn, args); if (r && r.cells && r.dry_run != null) DS.info = r; else await load(true); if (after) after(r); }
     catch (e) { DS.err = String(e.message || e); }
     DS.busy = false; redraw(); arm();
   }
@@ -109,9 +136,9 @@
       '<span>' + n(t.sent) + ' sent · ' + n(t.queued) + ' waiting · ' + n(t.failed) + ' failed · ' + n(t.skipped) + ' skipped · ' + n(t.stop) + ' STOP' + last + '</span></div>';
   }
   function totalGo() { var a = DS.aud; if (!a) return null; var g = 0; (a.cells || []).forEach(function (c) { g += Number(c.go || 0); }); return g; }
-  function pickRow(kind, list, cur, allLabel) {
-    var h = '<button type="button" class="ds-pk' + (cur ? '' : ' on') + '" data-ds="pick:' + kind + ':" aria-pressed="' + (cur ? 'false' : 'true') + '">' + esc(allLabel) + '</button>';
-    list.forEach(function (x) { h += '<button type="button" class="ds-pk' + (cur === x[0] ? ' on' : '') + '" data-ds="pick:' + kind + ':' + x[0] + '" aria-pressed="' + (cur === x[0] ? 'true' : 'false') + '">' + esc(x[1]) + '</button>'; });
+  function pickRow(kind, list, cur, allLabel) {   // cur is the list picked; empty means all
+    var h = '<button type="button" class="ds-pk' + (cur.length ? '' : ' on') + '" data-ds="pick:' + kind + ':" aria-pressed="' + (cur.length ? 'false' : 'true') + '">' + esc(allLabel) + '</button>';
+    list.forEach(function (x) { var on = cur.indexOf(x[0]) >= 0; h += '<button type="button" class="ds-pk' + (on ? ' on' : '') + '" data-ds="pick:' + kind + ':' + x[0] + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(x[1]) + '</button>'; });
     return h;
   }
   function cellOf(s, g) { var cs = (DS.info && DS.info.cells) || []; for (var i = 0; i < cs.length; i++) if (cs[i].s === s && cs[i].g === g) return cs[i]; return null; }
@@ -358,7 +385,7 @@
         '<div class="nvb-sbtns">' + btn('pointask', 'Point the sender at this blast…', { pri: true, off: DS.busy || !!fwhy }) + '</div></div>' + modalHtml() + '</div>';
     }
     if (!i) return open + '<div class="cbl-card cbl-when nvb-send"><h3>Send from the site</h3><p class="nvb-small">' + (DS.err ? 'It did not load: ' + esc(DS.err) : 'Loading…') + '</p></div></div>';
-    var live = !i.dry_run, on = i.enabled, t = sums(), some = !!(DS.sal || DS.grp);
+    var live = !i.dry_run, on = i.enabled, t = sums(), some = !!(DS.sal.length || DS.grp.length);
     var g = i.gate || {}, gs = Number(g.sent || 0), gf = Number(g.failed || 0), gp = Number(g.stop || 0);
     var st = i.paused ? ['bad', 'Paused'] : !on ? ['', 'Sending is off'] : i.dry_run ? ['warn', 'On, dry run'] : ['good', 'On, live'];
 
@@ -413,7 +440,7 @@
     var tg = totalGo();
     h += fold('aud', 'Who would get it now', tg == null ? 'counting…' : n(tg), audienceHtml());
     h += fold('some', 'Send only some (optional)', some ? esc(waveName()) : 'everyone',
-      '<p>Leave both on All to send to everyone left.</p><div class="ds-pks" role="group" aria-label="Salon">' + pickRow('sal', SALONS, DS.sal, 'All salons') + '</div>' +
+      '<p>Tap more than one to send to several. Leave both on All to send to everyone left.</p><div class="ds-pks" role="group" aria-label="Salon">' + pickRow('sal', SALONS, DS.sal, 'All salons') + '</div>' +
       '<div class="ds-pks" role="group" aria-label="Group">' + pickRow('grp', GROUPS, DS.grp, 'All groups') + '</div>');
     h += '<div class="nvb-sbtns">' + btn('queue', some ? 'Send ' + waveName() + ' only…' : (any ? 'Send to anyone not sent yet…' : 'Send…'), { pri: true, off: DS.busy }) +
       (i.paused ? btn('resume', 'Resume this blast', { off: DS.busy }) : (act ? btn('pause', 'Pause this blast', { off: DS.busy }) : '')) +
@@ -694,11 +721,15 @@
     var i = DS.info; if (!i) return;
     var p = v.split(':');
     if (p[0] === 'pace') { savePace(); return; }
-    if (p[0] === 'pick') { if (p[1] === 'sal') DS.sal = p[2] || null; else DS.grp = p[2] || null; DS.prev = null; DS.ask = null; redraw(); return; }
+    if (p[0] === 'pick') {
+      var kind = p[1] === 'sal' ? 'sal' : 'grp', all = kind === 'sal' ? SALONS : GROUPS, cur = DS[kind].slice();
+      if (!p[2]) cur = []; else { var ix = cur.indexOf(p[2]); if (ix >= 0) cur.splice(ix, 1); else cur.push(p[2]); if (cur.length >= all.length) cur = []; }
+      DS[kind] = cur; DS.prev = null; DS.ask = null; redraw(); return;
+    }
     if (p[0] === 'queue') {
       DS.note = ''; DS.err = ''; DS.typed = '';
       var ask = { kind: 'queue', live: !i.dry_run, need: '', pv: null, err: '' }; DS.ask = ask; redraw();
-      rpc('dec_send_preview', { p_salon: DS.sal, p_grp: DS.grp }).then(function (r) { ask.pv = r; ask.need = ask.live ? r.confirm : ''; })
+      previewMulti().then(function (r) { ask.pv = r; ask.need = ask.live ? r.confirm : ''; })
         .catch(function (e) { ask.err = String(e.message || e); }).then(function () { if (DS.ask === ask) redraw(); });
       return;
     }
@@ -718,12 +749,12 @@
     if (p[0] === 'askgo') {
       var a = DS.ask; if (!a || !askOk()) return;
       DS.ask = null; var typed = DS.typed; DS.typed = '';
-      if (a.kind === 'point') call('dec_send_set_blast', { p_blast: a.target, p_flag: 'all' }, function (r) { setGroups(DS.info); DS.sal = null; DS.grp = null; DS.aud = null; DS.prev = null; DS.note = 'The sender is now pointed at ' + a.label + '. Nothing was queued or sent.'; });
+      if (a.kind === 'point') call('dec_send_set_blast', { p_blast: a.target, p_flag: 'all' }, function (r) { setGroups(DS.info); DS.sal = []; DS.grp = []; DS.aud = null; DS.prev = null; DS.note = 'The sender is now pointed at ' + a.label + '. Nothing was queued or sent.'; });
       else if (a.kind === 'release') call('dec_blowdry_release_wave', { p_wave: a.wave, p_confirm: typed }, function (r) { DS.note = 'Wave ' + a.wave + ' is released: ' + n(r.released) + ' clients are now in the sender. Nothing is queued or sent yet.'; DS.aud = null; DS.prev = null; if (typeof window.decRefresh === 'function') window.decRefresh(); loadAud(); });
       else if (a.kind === 'live') call('dec_send_config_set', { p_patch: { dry_run: false }, p_confirm: typed });
       else if (a.kind === 'resend') call('dec_send_resend', { p_confirm: typed }, function (r) { DS.note = 'Queued again: ' + n(r.queued) + ' messages. They go out inside the hours, about ' + n(i.slot_cap) + ' every ' + n(i.slot_minutes) + ' minutes.'; });
-      else if (!a.live) call('dec_send_enqueue', { p_salon: DS.sal, p_grp: DS.grp }, function (r) { DS.note = 'Queued as a dry run: ' + n(r.queued) + ' rows. Nothing goes to any client.'; });
-      else call('dec_send_enqueue', { p_salon: DS.sal, p_grp: DS.grp, p_confirm: typed }, function (r) { DS.note = 'Queued: ' + n(r.queued) + ' messages (' + r.wave + '). They go out inside the hours, about ' + n(i.slot_cap) + ' every ' + n(i.slot_minutes) + ' minutes.'; });
+      else if (!a.live) call(function () { return enqueueMulti(a, typed); }, null, function (r) { DS.note = 'Queued as a dry run: ' + n(r.queued) + ' rows. Nothing goes to any client.'; });
+      else call(function () { return enqueueMulti(a, typed); }, null, function (r) { DS.note = 'Queued: ' + n(r.queued) + ' messages (' + r.wave + '). They go out inside the hours, about ' + n(i.slot_cap) + ' every ' + n(i.slot_minutes) + ' minutes.'; });
       return;
     }
     if (p[0] === 'dry') { call('dec_send_config_set', { p_patch: { dry_run: true } }); return; }
@@ -734,7 +765,7 @@
     if (p[0] === 'gap') { call('dec_send_config_set', { p_patch: { gap_rule: !i.gap_rule } }, function () { DS.prev = null; DS.aud = null; loadAud(); }); return; }
     if (p[0] === 'pause') { call('dec_send_pause'); return; }
     if (p[0] === 'resume') { if (window.confirm('Resume sending? The gate starts counting again from now, so look at the STOP and failed counts first.')) call('dec_send_resume'); return; }
-    if (p[0] === 'cancel') { if (window.confirm('Cancel the messages that have not gone yet' + (DS.sal || DS.grp ? ' for this wave' : '') + '? The ones already sent stay sent.')) call('dec_send_cancel', { p_salon: DS.sal, p_grp: DS.grp }, function (r) { DS.note = n(r.cancelled) + ' waiting messages cancelled.'; }); return; }
+    if (p[0] === 'cancel') { if (window.confirm('Cancel the messages that have not gone yet' + (DS.sal.length || DS.grp.length ? ' for this wave' : '') + '? The ones already sent stay sent.')) call(cancelMulti, null, function (r) { DS.note = n(r.cancelled) + ' waiting messages cancelled.'; }); return; }
     if (p[0] === 'test') { doTest(); return; }
     if (p[0] === 'run') { DS.busy = true; redraw(); runNow().then(function () { DS.busy = false; redraw(); }); return; }
   }
@@ -755,6 +786,6 @@
     var d = e.target; if (!d || !d.getAttribute || !d.closest || !d.closest('#dsSnd')) return;
     var k = d.getAttribute('data-fold'); if (!k) return;
     DS.fold[k] = d.open;
-    if (k === 'some' && !d.open && (DS.sal || DS.grp)) { DS.sal = null; DS.grp = null; DS.prev = null; redraw(); }
+    if (k === 'some' && !d.open && (DS.sal.length || DS.grp.length)) { DS.sal = []; DS.grp = []; DS.prev = null; redraw(); }
   }, true);
 })();
