@@ -2299,6 +2299,23 @@ function repliesSec(){
    'Rule from Kate: every chat that taps a button ends up assigned to a person, never Unassigned. Each campaign may have its own assigning workflow. The chat figures need a small respond.io sync that is not built yet.',resWord(r),r&&r.real?'warn':r?'':'');
 }
 
+/* ---- what was sold (Kate, 16 Dec 2026): the till lines behind Revenue, by item. Read from dec_blast_live (migrations/dec_blast_live_sold.sql). Counts only, no client name. ---- */
+function soldHtml(r){
+  var it=r.sold,H='<h4 style="margin-top:14px">What was sold</h4>';
+  if(!it)return H+'<p class="db-note">Not readable yet: the database has not sent the item lines.</p>';
+  if(!it.length)return H+'<p class="db-note">Nothing has been paid at the till yet.</p>';
+  var shown=sum(it.map(function(x){return x.aed})),rest=Math.round((r.soldTotal||0)-shown);
+  var rows=it.map(function(x,i){return {i:i,item:x.item,cat:x.cat,kind:x.kind==='product'?'Product':'Service',n:x.n,lines:x.lines,aed:x.aed,s0:x.by[0],s1:x.by[1],s2:x.by[2],s3:x.by[3]}});
+  var cats=(r.soldCat||[]).slice(0,5).map(function(c){return '<b>'+esc(c.cat)+'</b> AED '+fmt(c.aed)}).join(', ');
+  var cols=[col('item','Item','txt',function(x){return x.item}),col('cat','Type of service','txt',function(x){return x.cat}),col('kind','Service or product','txt',function(x){return x.kind}),
+    col('n','Clients','num',function(x){return x.n},{disp:function(x){return fmt(x.n)},cell:function(x){return fmt(x.n)}}),
+    col('lines','Lines','num',function(x){return x.lines},{disp:function(x){return fmt(x.lines)},cell:function(x){return fmt(x.lines)}}),
+    col('aed','Paid, AED','num',function(x){return x.aed},{disp:function(x){return fmt(x.aed)},cell:function(x){return fmt(x.aed)}})];
+  [0,1,2,3].forEach(function(s){cols.push(col('s'+s,SN[s],'num',function(x){return x['s'+s]},{disp:function(x){return fmt(x['s'+s])},cell:function(x){return fmt(x['s'+s])}}))});
+  var tb=tbl('soldtbl',cols,rows,{label:'What was sold',total:function(rs){return {item:'All items shown',lines:fmt(sum(rs.map(function(x){return x.lines}))),aed:fmt(sum(rs.map(function(x){return x.aed})))}}});
+  return H+'<p class="db-note">Biggest types: '+cats+'.</p>'+tb+'<p class="db-note">'+(rest>0?'The top '+it.length+' items by AED are shown. Everything else adds AED '+fmt(rest)+', so the whole list adds up to Revenue (AED '+fmt(r.soldTotal)+'). ':'The list adds up to Revenue (AED '+fmt(r.soldTotal)+'). ')+'A client who bought several items is in several rows, so the Clients column does not add up. The salon columns count clients.</p>';
+}
+
 /* ---- bookings, sales and revenue ---- */
 function bookSec(){
   var f=funnel(B,'page'),r=f.r;
@@ -2313,8 +2330,8 @@ function bookSec(){
   ],rows,{label:'Bookings and revenue by salon',total:function(rs){return {sal:'All salons',bk:fmt(sum(rs.map(function(x){return x.bk}))),pd:fmt(sum(rs.map(function(x){return x.pd}))),rv:fmt(sum(rs.map(function(x){return x.rv})))}}});
   var items='';
   if(r.fake){var it=ITEMS[B.id],ia=alloc(pd,it.map(function(x){return x[1]}));items='<h4 style="margin-top:14px">What was sold</h4><div class="db-fl3">'+it.map(function(x,i){return '<div class="db-hr"><div class="db-hl"><b>'+esc(x[0])+'</b></div><div class="db-ht"><i style="width:'+pc(ia[i],Math.max(1,pd))+'%;background:var(--text)"></i></div><div class="db-hn">'+fmt(ia[i])+'</div></div>'}).join('')+'</div>'}
-  else items='<p class="db-note" style="margin-top:10px"><b>What was sold</b> (package and item names, for example JC_ lines) comes from the till item names with the item class rule. Not read in this mockup.</p>';
-  return secN('bp-book','Bookings, sales and revenue','Who booked or came in, what she bought, and what it brought in.',tiles+tb+items,attribution()+(r.real?' This first read uses a simplified version of the November rules, until a December results function exists.':''),resWord(r),r.real?'warn':'');
+  else items=soldHtml(r);
+  return secN('bp-book','Bookings, sales and revenue','Who booked or came in, what she bought, and what it brought in.',tiles+tb+items,attribution()+(r.real?'':''),resWord(r),r.real?'warn':'');
 }
 
 /* ---- what it cost, and what came back ---- */
@@ -2780,7 +2797,7 @@ function decBoot(go){
 RES=function(b){
   var d=LIVE[b.id];if(!hasSent(d))return null;
   var sA=SN.map(function(_,i){return d.read[i]+d.del[i]+d.wait[i]+d.bad[i]}),aA=SN.map(function(_,i){return d.read[i]+d.del[i]});
-  return {real:true,sent:sA,arr:aA,wrote:d.wrote,booked:d.booked,paid:d.paid,rev:d.rev,stop:d.stop,checked:d.checked};
+  return {real:true,sent:sA,arr:aA,wrote:d.wrote,booked:d.booked,paid:d.paid,rev:d.rev,sold:d.sold,soldCat:d.sold_cat,soldTotal:d.sold_total,stop:d.stop,checked:d.checked};
 };
 function sent(id){var d=LIVE[id];return hasSent(d)?liveSMS(d):null}
 resWord=function(r){return r?'Live data, read '+LIVENOW:'Waiting for the first send'};
