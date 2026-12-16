@@ -1,3 +1,4 @@
+-- SUPERSEDED 16 Dec 2026 by dec_blast_live_phorest_booked_at.sql (the booked ahead flag rule below is no longer used; Phorest's booking time replaces it).
 -- 16 Dec 2026 (Kate: "hmm accurate ba talaga to", then "ok lang i count kahit hindi galing sa smoothing or highlight/balayage, sinisiguro ko lang nag book sila ng any service o bumili ng retail due to the blasts", then "hindi dapat kasama yung nag book bago ang blast"). Read only, counts only.
 -- Changes dec_blast_live_core(p_blast), the one function behind the Results figures of every December blast page.
 --   A client who was already booked ahead when the list was built (dec_blast_list.booked_ahead = true) counts for NOTHING: not Booked, not Paid. Her visit was planned before the blast.

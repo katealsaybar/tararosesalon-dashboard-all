@@ -1,0 +1,15 @@
+-- 16 Dec 2026 (Kate: "pano mo ba tinatrack yung nag book ahead", "diba dapat pinag babangga mo sya w/ phorest?"). Read only, counts only.
+-- Supersedes the booked ahead FLAG rule in dec_blast_live_new_clients_only.sql. The flag (dec_blast_list.booked_ahead) was taken when the list was built, days before the send,
+-- so it said nothing about WHEN a booking was made. Phorest does say: phorest_appointments.booked_at is Phorest's createdAt for every appointment (synced every few hours,
+-- sync_appointments.py). The rule now compares each client's first send time (dec_send_jobs.sent_at) with that time:
+--   pre = she had an appointment booked BEFORE the blast reached her, for a date from the send day on (her visit was already planned);
+--   new = she has an appointment booked AFTER the blast reached her (any service, any date, a same day walk in counts);
+--   Booked or came in = new, OR paid. Paid = any spend at the till (services and retail) from the send day, EXCEPT a client who is pre and not new.
+-- phorest_appointments carries only an abbreviated name ("Karen S."), so the client is matched through client_id: sales_transaction_lines has both client_id and the full name.
+-- Applies to dec_blast_live_core (blow-dry, smoothing, lost pages) and dec_results_core (smoothing page: "Booked a smoothing" = a new appointment whose service names smoothing, keratin etc.).
+-- Limit: two real clients with the same name share a key and are treated as one (about 1 in 3 keys has more than one id in the sales history; they are merged, not dropped).
+-- APPLIED on Supabase gvijxenafoowajqktqvd, 16 Dec 2026. Old versions saved in dec_sender_backup batch dec_blast_live_core_16dec_flagrule (flag rule), _16dec_anyspend, _16dec (original).
+-- Read on 16 Dec 2026: blow-dry 2 booked, 0 paid; smoothing 96 booked, 61 paid, AED 62,085; lost 9 booked, 1 paid, AED 395. dec_blast_live_core runs in about 0.3 s.
+
+-- Step 1, dec_blast_live_core: drop the pre/bk flag CTEs, add Phorest's booking time.
+-- Step 2, dec_results_core: same, plus new_smooth. The SQL below is the exact patch that ran (a DO block that edits the live function text, with an exception if a step finds nothing to replace).
