@@ -1630,7 +1630,7 @@ html.mx-embed body{background:transparent}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/auth.js?v=3823f956"></script>
 <script src="/js/dec-send.js?v=7a9d5ec1"></script>
-<script src="/js/dec-blasts-msgs.js?v=ebc9fa7b"></script>
+<script src="/js/dec-blasts-msgs.js?v=e7aa5d0a"></script>
 <script>
 /* kit: assets/pill-select.js, the site's own dropdown (inlined so every select here is the soft pill menu) */
 /* kit: assets/pill-select.js, the site's own dropdown (inlined so every select here is the soft pill menu) */
@@ -2208,7 +2208,7 @@ var SMR={wrote:[19,17,3,0],booked:[111,101,77,29],paid:[20,21,18,4],rev:[15077,1
 /* made-up rates for the example view only */
 var RATE={blowdry:{w:.05,b:.10,p:.30,t:2500},lapsed1:{w:.035,b:.07,p:.30,t:999},lost2:{w:.02,b:.04,p:.30,t:999},c499:{w:.045,b:.09,p:.30,t:549},gifting:{w:.03,b:.05,p:.30,t:380},smoothing:{w:.03,b:.2,p:.2,t:850}};
 var ITEMS={blowdry:[['Blow-dry package, AED 2,500',1]],lapsed1:[['Colour offer, AED 999',.7],['Other colour services',.3]],lost2:[['Colour offer, AED 999',.6],['Other colour services',.4]],c499:[['Mix and Match, AED 499',.8],['Other beauty services',.2]],gifting:[['Gift vouchers',.7],['Treatment gifts',.3]],smoothing:[['Smoothing treatments',1]]};
-var BTN={blowdry:['Terms and conditions','Message us to buy'],lapsed1:['Show me the offer','Book my colour','Help me choose'],lost2:['Show me the offer','Book my colour','Help me choose'],c499:['Show me the list','Book my 3 picks','Mix and Match terms'],gifting:['I’d like to order a gift','Help me choose','Terms'],smoothing:['Reply']};
+var BTN={blowdry:['Terms and conditions','Message us to buy'],lapsed1:['Show me the offer','Book my colour','Help me choose'],lost2:['Show me the offer','Book my colour','Help me choose'],c499:['Show me the list','Book my 3 picks','Mix and Match terms'],gifting:['Gift Voucher','Gift a Friend','More gift ideas'],smoothing:['Reply']};
 function perSalon(s,k){return SN.map(function(_,i){return s[k][i]})}
 /* the results of one blast: arrays [SAA,KCA,MC,AQ], or null while nothing has been sent. mode 'ov' = a finished example for every unsent blast. */
 function RES(b,mode){
@@ -2359,7 +2359,7 @@ var PAGES={
   h1ex:function(f){return 'Gifting is sending: '+fmt(tried(sent(B.id)))+' of '+fmt(qN(B))+' tried, finishing about '+finTxt('gifting')+'.'},
   when:'Fri 18 Dec 2026 and Sun 20 Dec 2026, launch slot 11:00 each: the list is split in two (Kate, 15 Dec). One message for everyone. The 387 flagged clients go last. The send window goes to 8 pm, approved in principle.',
   why:['Five gift ideas for clients who may buy for someone else. It goes to the biggest list of the week.','It is the last blast. It is split in two, Fri 18 Dec and Sun 20 Dec, 11:00 each (Kate, 15 Dec).','If we do nothing, an unsigned audience goes out on the day the sender is busiest, with reception not yet briefed on the friend offer.'],
-  tpl:'tr_dec_gifting_v2, not submitted. The wording follows the gift ideas story deck, as ruled on 14 Dec 2026. The header is the gifting image. Nothing is built in respond.io.',
+  tpl:'tr_dec_gifting_v2, a short message with the gifting poster as its header and three buttons: Gift Voucher, Gift a Friend and More gift ideas. The ideas and the details come in the replies after each tap. Meta’s own status is in respond.io, not on this page. The reply workflow is being built in respond.io.',
   dec:['The list is the 6 month list: 4,838 clients, 387 flagged retry_risk.','The header is the gifting image.','The gift voucher is valid at all UAE salons, for any service. Minimum AED 200, valid 6 months.','The friend offer terms are ruled (see Friend referrals): 20% off hair services, minimum spend AED 200, 6 months from the referral.','Five ideas: Gift Voucher, Blow-dry Package, Treatment Package, Keratin & Smoothing Treatment and Gift a Friend. The AED 499 Mix and Match gift is out, and the Home Care Bundle stays dropped (Kate, 15 Dec: “wala nang mix and match”).','The send window to 8 pm is approved in principle.'],
   open:['Keratin & Smoothing Treatment as a gift: the price and the December offer are not known yet. Kate answers both before the wording is final.','The gifting session also proposes a short message with one button per gift idea (v2.18 of the draft). This page shows the five-idea message. Kate decides which one goes.','The 8 pm window is applied on Thursday morning, once Kate confirms it in the gifting session.','VAT: not answered yet.','Who sees the friend referral list? Kate decides the level.','The template is not submitted and the brand review has not run on the new wording.'],
   steps:'Sent first then flagged last',handover:true}
@@ -2539,6 +2539,21 @@ function phoneOne(M,body,label){
   var flow=(B.id==='blowdry'),T=PH.tap;var TP={lapsed1:'TRS Dec 2026 T&Cs - Lapsed 999.pdf',lost2:'TRS Dec 2026 T&Cs - Lapsed 999.pdf',c499:'TRS Dec 2026 T&Cs - Mix and Match 499.pdf',gifting:'TRS Dec 2026 T&Cs - Gifting.pdf'};
   var btn=flow?['Terms and conditions','Message us to buy'].map(function(x,i){var k=i?'bn':'tc';return '<button type="button" class="cbl-fb'+(T===k?' tapped':'')+'" data-a="bdt:'+k+'">'+esc(x)+'</button>'}).join(''):(BTN[B.id]||[]).map(function(x){return /terms/i.test(x)?'<button type="button" class="cbl-fb'+(T==='tc'?' tapped':'')+'" data-a="bdt:tc">'+esc(x)+'</button>':'<div class="cbl-fb" style="cursor:default">'+esc(x)+'</div>'}).join('');
   var rep='';
+
+  var GF=(B.id==='gifting')&&M.rep;
+  if(GF){
+    var GK={'Gift Voucher':'gv','Gift a Friend':'gf','More gift ideas':'mo'};
+    var GN={gv:'Gift Voucher',gf:'Gift a Friend',mo:'More gift ideas',bd:'Blow-dry Package',tr:'Treatment Package',sm:'Keratin & Smoothing'};
+    var GT={gv:'dec26-gift-voucher, needs-reply',gf:'dec26-gift-friend, needs-reply',mo:'dec26-gift-more',bd:'dec26-gift-blowdry, needs-reply',tr:'dec26-gift-treatment, needs-reply',sm:'dec26-gift-smoothing, needs-reply'};
+    btn=M.btns.map(function(x){var k=GK[x];return '<button type="button" class="cbl-fb'+(PH.log.indexOf(k)>-1?' tapped':'')+'" data-a="ll:'+k+'">'+esc(x)+'</button>'}).join('');
+    PH.log.forEach(function(k){
+      var nm=function(t){return esc(t).replace(/\{\{1\}\}/g,'Layla').replace(/\n/g,'<br>')};
+      rep+='<div class="cbl-out">'+esc(GN[k])+'<span>11:41 am</span></div><div class="cbl-bub cbl-rep"><div class="cbl-body">'+nm(M.rep[k])+'</div><div class="cbl-time">11:41 am</div></div>';
+      if(k==='mo')rep+=['bd','tr','sm'].map(function(x){return '<button type="button" class="cbl-fb'+(PH.log.indexOf(x)>-1?' tapped':'')+'" data-a="ll:'+x+'">'+esc(GN[x])+'</button>'}).join('');
+      rep+='<div class="cbl-notify">Tagged '+esc(GT[k])+', and the chat goes to the call centre team</div>';
+    });
+    if(PH.log.length)rep+='<button type="button" class="nvb-btn" style="margin:10px auto;display:block" data-a="llx:1">Start again</button>';
+  }
   if(LL){
     var KEY={'Show me the offer':'of','Book my colour':'bk','Help me choose':'hp','Read the T&Cs':'tc'};
     btn=M.btns.map(function(x){var k=KEY[x];return '<button type="button" class="cbl-fb'+(PH.log.indexOf(k)>-1?' tapped':'')+'" data-a="ll:'+k+'">'+esc(x)+'</button>'}).join('');
@@ -2591,6 +2606,7 @@ function replySec(){
   var btn=BTN[B.id]||[];
   var st=['She taps '+(btn.length?btn.map(function(x){return '“'+x+'”'}).join(', '):'a button')+' or types a reply.','respond.io opens a chat on the main number and tags it for the campaign.','The chat is assigned to a person. The rule: every chat that taps a button ends up assigned to someone, never left Unassigned. Each campaign has its own assigning workflow.','The coordinator replies, then books her in Phorest. A booking made this way is counted in Results.'];
   if(B.id==='lost2'||B.id==='lapsed1')st=['She taps Show me the offer, Book my colour or Help me choose.','respond.io opens a chat on the main number and tags it for the campaign (dec26-999-offer, dec26-999-book, dec26-999-help or dec26-999-terms).','The chat is assigned to the call centre team. Never left Unassigned.','Show me the offer: she gets the offer reply and a Read the T&Cs button.','Book my colour or Help me choose: she is asked for her salon, date and time, then “Would you like to read the terms?” with a Read the T&Cs button. The chat is marked needs-reply and the team calls back within 1 hour.','Read the T&Cs: she gets a short lead-in, then the terms as one picture (PNG, not long text messages), then “Would you like to book, or talk to our team?” with a Book my colour button.','The call centre replies, then books her in Phorest. A booking made this way is counted in Results.'];
+  if(B.id==='gifting')st=['She taps Gift Voucher, Gift a Friend or More gift ideas.','respond.io opens a chat on the main number and tags it for the campaign (dec26-gift-voucher, dec26-gift-friend, dec26-gift-more, then dec26-gift-blowdry, dec26-gift-treatment or dec26-gift-smoothing). Taps that need an answer are also marked needs-reply.','The chat is assigned to the call centre team. Never left Unassigned.','Gift Voucher or Gift a Friend: she gets that reply straight away.','More gift ideas: she gets three more buttons, Blow-dry Package, Treatment Package and Keratin & Smoothing. Each one gets its own reply.','The call centre replies and arranges the gift. A package gift is set up in the receiver\u2019s name, so the team asks for her name and mobile number.'];
   if(B.id==='blowdry')st=['She types YES, or taps Message us to buy (proposed button).','respond.io opens a chat on the main number and tags it for the campaign.','The chat is assigned to the call centre team. Never left Unassigned.','If she taps Terms and conditions (proposed button), she gets the terms. If she does not follow through within 1 hour, the chat is assigned to the call centre (proposed, Kate to confirm).','The call centre replies, then books her in Phorest. A booking made this way is counted in Results.'];
   return secN('bp-reply','If she replies','What happens in WhatsApp when she taps or types?','<ol class="nvb-flowsteps">'+st.map(function(x){return '<li><span>'+esc(x)+'</span></li>'}).join('')+'</ol>'+
    '<p class="nvb-small" style="margin-top:14px">'+(B.wf?'The reply workflow is built and tested.':'The reply workflow is not built and tested yet.')+' Results shows how many chats are waiting, assigned and left Unassigned.</p>');
