@@ -194,6 +194,7 @@
   function askOk() {
     var a = DS.ask; if (!a || DS.busy) return false;
     var typedOk = !a.need || String(DS.typed).trim().toUpperCase().replace(/\s+/g, ' ') === a.need.toUpperCase();
+    if (a.kind === 'release') return typedOk;
     if (a.kind === 'live' || a.kind === 'point') return typedOk && !(a.kind === 'point' && (!window.DEC_PAGE_BLAST || !foreign() || sums().queued > 0));
     if (a.kind === 'resend') return !!a.pv && !a.err && a.pv.ok > 0 && typedOk && !((DS.info && DS.info.blocks) || []).length;
     return !!a.pv && !a.err && a.pv.ok > 0 && typedOk && !(a.live && ((DS.info && DS.info.blocks) || []).length);
@@ -213,6 +214,12 @@
         '<label class="nvb-sl" for="dsTyped">Type <b>LIVE</b> to go live</label><input id="dsTyped" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" value="' + esc(DS.typed) + '">' +
         '<p class="nvb-small">Sending also has to be switched on, and each send still asks for its own typed confirmation.</p>';
       foot = '<button type="button" class="nvb-btn pri" data-ds="askgo"' + (askOk() ? '' : ' disabled') + '>Go live</button>';
+    } else if (a.kind === 'release') {
+      head = 'Release wave ' + a.wave + ' to the sender?';
+      body = '<p>This moves the <b>' + n(a.size) + '</b> clients of <b>wave ' + a.wave + '</b> from held back into the list the sender reads. It queues nothing and sends nothing.</p>' +
+        '<p class="nvb-small">After this, <b>Send to anyone not sent yet</b> queues them, and the sender sends them inside its hours. The database only lets wave ' + a.wave + ' go once wave ' + (a.wave - 1) + ' is queued for real.</p>' +
+        '<label class="nvb-sl" for="dsTyped">Type <b>' + esc(a.need) + '</b> to confirm</label><input id="dsTyped" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" value="' + esc(DS.typed) + '">';
+      foot = '<button type="button" class="nvb-btn pri" data-ds="askgo"' + (askOk() ? '' : ' disabled') + '>Release wave ' + a.wave + '</button>';
     } else if (a.kind === 'resend') {
       var rp = a.pv, rsk = rp ? (rp.skip || {}) : {}, rn = rp ? rp.ok : null, rblocks = (i.blocks || []), rwait = rsk['Waiting: 24 hours have not passed yet'] || 0, rother = 0;
       Object.keys(rsk).forEach(function (k) { if (k.indexOf('Waiting') !== 0) rother += Number(rsk[k] || 0); });
@@ -255,6 +262,28 @@
       '<div class="nvb-sbody">' + body + '</div><div class="nvb-sfoot"><button type="button" class="nvb-btn" data-ds="askno">Cancel</button>' + foot + '</div></div></div></div>';
   }
 
+  // Blow-dry only (Kate, 16 Dec 2026): waves 2 and 3 are held back (left_out) until released here. Releasing queues and sends nothing.
+  function releaseHtml() {
+    var W = window.DEC_WAVES; if (window.DEC_PAGE_BLAST !== 'dec-blowdry' || !W || !W.w1) return '';
+    var rows = '', next = 0, size = {}, qd = {};
+    [1, 2, 3].forEach(function (k) {
+      var o = W['w' + k] || {}, tot = 0; (o.all || []).forEach(function (x) { tot += Number(x || 0); });
+      var parked = Number(o.parked || 0), q = Number(o.queued || 0); size[k] = tot; qd[k] = q;
+      var st = parked > 0 ? 'Held back' : (tot > 0 && q >= tot * 0.9) ? 'In the sender, queued ' + n(q) + ' of ' + n(tot) : q > 0 ? 'In the sender, queued ' + n(q) + ' of ' + n(tot) : 'In the sender, not queued yet';
+      if (!next && parked > 0) next = k;
+      rows += sndRow('Wave ' + k + ', ' + n(tot) + ' clients', esc(st));
+    });
+    var body;
+    if (!next) body = '<p class="nvb-small">All three waves are released.</p>';
+    else {
+      var pt = size[next - 1], pq = qd[next - 1], ok = pt > 0 && pq >= pt * 0.9;
+      body = ok ? '<div class="nvb-sbtns">' + btn('relask:' + next, 'Release wave ' + next + '…', { pri: true, off: DS.busy }) + '</div>'
+        : '<p class="nvb-small nvb-err" role="alert">Wave ' + (next - 1) + ' is not queued yet (' + n(pq) + ' of ' + n(pt) + '). Queue it first, then release wave ' + next + '.</p>';
+    }
+    return '<div class="cbl-card cbl-when nvb-send" id="dsWaves"><h3>The 3 waves</h3><p class="nvb-small">Wave 1 is what the sender carries first. Waves 2 and 3 are held back until you release them one at a time. Releasing only moves them into the list the sender reads: it queues nothing and sends nothing, and you still press <b>Send to anyone not sent yet</b>.</p>' +
+      rows + body + '</div>';
+  }
+
   window.decSendHtml = function () {
     if (!DS.info && !DS.na && !DS.loading && !DS.err) load();
     var open = '<div class="ds-snd" id="dsSnd">';
@@ -292,6 +321,7 @@
         btn('close', i.close_after ? 'Close each chat after sending: ON' : 'Close each chat after sending: off', { off: DS.busy }) + '</div>') +
       '</div>';
 
+    h += releaseHtml();
     // 2. the card: Send from the site
     var total = t.sent + t.queued + t.failed + t.skipped, done = t.sent + t.failed + t.skipped, gone = t.sent + t.failed, deliv = 0, any = ((i.cells || []).length > 0), act = t.queued > 0;
     (i.cells || []).forEach(function (c) { deliv += Number(c.delivered || 0); });
@@ -619,11 +649,13 @@
     }
     if (p[0] === 'golive') { DS.typed = ''; DS.err = ''; DS.ask = { kind: 'live', need: 'LIVE' }; redraw(); return; }
     if (p[0] === 'pointask') { if (!foreign() || sums().queued > 0 || window.DEC_PAGE_DEF === false) return; DS.typed = ''; DS.err = ''; DS.ask = { kind: 'point', need: 'POINT', target: window.DEC_PAGE_BLAST, label: window.DEC_PAGE_LABEL || window.DEC_PAGE_BLAST }; redraw(); return; }
+    if (p[0] === 'relask') { var rw = Number(p[1]); var ro = (window.DEC_WAVES || {})['w' + rw] || {}, rs = 0; (ro.all || []).forEach(function (x) { rs += Number(x || 0); }); DS.typed = ''; DS.err = ''; DS.note = ''; DS.ask = { kind: 'release', need: 'RELEASE WAVE ' + rw, wave: rw, size: rs }; redraw(); return; }
     if (p[0] === 'askno') { DS.ask = null; DS.typed = ''; redraw(); return; }
     if (p[0] === 'askgo') {
       var a = DS.ask; if (!a || !askOk()) return;
       DS.ask = null; var typed = DS.typed; DS.typed = '';
       if (a.kind === 'point') call('dec_send_set_blast', { p_blast: a.target, p_flag: 'all' }, function (r) { setGroups(DS.info); DS.sal = null; DS.grp = null; DS.aud = null; DS.prev = null; DS.note = 'The sender is now pointed at ' + a.label + '. Nothing was queued or sent.'; });
+      else if (a.kind === 'release') call('dec_blowdry_release_wave', { p_wave: a.wave, p_confirm: typed }, function (r) { DS.note = 'Wave ' + a.wave + ' is released: ' + n(r.released) + ' clients are now in the sender. Nothing is queued or sent yet.'; DS.aud = null; DS.prev = null; if (typeof window.decRefresh === 'function') window.decRefresh(); loadAud(); });
       else if (a.kind === 'live') call('dec_send_config_set', { p_patch: { dry_run: false }, p_confirm: typed });
       else if (a.kind === 'resend') call('dec_send_resend', { p_confirm: typed }, function (r) { DS.note = 'Queued again: ' + n(r.queued) + ' messages. They go out inside the hours, about ' + n(i.slot_cap) + ' every ' + n(i.slot_minutes) + ' minutes.'; });
       else if (!a.live) call('dec_send_enqueue', { p_salon: DS.sal, p_grp: DS.grp }, function (r) { DS.note = 'Queued as a dry run: ' + n(r.queued) + ' rows. Nothing goes to any client.'; });
