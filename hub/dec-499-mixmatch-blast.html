@@ -2634,7 +2634,8 @@ function termsSec(){
    '<p class="nvb-small">The terms wording is kept in the blast’s own terms and PDF session. It is not copied here.</p>');
 }
 function sendSec(){
-  if(B.id==='c499')return secN('bp-send','Sending','How does it go out?','<div class="cbl-card cbl-when nvb-send"><h3>Not sent from the site</h3><p class="nvb-small">Each salon launches the Mix and Match from its own WhatsApp. The December send panel is not used for it, so nothing here can send or queue it. How its bookings and sales are counted for this launch is not decided yet.</p></div>'+(window.dec499TestHtml?window.dec499TestHtml():''),'');
+  if(B.id==='c499'){var sp='';if(window.decSendHtml){window.DEC_PAGE_DEF=true;window.DEC_PAGE_LABEL=B.n;sp=decSendHtml();}   /* the same Level 5 panel as the other blasts (js/dec-send.js): point the sender here, routes, practice. The 499 has a row in dec_blast_defs since 17 Dec 2026 (migrations/dec_499_sender.sql), so the sender can be pointed at it. */
+    return secN('bp-send','Sending','How does it go out?','<div class="cbl-card cbl-when nvb-send"><h3>Launched from each salon’s WhatsApp</h3><p class="nvb-small">Each salon launches the Mix and Match from its own WhatsApp. There is no client list for it in the sender, so nothing here can queue it to a client. The panel below moves the sender to this blast, like the other blasts, and the practice send below it sends to Kate’s number only. How its bookings and sales are counted for this launch is not decided yet.</p></div>'+sp+(window.dec499TestHtml?window.dec499TestHtml():''),'');}
   var s=sent(B.id),g=gateOf(B),tiles,prog='';
   var senderTxt=B.id==='blowdry'?'Nothing is waiting. It is pointed at this blast.':'Nothing is waiting. It is pointed at blow-dry now. It is pointed here on '+B.date+'.';
   if(s){
