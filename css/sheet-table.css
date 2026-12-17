@@ -60,3 +60,9 @@
 .sx-pgb{border:1px solid var(--border);background:transparent;color:var(--text);border-radius:999px;padding:6px 14px;font:inherit;cursor:pointer;min-height:34px}
 .sx-pgb:disabled{opacity:.4;cursor:default}
 @media(max-width:760px){.sx-pgb{min-height:44px}.sx-pg{font-size:13px}}
+/* Brand tick boxes in the filter menu's value list (Kate, 17 Dec 2026): rounded box, filled with the page's accent when ticked, tick in the accent's foreground, focus ring kept. Was the browser's default blue. */
+.sx-v input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;width:20px;height:20px;margin:0;border:1.5px solid var(--muted);border-radius:6px;background:var(--surface,#fff);display:inline-grid;place-content:center;cursor:pointer}
+.sx-v input[type=checkbox]::after{content:"";width:10px;height:6px;border-left:2.5px solid var(--accent-fg,#FBF7F0);border-bottom:2.5px solid var(--accent-fg,#FBF7F0);transform:translateY(-1px) rotate(-45deg) scale(0)}
+.sx-v input[type=checkbox]:checked{background:var(--accent,#1A1A1A);border-color:var(--accent,#1A1A1A)}
+.sx-v input[type=checkbox]:checked::after{transform:translateY(-1px) rotate(-45deg) scale(1)}
+.sx-v input[type=checkbox]:focus-visible{outline:2px solid var(--accent,#1A1A1A);outline-offset:2px}
