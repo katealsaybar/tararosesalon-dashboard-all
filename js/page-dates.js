@@ -134,7 +134,7 @@ window.TRS_PAGE_VERS = /*VERS*/{
   "decblasts": "ba0faa2d78",
   "decblowdry": "96f370435f",
   "declapsed": "df435bffb1",
-  "dec499": "8118c358d1",
+  "dec499": "6953d37ee9",
   "declost": "33ea2e6808",
   "decgifting": "b235a05371",
   "deccheatsheet": "3f1aae3c15",
@@ -156,7 +156,7 @@ window.TRS_PAGE_VERS = /*VERS*/{
   "glowclub": "745f52cd37",
   "dealsperf": "52e04f5cdd",
   "coursesperf": "62524836bc",
-  "pkdir": "0178d19963",
+  "pkdir": "1690d29fd9",
   "discountsvouchers": "0002463f35",
   "stylists": "c56becb713",
   "orgchart": "573d65256c"

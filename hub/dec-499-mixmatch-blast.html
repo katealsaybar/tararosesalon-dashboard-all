@@ -2052,7 +2052,7 @@ var BL=[
   gate:{fail:5,stop:2,min:50,set:false},hours:'13:00 to 18:00, together with part 1',day:0,exDay:0,exStart:815,exDone:['blowdry','lapsed1'],
   splits:[{l:'Tier B, no colour in 24 months',s:'Tier B',plan:[876,839,350,272]}],
   groups:[['Tier B, no colour in 24 months',2337]],reply:'buttons',hand:true},
- {id:'c499',n:'499 Mix and Match',short:'499 Mix and Match',full:'499 Mix and Match beauty package',c:4,file:'dec-499-mixmatch-blast.html',dow:'Wed',date:'16 Dec 2026',from:'11:00',start:660,
+ {id:'c499',n:'499 Mix and Match',short:'499 Mix and Match',full:'499 Mix and Match beauty package',c:4,file:'dec-499-mixmatch-blast.html',dow:'Thu',date:'17 Dec 2026',from:'11:00',start:660,
   plan:[693,568,0,181],planSrc:'draft',loaded:false,def:false,tpl:false,img:false,wf:false,terms:false,valid:'Valid at all salons except Motor City.',tplName:'tr_dec_mixmatch_499',
   gate:{fail:5,stop:2,min:50,set:false},hours:'11:00 to 18:00',day:1,exDay:1,exStart:660,
   splits:[{l:'Abu Dhabi artwork, first header wave',s:'Abu Dhabi artwork',plan:[693,568,0,0]},{l:'Dubai artwork, second header wave',s:'Dubai artwork',plan:[0,0,0,181]}],
@@ -2184,6 +2184,7 @@ function readySteps(b,sendDoneTxt,sending){
 function stepsFor(b){return readySteps(b,b.id==='smoothing',b.id==='blowdry'&&ex())}
 
 function stateChip(b){
+  if(b.id==='c499')return '<span class="chip warn">Launched from each salon’s WhatsApp</span>';
   if(b.id==='smoothing')return '<span class="chip good">Done, 11 Dec 2026</span>';
   if(ex()&&S.exId===b.id)return '<span class="chip warn">Sending now</span>';
   if(!b.def)return '<span class="chip bad">Not set up yet</span>';
@@ -2384,14 +2385,14 @@ var PAGES={
   steps:'Tier B',handover:true,
   note:'Part 2 is tier B. If Kate means months since the last visit instead, the counts change. That split is not counted yet.'},
  c499:{
-  h1:function(){return 'The 499 Mix and Match goes on 16 Dec 2026 at 11:00. The template is with Meta, the list is not loaded.'},
-  h1ex:function(f){return 'The 499 is sending: '+fmt(tried(sent(B.id)))+' of '+fmt(qN(B))+' tried, finishing about '+finTxt('c499')+'.'},
-  when:'16 Dec 2026, launch slot 11:00. It keeps its slot. Any Lost 999 left over from Tuesday runs first, then the 499. Two header waves: Abu Dhabi artwork first, then Dubai.',
+  h1:function(){return 'The 499 Mix and Match is going ahead. Each salon launches it from its own WhatsApp, it is not sent from the site.'},
+  h1ex:function(f){return 'The 499 Mix and Match is going ahead. Each salon launches it from its own WhatsApp, it is not sent from the site.'},
+  when:'Launched today, 17 Dec 2026, by each salon from its own WhatsApp (Kate). It is not in the sender queue and has no send time here. Abu Dhabi artwork for Saadiyat and Khalifa City A, Dubai artwork for Al Quoz.',
   why:['A beauty package, three picks for AED 499. Beauty clients have not had an offer this month.','It follows the 999, which is still running when it starts. The sender has one queue.','If we do nothing the 999 leftovers push it to the afternoon, and the gifting blast after it slips too.'],
-  tpl:'tr_dec_mixmatch_499, submitted to Meta on 14 Dec 2026 with three buttons. Our tick is off until respond.io shows Approved.',
-  dec:['It is valid at all salons except Motor City.','A gift uses the redeeming salon’s list.','Both lists come in one “Show me the list” reply.','A chat that taps a button goes to the Hot Lead stage.'],
-  open:['Picks on different days: not answered yet.','VAT: not answered yet.','Fix the typo “PARAFFIN TRAATMENT” on the artwork before the header goes in.'],
-  steps:'Abu Dhabi then Dubai',handover:true},
+  tpl:'No respond.io template is needed for this launch: each salon sends the message from its own WhatsApp. (tr_dec_mixmatch_499 was submitted to Meta on 14 Dec 2026 for the database blast and is not used for this launch.)',
+  dec:['Kate, 17 Dec 2026: the Mix and Match goes ahead, launched from each salon’s own WhatsApp instead of a database blast.','It is valid at all salons except Motor City.','A gift uses the redeeming salon’s list.'],
+  open:['Who at each salon sends it, and to which clients: Kate to confirm. The counts below are the 14 Dec draft database lists and may not apply.','Picks on different days: not answered yet.','VAT: not answered yet.','Fix the typo “PARAFFIN TRAATMENT” on the artwork before it goes out.'],
+  steps:'Abu Dhabi then Dubai',listNote:'Each salon launches it from its own WhatsApp, so these are the 14 Dec 2026 draft counts of the database lists, shown for reference. They are not what any salon sends.',handover:true},
  gifting:{
   h1:function(){return 'Gifting has its 6 month list loaded (4,838) but is not set up in the sender, and its audience is not signed off.'},
   h1ex:function(f){return 'Gifting is sending: '+fmt(tried(sent(B.id)))+' of '+fmt(qN(B))+' tried, finishing about '+finTxt('gifting')+'.'},
@@ -2551,12 +2552,13 @@ var PG={kind:'blast',exId:CFG_ID,gkey:'trsGuideSeen:dec-blasts',subs:{blasts:BV,
  sections:function(){return S.view==='results'?RV:BV}};
 function audienceLine(){
   var n=sum(B.plan),c=cost(n);
+  if(B.id==='c499')return '<p class="nvb-small nvb-lines"><b>Launched from each salon’s own WhatsApp, not sent from the site.</b> It launches today, 17 Dec 2026. Who each salon messages is for Kate to confirm. The 14 Dec draft database lists ('+planFig(B,fmt(n))+' clients) are kept below for reference only. Nothing on this page sends, queues or changes anything.</p>';
   return '<p class="nvb-small nvb-lines"><b>Audience: '+planFig(B,fmt(n))+' clients.</b> One message per client, '+esc(B.date)+', from '+esc(B.from)+'. Estimated WhatsApp cost '+aed(c[0])+' to '+aed(c[1])+': a message that is not delivered is not charged.</p>'+
    '<p class="nvb-small nvb-counted">'+(B.loaded?'List read from the database, '+LIVENOW+', read-only.':'Draft counts of 14 Dec 2026, typed by the session that owns this blast. The list is not in the database yet.')+' Nothing on this page sends, queues or changes anything. <button type="button" class="hrb-btn" id="decRefresh">Refresh the numbers</button></p>';
 }
 function headHtml(){
   var f=forecast(),h1=ex()?P.h1ex(f):P.h1();
-  var chips=stateChip(B)+(B.valid?'<span class="chip">'+esc(B.valid.replace(/\.$/,''))+'</span>':'')+'<span class="chip">Channel 572200</span><span class="chip">Levels 3 and 5 see the counts</span>'+(B.unapproved?'<span class="chip warn">Audience not signed off</span>':'');
+  var chips=stateChip(B)+(B.valid?'<span class="chip">'+esc(B.valid.replace(/\.$/,''))+'</span>':'')+'<span class="chip">'+(B.id==='c499'?'Each salon’s own WhatsApp':'Channel 572200')+'</span><span class="chip">Levels 3 and 5 see the counts</span>'+(B.unapproved?'<span class="chip warn">Audience not signed off</span>':'');
   return '<header class="nvb-head"><div class="eyebrow">Tools · 2026 · December blasts · '+esc(B.n)+'</div><h1>'+esc(h1)+'</h1><div class="nvb-chipsrow">'+chips+'</div>'+whyHtml()+audienceLine()+'</header>';
 }
 function nextHtml(){
@@ -2602,9 +2604,10 @@ function msgSec(){
   var ph=M?'<div class="cbl-phones nvb-onephone">'+(M.body2?phoneOne(M,B.id==='lost2'?M.body2:M.body,partName()):phoneOne(M,M.body,''))+'</div>':'';
   return secN('bp-msg','The message','What does she read on her phone, and what can she tap?',
    (M?partNote()+(M.body2?'<p class="db-note">One message each, same artwork. The draft has two wordings: a (“the festive season is a lovely time to come back”) is shown here for Lapsed and b (“you’re always welcome back”) for Lost. That pairing is my proposal, Kate confirms.</p>':'')+'<p class="db-note">'+esc(M.imgnote)+'</p>'+tog+ph+repb+'<p class="nvb-small">'+esc(M.src)+' Layla and Salons stand in for {{1}} and {{2}}. This is a preview of the words only: the template itself lives in respond.io.</p>':'')+
-   kvs([['Template',esc(P.tpl)],['She can tap or type',btn.map(esc).join(', ')],['Valid at',esc(B.valid||'Not decided yet')],['Sent from','Main number, channel 572200']]));
+   kvs([['Template',esc(P.tpl)],['She can tap or type',btn.map(esc).join(', ')],['Valid at',esc(B.valid||'Not decided yet')],['Sent from',B.id==='c499'?'Each salon’s own WhatsApp number':'Main number, channel 572200']]));
 }
 function tplSec(){
+  if(B.id==='c499')return secN('bp-tpl','Template in respond.io','Does this launch need a template?','<p class="nvb-small">No. Each salon sends the message from its own WhatsApp, so there is no respond.io template and no sender set-up to wait for. tr_dec_mixmatch_499 (submitted to Meta on 14 Dec 2026, for the database blast) is not used.</p>');
   return secN('bp-tpl','Template in respond.io','What exactly is the template, and is it ready?',
    kvs([['Name',esc(B.tplName||'Not named yet')],['Our tick',B.tpl?'Ticked approved':'Not ticked'],['Header image',B.img?'Set':'Not set'],['Set up in the sender',B.def?'Yes, in the blast setup':'Not yet']])+
    '<p class="nvb-small">Meta’s own approval status is not stored here. It lives in respond.io, so the tick above is ours.</p>');
@@ -2622,6 +2625,7 @@ function termsSec(){
    '<p class="nvb-small">The terms wording is kept in the blast’s own terms and PDF session. It is not copied here.</p>');
 }
 function sendSec(){
+  if(B.id==='c499')return secN('bp-send','Sending','How does it go out?','<div class="cbl-card cbl-when nvb-send"><h3>Not sent from the site</h3><p class="nvb-small">Each salon launches the Mix and Match from its own WhatsApp. The December send panel is not used for it, so nothing here can send or queue it. Results below read what is booked and sold.</p></div>','');
   var s=sent(B.id),g=gateOf(B),tiles,prog='';
   var senderTxt=B.id==='blowdry'?'Nothing is waiting. It is pointed at this blast.':'Nothing is waiting. It is pointed at blow-dry now. It is pointed here on '+B.date+'.';
   if(s){
@@ -2646,6 +2650,7 @@ function sendSec(){
   return secN('bp-send','Sending','Is it ready, is sending on, and how far did it get?',stepsFor(B)+(tiles?'<div class="db-tiles" style="margin-top:12px">'+tiles+'</div>':'')+prog+send,'');
 }
 function whenSec(){
+  if(B.id==='c499')return secN('bp-when','When it goes out','When does it go out, and how?',kvs([['Day and time',esc(P.when)],['Who sends','Each salon, from its own WhatsApp number (Saadiyat, Khalifa City A, Al Quoz). Motor City does not honour it.']]));
   return secN('bp-when','When it goes out','When does it go out, and how?',kvs([['Day and time',esc(P.when)],['Forecast',esc(finishLine())],['Hours',esc(B.hours)+', Dubai'],['Who sends','The call centre number (channel 572200), or a salon\u2019s own number for that salon\u2019s clients where it is switched on in the sender']])+(window.decSendPaceHtml?decSendPaceHtml():''));
 }
 function blastMain(){
@@ -2816,6 +2821,7 @@ function liveH1(){
 }
 function liveBlastH1(){
   var d=LIVE[B.id],s=d&&hasSent(d)?tried(sent(B.id)):0,bits=[];
+  if(B.id==='c499')return 'The 499 Mix and Match is going ahead. Each salon launches it from its own WhatsApp, it is not sent from the site.';
   bits.push(B.short+(s?' has started':' goes on '+B.date+', '+(B.after?B.after:'from '+B.from))+'.');
   if(s)bits.push(fmt(s)+' of '+fmt(qN(B))+' tried.');
   bits.push(B.loaded?'List loaded ('+fmt(sum(B.plan))+').':'List not loaded yet.');
