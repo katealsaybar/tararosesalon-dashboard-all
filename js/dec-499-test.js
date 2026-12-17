@@ -35,7 +35,7 @@
         if (!s) { ST.msg[code] = 'The practice message could not be found.'; done = true; break; }
         if (s.dry && s.status === 'sent') { ST.msg[code] = 'Dry run: it went through the queue and nothing was posted.'; done = true; }
         else if (s.status === 'sent') { ST.msg[code] = 'Sent to Kate’s number from ' + label(code) + (s.delivery ? ' (' + s.delivery + ')' : '') + '. Check the phone: the text, the picture and the three buttons.'; done = true; }
-        else if (s.status === 'failed' || s.status === 'skipped') { ST.msg[code] = 'It did not go: ' + (s.error || s.status) + '. If it says the template could not be found, it is not on this number yet.'; done = true; }
+        else if (s.status === 'failed' || s.status === 'skipped') { ST.msg[code] = 'It did not go: ' + (s.error || s.status) + '.' + (/template/i.test(String(s.error || '')) ? ' The template is probably not on this number yet.' : ''); done = true; }
         else { ST.msg[code] = 'Waiting for the sender…'; redraw(); }
       }
       if (!done) ST.msg[code] = 'Still waiting in the queue. It goes when sending is switched on and not paused. This page does not switch it.';
