@@ -2532,19 +2532,30 @@ function ovFlowSec(){
 }
 
 /* ---- section 5: report for the group (Kate, 17 Dec 2026). The same three lines she types into the Baddies chat for each blast: clients, spent, est. blast cost.
-   Clients = clients who paid at the till, spent = their till sales (Revenue in section 4), cost = the page's own WhatsApp estimate (cost(), sections 4 and 8), so the figures agree.
+   Clients = clients who paid at the till, spent = their till sales (Revenue in section 4), cost = the same estimate as cost() in sections 4 and 8 but to the whole dirham, so the working in the copied text is exact.
    499 Mix and Match is read from dec_blast_live('dec-499') for this card only. Display only: nothing is written, sent or queued. ---- */
 var REPNAME={smoothing:'Smoothing',lost2:'Lost Clients',blowdry:'Blow-dry Clients',lapsed1:'Lapsed Clients',gifting:'Gifting Clients',c499:'Mix and Match Clients'};
 var REPROWS=[];
 function repRows(){
   var mm=LIVE.c499,b499={id:'c499',n:'499 Mix and Match',short:'499 Mix and Match',full:'499 Mix and Match beauty package',file:'dec-499-mixmatch-blast.html',plan:(mm&&mm.list)?mm.list:[0,0,0,0]};
   var a=BL.slice(),i=a.map(function(b){return b.id}).indexOf('lapsed1');a.splice(i<0?a.length:i+1,0,b499);
-  REPROWS=a.map(function(b,k){var f=funnel(b,'ov'),paid=f.r?sum(f.r.paid):null;return {i:k,b:b,f:f,paid:paid,rev:f.rev,cost:f.cost,net:f.rev==null?null:f.rev-f.cost}});
+  /* Cost here is worked out in full, to the whole dirham, so the sum written in the copied text is exact: arrived messages x USD 0.046 x AED 3.81. Sections 4 and 8 round the same sum to the nearest AED 10. */
+  REPROWS=a.map(function(b,k){var f=funnel(b,'ov'),paid=f.r?sum(f.r.paid):null,arr=f.r?sum(f.r.arr):null,cost=arr==null?null:Math.round(arr*USD_MSG*AED_USD);return {i:k,b:b,f:f,paid:paid,arr:arr,rev:f.rev,cost:cost,net:f.rev==null?null:f.rev-cost}});
   return REPROWS;
 }
+function repRet(rev,cost){return cost?(Math.round(rev/cost*10)/10).toFixed(1):'0.0'}
+/* the text for the group chat: per blast, clients, spent, the cost with its working, what is left, and the return; then the same for all of them */
+function bdoOf(){var g=BDOREP&&BDOREP.groups;if(!g||!g.all||!Number(BDOREP.messaged))return null;return {cl:Number(g.all.clients_all)||0,vi:Number(g.all.visits_all)||0,aed:Number(g.all.aed_all)||0,pk:Number((g['package']||{}).clients_all)||0}}
+function repBlock(head,paid,arr,rev,cost,bd){
+  /* bd = the blow-dry only figures, for the Blow-dry blast alone (Kate, 17 Dec 2026: her own wording for that block) */
+  return head+':\nclients: '+fmt(paid)+(bd?' paid at the till, '+fmt(bd.cl)+' of them had a blow-dry ('+fmt(bd.vi)+' blow-dry '+(bd.vi===1?'visit':'visits')+')':'')+
+   '\nspent: AED '+fmt(rev)+(bd?' all services; blow-dry only AED '+fmt(bd.aed):'')+
+   (bd?'\nblow-dry package (AED 2,500): '+fmt(bd.pk)+(bd.pk===1?' client':' clients'):'')+
+   '\nest. blast cost: AED '+fmt(cost)+'\n= '+fmt(arr)+' delivered messages × USD '+USD_MSG+' × AED '+AED_USD+'\nspent minus cost: AED '+fmt(rev)+' − AED '+fmt(cost)+' = AED '+fmt(rev-cost)+'\nreturn: AED '+repRet(rev,cost)+' for every AED 1 of cost';
+}
 function repText(rows){
-  var done=rows.filter(function(r){return r.rev!=null}),t=done.map(function(r){return REPNAME[r.b.id]+' Blast:\nclients: '+fmt(r.paid)+'\nspent: AED '+fmt(r.rev)+'\nest. blast cost: AED '+fmt(r.cost)});
-  if(done.length>1)t.push('Total:\nclients: '+fmt(sum(done.map(function(r){return r.paid})))+'\nspent: AED '+fmt(sum(done.map(function(r){return r.rev})))+'\nest. blast cost: AED '+fmt(sum(done.map(function(r){return r.cost}))));
+  var done=rows.filter(function(r){return r.rev!=null}),t=done.map(function(r){return repBlock(REPNAME[r.b.id]+' Blast',r.paid,r.arr,r.rev,r.cost,r.b.id==='blowdry'?bdoOf():null)});
+  if(done.length>1)t.push(repBlock('Total, '+done.length+' blasts',sum(done.map(function(r){return r.paid})),sum(done.map(function(r){return r.arr})),sum(done.map(function(r){return r.rev})),sum(done.map(function(r){return r.cost}))));
   return t.join('\n\n');
 }
 function repCopy(){
@@ -2555,21 +2566,28 @@ function repCopy(){
     if(done)ok();else{S.open.rep=true;render();toast('Could not copy here. Open "The text that gets copied" and copy it by hand.')}};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,old);else old();
 }
+function bdoNote(rows){
+  var r=rows.filter(function(x){return x.b.id==='blowdry'})[0];if(!r||r.rev==null)return '';
+  var bd=bdoOf();
+  if(!bd)return '<p class="db-note"><b>Blow-dry detail:</b> not read, so the Blow-dry block in the copied text has no blow-dry lines.</p>';
+  return '<p class="db-note"><b>Blow-dry detail:</b> of the '+fmt(r.paid)+' who paid, '+fmt(bd.cl)+' had a blow-dry ('+fmt(bd.vi)+' blow-dry '+(bd.vi===1?'visit':'visits')+'). Spent: AED '+fmt(r.rev)+' on all services, AED '+fmt(bd.aed)+' on blow-dry only. The AED 2,500 package: '+fmt(bd.pk)+(bd.pk===1?' client':' clients')+'. Blow-dry lines are every till line with blow-dry in its name, counted by <code>dec_blowdry_only</code>, which is a slightly wider net than Paid.</p>';
+}
 function repSec(){
   var rows=repRows(),W='<span class="db-wait">waiting</span>',N='<span class="db-wait">not read</span>';
   function wt(r){return r.b.id==='c499'&&REP499==='fail'?N:W}
   var cols=[col('b','Blast','txt',function(r){return r.b.n},{sk:function(r){return r.i},cell:function(r){return '<a class="db-lk" href="'+r.b.file+'">'+esc(r.b.n)+'</a><small style="display:block;color:var(--muted2)">'+(r.f.r?'live numbers':r.b.id==='c499'&&REP499==='fail'?'could not be read':'not sent yet')+'</small>'}}),
    col('paid','Clients paid','num',function(r){return r.paid==null?-1:r.paid},{disp:function(r){return r.paid==null?'':fmt(r.paid)},cell:function(r){return r.paid==null?wt(r):fmt(r.paid)}}),
+   col('arr','Messages arrived','num',function(r){return r.arr==null?-1:r.arr},{disp:function(r){return r.arr==null?'':fmt(r.arr)},cell:function(r){return r.arr==null?wt(r):fmt(r.arr)}}),
    col('rev','Spent, AED','num',function(r){return r.rev==null?-1:r.rev},{disp:function(r){return r.rev==null?'':fmt(r.rev)},cell:function(r){return r.rev==null?wt(r):fmt(r.rev)}}),
    col('cost','Est. blast cost, AED','num',function(r){return r.cost==null?-1:r.cost},{disp:function(r){return r.cost==null?'':fmt(r.cost)},cell:function(r){return r.cost==null?wt(r):fmt(r.cost)}}),
    col('net','Spent minus cost, AED','num',function(r){return r.net==null?-1:r.net},{disp:function(r){return r.net==null?'':fmt(r.net)},cell:function(r){return r.net==null?wt(r):fmt(r.net)}})];
-  var tb=tbl('ovrep',cols,rows,{label:'Report for the group: clients paid, spent and estimated cost by blast',total:function(rs){var d=rs.filter(function(r){return r.rev!=null});return {b:'All blasts with numbers ('+d.length+')',paid:fmt(sum(d.map(function(r){return r.paid}))),rev:fmt(sum(d.map(function(r){return r.rev}))),cost:fmt(sum(d.map(function(r){return r.cost}))),net:fmt(sum(d.map(function(r){return r.net})))}}});
+  var tb=tbl('ovrep',cols,rows,{label:'Report for the group: clients paid, spent and estimated cost by blast',total:function(rs){var d=rs.filter(function(r){return r.rev!=null});return {b:'All blasts with numbers ('+d.length+')',paid:fmt(sum(d.map(function(r){return r.paid}))),arr:fmt(sum(d.map(function(r){return r.arr}))),rev:fmt(sum(d.map(function(r){return r.rev}))),cost:fmt(sum(d.map(function(r){return r.cost}))),net:fmt(sum(d.map(function(r){return r.net})))}}});
   var d=rows.filter(function(r){return r.rev!=null}),P=sum(d.map(function(r){return r.paid})),R=sum(d.map(function(r){return r.rev})),C=sum(d.map(function(r){return r.cost}));
-  var tiles='<div class="db-tiles"><div><small>Clients paid</small><b>'+(d.length?fmt(P):'<span class="db-wait">Waiting</span>')+'</b><span>Paid at the till, all blasts with numbers.</span></div><div><small>Spent</small><b>'+(d.length?'AED '+fmt(R):'<span class="db-wait">Waiting</span>')+'</b><span>Their till sales.</span></div><div><small>Est. blast cost</small><b>'+(d.length?'AED '+fmt(C):'<span class="db-wait">Waiting</span>')+'</b><span>WhatsApp estimate, not Meta’s invoice.</span></div><div><small>Spent minus cost</small><b>'+(d.length?'AED '+fmt(R-C):'<span class="db-wait">Waiting</span>')+'</b><span>Before staff, product and rent.</span></div></div>';
+  var tiles='<div class="db-tiles"><div><small>Clients paid</small><b>'+(d.length?fmt(P):'<span class="db-wait">Waiting</span>')+'</b><span>Paid at the till, all blasts with numbers.</span></div><div><small>Spent</small><b>'+(d.length?'AED '+fmt(R):'<span class="db-wait">Waiting</span>')+'</b><span>Their till sales.</span></div><div><small>Est. blast cost</small><b>'+(d.length?'AED '+fmt(C):'<span class="db-wait">Waiting</span>')+'</b><span>Arrived messages × USD 0.046 × AED 3.81. Not Meta’s invoice.</span></div><div><small>Spent minus cost</small><b>'+(d.length?'AED '+fmt(R-C):'<span class="db-wait">Waiting</span>')+'</b><span>Before staff, product and rent.</span></div></div>';
   var txt=repText(rows),pre=txt?'<pre class="db-pre" id="repPre">'+esc(txt)+'</pre>':'<p class="db-note">No blast has numbers yet, so there is nothing to copy.</p>';
   return sec('db-rep','5. Report for the group','Clients, spent and estimated cost for every blast, the same lines you post in the group chat.',
-   '<div class="db-fit"><span class="chip">Live data, read '+LIVENOW+'.</span><button type="button" class="nvb-btn" data-a="repcopy:1"'+(txt?'':' disabled')+'>Copy for the group</button></div>'+tiles+tb+fold('rep','The text that gets copied','',pre),
-   'Clients is the number who paid at the till, out of those messaged (see section 4 for the steps before it). Spent is what those clients paid, the same as Revenue in section 4. Est. blast cost is arrived messages × USD 0.046 × AED 3.81, to the nearest AED 10, the same figure as sections 4 and 8: Meta’s own invoice is the truth. '+esc(attribution())+' A blast with no sends yet shows “waiting”, and the copied text leaves it out. Spent minus cost is only the two figures above taken apart; it is not profit.');
+   '<div class="db-fit"><span class="chip">Live data, read '+LIVENOW+'.</span><button type="button" class="nvb-btn" data-a="repcopy:1"'+(txt?'':' disabled')+'>Copy for the group</button></div>'+tiles+tb+bdoNote(rows)+fold('rep','The text that gets copied','',pre),
+   'Clients is the number who paid at the till, out of those messaged (see section 4 for the steps before it). Spent is what those clients paid, the same as Revenue in section 4. Est. blast cost is messages arrived × USD 0.046 × AED 3.81, worked out to the whole dirham so the sum in the copied text is exact. Sections 4 and 8 round the same sum to the nearest AED 10, so they can differ from this card by up to AED 5 a blast. Meta’s own invoice is the truth. '+esc(attribution())+' A blast with no sends yet shows “waiting”, and the copied text leaves it out. The copied text writes out the working for each blast: the cost sum, spent minus cost, and the return (spent ÷ cost). Spent minus cost is only those two figures taken apart; it is not profit.');
 }
 
 function sec(id,title,lead,inner,note,centre){
@@ -2618,7 +2636,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){closePop();
    is on the page. Nothing here sends, queues or changes anything. A blast with no sends yet shows "Waiting for the first send". If the function cannot be read, the page says so and
    offers Try again: it never falls back to made-up numbers. */
 var DBID={smoothing:'dec-smoothing',blowdry:'dec-blowdry',lapsed1:'dec-lapsed',lost2:'dec-lost',c499:'dec-499',gifting:'dec-gifting'};
-var LIVE={},LIVENOW='',REP499='';
+var LIVE={},LIVENOW='',REP499='',BDOREP=null;
 function decRpc(name,args){
   var c=window.TRSAuth&&window.TRSAuth.client&&window.TRSAuth.client();
   if(!c)return Promise.reject(new Error('Not signed in'));
@@ -2669,7 +2687,9 @@ function decBoot(go){
   /* 499 Mix and Match is not in BL (it stays out of the queue, forecast and totals above). Only the group report below reads it, and a failed read there never stops the page. */
   REP499=PG.kind==='ov'?'wait':'';
   var more=PG.kind==='ov'?decRpc('dec_blast_live',{p_blast:DBID.c499}).then(function(d){LIVE.c499=d;REP499='ok'},function(){LIVE.c499=null;REP499='fail'}):Promise.resolve();
-  Promise.all(ids.map(function(id){return decRpc('dec_blast_live',{p_blast:DBID[id]}).then(function(d){applyLive(id,d)})}).concat([more])).then(function(){
+  /* blow-dry only (dec_blowdry_only, migrations/dec_blowdry_only.sql): read for the group report's Blow-dry lines only. Counts only. A failed read leaves those lines out and nothing else. */
+  var bdo=PG.kind==='ov'?decRpc('dec_blowdry_only',{p_blast:DBID.blowdry}).then(function(d){BDOREP=d},function(){BDOREP=null}):Promise.resolve();
+  Promise.all(ids.map(function(id){return decRpc('dec_blast_live',{p_blast:DBID[id]}).then(function(d){applyLive(id,d)})}).concat([more,bdo])).then(function(){
     LIVENOW=dubai(new Date().toISOString(),true);
     go();
   }).catch(function(e){
