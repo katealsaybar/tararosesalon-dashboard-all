@@ -60,17 +60,17 @@
   function whyName(k) { var r = (meta().excl || []).filter(function (x) { return x[2] === k; })[0]; return r ? r[0] : k; }
   function drillSpec(title, args) {
     return {
-      title: title, cur: 'AED', sub: 'Who is in this count right now, from our sales records. Names only, no phone numbers.',
+      title: title, cur: 'AED', sub: 'Who is in this count right now, from our sales records.'+ ' Phone numbers and emails show to Level 5 only.',
       views: [{ id: 'clients', label: 'Clients', load: async function () {
         var r = await rpc('hr_blast_clients', args || {});
         var names = {}; msgs().forEach(function (b) { names[b.id] = b.data.short || b.data.title; });
         var why = args && (args.p_reason === 'all' || args.p_reason === 'due');
-        var rows = (r.rows || []).map(function (x) { return { c: x.c, b: BR[x.b] || x.b, k: names[x.k] || '', w: x.r ? whyName(x.r) : 'Gets a message', lv: x.lv, s: x.s }; });
-        var cols = [{ k: 'c', l: 'Client' }, { k: 'b', l: 'Salon' }];
+        var rows = (r.rows || []).map(function (x) { return { c: x.c, b: BR[x.b] || x.b, bc: x.b, k: names[x.k] || '', w: x.r ? whyName(x.r) : 'Gets a message', lv: x.lv, s: x.s }; });
+        var cols = [{ k: 'c', l: 'Client', cb: 'ph' }, { k: 'b', l: 'Salon' }];
         if (!(args && (args.p_blast || args.p_reason))) cols.push({ k: 'k', l: 'Message' });   // a left-out client has no message
         if (why) cols.push({ k: 'w', l: 'What happens' });
         cols.push({ k: 'lv', l: 'Last visit', t: 'date' }, { k: 's', l: 'Spent this year', t: 'aed' });
-        return { cols: cols, rows: rows, empty: 'Nobody is in this group right now.', note: r.total > rows.length ? 'Showing the first ' + N(rows.length) + ' of ' + N(r.total) + '.' : '' };
+        return { cols: cols, client: { k: 'c', b: 'bc' }, rows: rows, empty: 'Nobody is in this group right now.', note: r.total > rows.length ? 'Showing the first ' + N(rows.length) + ' of ' + N(r.total) + '.' : '' };
       } }]
     };
   }
@@ -305,14 +305,14 @@
   function wkNum(n, title, wk, step, reason) {
     var t = N(n); if (!(typeof TRSD !== 'undefined' && n > 0 && canEdit())) return t;
     return TRSD.num(t, {
-      title: title, cur: 'AED', sub: 'Who is in this count, from our sales records. Names only, no phone numbers.',
+      title: title, cur: 'AED', sub: 'Who is in this count, from our sales records.'+ ' Phone numbers and emails show to Level 5 only.',
       views: [{ id: 'clients', label: 'Clients', load: async function () {
         var r = await rpc('hr_blast_weekly_clients', { p_wk: wk, p_step: step || 'tot', p_reason: reason || null });
-        var rows = (r.rows || []).map(function (x) { return { c: x.c, b: BR[x.b] || x.b, k: WSTEP[x.k] || '', w: x.r ? whyName(x.r) : 'Gets a message', lv: x.lv, s: x.s }; });
-        var cols = [{ k: 'c', l: 'Client' }, { k: 'b', l: 'Salon' }];
+        var rows = (r.rows || []).map(function (x) { return { c: x.c, b: BR[x.b] || x.b, bc: x.b, k: WSTEP[x.k] || '', w: x.r ? whyName(x.r) : 'Gets a message', lv: x.lv, s: x.s }; });
+        var cols = [{ k: 'c', l: 'Client', cb: 'ph' }, { k: 'b', l: 'Salon' }];
         if (reason) cols.push({ k: 'w', l: 'What happens' }); else cols.push({ k: 'k', l: 'Message' });
         cols.push({ k: 'lv', l: 'Last visit', t: 'date' }, { k: 's', l: 'Spent this year', t: 'aed' });
-        return { cols: cols, rows: rows, empty: 'Nobody is in this group.', note: r.total > rows.length ? 'Showing the first ' + N(rows.length) + ' of ' + N(r.total) + '.' : '' };
+        return { cols: cols, client: { k: 'c', b: 'bc' }, rows: rows, empty: 'Nobody is in this group.', note: r.total > rows.length ? 'Showing the first ' + N(rows.length) + ' of ' + N(r.total) + '.' : '' };
       } }]
     });
   }
@@ -417,11 +417,11 @@
   function sndNum(n, title, wk, kind) {
     var t = N(n); if (!(typeof TRSD !== 'undefined' && n > 0 && canEdit())) return t;
     return TRSD.num(t, {
-      title: title, sub: 'The messages in this count. Names only, no phone numbers.',
+      title: title, sub: 'The messages in this count.' + ' Phone numbers and emails show to Level 5 only.',
       views: [{ id: 'clients', label: 'Clients', load: async function () {
         var r = await rpc('hr_send_clients', { p_wk: wk, p_kind: kind }), names = {}; msgs().forEach(function (b) { names[b.id] = b.data.short || b.data.title; });
-        var rows = (r.rows || []).map(function (x) { return { c: x.c, b: BR[x.b] || x.b, g: names[x.g] || x.g, w: x.w, y: x.y || '', at: x.at ? fat(x.at) : '' }; });
-        return { cols: [{ k: 'c', l: 'Client' }, { k: 'b', l: 'Salon' }, { k: 'g', l: 'Message' }, { k: 'w', l: 'What happened' }, { k: 'y', l: 'Why' }, { k: 'at', l: 'Sent' }], rows: rows,
+        var rows = (r.rows || []).map(function (x) { return { c: x.c, b: BR[x.b] || x.b, bc: x.b, g: names[x.g] || x.g, w: x.w, y: x.y || '', at: x.at ? fat(x.at) : '' }; });
+        return { client: { k: 'c', b: 'bc' }, cols: [{ k: 'c', l: 'Client', cb: 'ph' }, { k: 'b', l: 'Salon' }, { k: 'g', l: 'Message' }, { k: 'w', l: 'What happened' }, { k: 'y', l: 'Why' }, { k: 'at', l: 'Sent' }], rows: rows,
           empty: 'Nobody is in this count.', note: r.total > rows.length ? 'Showing the first ' + N(rows.length) + ' of ' + N(r.total) + '.' : '' };
       } }]
     });

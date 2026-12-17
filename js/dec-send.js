@@ -111,7 +111,7 @@
       var r = await rpc('dec_send_drill', a);
       var sn = {}, gn = {}; SALONS.forEach(function (x) { sn[x[0]] = x[1]; }); GROUPS.forEach(function (x) { gn[x[0]] = x[1]; });
       var rows = (r.rows || []).map(function (x) { var d = String(x.ph || '').replace(/[^\d+]/g, ''); return { c: x.c || '', ph: d ? (d.charAt(0) === '+' ? d : '+' + d) : '', s: sn[x.s] || x.s || '', g: gn[x.g] || x.g || '', st: x.st || '', at: x.at ? dubaiStamp(x.at) : '', e: x.e || '' }; });
-      return { cols: [{ k: 'c', l: 'Client' }, { k: 'ph', l: 'Phone' }, { k: 's', l: 'Salon' }, { k: 'g', l: 'Group' }, { k: 'st', l: 'Status' }, { k: 'at', l: 'Sent, Dubai time' }, { k: 'e', l: 'Why' }], rows: rows,
+      return { cols: [{ k: 'c', l: 'Client', cb: 'ph' }, { k: 'ph', l: 'Phone' }, { k: 's', l: 'Messaged from' }, { k: 'g', l: 'Group' }, { k: 'st', l: 'Status' }, { k: 'at', l: 'Sent, Dubai time' }, { k: 'e', l: 'Why' }], rows: rows,
         empty: 'Nobody is here right now.', note: r.total > rows.length ? 'Showing the first ' + n(rows.length) + ' of ' + n(r.total) + '.' : '' };
     } }] };
   }
@@ -557,7 +557,7 @@
       { id: 'clients', label: 'Clients', load: async function () {
         var r = await load();
         var rows = (r.rows || []).map(function (x) { var d = String(x.ph || '').replace(/[^\d+]/g, ''); return { c: x.c || '', ph: d ? (d.charAt(0) === '+' ? d : '+' + d) : '', s: sn[x.s] || x.s || '', g: gn[x.g] || x.g || '', aed: Number(x.aed || 0), d: x.d || '', cats: x.cats || '', it: x.it || '' }; });
-        return { cols: [{ k: 'c', l: 'Client' }, { k: 'ph', l: 'Phone' }, { k: 's', l: 'Salon' }, { k: 'g', l: 'Group' }, { k: 'aed', l: 'Paid', t: 'aed' }, { k: 'd', l: 'Last visit', t: 'date' }, { k: 'cats', l: 'What type of service' }, { k: 'it', l: 'Every line paid' }], rows: rows,
+        return { cols: [{ k: 'c', l: 'Client', cb: 'ph' }, { k: 'ph', l: 'Phone' }, { k: 's', l: 'Messaged from' }, { k: 'g', l: 'Group' }, { k: 'aed', l: 'Paid', t: 'aed' }, { k: 'd', l: 'Last visit', t: 'date' }, { k: 'cats', l: 'What type of service' }, { k: 'it', l: 'Every line paid' }], rows: rows,
           empty: 'Nobody here yet.', note: r.total > rows.length ? 'Showing the first ' + n(rows.length) + ' of ' + n(r.total) + '.' : '' };
       } },
       { id: 'mix', label: 'By type of service', load: async function () {
@@ -581,7 +581,7 @@
           return { c: x.c || '', ph: d ? (d.charAt(0) === '+' ? d : '+' + d) : '', b: sn[x.b] || x.b || '', ap: dmy(x.d) + (x.t ? ', ' + String(x.t).slice(0, 5) : ''), sv: x.sv || '', bk: x.bk ? dubaiStamp(x.bk) : '',
             more: Number(x.n || 0) > 1 ? n(x.n) + ' booked' : '', s: sn[x.s] || x.s || '', g: gn[x.g] || x.g || '' };
         });
-        return { cols: [{ k: 'c', l: 'Client' }, { k: 'ph', l: 'Phone' }, { k: 'b', l: 'Branch booked at' }, { k: 'ap', l: 'Appointment' }, { k: 'sv', l: 'Service' }, { k: 'bk', l: 'Booked on, Dubai time' }, { k: 'more', l: 'Smoothings booked' }, { k: 's', l: 'Messaged from' }, { k: 'g', l: 'Group' }], rows: rows,
+        return { cols: [{ k: 'c', l: 'Client', cb: 'ph' }, { k: 'ph', l: 'Phone' }, { k: 'b', l: 'Branch booked at' }, { k: 'ap', l: 'Appointment' }, { k: 'sv', l: 'Service' }, { k: 'bk', l: 'Booked on, Dubai time' }, { k: 'more', l: 'Smoothings booked' }, { k: 's', l: 'Messaged from' }, { k: 'g', l: 'Group' }], rows: rows,
           empty: 'Nobody has booked a smoothing since the message yet.', note: r.total > rows.length ? 'Showing the first ' + n(rows.length) + ' of ' + n(r.total) + '.' : '' };
       } }] };
   }

@@ -40,6 +40,12 @@
     pct: v => v == null || v === '' || !isFinite(v) ? '–' : (Math.round(+v * 10) / 10) + '%',
     yn: v => v == null || v === '' ? '' : (+v ? 'Yes' : 'No'),
   };
+  const cbOk = () => typeof TRS_LEVEL === 'undefined' || TRS_LEVEL >= 5;   // a page with no level of its own (a hub page) shows the link; the Client Book refuses anyone under Level 5
+  const cbQuery = (row, col) => {
+    const raw = typeof col.cb === 'string' && row[col.cb] != null ? String(row[col.cb]).replace(/<[^>]*>/g, ' ') : '';
+    const m = /\+?\d[\d\s]{7,}\d/.exec(raw);
+    return (m && m[0].replace(/\D/g, '').length >= 9 ? m[0].replace(/\s+/g, '') : String(row[col.k]).trim()).slice(0, 80);
+  };
   function cell(col, row, foot) {
     const v = row[col.k];
     if (col.t === 'html') return v == null ? '' : v;
@@ -57,6 +63,12 @@
     }
     const f = FMT[col.t];
     const txt = f ? f(v, spec && spec.cur) : esc(v).replace(/ ([A-Za-z])(?=,|$)/g, '&nbsp;$1');
+    // A client's name opens her Client Book in a window of its own, so the list stays where it is (Kate, 17 Dec 2026: "name must be clickable and show her client book", "client book pops up in another window").
+    // A column opts in with cb: true, or cb: 'ph' to also say which column holds her phone: the number finds exactly her, the name alone can find two women who share it.
+    // Level 5 only, like the Client Book itself; the book checks the level again on its own side. The saved xlsx and csv keep the plain name.
+    if (col.cb && !foot && v != null && String(v).trim() !== '' && cbOk()) {
+      return `<a class="dr-cb" href="/?view=clientbook&amp;cbq=${encodeURIComponent(cbQuery(row, col))}" target="trsClientBook" rel="noopener" title="Open ${esc(v)} in the Client Book (new window)">${txt}</a>`;
+    }
     // A row can send one of its figures to another website: row._ext = { column key: url } (the stars on a Reputation row open that review on Google, to read the replies). The ↗ says it is a link.
     const ext = row._ext && row._ext[col.k];
     if (ext && v != null && v !== '' && !foot) return `<a class="dr-ext" href="${esc(ext)}" target="_blank" rel="noopener" title="Open this review on Google">${txt}<span class="dr-ar" aria-hidden="true">&#8599;</span></a>`;
@@ -459,6 +471,15 @@
     const sp = lookup(n.dataset.dn);
     if (sp) open(sp, n);
   }, true);
+  // A client name (a.dr-cb) opens the Client Book in a separate window, the same one each time. A held Ctrl, Cmd or Shift, or a blocked pop-up, falls back to a normal new tab.
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a.dr-cb');
+    if (!a || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    const w = Math.min(1180, screen.availWidth || 1180), h = Math.min(860, screen.availHeight || 860);
+    const win = window.open(a.href, 'trsClientBook', `popup=yes,width=${w},height=${h},left=${Math.max(0, ((screen.availWidth || w) - w) / 2)},top=${Math.max(0, ((screen.availHeight || h) - h) / 2)}`);
+    if (!win) window.open(a.href, '_blank'); else try { win.focus(); } catch (x) {}
+  });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && box) { if (pop) { closePop(); return; } if (spec && spec.panel && under.length) { goBack(); return; } close(); return; }
     const tg = (e.composedPath && e.composedPath()[0]) || e.target;

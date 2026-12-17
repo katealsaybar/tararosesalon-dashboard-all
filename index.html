@@ -22,7 +22,7 @@
 <link rel="apple-touch-icon" href="assets/favicon-96x96.png">
 <!-- The list of dashboard pages (names, levels, address slugs, flags): read by the address handling just below and by everything after. -->
 <script src="js/pages.js?v=b7258bb2"></script>
-<script src="js/page-dates.js?v=e316d60c"></script>
+<script src="js/page-dates.js?v=93647f3a"></script>
 <script src="js/page-status.js?v=d16ab3ee"></script>
 <!-- Kate, 19 Nov 2026: offers a refresh when the page someone is on was edited and pushed while it was open (js/page-refresh.js, page-versions.json). -->
 <script src="js/page-refresh.js?v=449920b0"></script>
@@ -3670,7 +3670,7 @@ table.tp-cmp td.bad{color:var(--bad)}
 <link rel="stylesheet" href="css/mobile-late.css?v=fd95ed84">   <!-- phone rules for the pages whose sheets load after mobile.css -->
 <link rel="stylesheet" href="css/nav-style.css?v=2c884cca">
 <link rel="stylesheet" href="css/account-menu.css?v=47fdee74">
-<link rel="stylesheet" href="css/drill.css?v=31477e83">   <!-- the figure that opens the list behind it (drill.js) -->
+<link rel="stylesheet" href="css/drill.css?v=238f99bb">   <!-- the figure that opens the list behind it (drill.js) -->
 <!-- Kate, 3 Oct 2026: every dropdown drawn as the site's pill menu. -->
 <script src="/assets/theme-fade.js"></script>
 <script src="/assets/pill-select.js?v=759948a4"></script>
@@ -3730,9 +3730,9 @@ table.tp-cmp td.bad{color:var(--bad)}
       lpr: ['js/landing-review.js?v=87e2b509'],
       rct: ['js/report-export.js?v=d7b73ae8', 'js/recruitment.js?v=e6711552'],
       // November Blasts (2 Nov 2026): one file, only that page needs it. 5 Nov 2026: plus the spreadsheet export, the Results send log saves as XLSX and CSV.
-      nvb: [LGX, 'js/sheet-table.js?v=ed51ca42', 'js/nov-blasts.js?v=4376e8ab'],
+      nvb: [LGX, 'js/sheet-table.js?v=ed51ca42', 'js/nov-blasts.js?v=b2e3566a'],
       // Hair Rhythm Blasts, Blast 1 (30 Nov 2026): one file, only that page needs it.
-      hrb: ['js/hair-rhythm-blasts.js?v=44e6a101'],
+      hrb: ['js/hair-rhythm-blasts.js?v=46cbdc1e'],
       // Stripe vs Phorest (9 Nov 2026): one file, reads stripe_vs_phorest(); the header's Branch and Period drive it.
       spv: ['js/stripe-phorest.js?v=a458b008'],
       // Daily reports (17 Nov 2026): one file, reads sync_runs, sync_squares and sync_latest and presses the sync-now button (Level 5 only).
@@ -4562,7 +4562,7 @@ table.tp-cmp td.bad{color:var(--bad)}
       frame.onload = () => { if (typeof postReviewsTheme === 'function') postReviewsTheme(); };
       const slug = window.spfWantStaff || new URLSearchParams(location.search).get('staff');
       window.spfWantStaff = null;   // one-shot, set by the staff hover menu (staff-links.js whoGoDash)
-      frame.src = 'performance/index.html?v=d9b9efe2&admin=' + encodeURIComponent(key) + '&embed=1&dept=' + spfDept() + '&m=' + document.getElementById('spfMonth').value + (slug ? '&staff=' + encodeURIComponent(slug) : '');
+      frame.src = 'performance/index.html?v=7d5cbdef&admin=' + encodeURIComponent(key) + '&embed=1&dept=' + spfDept() + '&m=' + document.getElementById('spfMonth').value + (slug ? '&staff=' + encodeURIComponent(slug) : '');
       frame.dataset.loaded = '1';
       frame.dataset.key = key;
     }
@@ -5286,7 +5286,7 @@ table.tp-cmp td.bad{color:var(--bad)}
 <script src="js/bar-hover.js?v=0a18a154"></script>
 <!-- The line that opens How a Target Is Made and the Target Calculator beside every target on the dashboard; Level 3 and 5 only (Kate, 23 Oct 2026). -->
 <script src="js/target-links.js?v=72e70df1"></script>
-<script src="js/drill.js?v=c336d431"></script>
+<script src="js/drill.js?v=dc633353"></script>
 <script src="js/pulse-drill.js?v=d67ecf2e"></script>
 <script src="js/dashboard.js?v=1a75e31c"></script>
 <!-- After dashboard.js: signs in on its `sb` client, so every query carries the session. -->

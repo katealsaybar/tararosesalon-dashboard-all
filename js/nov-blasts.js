@@ -116,17 +116,17 @@
   /* the clients behind a number (Kate's rule, 27 Oct: every figure with a value opens its rows), the shared list window of drill.js */
   function drillSpec(title, args, showBlast) {
     return {
-      title: title, cur: 'AED', sub: 'Who is in this blast right now, counted from our sales records.',
+      title: title, cur: 'AED', sub: 'Who is in this blast right now, counted from our sales records. Phone numbers and emails show to Level 5 only.',
       views: [{ id: 'clients', label: 'Clients', load: async function () {
         var r = await rpc('nov_blast_clients', args);
         var names = {}; allBlasts().forEach(function (b) { names[b.id] = b.data.short || b.data.title; });
         var showGroup = args && args.p_blast ? isSplit(item(args.p_blast)) : anySplit();
-        var rows = (r.rows || []).map(function (x) { return { c: x.c, b: BR[x.b] || x.b, k: names[x.k] || x.k, g: isSplit(item(x.k)) ? (x.g === 'warm' ? 'Warm' : 'Standard') : '', lv: x.lv, s: x.s }; });
-        var cols = [{ k: 'c', l: 'Client' }, { k: 'b', l: 'Salon' }];
+        var rows = (r.rows || []).map(function (x) { return { c: x.c, b: BR[x.b] || x.b, bc: x.b, k: names[x.k] || x.k, g: isSplit(item(x.k)) ? (x.g === 'warm' ? 'Warm' : 'Standard') : '', lv: x.lv, s: x.s }; });
+        var cols = [{ k: 'c', l: 'Client', cb: 'ph' }, { k: 'b', l: 'Salon' }];
         if (showBlast) cols.push({ k: 'k', l: 'Blast' });
         if (showGroup) cols.push({ k: 'g', l: 'Group' });
         cols.push({ k: 'lv', l: 'Last visit', t: 'date' }, { k: 's', l: 'Spent this year', t: 'aed' });
-        return { cols: cols, rows: rows, empty: 'Nobody is in this group right now.', note: r.total > rows.length ? 'Showing the first ' + fmtN(rows.length) + ' of ' + fmtN(r.total) + '.' : '' };
+        return { cols: cols, client: { k: 'c', b: 'bc' }, rows: rows, empty: 'Nobody is in this group right now.', note: r.total > rows.length ? 'Showing the first ' + fmtN(rows.length) + ' of ' + fmtN(r.total) + '.' : '' };
       } }]
     };
   }
@@ -446,11 +446,11 @@
     ['nochat', 'No chat with us on record in respond.io'],
     ['done', 'Already messaged (October blasts, or written to on WhatsApp since 9 Oct)'], ['booked', 'Already booked in'], ['dup', 'Shares a number with another client who gets it']];
   function leftSpec(b, reason, label) {
-    return { title: (b.data.short || b.data.title) + (reason === 'sent' ? ', already sent' : ', left out: ' + label.toLowerCase()), cur: 'AED', sub: 'Clients who fit this blast but are not sent it, and why.',
+    return { title: (b.data.short || b.data.title) + (reason === 'sent' ? ', already sent' : ', left out: ' + label.toLowerCase()), cur: 'AED', sub: 'Clients who fit this blast but are not sent it, and why. Phone numbers and emails show to Level 5 only.',
       views: [{ id: 'clients', label: 'Clients', load: async function () {
         var r = await rpc('nov_blast_leftout_clients', { p_blast: b.id, p_reason: reason });
-        var rows = (r.rows || []).map(function (x) { return { c: x.c, b: BR[x.b] || x.b, lv: x.lv, s: x.s }; });
-        return { cols: [{ k: 'c', l: 'Client' }, { k: 'b', l: 'Salon' }, { k: 'lv', l: 'Last visit', t: 'date' }, { k: 's', l: 'Spent this year', t: 'aed' }], rows: rows, empty: 'Nobody.', note: r.total > rows.length ? 'Showing the ' + fmtN(rows.length) + ' who spent most, of ' + fmtN(r.total) + '.' : '' };
+        var rows = (r.rows || []).map(function (x) { return { c: x.c, b: BR[x.b] || x.b, bc: x.b, lv: x.lv, s: x.s }; });
+        return { client: { k: 'c', b: 'bc' }, cols: [{ k: 'c', l: 'Client', cb: 'ph' }, { k: 'b', l: 'Salon' }, { k: 'lv', l: 'Last visit', t: 'date' }, { k: 's', l: 'Spent this year', t: 'aed' }], rows: rows, empty: 'Nobody.', note: r.total > rows.length ? 'Showing the ' + fmtN(rows.length) + ' who spent most, of ' + fmtN(r.total) + '.' : '' };
       } }] };
   }
   function leftHtml(b) {
@@ -571,13 +571,13 @@
     return tot;
   }
   function leftAllSpec(reason, label) {
-    return { title: reason === 'sent' ? 'All blasts, already sent' : 'All blasts, left out: ' + label.toLowerCase(), cur: 'AED', sub: 'Clients who fit a blast but are not sent it, and why, across every blast.',
+    return { title: reason === 'sent' ? 'All blasts, already sent' : 'All blasts, left out: ' + label.toLowerCase(), cur: 'AED', sub: 'Clients who fit a blast but are not sent it, and why, across every blast. Phone numbers and emails show to Level 5 only.',
       views: [{ id: 'clients', label: 'Clients', load: async function () {
         var bs = blasts(), names = {}; bs.forEach(function (b) { names[b.id] = b.data.short || b.data.title; });
         var rs = await Promise.all(bs.map(function (b) { return rpc('nov_blast_leftout_clients', { p_blast: b.id, p_reason: reason }); })), rows = [], total = 0;
-        rs.forEach(function (r, i) { total += r.total || 0; (r.rows || []).forEach(function (x) { rows.push({ c: x.c, b: BR[x.b] || x.b, k: names[bs[i].id], lv: x.lv, s: x.s }); }); });
+        rs.forEach(function (r, i) { total += r.total || 0; (r.rows || []).forEach(function (x) { rows.push({ c: x.c, b: BR[x.b] || x.b, bc: x.b, k: names[bs[i].id], lv: x.lv, s: x.s }); }); });
         rows.sort(function (a, b) { return (b.s || 0) - (a.s || 0); });
-        return { cols: [{ k: 'c', l: 'Client' }, { k: 'b', l: 'Salon' }, { k: 'k', l: 'Blast' }, { k: 'lv', l: 'Last visit', t: 'date' }, { k: 's', l: 'Spent this year', t: 'aed' }], rows: rows, empty: 'Nobody.', note: total > rows.length ? 'Showing the ' + fmtN(rows.length) + ' who spent most, of ' + fmtN(total) + '.' : '' };
+        return { client: { k: 'c', b: 'bc' }, cols: [{ k: 'c', l: 'Client', cb: 'ph' }, { k: 'b', l: 'Salon' }, { k: 'k', l: 'Blast' }, { k: 'lv', l: 'Last visit', t: 'date' }, { k: 's', l: 'Spent this year', t: 'aed' }], rows: rows, empty: 'Nobody.', note: total > rows.length ? 'Showing the ' + fmtN(rows.length) + ' who spent most, of ' + fmtN(total) + '.' : '' };
       } }] };
   }
   function leftAllHtml() {

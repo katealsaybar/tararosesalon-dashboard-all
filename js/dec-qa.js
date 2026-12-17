@@ -124,7 +124,7 @@
   function spec(title, pred) {
     return { title: 'December smoothing: ' + title, sub: Q.ex ? 'Sample chats, made-up names and numbers.' : 'Read from the chats just now. Names and phone numbers, Levels 3 and 5 only.', views: [{ id: 'chats', label: 'Chats', load: async function () {
       var list = rows().filter(pred);
-      return { cols: [{ k: 'n', l: 'Client' }, { k: 'ph', l: 'Phone' }, { k: 's', l: 'Salon' }, { k: 'st', l: 'Status' }, { k: 'cb', l: 'Call back' }, { k: 'r', l: 'Rated' }, { k: 'fr', l: 'First reply' }, { k: 'ht', l: 'Handling time' }, { k: 'o', l: 'Outcome' }],
+      return { cols: [{ k: 'n', l: 'Client', cb: 'ph' }, { k: 'ph', l: 'Phone' }, { k: 's', l: 'Messaged from' }, { k: 'st', l: 'Status' }, { k: 'cb', l: 'Call back' }, { k: 'r', l: 'Rated' }, { k: 'fr', l: 'First reply' }, { k: 'ht', l: 'Handling time' }, { k: 'o', l: 'Outcome' }],
         rows: list.map(function (c) { var r = rating(c); return { n: c.n || '', ph: tel(c.phone), s: SALN[c.salon] || c.salon || '', st: status(c), cb: c.callback ? 'Call back now' : '', r: r ? r[0] : 'Not rated yet', fr: mm(c.fr), ht: c.ht == null ? 'Still open' : mm(c.ht), o: c.outcome || '' }; }),
         empty: 'No chat here right now.', note: 'Each row is one chat. Open it from Chats to watch.' };
     } }] };

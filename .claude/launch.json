@@ -3,8 +3,8 @@
   "configurations": [
     {
       "name": "trs-dashboard",
-      "runtimeExecutable": "npx",
-      "runtimeArgs": ["serve", "-l", "5500", "."],
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "5500"],
       "port": 5500
     }
   ]

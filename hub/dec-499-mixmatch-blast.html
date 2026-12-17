@@ -1614,7 +1614,7 @@ html.mx-embed #theme,html.mx-embed #jnside,html.mx-embed .guide-again,html.mx-em
 html.mx-embed body{background:transparent}
 
 </style>
-<link rel="stylesheet" href="/css/drill.css?v=31477e83">
+<link rel="stylesheet" href="/css/drill.css?v=238f99bb">
 </head>
 <body>
 <div class="mock" hidden><button type="button" id="theme">Light</button></div>
@@ -1631,7 +1631,8 @@ html.mx-embed body{background:transparent}
 <button class="totop" id="totop" type="button" aria-label="Back to top of page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Top</button>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/auth.js?v=3823f956"></script>
-<script src="/js/dec-send.js?v=10a8598b"></script>
+<script src="/js/dec-send.js?v=8abb0c1d"></script>
+<script src="/js/dec-499-test.js?v=525e48a0"></script>
 <script src="/js/dec-blasts-msgs.js?v=680f1c59"></script>
 <script>
 /* kit: assets/pill-select.js, the site's own dropdown (inlined so every select here is the soft pill menu) */
@@ -1887,7 +1888,7 @@ html.mx-embed body{background:transparent}
 })();
 
 </script>
-<script src="/js/drill.js?v=c336d431"></script>
+<script src="/js/drill.js?v=dc633353"></script>
 <script>
 /* kit: drill window opener (copied from dec-smoothing-blast.html, TRSD.open) and the Google Sheets heading-menu table (mkTable, openPop) */
 function $q(x){return document.querySelector(x)}
@@ -2435,6 +2436,7 @@ function audGen(){
   }
   var ks=B.splits.map(function(_,k){return k}).concat([null]);
   var h='<div class="nvb-bigno">'+planFig(B,fmt(tot))+'</div><p class="nvb-small">clients get this message, split by salon'+(B.splits.length>1?' and part of the send':'')+'. Tap any number to see why it is that number. Client names are not on this page.</p>';
+  if(B.id==='c499')h+='<h4 style="margin:14px 0 6px">Which clients: three segments</h4><p class="nvb-small" style="margin:0 0 8px">Kate’s cross-marketing idea. Counts only, read 17 Dec 2026. No list is loaded. Motor City is not included.</p>'+kvs([['S2, lapsed beauty','Last beauty or nails visit 12 to 24 months ago, none in the last 12 months.<br>Saadiyat 675, Khalifa City A 556, Al Quoz 231. <b>Total 1,462</b>'],['S3, beauty, none in 90 days','A beauty or nails visit in the last 12 months, but none since 18 Sep 2026.<br>Saadiyat 396, Khalifa City A 352, Al Quoz 134. <b>Total 882</b>'],['S1, hair, no beauty in December','A hair visit in the last 12 months and no beauty or nails sale from 1 Dec 2026.<br>Saadiyat 1,336, Khalifa City A 1,353, Al Quoz 394. <b>Total 3,083</b>'],['Free to send','Saadiyat 2,407, Khalifa City A 2,261, Al Quoz 759. <b>Total 5,427</b>'],['One segment each','A client sits in one segment only: S2 first, then S3, then S1.'],['Left out','No usable mobile, not on WhatsApp, STOP or opt-out, Meta refused before, and anyone with an appointment from 17 Dec (the footnote on the picture).<br>Booked ahead for something other than beauty: 840 (S1 574, S2 117, S3 149). Beauty booked ahead: 83 (S1 66, S2 3, S3 14).'],['To be confirmed by Kate','Whether S2 and S3 are cut the way she meant. Whether the 840 booked ahead for hair are in or out. Whether all three go today, or S2 and S3 first.'],['Caveats','Bookings only start on 16 Dec. The same-phone check was not done. Clients Meta refused on the December smoothing send were kept in.'],['The table below','It is the older 14 Dec draft database list (1,442), not these segments.']]);
   h+='<div class="ds-mx ds-n'+(B.splits.length+1)+'"><div class="ds-r ds-h"><span>Salon</span>'+labs.map(function(l){return '<span>'+esc(l)+'</span>'}).join('')+'</div>';
   SN.forEach(function(s,i){h+='<div class="ds-r"><b>'+esc(s)+'</b>'+ks.map(function(k,x){return cH(k,i,labs[x])}).join('')+'</div>'});
   h+='<div class="ds-r ds-f"><b>Total</b>'+ks.map(function(k,x){return cH(k,null,labs[x])}).join('')+'</div></div>';
@@ -2632,7 +2634,7 @@ function termsSec(){
    '<p class="nvb-small">The terms wording is kept in the blast’s own terms and PDF session. It is not copied here.</p>');
 }
 function sendSec(){
-  if(B.id==='c499')return secN('bp-send','Sending','How does it go out?','<div class="cbl-card cbl-when nvb-send"><h3>Not sent from the site</h3><p class="nvb-small">Each salon launches the Mix and Match from its own WhatsApp. The December send panel is not used for it, so nothing here can send or queue it. How its bookings and sales are counted for this launch is not decided yet.</p></div>','');
+  if(B.id==='c499')return secN('bp-send','Sending','How does it go out?','<div class="cbl-card cbl-when nvb-send"><h3>Not sent from the site</h3><p class="nvb-small">Each salon launches the Mix and Match from its own WhatsApp. The December send panel is not used for it, so nothing here can send or queue it. How its bookings and sales are counted for this launch is not decided yet.</p></div>'+(window.dec499TestHtml?window.dec499TestHtml():''),'');
   var s=sent(B.id),g=gateOf(B),tiles,prog='';
   var senderTxt=B.id==='blowdry'?'Nothing is waiting. It is pointed at this blast.':'Nothing is waiting. It is pointed at blow-dry now. It is pointed here on '+B.date+'.';
   if(s){
