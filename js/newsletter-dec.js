@@ -12,9 +12,9 @@
   // (published 11 Dec 2026, 12:23 pm) adds the tag nl-dec-2026 to a chat that opens with the email's message; the edge function nl-chat-count returns counts only, per button.
   // This is the one live figure on the page. Chats before the workflow went live carry no tag and are not in it.
   // First reply (Kate, 17 Dec 2026: "update ng workflow automations sa respond.io"): a second, separate respond.io workflow "December 2026 newsletter - button replies" tags the chat
-  // by button group (nl-gift, nl-book, nl-stylist, nl-recommend) and sends one short first reply, in opening hours only. It was built as a Draft on 17 Dec 2026 and is NOT published
-  // until Kate has tested the wording; the tag workflow above is untouched. Change REPLY_LIVE to true only once it is published.
-  var REPLY_LIVE = false;
+  // by button group (nl-gift, nl-book, nl-stylist, nl-recommend) and sends one short first reply, in opening hours only. Built as a Draft on 17 Dec 2026 and published the same day
+  // (Kate: "i-publish na natin"); the tag workflow above is untouched. REPLY_LIVE is true while it is published: set it back to false if it is stopped in respond.io.
+  var REPLY_LIVE = true;
   // Replies to the email itself (Kate, 11 Dec 2026: "who replied to the marketing email itself", then "connected naman sya sa info email, it should show up"). Replies go to
   // info@tararosesalon.com. The edge function nl-reply-count reads that inbox (Gmail, read only) and returns counts only: people who replied, and automatic replies apart. It needs a
   // one-time sign-in as info@ (scripts/get-info-gmail-read-token.py). Until that is done the tile shows RP_SNAP, a count typed by hand from the inbox, and says so.
@@ -200,7 +200,7 @@
     ['Check the 13 who unsubscribed', 'Kate', '4 from Main, 1 from Booked ahead, 8 from Lapsed. None reported spam. Lapsed is 1.18%, the highest rate.'],
     ['Fix 23 addresses in Phorest', 'Reception', 'A list with the likely correct address is ready. 6 of them said yes.'],
     ['Test the WhatsApp buttons', 'Kate', 'One test per button type on a phone. The chats land on the call centre number in respond.io, and the count on this page comes from a respond.io tag (nl-dec-2026) plus a daily read of the chats after 4 pm.'],
-    ['Test the first reply, then publish it', 'Kate', 'The workflow “December 2026 newsletter - button replies” is built as a Draft and is not live. Tap one button from each of the four groups (gift, book, named stylist or beautician, recommend) on a phone, inside opening hours, check the tag and the reply, then publish it in respond.io.']
+    ['Test the first reply', 'Kate', 'The workflow “December 2026 newsletter - button replies” was published on 17 Dec 2026 and has not been tested on a phone yet. Tap one button from each of the four groups (gift, book, named stylist or beautician, recommend) inside opening hours and check the tag and the reply. To pause it, press Stop in respond.io and set REPLY_LIVE back to false on this page.']
   ];
 
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
