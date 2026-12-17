@@ -4,7 +4,8 @@
 // a line "<course> - <service>" at AED 0). The two are kept apart and never added. Glow Club (ci 24 to 26) is kept apart again: it has its own page, Glow Club Performance.
 // Self-contained: it needs sb, TRS_LEVEL, sel, dateFrom, dateTo, activePeriodKey(), dateToIso(), TRSD (drill.js), TRSheet (sheet-table.js), whyWall().
 const CP_BR = [['KCA', 'Khalifa City A'], ['SAA', 'Saadiyat'], ['MC', 'Motor City'], ['AQ', 'Al Quoz'], ['MRY', 'Marasy (closed)']];
-const CP_NC = 24;   // courses 0 to 23 are packs; 24 to 26 are Glow Club
+const CP_NC = 24;   // courses 0 to 23 are packs; 24 to 26 are Glow Club; 27 is the December Blow-dry package (a pack, added 17 Dec 2026 without renumbering the Glow Club tiers)
+const cpMem = ci => ci >= CP_NC && ci <= CP_NC + 2, cpPack = ci => !cpMem(ci);
 // The courses. ci is fixed in courses_performance(). n name at the till, g group (list = on Phorest's Courses list, arch = archived there, old = sold at the till, not on the list now,
 // mem = Glow Club), st Phorest status, p Phorest total price, pk sessions in the pack (read from the name), h Phorest client courses [held, still in use]: counts read from Phorest's
 // Client courses tab on 25 Nov 2026, never names.
@@ -35,7 +36,9 @@ const CP_CR = [
   { n: 'Ashleigh Course', g: 'old', st: 'Not on the list', p: null, pk: null, h: [0, 0] },
   { n: 'Glow Club, Silver', g: 'mem', st: 'In use', p: 1250, pk: null, h: [27, 7] },
   { n: 'Glow Club, Gold', g: 'mem', st: 'In use', p: 1750, pk: null, h: [8, 1] },
-  { n: 'Glow Club, Platinum', g: 'mem', st: 'In use', p: 2800, pk: null, h: [7, 0] }
+  { n: 'Glow Club, Platinum', g: 'mem', st: 'In use', p: 2800, pk: null, h: [7, 0] },
+  // 27 (17 Dec 2026): the December Blow-dry package, AED 2,500, unlimited blow-dries for 3 months. The till name is JC_Unlimited_Blowdry_3 months Valid_All_Lengths; first sold 16 Dec 2026. Its Phorest status and client course counts have not been read yet (h null).
+  { n: 'Unlimited Blow-dry, 3 months (December package)', g: 'new', st: 'New, not read in Phorest yet', p: 2500, pk: null, h: null, note: 'The December Blow-dry package: unlimited blow-dries for 3 months, AED 2,500, first sold 16 Dec 2026. Phorest counts for it are not read yet.' }
 ];
 const CP_PH = { held: 294, use: 33, other: 'One course name in Phorest that is not on the Courses list (bought May 2021)' };   // 293 held in the rows above, plus that one
 const CP_LIST = CP_CR.filter(c => c.g === 'list' || c.g === 'arch').length;   // 13 names on Phorest's Courses list (11 in use, 2 archived)
@@ -90,15 +93,15 @@ const cpUsedOk = () => cpKey() === 'All time' && cpAllBranches();
 function cpPrep() {
   cpData.S = (cpData.sales || []).map((r, i) => ({ i, ci: +r[0], b: r[1], d: String(r[2]).slice(0, 10), no: String(r[3]), aed: +r[4], ref: +r[5] }));
   cpData.E = (cpData.sess || []).map((r, i) => ({ i, ci: +r[0], b: r[1], d: String(r[2]).slice(0, 10), no: String(r[3]), sv: r[4] || '' }));
-  const pk = cpData.S.filter(s => s.ci < CP_NC && !s.ref);
+  const pk = cpData.S.filter(s => cpPack(s.ci) && !s.ref);
   cpData.first = pk.reduce((m, s) => !m || s.d < m ? s.d : m, '');
   cpData.lastSale = pk.reduce((m, s) => s.d > m ? s.d : m, '');
-  cpData.lastSess = cpData.E.filter(e => e.ci < CP_NC).reduce((m, e) => e.d > m ? e.d : m, '');
+  cpData.lastSess = cpData.E.filter(e => cpPack(e.ci)).reduce((m, e) => e.d > m ? e.d : m, '');
 }
 // o = { ci: a course, mem: Glow Club only (default: the packs), br: null (masthead) | '*' (all) | code, rng: {a, b} (default: the masthead's period), sv: a service }
 function cpPick(list, o) {
   const w = cpRange(), r = o.rng || { a: w.from, b: w.to }, codes = o.br === '*' ? CP_BR.map(b => b[0]) : o.br ? [o.br] : cpCodes();
-  return list.filter(x => (o.ci != null ? x.ci === o.ci : o.mem ? x.ci >= CP_NC : x.ci < CP_NC) && codes.includes(x.b) && x.d >= r.a && x.d <= r.b && (o.sv == null || x.sv == null || x.sv === o.sv));
+  return list.filter(x => (o.ci != null ? x.ci === o.ci : o.mem ? cpMem(x.ci) : cpPack(x.ci)) && codes.includes(x.b) && x.d >= r.a && x.d <= r.b && (o.sv == null || x.sv == null || x.sv === o.sv));
 }
 const cpWS = o => cpData ? cpPick(cpData.S, o) : [];
 const cpWE = o => cpData ? cpPick(cpData.E, o) : [];
@@ -278,7 +281,7 @@ function cpPaint() {
     <a class="ad-btn" href="/?view=glowclub" onclick="if(trsPlain(event)){event.preventDefault();showView('glowclub', null)}">Glow Club Performance</a></div></div>`;
   if (cpErr || !cpData) { el.innerHTML = head + `<div class="ad-state">${cpEsc(cpErr || 'No report yet.')}</div>`; cpRail(false); return; }
 
-  const w = cpRange(), packs = CP_CR.slice(0, CP_NC).map((c, i) => cpStat(i)), tm = cpMeas({}), n = tm.n, aed = tm.a, ev = tm.e;
+  const w = cpRange(), packs = CP_CR.map((c, i) => i).filter(cpPack).map(i => cpStat(i)), tm = cpMeas({}), n = tm.n, aed = tm.a, ev = tm.e;
   if (!n && !ev && !tm.rf) {
     const key = cpKey(), named = key && key !== 'Custom' && key !== 'Month' && key !== 'Year';
     el.innerHTML = head + `<section class="ad-card"><div class="ad-empty">No course was bought or used at ${cpEsc(cpBranchLabel())} in ${cpEsc(named ? cpPeriodLabel().toLowerCase() : cpPeriodLabel())}. Courses sold from ${cpEsc(cpDay(cpData.first))} to ${cpEsc(cpDay(cpData.lastSale))}.

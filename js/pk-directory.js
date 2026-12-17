@@ -118,9 +118,9 @@ function pkdCourseRows(d) {
   CP_CR.forEach((c, ci) => {
     const s = d.sales.filter(r => +r[0] === ci), buys = s.filter(r => !+r[5]), sess = (d.sess || []).filter(r => +r[0] === ci).length;
     const days = buys.map(r => pkdIso(r[2])).sort(), first = days[0] || '', last = days[days.length - 1] || '', aed = Math.round(s.reduce((a, r) => a + (+r[4] || 0), 0));
-    const open = c.g === 'list' || c.g === 'mem';
+    const open = c.g === 'list' || c.g === 'mem' || c.g === 'new';
     if (!open && !buys.length) return;   // an old name never sold: nothing to list
-    out.push({ view: ci >= nc ? 'glowclub' : 'coursesperf', item: true, kind: 'Course', name: c.n,
+    out.push({ view: ci >= nc && ci <= nc + 2 ? 'glowclub' : 'coursesperf', item: true, kind: 'Course', name: c.n,
       what: 'Phorest: ' + c.st + (c.p ? ' · AED ' + pkdN(c.p) : '') + (c.pk ? ' · ' + c.pk + ' sessions' : '') + ' · ' + pkdPl(buys.length, 'sale') + ', ' + pkdPl(sess, 'session') + ' used',
       ran: first ? pkdDay(first) + (last !== first ? ' to ' + pkdDay(last) : '') : 'Not sold yet', start: first, end: open ? null : last,
       fig: { c: null, v: sess, s: aed, why: { c: 'The till report has no client ids, so clients are not counted', v: '', s: '' }, tip: { v: 'Sessions used: visits that used this course', s: 'AED paid for this course (refunds taken off)' } } });

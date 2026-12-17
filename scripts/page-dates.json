@@ -51,8 +51,8 @@
  },
  "coursesperf": {
   "created": "2026-11-26",
-  "fp": "daa6557e32c9",
-  "modified": "2026-12-01"
+  "fp": "62524836bc32",
+  "modified": "2026-12-17"
  },
  "dailyperf": {
   "created": "2026-10-13",
@@ -116,8 +116,8 @@
  },
  "decnewsletter": {
   "created": "2026-12-10",
-  "fp": "2b158f3a7e12",
-  "modified": "2026-12-11"
+  "fp": "699946cc5704",
+  "modified": "2026-12-17"
  },
  "decsmoothing": {
   "created": "2026-12-10",
@@ -263,7 +263,7 @@
  },
  "pkdir": {
   "created": "2026-11-26",
-  "fp": "91df743ee6f6",
+  "fp": "0178d199639f",
   "modified": "2026-12-17"
  },
  "products": {
