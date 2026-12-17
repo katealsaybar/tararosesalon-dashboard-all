@@ -2919,12 +2919,15 @@ function navLinks(){
 }
 function railHtml(){return '<nav class="jn jn-rail" id="jnrail" aria-label="On this page"><span class="lbl">On this page</span>'+navLinks()+'</nav>'}
 function sideHtml(){return '<nav class="side-nav" aria-label="On this page"><div class="side-k">On this page</div>'+navLinks()+'</nav>'}
+/* 499 Mix and Match in the week list and calendar (Kate, 17 Dec 2026). Display only: it is not in BL, so no total, queue or result on this page changes. */
+var MMX={id:'c499x',short:'499 Mix and Match',file:'dec-499-mixmatch-blast.html',date:'17 Dec 2026',live:false};
+function weekBL(){var a=BL.slice(),i=a.map(function(b){return b.id}).indexOf('lapsed1');a.splice(i<0?a.length:i+1,0,MMX);return a}
 function calCard(){
   var y=S.cal.y,mo=S.cal.m,off=(new Date(y,mo,1).getDay()+6)%7,n=new Date(y,mo+1,0).getDate(),h='<div class="cbl-cal cbl-card"><div class="cbl-cal-h"><button type="button" data-a="cal:prev" aria-label="Previous month">‹</button><b>'+MN[mo]+' '+y+'</b><button type="button" data-a="cal:next" aria-label="Next month">›</button></div><div class="cbl-cal-g">';
   ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].forEach(function(d){h+='<span class="dn'+(d==='Mon'?' m':'')+'">'+d.slice(0,2)+'</span>'});
   for(var i=0;i<off;i++)h+='<span></span>';
   for(var d=1;d<=n;d++){
-    var here=(y===2026&&mo===11)?BL.filter(function(b){return dayOf(b)===d}):[],today=(y===2026&&mo===11&&d===parseInt(dubai(new Date().toISOString()),10)),isCur=CUR&&here.indexOf(CUR)>-1&&S.view==='blasts';
+    var here=(y===2026&&mo===11)?weekBL().filter(function(b){return dayOf(b)===d}):[],today=(y===2026&&mo===11&&d===parseInt(dubai(new Date().toISOString()),10)),isCur=CUR&&here.indexOf(CUR)>-1&&S.view==='blasts';
     var tip=here.map(function(b){return b.short}).join(', ');
     h+='<button type="button" class="cbl-d'+(here.length?' has':'')+(today?' today':'')+(isCur?' sel':'')+'" '+(here.length?'data-a="go:'+(CUR&&here.indexOf(CUR)>-1?CUR.file:here[0].file)+'" aria-label="'+d+' December 2026: '+esc(tip)+'" title="'+esc(tip)+'"':'tabindex="-1" disabled')+'>'+d+(here.length?'<i>'+here.map(function(b){return '<b'+(b.live?'':' class="plan"')+'></b>'}).join('')+'</i>':'')+'</button>';
   }
@@ -2933,11 +2936,11 @@ function calCard(){
 function sideColHtml(){
   var o=S.pills.bl,oc=S.pills.cal;
   var cal='<div class="nvb-pwrap">'+pillBtn('cal','Calendar',MN[S.cal.m]+' '+S.cal.y,oc,false)+(oc?calCard():'')+'</div>';
-  var list='<div class="cbl-tabs cbl-card">'+(o?'<p class="cbl-hint nvb-mh"><b>Four blasts this week</b> and one already sent, plus the December newsletter.</p><p class="cbl-hint"><a href="dec-blasts-overview.html">Open the whole week</a></p>':'')+'<div>'+'<div class="cbl-tab"><a href="#" data-a="go:nl" style="padding-left:12px"><span>Newsletter</span><small>sent, 9 to 10 Dec</small></a><span class="cbl-dot ok" title="Sent"></span></div>'+BL.map(function(b){
+  var list='<div class="cbl-tabs cbl-card">'+(o?'<p class="cbl-hint nvb-mh"><b>Five blasts this week</b> and one already sent, plus the December newsletter.</p><p class="cbl-hint"><a href="dec-blasts-overview.html">Open the whole week</a></p>':'')+'<div>'+'<div class="cbl-tab"><a href="#" data-a="go:nl" style="padding-left:12px"><span>Newsletter</span><small>sent, 9 to 10 Dec</small></a><span class="cbl-dot ok" title="Sent"></span></div>'+weekBL().map(function(b){
     var on=CUR&&b===CUR;
     return '<div class="cbl-tab'+(on?' on':'')+'"><a href="'+b.file+'" style="padding-left:12px"><span>'+esc(b.short)+'</span><small>'+(b.live?'sent, ':'to send, ')+esc(b.date.replace(' 2026',''))+'</small></a><span class="cbl-dot'+(b.live?' ok':'')+'" title="'+(b.live?'Sent':'Not sent yet')+'"></span></div>';
   }).join('')+'</div></div>';
-  var bl='<div class="nvb-pwrap">'+pillBtn('bl',CUR?CUR.short:'December blasts',BL.length+' blasts',o,!o)+(o?list:'')+'</div>';
+  var bl='<div class="nvb-pwrap">'+pillBtn('bl',CUR?CUR.short:'December blasts',weekBL().length+' blasts',o,!o)+(o?list:'')+'</div>';
   var rs='';
   if(CUR){var r=RES(CUR,'page');rs='<div class="nvb-pwrap"><button type="button" class="nvb-pill go'+(S.view==='results'?' on':'')+'" data-a="view:results" title="Open the results of this blast"><span class="pt">Results</span><span class="ps num">'+(r?pc(sum(r.sent),sum(CUR.plan))+'% sent':'0% sent')+'</span>'+CHEV+'</button></div>'}
   return '<aside class="cbl-side'+(S.sideOpen?' open':'')+'" id="nvbSide"><button type="button" class="cbl-side-toggle" data-a="side" aria-expanded="'+(S.sideOpen?'true':'false')+'"><span>Calendar and blasts</span><span>+</span></button><div class="cbl-side-body">'+cal+bl+rs+'</div></aside>';

@@ -1615,6 +1615,7 @@ var WEEK=[
  {short:'Lost 999',file:'dec-lost-part2-blast.html',live:false,d:15,date:'15 Dec'},
  {short:'Blow-dry',file:'dec-blowdry-blast.html',live:false,d:16,date:'16 Dec'},
  {short:'Lapse 999',file:'dec-lapsed-part1-blast.html',live:false,d:17,date:'17 Dec'},
+ {short:'499 Mix and Match',file:'dec-499-mixmatch-blast.html',live:false,d:17,date:'17 Dec'},
  {short:'Gifting',file:'dec-gifting-blast.html',live:false,d:18,date:'18 Dec'}];
 function calCard(){
   var y=S.cal.y,mo=S.cal.m,off=(new Date(y,mo,1).getDay()+6)%7,n=new Date(y,mo+1,0).getDate(),h='<div class="cbl-cal cbl-card"><div class="cbl-cal-h"><button type="button" data-a="cal:prev" aria-label="Previous month">‹</button><b>'+MN[mo]+' '+y+'</b><button type="button" data-a="cal:next" aria-label="Next month">›</button></div><div class="cbl-cal-g">';
@@ -1631,7 +1632,7 @@ function sideColHtml(){
   var rev=T.filter(function(t){return S.rev[t.k]==='ok'||S.rev[t.k]==='changes'}).length,o=S.pills.bl,oc=S.pills.cal;
   var cal='<div class="nvb-pwrap">'+pillBtn('cal','Calendar',MN[S.cal.m]+' '+S.cal.y,oc,false)+(oc?calCard():'')+'</div>';
   /* Same week list as the other December blast pages, Smoothing highlighted (Kate, 17 Dec 2026) */
-  var list='<div class="cbl-tabs cbl-card">'+(o?'<p class="cbl-hint nvb-mh"><b>Four blasts this week</b> and one already sent, plus the December newsletter.</p><p class="cbl-hint"><a href="#" data-a="go:dec-blasts-overview.html">Open the whole week</a></p>':'')+'<div>'+WEEK.map(function(b){
+  var list='<div class="cbl-tabs cbl-card">'+(o?'<p class="cbl-hint nvb-mh"><b>Five blasts this week</b> and one already sent, plus the December newsletter.</p><p class="cbl-hint"><a href="#" data-a="go:dec-blasts-overview.html">Open the whole week</a></p>':'')+'<div>'+WEEK.map(function(b){
     var on=b.file==='dec-smoothing-blast.html'&&S.view==='blasts';
     return '<div class="cbl-tab'+(on?' on':'')+'"><a href="#" data-a="'+(b.d===11?'msg:s1':'go:'+b.file)+'" style="padding-left:12px"><span>'+esc(b.short)+'</span><small>'+(b.live?'sent, ':'to send, ')+esc(b.date)+'</small></a><span class="cbl-dot'+(b.live?' ok':'')+'" title="'+(b.live?'Sent':'Not sent yet')+'"></span></div>';
   }).join('')+'</div></div>';
