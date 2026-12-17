@@ -1347,6 +1347,7 @@ html,body{overflow-anchor:none}
 .db-hr.hv:hover .db-ht i{filter:brightness(1.15);box-shadow:0 0 8px var(--accent)}}
 @media (prefers-reduced-motion:reduce){.db-hr{transition:none}.db-hr.hv:hover{transform:none}.db-slot{transition:none}.db-slot:hover{transform:none}}
 .db-note{font-size:13px;color:var(--muted);margin:8px 0 0}
+.db-pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--surface);font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--text)}
 .db-fit{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 8px}
 .db-how{max-width:60ch;margin:6px auto 0;display:grid;gap:4px;text-align:center;justify-items:center;border-top:1px solid var(--border);padding:12px 2px 2px}
 .db-how b{font-size:16px}
@@ -2289,20 +2290,21 @@ function blastCostSec(){
 
 /* ===================== December blasts overview: page code ===================== */
 var PG={kind:'ov',exId:'blowdry',gkey:'trsGuideSeen:dec-blasts',
- nav:[['db-1','Right now'],['db-2','The week'],['db-3','The blasts'],['db-flow','Blast to results'],['db-4','Who gets what'],['db-5','Did it arrive'],['db-6','What it costs'],['db-7','About this page']],
+ nav:[['db-1','Right now'],['db-2','The week'],['db-3','The blasts'],['db-flow','Blast to results'],['db-rep','Group report'],['db-4','Who gets what'],['db-5','Did it arrive'],['db-6','What it costs'],['db-7','About this page']],
  gsteps:[
  {sel:'.why-wall',text:'Start with the Why wall: why one page for all the December blasts, why this week, and what happens if we do nothing.'},
- {sel:'#jnside .side-nav|.side-col .side-nav|#jnrail',text:'On this page lists the sections: Right now, The week, The blasts, Blast to results, Who gets what, Did it arrive, What it costs and About this page. Tap one to jump to it.'},
+ {sel:'#jnside .side-nav|.side-col .side-nav|#jnrail',text:'On this page lists the sections: Right now, The week, The blasts, Blast to results, Group report, Who gets what, Did it arrive, What it costs and About this page. Tap one to jump to it.'},
  {sel:'.db-pages',text:'Every blast has its own page. Tap a name here, or the Open page button on a card, to see that blast alone.'},
  {sel:'#db-1',text:'Right now is the next blast and the sender: on or paused, the failure gate, the pace and when the queue should finish.'},
  {sel:'#db-2',text:'The week shows the slots from Tuesday to Sunday. Under it, Does it fit? says how much the 18:00 stop pushes into the next day. The Sender stops at buttons test 16:00 and 21:00.'},
  {sel:'#db-3 .db-bl',text:'Each blast has its own card with six tick marks. A red cross is what still stops it going out. Tap any figure to see the counts behind it, by salon.'},
  {sel:'#db-flow th',text:'Blast to results puts every blast side by side: sent, arrived, wrote back, booked, paid, revenue and cost. Each count shows its share of the step named under it. Sort a column to see which blast earned the most.'},
+ {sel:'#db-rep .nvb-btn',text:'Group report is the post you make in the group chat: clients paid, spent and estimated cost for each blast. Tap Copy for the group, then paste.'},
  {sel:'#db-4 th',text:'Every table heading has the Google Sheets menu: sort, filter by condition, filter by values. Tap a salon figure for how it splits.'},
  {sel:'#db-5 .db-hr.hv',text:'Pick a blast, then hover a bar (tap on a phone) to read why those clients did not arrive.'}
  ],
- act:function(k,v){if(k==='rs'){S.rs=v;render()}else if(k==='how'){S.how=v;render()}else if(k==='stop'){S.stop=+v;render()}},
- main:function(){return nowHtml()+weekSec()+blastsSec()+ovFlowSec()+audSec()+arriveSec()+costSec()+aboutSec()}};
+ act:function(k,v){if(k==='rs'){S.rs=v;render()}else if(k==='how'){S.how=v;render()}else if(k==='stop'){S.stop=+v;render()}else if(k==='repcopy'){repCopy()}},
+ main:function(){return nowHtml()+weekSec()+blastsSec()+ovFlowSec()+repSec()+audSec()+arriveSec()+costSec()+aboutSec()}};
 
 function whyHtml(){
   return '<section class="why-wall" aria-label="Why this page"><div class="why-wall-g">'+
@@ -2451,7 +2453,7 @@ function ovlTable(){
 }
 function audSec(){
   var tot=sum(BL.map(function(b){return sum(b.plan)}));
-  return sec('db-4','5. Who gets what','Messages by blast and salon. A client can be on more than one blast, so the total is messages, not people.',
+  return sec('db-4','6. Who gets what','Messages by blast and salon. A client can be on more than one blast, so the total is messages, not people.',
    audTable()+'<p class="db-note">'+fmt(tot)+' messages in all, smoothing included. The bottom row is messages, not clients.</p><details class="nvb-fold" data-fold="ovl" style="margin-top:14px"'+(S.open.ovl?' open':'')+'><summary><span>Clients on two blasts <small>2 of 10 pairs counted</small></span></summary><div class="in"><p class="db-note" style="margin:0 0 8px">On the live page each pair counts the clients (by phone) that sit on both loaded lists.</p>'+ovlTable()+'</div></details>',
    'Draft counts are what each blast’s own session counted read-only. A blast’s list replaces its draft count when it is loaded.');
 }
@@ -2465,7 +2467,7 @@ function arriveSec(){
   var head='<div class="db-hr head" aria-hidden="true"><div>Reason</div><div class="db-ht"></div><div class="db-hn">Clients</div><div class="db-hn">Of those tried</div></div>';
   var rr=reasonRows(b,s),rs=sum(s.resent);
   var extra=rs?'<p class="db-note">'+fmt(rs)+' of the first failures were sent once more after 24 hours. The counts above are the latest try for each client.</p>':'';
-  return sec('db-5','6. Did it arrive, and if not why','Pick a blast. The bars are clients that did not arrive, by the reason WhatsApp gave.',
+  return sec('db-5','7. Did it arrive, and if not why','Pick a blast. The bars are clients that did not arrive, by the reason WhatsApp gave.',
    '<div class="db-pick enq-seg" role="group" aria-label="Pick one blast">'+pick+'</div><div class="db-fit"><span class="chip">'+esc(b.short)+'</span><span class="nvb-small">'+fmt(t)+' tried, '+fmt(bad)+' did not arrive ('+pc(bad,t)+'%). Not charged for any of them.</span></div>'+head+rr.rows+extra,
    'Hover a bar, or tap it on a phone, for the answer. Reasons come from respond.io’s own delivery status.');
 }
@@ -2482,7 +2484,7 @@ function costTable(){
 }
 function costSec(){
   var all=BL.filter(function(b){return b.id!=='smoothing'}),n=sum(all.map(function(b){return sum(b.plan)})),c=cost(n),g=sum(bl('gifting').plan),cg=cost(n-g);
-  return sec('db-6','7. What it costs','An estimate of the WhatsApp bill for the new sends. Meta charges for delivered messages only.',
+  return sec('db-6','8. What it costs','An estimate of the WhatsApp bill for the new sends. Meta charges for delivered messages only.',
    '<div class="db-tiles"><div><small>Messages planned</small><b>'+fmt(n)+'</b><span>Blow-dry with wave 2, Lost 999, Lapse 999 and gifting.</span></div><div><small>If a quarter fail</small><b>'+aed(c[0])+'</b><span>About a quarter of Friday’s tries did not arrive.</span></div><div><small>If all arrive</small><b>'+aed(c[1])+'</b><span>'+fmt(n)+' × USD '+USD_MSG+' × AED '+AED_USD+'.</span></div><div><small>Without gifting</small><b>'+aed(cg[0])+' to '+fmt(cg[1])+'</b><span>Gifting is the one not signed off.</span></div></div>'+costTable(),
    'USD 0.046 a delivered marketing message and AED 3.81 to the dollar, as given on 14 Dec 2026. These are estimates, Meta’s own invoice is the truth. The balance on the number is not on this page.');
 }
@@ -2499,7 +2501,7 @@ function aboutSec(){
    who:['Who sees it','Levels 3 and 5 see the counts. Nobody sees a name or a number on this page.','Counts only','The page reads, it never sends. Send, resend and pause stay on the December send panel.']
   };
   var SHORT={finish:'Finish time',left:'Left over',bad:'Did not arrive',cost:'Cost',manual:'Where results come from',who:'Who sees it'},keys=['finish','left','bad','cost','manual','who'],c=ABOUT[S.how]||ABOUT.finish;
-  return sec('db-7','8. About this page','Pick one to read.','<div class="enq-seg" role="group" aria-label="Pick one note" style="justify-content:center">'+keys.map(function(k){return '<button type="button" data-a="how:'+k+'" aria-pressed="'+(S.how===k)+'">'+esc(SHORT[k])+'</button>'}).join('')+'</div><div class="db-how"><b>'+esc(c[0])+'</b><p style="margin:0">'+esc(c[1])+'</p><div class="db-big">'+esc(c[2])+'</div><span class="db-cav">'+esc(c[3])+'</span></div>','',true);
+  return sec('db-7','9. About this page','Pick one to read.','<div class="enq-seg" role="group" aria-label="Pick one note" style="justify-content:center">'+keys.map(function(k){return '<button type="button" data-a="how:'+k+'" aria-pressed="'+(S.how===k)+'">'+esc(SHORT[k])+'</button>'}).join('')+'</div><div class="db-how"><b>'+esc(c[0])+'</b><p style="margin:0">'+esc(c[1])+'</p><div class="db-big">'+esc(c[2])+'</div><span class="db-cav">'+esc(c[3])+'</span></div>','',true);
 }
 
 
@@ -2527,6 +2529,47 @@ function ovFlowSec(){
   return sec('db-flow','4. From blast to results, side by side','Which blast earned the most? Every blast from the list to the money, one row each.',
    '<div class="db-fit"><span class="chip '+(ex()?'warn':'')+'">'+mode+'</span>'+chip+'</div>'+tb+'<p class="db-note">Each count shows its share of the step named under it. '+esc(attribution())+' Smoothing’s results are a first read with a simplified version of the November rules. Feeds: replies and button taps from respond.io (partly built), bookings and sales from Phorest (live).</p>',
    '');
+}
+
+/* ---- section 5: report for the group (Kate, 17 Dec 2026). The same three lines she types into the Baddies chat for each blast: clients, spent, est. blast cost.
+   Clients = clients who paid at the till, spent = their till sales (Revenue in section 4), cost = the page's own WhatsApp estimate (cost(), sections 4 and 8), so the figures agree.
+   499 Mix and Match is read from dec_blast_live('dec-499') for this card only. Display only: nothing is written, sent or queued. ---- */
+var REPNAME={smoothing:'Smoothing',lost2:'Lost Clients',blowdry:'Blow-dry Clients',lapsed1:'Lapsed Clients',gifting:'Gifting Clients',c499:'Mix and Match Clients'};
+var REPROWS=[];
+function repRows(){
+  var mm=LIVE.c499,b499={id:'c499',n:'499 Mix and Match',short:'499 Mix and Match',full:'499 Mix and Match beauty package',file:'dec-499-mixmatch-blast.html',plan:(mm&&mm.list)?mm.list:[0,0,0,0]};
+  var a=BL.slice(),i=a.map(function(b){return b.id}).indexOf('lapsed1');a.splice(i<0?a.length:i+1,0,b499);
+  REPROWS=a.map(function(b,k){var f=funnel(b,'ov'),paid=f.r?sum(f.r.paid):null;return {i:k,b:b,f:f,paid:paid,rev:f.rev,cost:f.cost,net:f.rev==null?null:f.rev-f.cost}});
+  return REPROWS;
+}
+function repText(rows){
+  var done=rows.filter(function(r){return r.rev!=null}),t=done.map(function(r){return REPNAME[r.b.id]+' Blast:\nclients: '+fmt(r.paid)+'\nspent: AED '+fmt(r.rev)+'\nest. blast cost: AED '+fmt(r.cost)});
+  if(done.length>1)t.push('Total:\nclients: '+fmt(sum(done.map(function(r){return r.paid})))+'\nspent: AED '+fmt(sum(done.map(function(r){return r.rev})))+'\nest. blast cost: AED '+fmt(sum(done.map(function(r){return r.cost}))));
+  return t.join('\n\n');
+}
+function repCopy(){
+  var t=repText(REPROWS);if(!t){toast('Nothing to copy yet: no blast has numbers.');return}
+  var ok=function(){toast('Copied. Paste it into the group chat.')},old=function(){
+    var x=document.createElement('textarea');x.value=t;x.setAttribute('readonly','');x.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(x);x.select();
+    var done=false;try{done=document.execCommand('copy')}catch(e){}x.remove();
+    if(done)ok();else{S.open.rep=true;render();toast('Could not copy here. Open "The text that gets copied" and copy it by hand.')}};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,old);else old();
+}
+function repSec(){
+  var rows=repRows(),W='<span class="db-wait">waiting</span>',N='<span class="db-wait">not read</span>';
+  function wt(r){return r.b.id==='c499'&&REP499==='fail'?N:W}
+  var cols=[col('b','Blast','txt',function(r){return r.b.n},{sk:function(r){return r.i},cell:function(r){return '<a class="db-lk" href="'+r.b.file+'">'+esc(r.b.n)+'</a><small style="display:block;color:var(--muted2)">'+(r.f.r?'live numbers':r.b.id==='c499'&&REP499==='fail'?'could not be read':'not sent yet')+'</small>'}}),
+   col('paid','Clients paid','num',function(r){return r.paid==null?-1:r.paid},{disp:function(r){return r.paid==null?'':fmt(r.paid)},cell:function(r){return r.paid==null?wt(r):fmt(r.paid)}}),
+   col('rev','Spent, AED','num',function(r){return r.rev==null?-1:r.rev},{disp:function(r){return r.rev==null?'':fmt(r.rev)},cell:function(r){return r.rev==null?wt(r):fmt(r.rev)}}),
+   col('cost','Est. blast cost, AED','num',function(r){return r.cost==null?-1:r.cost},{disp:function(r){return r.cost==null?'':fmt(r.cost)},cell:function(r){return r.cost==null?wt(r):fmt(r.cost)}}),
+   col('net','Spent minus cost, AED','num',function(r){return r.net==null?-1:r.net},{disp:function(r){return r.net==null?'':fmt(r.net)},cell:function(r){return r.net==null?wt(r):fmt(r.net)}})];
+  var tb=tbl('ovrep',cols,rows,{label:'Report for the group: clients paid, spent and estimated cost by blast',total:function(rs){var d=rs.filter(function(r){return r.rev!=null});return {b:'All blasts with numbers ('+d.length+')',paid:fmt(sum(d.map(function(r){return r.paid}))),rev:fmt(sum(d.map(function(r){return r.rev}))),cost:fmt(sum(d.map(function(r){return r.cost}))),net:fmt(sum(d.map(function(r){return r.net})))}}});
+  var d=rows.filter(function(r){return r.rev!=null}),P=sum(d.map(function(r){return r.paid})),R=sum(d.map(function(r){return r.rev})),C=sum(d.map(function(r){return r.cost}));
+  var tiles='<div class="db-tiles"><div><small>Clients paid</small><b>'+(d.length?fmt(P):'<span class="db-wait">Waiting</span>')+'</b><span>Paid at the till, all blasts with numbers.</span></div><div><small>Spent</small><b>'+(d.length?'AED '+fmt(R):'<span class="db-wait">Waiting</span>')+'</b><span>Their till sales.</span></div><div><small>Est. blast cost</small><b>'+(d.length?'AED '+fmt(C):'<span class="db-wait">Waiting</span>')+'</b><span>WhatsApp estimate, not Meta’s invoice.</span></div><div><small>Spent minus cost</small><b>'+(d.length?'AED '+fmt(R-C):'<span class="db-wait">Waiting</span>')+'</b><span>Before staff, product and rent.</span></div></div>';
+  var txt=repText(rows),pre=txt?'<pre class="db-pre" id="repPre">'+esc(txt)+'</pre>':'<p class="db-note">No blast has numbers yet, so there is nothing to copy.</p>';
+  return sec('db-rep','5. Report for the group','Clients, spent and estimated cost for every blast, the same lines you post in the group chat.',
+   '<div class="db-fit"><span class="chip">Live data, read '+LIVENOW+'.</span><button type="button" class="nvb-btn" data-a="repcopy:1"'+(txt?'':' disabled')+'>Copy for the group</button></div>'+tiles+tb+fold('rep','The text that gets copied','',pre),
+   'Clients is the number who paid at the till, out of those messaged (see section 4 for the steps before it). Spent is what those clients paid, the same as Revenue in section 4. Est. blast cost is arrived messages × USD 0.046 × AED 3.81, to the nearest AED 10, the same figure as sections 4 and 8: Meta’s own invoice is the truth. '+esc(attribution())+' A blast with no sends yet shows “waiting”, and the copied text leaves it out. Spent minus cost is only the two figures above taken apart; it is not profit.');
 }
 
 function sec(id,title,lead,inner,note,centre){
@@ -2575,7 +2618,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){closePop();
    is on the page. Nothing here sends, queues or changes anything. A blast with no sends yet shows "Waiting for the first send". If the function cannot be read, the page says so and
    offers Try again: it never falls back to made-up numbers. */
 var DBID={smoothing:'dec-smoothing',blowdry:'dec-blowdry',lapsed1:'dec-lapsed',lost2:'dec-lost',c499:'dec-499',gifting:'dec-gifting'};
-var LIVE={},LIVENOW='';
+var LIVE={},LIVENOW='',REP499='';
 function decRpc(name,args){
   var c=window.TRSAuth&&window.TRSAuth.client&&window.TRSAuth.client();
   if(!c)return Promise.reject(new Error('Not signed in'));
@@ -2623,7 +2666,10 @@ function wantIds(){return PG.kind==='ov'?BL.map(function(b){return b.id}):[CFG_I
 function decBoot(go){
   var ids=wantIds(),app=document.getElementById('app');
   app.innerHTML='<div class="db-empty" style="margin:40px auto;max-width:560px"><b>Reading the December blasts.</b><span>One moment.</span></div>';
-  Promise.all(ids.map(function(id){return decRpc('dec_blast_live',{p_blast:DBID[id]}).then(function(d){applyLive(id,d)})})).then(function(){
+  /* 499 Mix and Match is not in BL (it stays out of the queue, forecast and totals above). Only the group report below reads it, and a failed read there never stops the page. */
+  REP499=PG.kind==='ov'?'wait':'';
+  var more=PG.kind==='ov'?decRpc('dec_blast_live',{p_blast:DBID.c499}).then(function(d){LIVE.c499=d;REP499='ok'},function(){LIVE.c499=null;REP499='fail'}):Promise.resolve();
+  Promise.all(ids.map(function(id){return decRpc('dec_blast_live',{p_blast:DBID[id]}).then(function(d){applyLive(id,d)})}).concat([more])).then(function(){
     LIVENOW=dubai(new Date().toISOString(),true);
     go();
   }).catch(function(e){
