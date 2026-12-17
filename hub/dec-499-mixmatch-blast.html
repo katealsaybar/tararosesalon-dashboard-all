@@ -2864,6 +2864,7 @@ goTo=function(id){var t=document.getElementById(id);if(!t)return;
   t.scrollIntoView({behavior:'smooth',block:'start'})};
 curSec=function(){var best=null,bt=-1e9,fy=EMB?embTop():0;document.querySelectorAll('.nvb-rs-sec[id]').forEach(function(el){var t=el.getBoundingClientRect().top+fy;if(t<=240&&t>bt){bt=t;best=el}});return best?[best.id,Math.round(bt)]:['',0]};
 navTo=function(url){
+  if(url==='nl'){if(EMB){try{parent.showView('decnewsletter');return}catch(e){}}location.href='/?view=decnewsletter';return}
   var f=url.split('#')[0],c=curSec(),dk=document.documentElement.getAttribute('data-theme')==='dark'?1:0,keep='#keep='+[c[0],c[1],S.view||'',S.tab||'','now',dk].join('|');
   if(EMB&&VIEWOF[f]){try{
     if(f==='dec-smoothing-blast.html'){parent.showView('decsmoothing');return}
@@ -2913,7 +2914,7 @@ function calCard(){
 function sideColHtml(){
   var o=S.pills.bl,oc=S.pills.cal;
   var cal='<div class="nvb-pwrap">'+pillBtn('cal','Calendar',MN[S.cal.m]+' '+S.cal.y,oc,false)+(oc?calCard():'')+'</div>';
-  var list='<div class="cbl-tabs cbl-card">'+(o?'<p class="cbl-hint nvb-mh"><b>Five blasts this week</b> and one already sent.</p><p class="cbl-hint"><a href="dec-blasts-overview.html">Open the whole week</a></p>':'')+'<div>'+BL.map(function(b){
+  var list='<div class="cbl-tabs cbl-card">'+(o?'<p class="cbl-hint nvb-mh"><b>Five blasts this week</b> and one already sent, plus the December newsletter.</p><p class="cbl-hint"><a href="dec-blasts-overview.html">Open the whole week</a></p>':'')+'<div>'+'<div class="cbl-tab"><a href="#" data-a="go:nl" style="padding-left:12px"><span>Newsletter</span><small>sent, 9 to 10 Dec</small></a><span class="cbl-dot ok" title="Sent"></span></div>'+BL.map(function(b){
     var on=CUR&&b===CUR;
     return '<div class="cbl-tab'+(on?' on':'')+'"><a href="'+b.file+'" style="padding-left:12px"><span>'+esc(b.short)+'</span><small>'+(b.live?'sent, ':'to send, ')+esc(b.date.replace(' 2026',''))+'</small></a><span class="cbl-dot'+(b.live?' ok':'')+'" title="'+(b.live?'Sent':'Not sent yet')+'"></span></div>';
   }).join('')+'</div></div>';

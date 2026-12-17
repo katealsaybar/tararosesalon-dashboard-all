@@ -1253,7 +1253,7 @@ html.mx-embed body{background:transparent}
 </style>
 <link rel="stylesheet" href="/css/drill.css?v=31477e83">
 <link rel="stylesheet" href="/css/scrollbars.css?v=a903788b">
-<link rel="stylesheet" href="/css/sheet-table.css?v=48ab0fb3">
+<link rel="stylesheet" href="/css/sheet-table.css?v=3b9bd282">
 </head>
 <body>
 <div class="mock"><span></span><button type="button" id="theme">Dark</button></div>
@@ -1608,23 +1608,34 @@ function tabsHtml(){
 /* ---------- left column: how it runs and the groups ---------- */
 var MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 var DAYS = {11:['s1']};
+/* The five blasts of the week, same list as the other December blast pages (Kate, 17 Dec 2026: clicking Smoothing used to drop the other blasts from the sidebar) */
+var WEEK=[
+ {short:'Newsletter',file:'nl',live:true,d:10,date:'9 to 10 Dec'},
+ {short:'Smoothing',file:'dec-smoothing-blast.html',live:true,d:11,date:'11 Dec'},
+ {short:'Lost 999',file:'dec-lost-part2-blast.html',live:false,d:15,date:'15 Dec'},
+ {short:'Blow-dry',file:'dec-blowdry-blast.html',live:false,d:16,date:'16 Dec'},
+ {short:'Lapse 999',file:'dec-lapsed-part1-blast.html',live:false,d:17,date:'17 Dec'},
+ {short:'Gifting',file:'dec-gifting-blast.html',live:false,d:18,date:'18 Dec'}];
 function calCard(){
   var y=S.cal.y,mo=S.cal.m,off=(new Date(y,mo,1).getDay()+6)%7,n=new Date(y,mo+1,0).getDate(),h='<div class="cbl-cal cbl-card"><div class="cbl-cal-h"><button type="button" data-a="cal:prev" aria-label="Previous month">‹</button><b>'+MN[mo]+' '+y+'</b><button type="button" data-a="cal:next" aria-label="Next month">›</button></div><div class="cbl-cal-g">';
   ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].forEach(function(d){h+='<span class="dn'+(d==='Mon'?' m':'')+'">'+d.slice(0,2)+'</span>'});
   for(var i=0;i<off;i++)h+='<span></span>';
   for(var d=1;d<=n;d++){
-    var here=(y===2026&&mo===11)?(DAYS[d]||[]):[],today=(y===2026&&mo===11&&d===10);
-    h+='<button type="button" class="cbl-d'+(here.length?' has':'')+(today?' today':'')+(here.length&&d===11&&S.view==='blasts'?' sel':'')+'" '+(here.length?'data-a="msg:'+here[0]+'" aria-label="'+d+' December 2026, '+here.length+(here.length===1?' blast':' blasts')+', planned"':'tabindex="-1" disabled')+'>'+d+(here.length?'<i>'+here.map(function(){return '<b class="plan"></b>'}).join('')+'</i>':'')+'</button>';
+    var here=(y===2026&&mo===11)?WEEK.filter(function(b){return b.d===d}):[],today=(y===2026&&mo===11&&d===17);
+    var tip=here.map(function(b){return b.short}).join(', ');
+    h+='<button type="button" class="cbl-d'+(here.length?' has':'')+(today?' today':'')+(here.length&&d===11&&S.view==='blasts'?' sel':'')+'" '+(here.length?(d===11?'data-a="msg:s1"':'data-a="go:'+here[0].file+'"')+' aria-label="'+d+' December 2026: '+esc(tip)+'" title="'+esc(tip)+'"':'tabindex="-1" disabled')+'>'+d+(here.length?'<i>'+here.map(function(b){return '<b'+(b.live?'':' class="plan"')+'></b>'}).join('')+'</i>':'')+'</button>';
   }
-  return h+'</div><div class="cbl-leg"><span><b class="plan"></b>Planned</span></div><p class="cbl-hint">Pick a day with a dot to open its blast. Smoothing is proposed for 11 Dec. If Meta is late it goes the next day it is Approved.</p><button type="button" class="cbl-bigbtn" data-a="mock:The bigger calendar opens on the real page.">Bigger calendar</button></div>';
+  return h+'</div><div class="cbl-leg"><span><b></b>Sent</span><span><b class="plan"></b>Planned</span></div><p class="cbl-hint">Pick a day with a dot to open its blast. Today is 17 Dec 2026.</p><button type="button" class="cbl-bigbtn" data-a="go:dec-blasts-overview.html">The whole week</button></div>';
 }
 function sideColHtml(){
   var rev=T.filter(function(t){return S.rev[t.k]==='ok'||S.rev[t.k]==='changes'}).length,o=S.pills.bl,oc=S.pills.cal;
   var cal='<div class="nvb-pwrap">'+pillBtn('cal','Calendar',MN[S.cal.m]+' '+S.cal.y,oc,false)+(oc?calCard():'')+'</div>';
-  var list='<div class="cbl-tabs cbl-card">'+(o?'<p class="cbl-hint nvb-mh"><b>Audience '+FIG(fmt(CNT.total),specTotal)+' clients.</b> AED 0 spent so far.<br><b>'+rev+' of '+NP+'</b> reviewed</p><p class="cbl-hint"><a href="#" data-a="view:results">Open the whole picture</a></p>':'')+'<div>'+T.map(function(t){
-    return '<div class="cbl-tab'+(S.cur===t.k&&S.view==='blasts'?' on':'')+'"><a href="#" data-a="msg:'+t.k+'" style="padding-left:12px"><span>'+esc(t.short)+'</span><small>to count, '+esc(WHENS[t.k])+'</small></a><span class="cbl-dot '+rcls(S.rev[t.k])+'" title="'+lab(S.rev[t.k])+'"></span></div>';
-  }).join('')+'</div>'+(o?'<p class="cbl-hint">One message per client. Blow-dry clients are in on purpose. The blow-dry, gifting and lapsed blasts each get their own page later.</p>':'')+'</div>';
-  var bl='<div class="nvb-pwrap">'+pillBtn('bl','Smoothing','to count',o,S.view==='blasts'&&!o)+(o?list:'')+'</div>';
+  /* Same week list as the other December blast pages, Smoothing highlighted (Kate, 17 Dec 2026) */
+  var list='<div class="cbl-tabs cbl-card">'+(o?'<p class="cbl-hint nvb-mh"><b>Four blasts this week</b> and one already sent, plus the December newsletter.</p><p class="cbl-hint"><a href="#" data-a="go:dec-blasts-overview.html">Open the whole week</a></p>':'')+'<div>'+WEEK.map(function(b){
+    var on=b.file==='dec-smoothing-blast.html'&&S.view==='blasts';
+    return '<div class="cbl-tab'+(on?' on':'')+'"><a href="#" data-a="'+(b.d===11?'msg:s1':'go:'+b.file)+'" style="padding-left:12px"><span>'+esc(b.short)+'</span><small>'+(b.live?'sent, ':'to send, ')+esc(b.date)+'</small></a><span class="cbl-dot'+(b.live?' ok':'')+'" title="'+(b.live?'Sent':'Not sent yet')+'"></span></div>';
+  }).join('')+'</div></div>';
+  var bl='<div class="nvb-pwrap">'+pillBtn('bl','Smoothing',(WEEK.length-1)+' blasts',o,S.view==='blasts'&&!o)+(o?list:'')+'</div>';
   var rs='<div class="nvb-pwrap"><button type="button" class="nvb-pill go'+(S.view==='results'?' on':'')+'" data-a="view:results" title="Open the results of the smoothing blast"><span class="pt">Results</span><span class="ps num">0% sent</span>'+CHEV+'</button></div>';
   var qa='<div class="nvb-pwrap"><button type="button" class="nvb-pill go'+(S.view==='qa'?' on':'')+'" data-a="view:qa" title="Open the chat quality page"><span class="pt">Quality assurance</span><span class="ps">chats</span>'+CHEV+'</button></div>';
   return '<aside class="cbl-side'+(S.sideOpen?' open':'')+'" id="nvbSide"><button type="button" class="cbl-side-toggle" data-a="side" aria-expanded="'+(S.sideOpen?'true':'false')+'"><span>Calendar and messages</span><span>+</span></button><div class="cbl-side-body">'+cal+bl+rs+qa+'</div></aside>';
@@ -1832,12 +1843,22 @@ document.addEventListener('click',function(e){
   else if(k==='recount'){toast('Counting. On the real page this takes about 20 seconds.')}
   else if(k==='tap'){var tq=v.split(':');S.path=S.path.slice(0,+tq[0]);S.path[+tq[0]]=tq[1];S.scrollPhone=true;render()}
   else if(k==='mock'){toast(v)}
+  else if(k==='go'){goPage(v)}
   else if(k==='fig'){var q=v.lastIndexOf(':');openFig(v.slice(0,q),+v.slice(q+1))}
   else if(k==='close'){document.getElementById('modal').classList.remove('on')}
 });
 /* Inside the dashboard this page is a frame as tall as itself, so it never scrolls: the dashboard does (Kate, 11 Dec 2026: "not sticky when scrolling down").
    The On this page list and the "where am I" mark follow the dashboard's scroll instead: EOFF is how much of the frame has gone under the dashboard's top bar. */
 var EMB=false,EOFF=0,ERAF=0;try{EMB=document.documentElement.classList.contains('mx-embed')&&!!window.frameElement&&parent!==window}catch(e){}
+var VIEWOF={'dec-blasts-overview.html':'decblasts','dec-blowdry-blast.html':'decblowdry','dec-lapsed-part1-blast.html':'declapsed','dec-lost-part2-blast.html':'declost','dec-499-mixmatch-blast.html':'dec499','dec-gifting-blast.html':'decgifting'};
+/* Open another December page. Inside the dashboard it goes through the dashboard (decFrameGo / showView), so the sidebar, the address and the list stay in step; on its own it is a plain link. */
+function goPage(f){
+  if(EMB){try{
+    if(f==='nl'){parent.showView('decnewsletter');return}
+    if(VIEWOF[f]){parent.decFrameGo(VIEWOF[f],'/hub/'+f+'?embed=1&t='+Date.now());return}
+  }catch(e){}}
+  location.href=(f==='nl'?'/?view=decnewsletter':f);
+}
 function embSync(){
   if(!EMB)return;
   try{

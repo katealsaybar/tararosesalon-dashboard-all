@@ -1990,7 +1990,7 @@ var BL=[
   gate:{fail:15,stop:2,min:100,set:true},hours:'13:00 and 17:00, to 18:00',day:1,exDay:1,exStart:780,
   splits:[{l:'Wave 1, not flagged',s:'Wave 1',plan:[756,736,283,257],note:'Goes first'},{l:'Wave 2, flagged (Meta refused her on Friday)',s:'Wave 2, flagged',plan:[176,200,89,46],note:'Waits for Kate',held:true}],
   groups:[['2 or more blow-dries in 12 months',982],['1 blow-dry in 12 months',1561]],reply:'YES',hand:false},
- {id:'lapsed1',n:'Lapse 999',short:'Lapse 999',full:'Lapsed clients with colour history, AED 999',c:4,file:'dec-lapsed-part1-blast.html',dow:'Thu',date:'17 Dec 2026',from:'11:00',start:660,after:'11 AM, 2 PM and 4 PM',
+ {id:'lapsed1',n:'Lapse 999',short:'Lapse 999',full:'Lapsed clients with colour history, AED 999',c:4,file:'dec-lapsed-part1-blast.html',dow:'Thu',date:'17 Dec 2026',from:'13:00',start:780,after:'1 PM and 5 PM',
   plan:[1182,1084,529,312],planSrc:'list',loaded:true,def:false,tpl:false,img:false,wf:true,terms:true,tplName:'tr_dec_lapsed_999_b',valid:'All four salons: Mamsha al Saadiyat, Khalifa City A, Al Quoz and Motor City.',
   gate:{fail:5,stop:2,min:50,set:false},hours:'11:00, 14:00 and 16:00, to 18:00',day:2,exDay:2,exStart:675,
   splits:[{l:'Tier A1, blonde or balayage',s:'Tier A1',plan:[835,698,379,218]},{l:'Tier A2, other colour',s:'Tier A2',plan:[347,386,150,94]}],
@@ -2370,7 +2370,7 @@ function weekHtml(){
    ['Mon','14 Dec 2026','<div class="db-slot isdone" style="--bc:var(--c1)"><div class="db-sh"><span class="db-sn"><span class="db-dot"></span>Smoothing resend</span></div><div class="db-sm">'+fmt(SMS.resent.reduce(function(a,b){return a+b},0))+' clients Meta had held back were sent again</div><div><span class="chip good">Done</span></div></div>'],
    ['Tue','15 Dec 2026',slotHtml('lost2','14:00 and 16:00','Lost 999')],
    ['Wed','16 Dec 2026',slotHtml('blowdry','13:00 and 17:00','Blow-dry')],
-   ['Thu','17 Dec 2026',slotHtml('lapsed1','11:00, 14:00 and 16:00','Lapse 999')+'<div class="db-quiet">Blow-dry wave 3 at 11:00.</div>'],
+   ['Thu','17 Dec 2026',slotHtml('lapsed1','13:00 and 17:00','Lapse 999')+'<div class="db-quiet">Blow-dry wave 3 at 11:00.</div>'],
    ['Fri','18 Dec 2026',slotHtml('gifting','11:00','Gifting, first half')],
    ['Sun','20 Dec 2026','<div class="db-quiet">Gifting, second half, 11:00.</div>']];
   return '<div class="db-cal">'+cols.map(function(c,i){return '<div class="db-day'+(i===(ex()?1:0)?' today':'')+'"><div class="db-dh"><b>'+c[0]+'</b><span>'+c[1]+'</span></div>'+c[2]+'</div>'}).join('')+'</div>';
@@ -2699,6 +2699,7 @@ goTo=function(id){var t=document.getElementById(id);if(!t)return;
   t.scrollIntoView({behavior:'smooth',block:'start'})};
 curSec=function(){var best=null,bt=-1e9,fy=EMB?embTop():0;document.querySelectorAll('.nvb-rs-sec[id]').forEach(function(el){var t=el.getBoundingClientRect().top+fy;if(t<=240&&t>bt){bt=t;best=el}});return best?[best.id,Math.round(bt)]:['',0]};
 navTo=function(url){
+  if(url==='nl'){if(EMB){try{parent.showView('decnewsletter');return}catch(e){}}location.href='/?view=decnewsletter';return}
   var f=url.split('#')[0],c=curSec(),dk=document.documentElement.getAttribute('data-theme')==='dark'?1:0,keep='#keep='+[c[0],c[1],S.view||'',S.tab||'','now',dk].join('|');
   if(EMB&&VIEWOF[f]){try{
     if(f==='dec-smoothing-blast.html'){parent.showView('decsmoothing');return}
@@ -2748,7 +2749,7 @@ function calCard(){
 function sideColHtml(){
   var o=S.pills.bl,oc=S.pills.cal;
   var cal='<div class="nvb-pwrap">'+pillBtn('cal','Calendar',MN[S.cal.m]+' '+S.cal.y,oc,false)+(oc?calCard():'')+'</div>';
-  var list='<div class="cbl-tabs cbl-card">'+(o?'<p class="cbl-hint nvb-mh"><b>Four blasts this week</b> and one already sent.</p><p class="cbl-hint"><a href="dec-blasts-overview.html">Open the whole week</a></p>':'')+'<div>'+BL.map(function(b){
+  var list='<div class="cbl-tabs cbl-card">'+(o?'<p class="cbl-hint nvb-mh"><b>Four blasts this week</b> and one already sent, plus the December newsletter.</p><p class="cbl-hint"><a href="dec-blasts-overview.html">Open the whole week</a></p>':'')+'<div>'+'<div class="cbl-tab"><a href="#" data-a="go:nl" style="padding-left:12px"><span>Newsletter</span><small>sent, 9 to 10 Dec</small></a><span class="cbl-dot ok" title="Sent"></span></div>'+BL.map(function(b){
     var on=CUR&&b===CUR;
     return '<div class="cbl-tab'+(on?' on':'')+'"><a href="'+b.file+'" style="padding-left:12px"><span>'+esc(b.short)+'</span><small>'+(b.live?'sent, ':'to send, ')+esc(b.date.replace(' 2026',''))+'</small></a><span class="cbl-dot'+(b.live?' ok':'')+'" title="'+(b.live?'Sent':'Not sent yet')+'"></span></div>';
   }).join('')+'</div></div>';

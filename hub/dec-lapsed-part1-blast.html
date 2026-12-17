@@ -2047,10 +2047,10 @@ var BL=[
   gate:{fail:15,stop:2,min:100,set:true},hours:'13:00 and 17:00, to 18:00',day:1,exDay:1,exStart:780,
   splits:[{l:'Wave 1, not flagged',s:'Wave 1',plan:[756,736,283,257],note:'Goes first'},{l:'Wave 2, flagged (Meta refused her on Friday)',s:'Wave 2, flagged',plan:[176,200,89,46],note:'Waits for Kate',held:true}],
   groups:[['2 or more blow-dries in 12 months',982],['1 blow-dry in 12 months',1561]],reply:'YES',hand:false},
- {id:'lapsed1',n:'Lapse 999',short:'Lapse 999',full:'Lapsed clients with colour history, AED 999',c:4,file:'dec-lapsed-part1-blast.html',dow:'Thu',date:'17 Dec 2026',from:'11:00',start:660,after:'11 AM, 2 PM and 4 PM',
+ {id:'lapsed1',n:'Lapse 999',short:'Lapse 999',full:'Lapsed clients with colour history, AED 999',c:4,file:'dec-lapsed-part1-blast.html',dow:'Thu',date:'17 Dec 2026',from:'13:00',start:780,after:'1 PM and 5 PM',
   plan:[1182,1084,529,312],planSrc:'list',loaded:true,def:false,tpl:false,img:false,wf:true,terms:true,tplName:'tr_dec_lapsed_999_b',valid:'All four salons: Mamsha al Saadiyat, Khalifa City A, Al Quoz and Motor City.',
-  gate:{fail:5,stop:2,min:50,set:false},hours:'11:00, 14:00 and 16:00, to 18:00',day:2,exDay:2,exStart:675,
-  splits:[{l:'Tier A1, blonde or balayage',s:'Tier A1',plan:[835,698,379,218]},{l:'Tier A2, other colour',s:'Tier A2',plan:[347,386,150,94]}],
+  gate:{fail:5,stop:2,min:50,set:false},hours:'13:00 and 17:00, to 18:00',day:2,exDay:2,exStart:795,
+  splits:[{l:'Wave 1, 1 PM, Tier A1 (blonde or balayage)',s:'Wave 1, A1',plan:[835,698,379,218]},{l:'Wave 2, 5 PM, Tier A2 (other colour)',s:'Wave 2, A2',plan:[347,386,150,94]}],
   groups:[['Tier A1, blonde or balayage',2130],['Tier A2, other colour',977]],reply:'buttons',hand:true},
  {id:'gifting',n:'Gifting',short:'Gifting',full:'Gifting, six gift ideas, 6 month list',c:5,file:'dec-gifting-blast.html',dow:'Fri',date:'18 Dec 2026',from:'11:00',start:660,after:'Fri 18 Dec and Sun 20 Dec, 11:00 each',
   plan:[1779,1782,742,535],flag:[132,144,76,35],flagMode:'last',planSrc:'list',loaded:true,def:false,tpl:false,img:false,wf:false,terms:false,tplName:'tr_dec_gifting_v2',
@@ -2358,12 +2358,12 @@ var PAGES={
   steps:'Wave 1 then wave 2',handover:false},
  lapsed1:{
   listNote:'The list is built for review: 5,444 rows with Motor City (SAA 2,058, KCA 1,923, MC 879, AQ 584). Tiers: A1 2,130, A2 977, B 2,337. Lapse is A1 and A2, 3,107. Lost is tier B, 2,337.',
-  h1:function(){return 'Lapse 999 goes on Thu 17 Dec 2026, at 11 AM, 2 PM and 4 PM. Its list is built for review, nothing else is set up.'},
+  h1:function(){return 'Lapse 999 goes on Thu 17 Dec 2026, at 1 PM and 5 PM. Its list is built for review, nothing else is set up.'},
   h1ex:function(f){return 'Lapse 999 is sending: '+fmt(tried(sent(B.id)))+' of '+fmt(qN(B))+' tried, finishing about '+finTxt('lapsed1')+'.'},
-  when:'Thu 17 Dec 2026, in three sends: 11 AM, 2 PM and 4 PM. It goes on its own day, after Lost (Tue 15 Dec) and blow-dry (Wed 16 Dec). Tier A1 goes first, then A2.',
+  when:'Thu 17 Dec 2026, in two waves: 1 PM and 5 PM (Kate, 17 Dec). It goes on its own day, after Lost (Tue 15 Dec) and blow-dry (Wed 16 Dec). Wave 1 at 1 PM is Tier A1, wave 2 at 5 PM is Tier A2.',
   why:['Colour clients who have not been in for 18 weeks or more. In October the colour win-back was the blast that brought money in.','It goes on Thu 17 Dec 2026 and the offer ends on 24 Dec 2026, so there are seven days left for the service itself.','If we do nothing these colour clients hear nothing from us before the offer ends.'],
   tpl:'tr_dec_lapsed_999_b, the same template as Lost: Approved on 14 Dec, with the 999 poster as its header. The text says starts from AED 999. Three buttons: Show me the offer, Book my colour, Help me choose; the reply flow also answers Read the T&Cs.',
-  dec:['5,444 clients on the list, with Motor City: Motor City is in (Kate, 14 Dec night, relayed).','Lapse is tiers A1 and A2 (3,107). It goes on Thu 17 Dec 2026, at 11 AM, 2 PM and 4 PM (Zoom with Christa, 15 Dec).','The price is a flat AED 999. Booked and done by 24 December. The 24th is a working day (Kate, 15 Dec).','The sender stops at 18:00 (was 16:00).'],
+  dec:['5,444 clients on the list, with Motor City: Motor City is in (Kate, 14 Dec night, relayed).','Lapse is tiers A1 and A2 (3,107). It goes on Thu 17 Dec 2026, in two waves, 1 PM (Tier A1) and 5 PM (Tier A2) (Kate, 17 Dec; it was 11 AM, 2 PM and 4 PM in the Zoom with Christa, 15 Dec).','The price is a flat AED 999. Booked and done by 24 December. The 24th is a working day (Kate, 15 Dec).','The sender stops at 18:00 (was 16:00).'],
   open:['The button workflow is not built. Read the T&Cs and Book my colour each need an exact-match reply (see the reply spec, 15 Dec).','The list was built on 14 Dec. It is rerun on the morning of the send so booked-ahead clients and opt-outs are current, so the counts can move a little.','Check the stylists’ open slots for 18 to 24 Dec 2026: the offer ends 24 Dec.','The artwork still says FROM 999 AED ONLY and Today until December 24 only. It has to match the message.'],
   steps:'Tier A1 then A2',handover:true,
   note:'Lapse is the colour clients, tiers A1 and A2, from the draft of 14 Dec 2026. Tier B is Lost.'},
@@ -2593,7 +2593,7 @@ function phoneOne(M,body,label){
 }
 function partName(){return B.id==='lapsed1'?'LAPSE':B.id==='lost2'?'LOST':''}
 function partNote(){
-  if(B.id==='lapsed1')return '<div class="db-pick"><b>This page is LAPSE</b>: clients who had colour in the last 24 months, '+fmt(sum(B.plan))+' clients, Thu 17 Dec 2026 at 11 AM, 2 PM and 4 PM. The other page is <a href="dec-lost-part2-blast.html">LOST</a>, on Tue 15 Dec.</div>';
+  if(B.id==='lapsed1')return '<div class="db-pick"><b>This page is LAPSE</b>: clients who had colour in the last 24 months, '+fmt(sum(B.plan))+' clients, Thu 17 Dec 2026 at 1 PM and 5 PM. The other page is <a href="dec-lost-part2-blast.html">LOST</a>, on Tue 15 Dec.</div>';
   if(B.id==='lost2')return '<div class="db-pick"><b>This page is LOST</b>: clients with no colour in 24 months, '+fmt(sum(B.plan))+' clients, Tue 15 Dec 2026 at 2 PM and 4 PM. The other page is <a href="dec-lapsed-part1-blast.html">LAPSE</a>, on Thu 17 Dec.</div>';
   return '';
 }
@@ -2867,6 +2867,7 @@ goTo=function(id){var t=document.getElementById(id);if(!t)return;
   t.scrollIntoView({behavior:'smooth',block:'start'})};
 curSec=function(){var best=null,bt=-1e9,fy=EMB?embTop():0;document.querySelectorAll('.nvb-rs-sec[id]').forEach(function(el){var t=el.getBoundingClientRect().top+fy;if(t<=240&&t>bt){bt=t;best=el}});return best?[best.id,Math.round(bt)]:['',0]};
 navTo=function(url){
+  if(url==='nl'){if(EMB){try{parent.showView('decnewsletter');return}catch(e){}}location.href='/?view=decnewsletter';return}
   var f=url.split('#')[0],c=curSec(),dk=document.documentElement.getAttribute('data-theme')==='dark'?1:0,keep='#keep='+[c[0],c[1],S.view||'',S.tab||'','now',dk].join('|');
   if(EMB&&VIEWOF[f]){try{
     if(f==='dec-smoothing-blast.html'){parent.showView('decsmoothing');return}
@@ -2916,7 +2917,7 @@ function calCard(){
 function sideColHtml(){
   var o=S.pills.bl,oc=S.pills.cal;
   var cal='<div class="nvb-pwrap">'+pillBtn('cal','Calendar',MN[S.cal.m]+' '+S.cal.y,oc,false)+(oc?calCard():'')+'</div>';
-  var list='<div class="cbl-tabs cbl-card">'+(o?'<p class="cbl-hint nvb-mh"><b>Four blasts this week</b> and one already sent.</p><p class="cbl-hint"><a href="dec-blasts-overview.html">Open the whole week</a></p>':'')+'<div>'+BL.map(function(b){
+  var list='<div class="cbl-tabs cbl-card">'+(o?'<p class="cbl-hint nvb-mh"><b>Four blasts this week</b> and one already sent, plus the December newsletter.</p><p class="cbl-hint"><a href="dec-blasts-overview.html">Open the whole week</a></p>':'')+'<div>'+'<div class="cbl-tab"><a href="#" data-a="go:nl" style="padding-left:12px"><span>Newsletter</span><small>sent, 9 to 10 Dec</small></a><span class="cbl-dot ok" title="Sent"></span></div>'+BL.map(function(b){
     var on=CUR&&b===CUR;
     return '<div class="cbl-tab'+(on?' on':'')+'"><a href="'+b.file+'" style="padding-left:12px"><span>'+esc(b.short)+'</span><small>'+(b.live?'sent, ':'to send, ')+esc(b.date.replace(' 2026',''))+'</small></a><span class="cbl-dot'+(b.live?' ok':'')+'" title="'+(b.live?'Sent':'Not sent yet')+'"></span></div>';
   }).join('')+'</div></div>';
