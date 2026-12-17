@@ -567,6 +567,25 @@
           empty: 'Nothing paid yet.', note: 'A client who paid for two types counts once under each, so the Clients column does not add up to the total.' };
       } }] };
   }
+  // "Booked a smoothing" opens the clients behind it (Kate, 17 Dec 2026: "yung 2 dyan dapat clickable ... nakikita kung sino nag book and which branch").
+  // dec_booked_drill (migrations/dec_booked_drill.sql, Level 5) counts exactly like the figure: a smoothing appointment booked after her message went out. Branch = where the appointment is.
+  function bookedSpec(title, f) {
+    f = f || {};
+    var got = null, load = async function () { var a = {}; if (f.salon) a.p_salon = f.salon; if (f.grp) a.p_grp = f.grp; return got || (got = await rpc('dec_booked_drill', a)); };
+    var sn = {}, gn = {}; SALONS.forEach(function (x) { sn[x[0]] = x[1]; }); GROUPS.forEach(function (x) { gn[x[0]] = x[1]; });
+    return { title: 'December smoothing: ' + title, sub: 'Who booked a smoothing after her message went out, and at which branch. Names and phone numbers, Level 5 only.', views: [
+      { id: 'clients', label: 'Clients', load: async function () {
+        var r = await load();
+        var rows = (r.rows || []).map(function (x) {
+          var d = String(x.ph || '').replace(/[^\d+]/g, '');
+          return { c: x.c || '', ph: d ? (d.charAt(0) === '+' ? d : '+' + d) : '', b: sn[x.b] || x.b || '', ap: dmy(x.d) + (x.t ? ', ' + String(x.t).slice(0, 5) : ''), sv: x.sv || '', bk: x.bk ? dubaiStamp(x.bk) : '',
+            more: Number(x.n || 0) > 1 ? n(x.n) + ' booked' : '', s: sn[x.s] || x.s || '', g: gn[x.g] || x.g || '' };
+        });
+        return { cols: [{ k: 'c', l: 'Client' }, { k: 'ph', l: 'Phone' }, { k: 'b', l: 'Branch booked at' }, { k: 'ap', l: 'Appointment' }, { k: 'sv', l: 'Service' }, { k: 'bk', l: 'Booked on, Dubai time' }, { k: 'more', l: 'Smoothings booked' }, { k: 's', l: 'Messaged from' }, { k: 'g', l: 'Group' }], rows: rows,
+          empty: 'Nobody has booked a smoothing since the message yet.', note: r.total > rows.length ? 'Showing the first ' + n(rows.length) + ' of ' + n(r.total) + '.' : '' };
+      } }] };
+  }
+  function bn(text, count, title, f) { return (window.TRSD && Number(count) > 0 && DR.res && DR.res.drill) ? window.TRSD.num(text, bookedSpec(title, f)) : text; }
   function pn(text, count, metric, title) { return (window.TRSD && Number(count) > 0 && DR.res && DR.res.drill) ? window.TRSD.num(text, paidSpec(metric, title)) : text; }
   // Why they did not arrive (Kate, 14 Dec 2026: "make adhd friendly"). One row per reason, biggest first: the number, what it means in plain words, whether we paid, and a bar to see
   // the size at a glance. respond.io's own wording and code stay one tap away in the tooltip. A reason we do not know yet shows respond.io's words as they are.
@@ -641,7 +660,7 @@
       ['Delivered or read', rn(reached, 'reached', 'Delivered or read'), one(pct(reached, sent)) + '% of accepted' + (unc ? ', ' + n(unc) + ' not confirmed yet' : '')],
       ['Did not arrive', rn(failed, 'failed_dlv', 'Did not arrive'), one(pct(failed, sent)) + '% of accepted. Mostly Meta’s marketing limit: not charged'],
       ['Wrote back', wroteOk ? n(wrote) : '–', wroteNote],
-      ['Booked a smoothing', n(booked), 'a smoothing booked from today on'],
+      ['Booked a smoothing', bn(n(booked), booked, 'Booked a smoothing'), 'a smoothing booked from today on'],
       ['STOP', rn(stop, 'stop', 'Wrote STOP'), one(pct(stop, sent)) + '% of accepted. Limit ' + esc(String((r.gate || {}).stop_pct || 2)) + '%'],
       ['Paid so far', pn('AED ' + n(Math.round(paidAll)), t.paid_clients, 'paid', 'Paid so far'), n(t.paid_clients) + ' clients, everything they bought. Smoothing is AED ' + n(Math.round(paidSm)) + ' of it, from ' + n(t.smooth_paid_clients)],
       ['Spent (at most)', 'AED ' + n(Math.round(spent)), 'at AED ' + rate + ' a delivered message']];
@@ -674,7 +693,7 @@
     // 5. By group (the audience groups; one message each)
     var gfor = function (e) { return e.grp != null && e.grp !== '' && !e.salon ? { grp: e.grp } : { salon: e.salon }; }, gname = function (e) { return e.salon && !e.grp ? (SN[e.salon] || e.salon) : (GN[e.grp] || e.grp); };
     var gcols = [{ l: 'Group', v: function (e) { return GN[e.grp] || e.grp; } }, { l: 'Messaged', n: 1, v: function (e) { return Number(e.sent || 0); }, h: function (e) { return rn(Number(e.sent || 0), 'sent_all', 'Messaged, ' + gname(e), gfor(e)); } }, { l: 'Reached', n: 1, v: function (e) { return Number(e.read || 0) + Number(e.delivered || 0); }, h: function (e) { return rn(Number(e.read || 0) + Number(e.delivered || 0), 'reached', 'Reached, ' + gname(e), gfor(e)); } },
-      { l: 'Did not arrive', n: 1, v: function (e) { return Number(e.failed || 0); }, h: function (e) { return rn(Number(e.failed || 0), 'failed_dlv', 'Did not arrive, ' + gname(e), gfor(e)); } }, { l: 'Booked a smoothing', n: 1, v: function (e) { return Number(e.booked_smooth || 0); }, h: function (e) { return n(e.booked_smooth); } }, { l: 'Paid AED', n: 1, v: function (e) { return Math.round(Number(e.smooth_paid_aed || 0)); }, h: function (e) { return n(Math.round(Number(e.smooth_paid_aed || 0))); } }];
+      { l: 'Did not arrive', n: 1, v: function (e) { return Number(e.failed || 0); }, h: function (e) { return rn(Number(e.failed || 0), 'failed_dlv', 'Did not arrive, ' + gname(e), gfor(e)); } }, { l: 'Booked a smoothing', n: 1, v: function (e) { return Number(e.booked_smooth || 0); }, h: function (e) { return bn(n(e.booked_smooth), e.booked_smooth, 'Booked a smoothing, ' + gname(e), gfor(e)); } }, { l: 'Paid AED', n: 1, v: function (e) { return Math.round(Number(e.smooth_paid_aed || 0)); }, h: function (e) { return n(Math.round(Number(e.smooth_paid_aed || 0))); } }];
     var gcard = function (e) { var rc = pct(Number(e.read || 0) + Number(e.delivered || 0), Number(e.sent || 0)), bk = Number(e.booked_smooth || 0), nm = GN[e.grp] || e.grp;
       return '<div class="nvb-gr nvb-hrow" tabindex="0" data-tip="' + esc(nm + ': ' + n(e.sent) + ' messaged, ' + one(rc) + ' in 100 reached, ' + n(bk) + ' booked a smoothing.') + '"><div class="nvb-glab">' + esc(nm) + '<small>' + n(e.sent) + ' messaged · ' + n(bk) + ' booked a smoothing</small></div><div class="nvb-gls"><div class="nvb-gl"><div class="nvb-gt" role="img" aria-label="' + esc(nm) + ': ' + one(rc) + ' in 100 reached"><i class="d" style="width:' + Math.min(rc, 100) + '%"></i></div><b>' + one(rc) + '</b></div></div></div>'; };
     out += rsSec('5. By group', 'Which clients answered best: smoothing, lapsed, regular blow-dry or one blow-dry?', groups.length ? (rvOn('s5') === 'table' ? tbl('rs-s5', gcols, groups, null) : '<div class="nvb-gp">' + groups.map(gcard).join('') + '</div>') : '<p class="nvb-small">Nothing has gone out yet.</p>',
