@@ -1,6 +1,7 @@
 // Newsletter, December 2026 (Kate, 10 Dec 2026): the December on rhythm email, sent from OneSignal in stages. A page in the Campaigns Directory (pages.js "inDirectory"), Level 3 and up.
 // Who got it, in which stage, what each message did, and every button and link in the email. The figures are a SNAPSHOT typed from OneSignal on 11 Dec 2026, about 11:55 am: OneSignal
-// has no feed into the database, so nothing is read live and nothing is written. Counts only: no client name or email address is on this page or in this file (the repo is public).
+// has no feed into the database, so those figures are typed. Live on the page: the WhatsApp chats (nl-chat-count), replies to the email (nl-reply-count) and, since 17 Dec 2026, section 4b What it
+// led to (nl_results(): who wrote in respond.io, booked and paid after the email, from the 1,987 addresses exported from OneSignal). Nothing is written. Counts only: no client name or email address is on this page or in this file (the repo is public).
 // A figure with nothing behind it on the dashboard stays plain text. OneSignal counts clicks per message, not per link, so there is no count per button.
 // Self-contained: it needs TRS_LEVEL, TRS_EXTRA, trsPageOpen, whyWall(), TRSheet (sheet-table.js), rexButtons (report-export.js), lgJump() and spy().
 (function () {
@@ -10,6 +11,10 @@
   // WhatsApp chats the email started (Kate, 11 Dec 2026: "we have to fix this", then "Tag in respond.io"). The respond.io workflow "December 2026 newsletter - tag WhatsApp chats"
   // (published 11 Dec 2026, 12:23 pm) adds the tag nl-dec-2026 to a chat that opens with the email's message; the edge function nl-chat-count returns counts only, per button.
   // This is the one live figure on the page. Chats before the workflow went live carry no tag and are not in it.
+  // First reply (Kate, 17 Dec 2026: "update ng workflow automations sa respond.io"): a second, separate respond.io workflow "December 2026 newsletter - button replies" tags the chat
+  // by button group (nl-gift, nl-book, nl-stylist, nl-recommend) and sends one short first reply, in opening hours only. It was built as a Draft on 17 Dec 2026 and is NOT published
+  // until Kate has tested the wording; the tag workflow above is untouched. Change REPLY_LIVE to true only once it is published.
+  var REPLY_LIVE = false;
   // Replies to the email itself (Kate, 11 Dec 2026: "who replied to the marketing email itself", then "connected naman sya sa info email, it should show up"). Replies go to
   // info@tararosesalon.com. The edge function nl-reply-count reads that inbox (Gmail, read only) and returns counts only: people who replied, and automatic replies apart. It needs a
   // one-time sign-in as info@ (scripts/get-info-gmail-read-token.py). Until that is done the tile shows RP_SNAP, a count typed by hand from the inbox, and says so.
@@ -61,6 +66,69 @@
       (r.data.by || []).forEach(function (x) { WA.by[waKey(x.ask)] = Number(x.n) || 0; });
       waPaint();
     }, function () { WA.busy = 0; WA.st = 'err'; waPaint(); });
+  }
+
+  // What the email led to (Kate, 17 Dec 2026: "walang result ng mga bumili sa respond.io or nag interact man lang"). The seven recipient lists were exported from OneSignal on 17 Dec 2026 into the
+  // private table nl_recipients (1,987 addresses, not in this repo). The database function nl_results() matches them to Phorest clients by email and returns COUNTS ONLY per message:
+  // who wrote to the salon in respond.io after the email arrived, who booked a visit after it, who paid after it, and the AED. Same access rule as the campaign pages. See migrations/nl_results.sql.
+  var RS = { st: 'load', d: null, why: '' };
+  var RS_SENT = 1987;
+  var dub = function (iso) { var t = Date.parse(iso); return t ? new Date(t).toLocaleString('en-GB', { timeZone: 'Asia/Dubai', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true }) : ''; };
+  function rsRows() { return RS.d ? RS.d.rows.filter(function (x) { return x.msg !== 'all'; }) : []; }
+  function rsAll() { var a = RS.d && RS.d.rows.filter(function (x) { return x.msg === 'all'; })[0]; return a || null; }
+  function rsGroup(m) { var g = MSG.filter(function (x) { return x.m === m; })[0]; return g ? g.g : ''; }
+  function rsBody() {
+    if (RS.st === 'load') return '<div class="ad-state">Reading the salon records…</div>';
+    if (RS.st !== 'ok') return '<div class="ad-state">' + esc(RS.why || 'Could not read the results just now.') + ' Reload to try again.</div>';
+    var t = rsAll(), d = RS.d, k = function (l, v, n) { return '<div><small>' + l + '</small><b>' + v + '</b><em>' + n + '</em></div>'; };
+    var of = function (a) { return n0(a) + ' of ' + n0(t.sent) + ' (' + pf(a, t.sent) + ')'; };
+    var tiles = '<div class="dn-nums">'
+      + k('Wrote in respond.io', n0(t.wrote), of(t.wrote) + '. Wrote to the salon on WhatsApp after the email arrived. Any message counts, not only a reply to the email. ' + n0(t.wrote_solo) + ' were not sent a December WhatsApp blast.')
+      + k('Booked after the email', n0(t.booked), of(t.booked) + '. A visit booked after the email arrived.')
+      + k('Paid after the email', n0(t.paid), 'AED ' + n0(t.rev) + ' from ' + of(t.paid) + '. A till sale since the day it was sent.')
+      + k('Paid, email only', n0(t.paid_solo), 'AED ' + n0(t.rev_solo) + '. Clients who were not sent a December WhatsApp blast, so the email is the only December message that could have brought them.')
+      + k('Wrote, then paid', n0(t.wrote_paid), 'Wrote in respond.io after the email and has paid since. ' + n0(t.wrote_booked) + ' wrote and booked.')
+      + k('Also sent a WhatsApp blast', n0(t.also_wa), pf(t.also_wa, t.sent) + ' of the list. Their results may come from the blast, not the email.')
+      + '</div>';
+    var kv = function (a) { return '<div><small>' + esc(a[0]) + '</small><span>' + esc(a[1]) + '</span></div>'; };
+    var how = '<div class="dn-kv">' + [
+      ['Who is counted', n0(t.sent) + ' of the ' + n0(RS_SENT) + ' addresses OneSignal sent to (exported 17 Dec 2026), each matched to a Phorest client by email. ' + n0(t.matched) + ' matched. ' + (d.staff_left_out ? n0(d.staff_left_out) + ' team address is left out.' : 'No team address is left out.')],
+      ['Known in respond.io', n0(t.in_rio) + ' of them have their phone in respond.io, so ' + n0(t.sent - t.in_rio) + ' could not have written there.'],
+      ['Wrote', 'Her last message in respond.io is after the email was delivered. It is her latest message, so a client who wrote then and again later counts once.'],
+      ['Booked and paid', 'The same rules as the blast pages: booked after the email, or a till sale with a payment since the send day, leaving out staff and gift vouchers, and leaving out a client whose only visit was booked before the email.'],
+      ['After, not because', 'These count what happened after the email, not what it caused. ' + n0(t.also_wa) + ' of the list were also sent a December WhatsApp blast. The email only lines leave those out.']
+    ].map(kv).join('') + '</div>';
+    return tiles + how + tbl('dnRes', 'dnlExportRes', false, visRes());
+  }
+  function rsLine() {
+    var t = rsAll(), e = document.getElementById('dnResLine'); if (!e) return;
+    e.textContent = RS.st === 'ok' && t ? 'Counted ' + dub(RS.d.at) + ' (Dubai). WhatsApp read up to ' + dub(RS.d.wa_checked) + '. Bookings synced ' + dub(RS.d.bookings_synced) + '. Sales to ' + waDay(RS.d.sales_to) + '. After the email is not because of it: ' + n0(t.also_wa) + ' of ' + n0(t.sent) + ' were also sent a WhatsApp blast.'
+      : (RS.st === 'load' ? 'Reading the salon records.' : 'The results could not be read just now.');
+  }
+  function rsCols() {
+    var num = function (k, l) { return col(k, l, 'num', function (r) { return r[k]; }, function (r) { return String(r[k]); }, function (r) { return plain(r[k]); }); };
+    var aed = function (k, l) { return col(k, l, 'num', function (r) { return r[k]; }, function (r) { return String(r[k]); }, function (r) { return Number(r[k]) ? 'AED ' + n0(r[k]) : '<span class="ad-zero">0</span>'; }); };
+    return [col('m', 'Message', 'txt', function (r) { return '(' + r.msg + ')'; }, function (r) { return '(' + r.msg + ')'; }, function (r) { return '<b>(' + esc(r.msg) + ')</b><span class="pd-sub">' + esc(rsGroup(r.msg)) + '</span>'; }),
+      num('sent', 'Emails'), num('in_rio', 'In respond.io'), num('wrote', 'Wrote in respond.io'), num('booked', 'Booked after'), num('paid', 'Paid after'), aed('rev', 'Paid, AED'),
+      num('paid_solo', 'Paid, email only'), aed('rev_solo', 'Email only, AED')];
+  }
+  function rsTable() {
+    if (RS.st !== 'ok') return;
+    make('dnRes', rsRows(), rsCols(), { total: function (rs) { return { m: '<b>Total</b>', sent: n0(sum(rs, 'sent')), in_rio: n0(sum(rs, 'in_rio')), wrote: n0(sum(rs, 'wrote')), booked: n0(sum(rs, 'booked')), paid: n0(sum(rs, 'paid')), rev: 'AED ' + n0(sum(rs, 'rev')), paid_solo: n0(sum(rs, 'paid_solo')), rev_solo: 'AED ' + n0(sum(rs, 'rev_solo')) }; } });
+  }
+  function rsPaint() {
+    var b = document.getElementById('dnResBody'); if (b) { b.innerHTML = rsBody(); rsTable(); }
+    rsLine();
+  }
+  function rsLoad() {
+    if (RS.busy) return; RS.busy = 1;
+    var c = (window.TRSAuth && TRSAuth.client && TRSAuth.client()) || window.sb;
+    if (!c || !c.rpc) { RS.st = 'err'; RS.busy = 0; rsPaint(); return; }
+    c.rpc('nl_results').then(function (r) {
+      RS.busy = 0;
+      if (r.error || !r.data || !r.data.rows) { RS.st = 'err'; RS.why = r.error && /not open to your account/i.test(r.error.message || '') ? 'This part is not open to your account.' : ''; rsPaint(); return; }
+      RS.st = 'ok'; RS.d = r.data; rsPaint();
+    }, function () { RS.busy = 0; RS.st = 'err'; rsPaint(); });
   }
 
   // Stage 1 is clients who said yes in Phorest. Stage 2 never answered (consent unknown). n = emails in the group, sent = emails sent as that message.
@@ -131,7 +199,8 @@
     ['Look at the 218 that bounced', 'Kate', 'The lapsed wave bounced 13.7%, twice the others. Decide which to fix in Phorest and which to drop.'],
     ['Check the 13 who unsubscribed', 'Kate', '4 from Main, 1 from Booked ahead, 8 from Lapsed. None reported spam. Lapsed is 1.18%, the highest rate.'],
     ['Fix 23 addresses in Phorest', 'Reception', 'A list with the likely correct address is ready. 6 of them said yes.'],
-    ['Test the WhatsApp buttons', 'Kate', 'One test per button type on a phone. The chats land on the call centre number in respond.io, and the count on this page comes from a respond.io tag (nl-dec-2026) plus a daily read of the chats after 4 pm.']
+    ['Test the WhatsApp buttons', 'Kate', 'One test per button type on a phone. The chats land on the call centre number in respond.io, and the count on this page comes from a respond.io tag (nl-dec-2026) plus a daily read of the chats after 4 pm.'],
+    ['Test the first reply, then publish it', 'Kate', 'The workflow “December 2026 newsletter - button replies” is built as a Draft and is not live. Tap one button from each of the four groups (gift, book, named stylist or beautician, recommend) on a phone, inside opening hours, check the tag and the reply, then publish it in respond.io.']
   ];
 
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -193,7 +262,10 @@
   var HOW = {
     tot: ['Sent and delivered', 'Sent is every email OneSignal handed on. Delivered is what reached an inbox.', function () { return n0(tot.dl) + ' of ' + n0(tot.sent); }, 'The rest bounced or failed: ' + n0(tot.b) + ' bounced, ' + n0(tot.f) + ' failed.'],
     open: ['Open rate', 'Opened is people, counted once, as a share of delivered.', function () { return n0(tot.op) + ' of ' + n0(tot.dl) + ' is ' + pf(tot.op, tot.dl); }, 'Some mail apps open an email before she does, so this reads high.'],
-    clk: ['Clicks', 'OneSignal counts a person once for Clicked, and every tap for Clicks.', function () { return n0(tot.cu) + ' people, ' + n0(tot.ct) + ' clicks'; }, 'OneSignal counts per message, not per button. A WhatsApp chat is what shows the button.']
+    clk: ['Clicks', 'OneSignal counts a person once for Clicked, and every tap for Clicks.', function () { return n0(tot.cu) + ' people, ' + n0(tot.ct) + ' clicks'; }, 'OneSignal counts per message, not per button. A WhatsApp chat is what shows the button.'],
+    rep: ['After she taps a button', 'The chat opens on the call centre number with her message typed. respond.io tags it nl-dec-2026 (that is what the chat count reads). Then a second workflow adds a group tag and sends one short first reply, once, inside opening hours only.',
+      function () { return REPLY_LIVE ? 'Live' : 'Built, not live yet'; },
+      'Groups: gift (nl-gift), book or chat to the team (nl-book), a named stylist or beautician (nl-stylist), recommend me one (nl-recommend). Opening hours are 8:55 am to 8 pm, Dubai, every day. Outside them the away message already answers, so she never gets two. ' + (REPLY_LIVE ? '' : 'The reply workflow is a Draft until Kate has tested the wording, so no reply is sent yet. ') + 'The group tags are not added to the 1,987 who got the email, only to chats that open from a button.']
   };
   var ABOUT = {
     what: ['What it is', 'The December on rhythm newsletter, sent from OneSignal in stages: clients who said yes first, then four waves of clients who never answered.', 'Nothing on this page sends an email.'],
@@ -209,7 +281,7 @@
       + '<div class="ad-card dn-card"><b>' + ABOUT[AK][0] + '</b><p class="ad-sub">' + ABOUT[AK][1] + '</p><p class="ad-sub">' + ABOUT[AK][2] + '</p></div>';
   }
 
-  var RAIL = [['dn-1', '1 Who gets it'], ['dn-2', '2 When she last visited'], ['dn-3', '3 The email'], ['dn-4', '4 Results'], ['dn-5', '5 What they clicked and asked about'], ['dn-6', '6 Before the next send']];
+  var RAIL = [['dn-1', '1 Who gets it'], ['dn-2', '2 When she last visited'], ['dn-3', '3 The email'], ['dn-4', '4 Results'], ['dn-res', '4b What it led to'], ['dn-5', '5 What they clicked and asked about'], ['dn-6', '6 Before the next send']];
   function rail(on) {
     var shell = document.getElementById('dnShell'), side = document.getElementById('dnSide'); if (!shell || !side) return;
     shell.classList.toggle('rv-norail', !on);
@@ -234,7 +306,7 @@
   var phone = function (id) { return '<button type="button" class="ad-btn ad-phone" data-sxcm="' + id + '" aria-label="Sort and filter">Sort or filter</button>'; };
   // Visual or Table on every table section (Kate, 11 Dec 2026: "visual | table toggle buttons pls"). The visual is bars from the same rows as the table. A bar lifts, glows and
   // answers on hover or tap through the shared js/bar-hover.js (the row carries data-bh and its own sentence in data-tip), so this page draws no card of its own. Both views are drawn; the one not chosen is hidden, and the table is drawn again when it is chosen.
-  var VW = { dnSeg: 'visual', dnLast: 'visual', dnMsg: 'visual', dnClk: 'visual' };
+  var VW = { dnSeg: 'visual', dnLast: 'visual', dnMsg: 'visual', dnRes: 'visual', dnClk: 'visual' };
   var seg = function (id) { return '<div class="dn-seg" role="group" aria-label="View">' + [['visual', 'Visual'], ['table', 'Table']].map(function (m) { return '<button type="button" data-dnview="' + id + ':' + m[0] + '" aria-pressed="' + (VW[id] === m[0]) + '">' + m[1] + '</button>'; }).join('') + '</div>'; };
   var tbl = function (id, fn, pager, vis) {
     return '<div class="dn-bar">' + seg(id) + (typeof rexButtons === 'function' ? rexButtons(fn) : '') + '</div>'
@@ -268,6 +340,13 @@
     return vleg([['v1', 'Opened'], ['v5', 'Delivered, not opened'], ['v3', 'Bounced'], ['v4', 'Failed']]) + MSG.map(function (r) {
       var tip = '(' + r.m + ') ' + r.g + ': ' + n0(r.sent) + ' sent, ' + n0(r.dl) + ' delivered, ' + n0(r.op) + ' opened (' + pf(r.op, r.dl) + ' of delivered), ' + n0(r.b) + ' bounced, ' + n0(r.f) + ' failed. ' + n0(r.cu) + ' clicked, ' + n0(r.un) + ' unsubscribed.';
       return vrow('(' + r.m + ') ' + esc(r.g), esc(r.at), vbar(100 * r.sent / max, [[r.op, 'v1'], [r.dl - r.op, 'v5'], [r.b, 'v3'], [r.f, 'v4']]), n0(r.sent), pf(r.op, r.dl) + ' opened', tip);
+    }).join('');
+  }
+  function visRes() {
+    var rows = rsRows(), max = Math.max.apply(null, rows.map(function (r) { return r.sent; }).concat([1]));
+    return vleg([['v1', 'Paid after the email'], ['v5', 'Not paid yet']]) + rows.map(function (r) {
+      var tip = '(' + r.msg + ') ' + rsGroup(r.msg) + ': ' + n0(r.sent) + ' emails. ' + n0(r.wrote) + ' wrote in respond.io after it, ' + n0(r.booked) + ' booked, ' + n0(r.paid) + ' paid (AED ' + n0(r.rev) + '). Email only, not sent a WhatsApp blast: ' + n0(r.paid_solo) + ' paid (AED ' + n0(r.rev_solo) + ').';
+      return vrow('(' + r.msg + ') ' + esc(rsGroup(r.msg)), n0(r.wrote) + ' wrote, ' + n0(r.booked) + ' booked', vbar(100 * r.sent / max, [[r.paid, 'v1'], [r.sent - r.paid, 'v5']]), n0(r.paid) + ' paid', 'AED ' + n0(r.rev), tip);
     }).join('');
   }
   function visClk() {
@@ -310,14 +389,17 @@
       + cell('Clicked', n0(tot.cu), n0(tot.ct) + ' clicks in all, ' + pf(tot.cu, tot.dl) + ' of delivered') + cell('Unsubscribed', n0(tot.un), pf(tot.un, tot.dl) + ' of delivered, 0 spam reports')
       + '<div><small>Replied to the email</small><b id="dnRpN">' + rpCell()[0] + '</b><em id="dnRpNote">' + rpCell()[1] + '</em></div>'
       + '<div><small>Started a WhatsApp chat</small><b id="dnWaN">' + waCell()[0] + '</b><em id="dnWaNote">' + waCell()[1] + '</em></div></div>' + tbl('dnMsg', 'dnlExportMsg', false, visMsg()));
+    // What the email led to (Kate, 17 Dec 2026): live counts from nl_results(), matched to Phorest and respond.io. See rsBody for what each figure means.
+    h += section('dn-res', '4b What it led to', 'Everyone the email was sent to, matched to the salon’s own records: who wrote to us in respond.io, who booked and who paid after it arrived.',
+      '<span id="dnResLine">Reading the salon records.</span>', '<div id="dnResBody">' + rsBody() + '</div>');
     h += section('dn-5', '5 What they clicked and asked about', 'Every button and link in the email. A WhatsApp button opens a chat that already says what she wants, so the chat shows what she inquired on.',
-      '21 different WhatsApp buttons, each with its own first message, so a chat that starts “I’d like to buy a gift voucher” is one inquiry on that button. OneSignal counts clicks per message, not per link, so only the chats can say which button was tapped. <span id="dnWaLine">Counting the chats.</span>',
+      '21 different WhatsApp buttons, each with its own first message, so a chat that starts “I’d like to buy a gift voucher” is one inquiry on that button. OneSignal counts clicks per message, not per link, so only the chats can say which button was tapped. ' + (REPLY_LIVE ? 'Each chat gets one short first reply in opening hours.' : 'A first reply per button group is built in respond.io but not live yet.') + ' <span id="dnWaLine">Counting the chats.</span>',
       tbl('dnClk', 'dnlExportLinks', true, visClk()));
     h += section('dn-6', '6 Before the next send', 'One line each, with who owns it. Dates are not set yet.', 'Nothing is booked yet. The 182 held and the click question come first.',
       '<ul class="dn-tasks">' + TASKS.map(function (t) { return '<li><b>' + esc(t[0]) + '</b><span>Owner ' + esc(t[1]) + '. ' + esc(t[2]) + '</span></li>'; }).join('') + '</ul>');
     h += '<section class="dn-mid" id="dn-how"><h2>How it is worked out</h2><div id="dnHow"></div></section><section class="dn-mid" id="dn-about"><h2>About this page</h2><div id="dnAbout"></div></section>';
     el.innerHTML = h;
-    cards(); tables(); rail(true); offsets(); waPaint(); waLoad(); rpPaint(); rpLoad();
+    cards(); tables(); rail(true); offsets(); waPaint(); waLoad(); rpPaint(); rpLoad(); rsPaint(); rsLoad();
     if (!el.dataset.bound) {
       el.dataset.bound = '1';
       el.addEventListener('click', function (e) {
@@ -342,7 +424,10 @@
   window.dnlExportGroups = function () { return { name: 'newsletter-december-2026-groups', csv: 0, sheets: [dnGroupSheet()] }; };
   window.dnlExportLast = function () { return { name: 'newsletter-december-2026-last-visit', csv: 0, sheets: [dnLastSheet()] }; };
   window.dnlExportLinks = function () { return { name: 'newsletter-december-2026-buttons', csv: 0, sheets: [dnLinkSheet()] }; };
-  window.dnlExport = function () { return { name: 'newsletter-december-2026', csv: 0, sheets: [dnMsgSheet(), dnGroupSheet(), dnLastSheet(), dnLinkSheet()] }; };
+  window.dnlExportRes = function () { return { name: 'newsletter-december-2026-what-it-led-to', csv: 0, sheets: [dnResSheet()] }; };
+  window.dnlExport = function () { return { name: 'newsletter-december-2026', csv: 0, sheets: [dnMsgSheet(), dnGroupSheet(), dnLastSheet(), dnLinkSheet()].concat(RS.st === 'ok' ? [dnResSheet()] : []) }; };
+  function dnResSheet() { return { name: 'What it led to', title: 'Newsletter, December 2026: what it led to', subtitle: 'Counted ' + dub(RS.d.at) + ' (Dubai). After the email, not because of it. Counts only.', blocks: [{ cols: [T('Message'), T('Group'), N('Emails'), N('In respond.io'), N('Wrote in respond.io'), N('Booked after'), N('Paid after'), N('Paid, AED'), N('Paid, email only'), N('Email only, AED')],
+    rows: rsRows().map(function (r) { return { cells: ['(' + r.msg + ')', rsGroup(r.msg), r.sent, r.in_rio, r.wrote, r.booked, r.paid, r.rev, r.paid_solo, r.rev_solo] }; }) }] }; }
   function dnMsgSheet() { return sheet('Messages', 'Newsletter, December 2026: what each message did', [T('Message'), T('Group'), T('Sent'), N('Emails'), N('Delivered'), N('Bounced'), N('Failed'), N('Opened'), N('Clicked'), N('Clicks'), N('Unsubscribed')],
     MSG.map(function (r) { return ['(' + r.m + ')', r.g, r.at, r.sent, r.dl, r.b, r.f, r.op, r.cu, r.ct, r.un]; })); }
   function dnGroupSheet() { return sheet('Groups', 'Newsletter, December 2026: who gets it', [T('Group'), T('Stage'), N('Emails'), N('Sent'), T('Message'), T('Status')],

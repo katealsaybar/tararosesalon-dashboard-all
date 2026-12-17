@@ -138,7 +138,7 @@ window.TRS_PAGE_VERS = /*VERS*/{
   "declost": "33ea2e6808",
   "decgifting": "b235a05371",
   "deccheatsheet": "3f1aae3c15",
-  "decnewsletter": "699946cc57",
+  "decnewsletter": "78795da268",
   "stripedeposits": "9b4ed277c7",
   "sitetraffic": "85ec46481e",
   "dailyreports": "30ae6dd73c",
