@@ -156,7 +156,7 @@ window.TRS_PAGE_VERS = /*VERS*/{
   "glowclub": "745f52cd37",
   "dealsperf": "52e04f5cdd",
   "coursesperf": "daa6557e32",
-  "pkdir": "3adbb29eea",
+  "pkdir": "91df743ee6",
   "discountsvouchers": "0002463f35",
   "stylists": "c56becb713",
   "orgchart": "573d65256c"

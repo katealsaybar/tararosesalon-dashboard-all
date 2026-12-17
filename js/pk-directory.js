@@ -42,14 +42,14 @@ const PKD_LISTS = [
     { view: 'dec499', parked: true, kind: 'Blast', name: 'Database Blasts, December: 499 Mix and Match', what: 'The AED 499 Mix and Match beauty package: Abu Dhabi and Dubai artwork, buttons, who gets it, set-up checks and the live results.', ran: 'From 16 Dec 2026', start: '2026-12-16', end: null },
     { view: 'hairrhythm', parked: true, kind: 'Blast', name: 'The Hair Rhythm (Junior Campaign)', what: 'The junior campaign’s nine always-on WhatsApp messages as they look on the phone, who gets each one, Coach Emma’s review and Kate’s list before sending.', ran: '7 Dec 2026 to 15 Feb 2027', start: '2026-12-07', end: '2027-02-15' }] },
   { id: 'pd-packages', tbl: 'pdtab', title: 'Packages', rail: 'Packages', packages: true },
-  { id: 'pd-courses', tbl: 'pdc', title: 'Courses', rail: 'Courses', what: 'Courses are sold once and used over several visits: Glow Club, and every course on the Phorest Courses list.', rows: [
+  { id: 'pd-courses', tbl: 'pdc', title: 'Courses', rail: 'Courses', items: 'courses', drop: ['coursesperf', 'glowclub'], pages: [['coursesperf', 'Courses Performance'], ['glowclub', 'Glow Club Performance']], what: 'Courses are sold once and used over several visits: Glow Club, and every course on the Phorest Courses list.', rows: [
     { view: 'coursesperf', kind: 'Performance', name: 'Courses Performance', what: 'Every prepaid course sold at the till and the sessions used, with Glow Club kept apart.', ran: '2026', start: '2026-01-01', end: null },
     { view: 'glowclub', kind: 'Performance', name: 'Glow Club Performance', what: 'The membership course: Silver, Gold and Platinum members, renewals and perks used.', ran: '2025', start: '2025-01-01', end: null }] },
-  { id: 'pd-offers', tbl: 'pdo', title: 'Offers', rail: 'Offers', what: 'The deals and discount codes that are neither a blast, a package nor a course.', rows: [
+  { id: 'pd-offers', tbl: 'pdo', title: 'Offers', rail: 'Offers', items: 'offers', drop: ['dealsperf'], pages: [['dealsperf', 'Active Deals Performance']], what: 'The deals and discount codes that are neither a blast, a package nor a course.', rows: [
     { view: 'dealsperf', kind: 'Performance', name: 'Active Deals Performance', what: 'The 2026 brochure deals: what each offer sold, per branch.', ran: '2026', start: '2026-01-01', end: '2026-12-31' },
     { view: 'discountsvouchers', kind: 'Performance', name: 'Discounts and Vouchers', what: 'Phorest’s Discounts and Client Vouchers lists, archived ones included, with balances and what is outstanding.', ran: '2026', start: '2026-01-01', end: null }] }
 ];
-let pkdRows = [], pkdFailed = [], pkdAt = '', pkdBusy = false, pkdTs = {}, pkdVis = [], pkdFig = {};
+let pkdRows = [], pkdFailed = [], pkdAt = '', pkdBusy = false, pkdTs = {}, pkdVis = [], pkdFig = {}, pkdItems = {};
 let pkdQ = '', pkdPark = false, pkdDesc = true, pkdMonth = 'all';   // search words, "Show parked" ticked, Description column on, Month picked (all or 2026-12)
 
 const pkdEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -107,6 +107,46 @@ async function pkdReadFigs() {
   return out;
 }
 
+// Courses and Offers, one row each (Kate, 17 Dec 2026: "isang row bawat course at offer"). They come from the two pages' own reports, courses_performance() and active_deals_performance(), the same
+// functions and the same lists of names as Courses Performance and Active Deals Performance (CP_CR in js/courses-perf.js, AD_OFFERS in js/active-deals.js, loaded with this page). Lifetime figures:
+// a course's sales are the AED paid for it, its sessions used are the visits that used it; an offer's sales are the AED paid for it. Neither report has client ids, so Overall clients is a dash.
+// A course or deal the till sells under a NEW name does not appear until that name is added to the two lists in those pages' SQL and JS. If those lists did not load, the two page rows show instead.
+const pkdIso = d => String(d || '').slice(0, 10);
+function pkdCourseRows(d) {
+  if (typeof CP_CR === 'undefined' || !d || !Array.isArray(d.sales)) return null;
+  const nc = typeof CP_NC === 'undefined' ? 24 : CP_NC, out = [];
+  CP_CR.forEach((c, ci) => {
+    const s = d.sales.filter(r => +r[0] === ci), buys = s.filter(r => !+r[5]), sess = (d.sess || []).filter(r => +r[0] === ci).length;
+    const days = buys.map(r => pkdIso(r[2])).sort(), first = days[0] || '', last = days[days.length - 1] || '', aed = Math.round(s.reduce((a, r) => a + (+r[4] || 0), 0));
+    const open = c.g === 'list' || c.g === 'mem';
+    if (!open && !buys.length) return;   // an old name never sold: nothing to list
+    out.push({ view: ci >= nc ? 'glowclub' : 'coursesperf', item: true, kind: 'Course', name: c.n,
+      what: 'Phorest: ' + c.st + (c.p ? ' · AED ' + pkdN(c.p) : '') + (c.pk ? ' · ' + c.pk + ' sessions' : '') + ' · ' + pkdPl(buys.length, 'sale') + ', ' + pkdPl(sess, 'session') + ' used',
+      ran: first ? pkdDay(first) + (last !== first ? ' to ' + pkdDay(last) : '') : 'Not sold yet', start: first, end: open ? null : last,
+      fig: { c: null, v: sess, s: aed, why: { c: 'The till report has no client ids, so clients are not counted', v: '', s: '' }, tip: { v: 'Sessions used: visits that used this course', s: 'AED paid for this course (refunds taken off)' } } });
+  });
+  return out;
+}
+function pkdOfferRows(d) {
+  if (typeof AD_OFFERS === 'undefined' || !d || !Array.isArray(d.rows)) return null;
+  return AD_OFFERS.map(o => {
+    const s = d.rows.filter(r => r[0] === o.k), sold = s.reduce((a, r) => a + (+r[3] || 0), 0), aed = Math.round(s.reduce((a, r) => a + (+r[4] || 0), 0)), days = s.filter(r => +r[3] > 0).map(r => pkdIso(r[2])).sort();
+    const first = days[0] || '', last = days[days.length - 1] || '';
+    return { view: 'dealsperf', item: true, kind: 'Offer', name: o.n,
+      what: 'Brochure deal · ' + (o.pl || 'AED ' + o.p) + ' · ' + o.cat + ' · ' + pkdPl(sold, 'sale') + (o.c === 'warn' ? ' · counted by price (a price test, not a till name)' : ''),
+      ran: first ? pkdDay(first) + (last !== first ? ' to ' + pkdDay(last) : '') : 'Not sold yet', start: first, end: null,
+      fig: { c: null, v: null, s: aed, why: { c: 'The till report has no client ids, so clients are not counted', v: 'Not counted: an offer has no visit count', s: '' }, tip: { s: 'AED paid for this offer' + (o.c === 'warn' ? ' (a price test, counted by price: not exact)' : '') } } };
+  });
+}
+async function pkdReadItems() {
+  const out = {};
+  const [cr, ad] = await Promise.allSettled([pkdCan('coursesperf') ? sb.rpc('courses_performance') : Promise.resolve(null), pkdCan('dealsperf') ? sb.rpc('active_deals_performance') : Promise.resolve(null)]);
+  const ok = r => r.status === 'fulfilled' && r.value && !r.value.error ? r.value.data : null;
+  out['pd-courses'] = pkdCourseRows(ok(cr)); out['pd-offers'] = pkdOfferRows(ok(ad));
+  [cr, ad].forEach(r => { if (r.status !== 'fulfilled' || (r.value && r.value.error)) console.error('courses/offers report', r.reason || (r.value && r.value.error)); });
+  return out;
+}
+
 async function renderCampaignsDirectory(force) {
   const el = document.getElementById('pkDirContent');
   if (!el || !pkdOk()) return;
@@ -116,13 +156,13 @@ async function renderCampaignsDirectory(force) {
   el.innerHTML = '<div class="ad-state">Reading the till…</div>';
   // A package group is listed once its page is on the dashboard and the reader may open it, so the Directory never points at a page that is not there.
   const live = PKD_GROUPS.filter(m => pkdCan(m.id));
-  const [res, figs] = await Promise.all([Promise.allSettled(live.map(m => sb.rpc(m.fn, { p_summary: true }))), pkdReadFigs().catch(e => { console.error(e); return {}; })]);
+  const [res, figs, items] = await Promise.all([Promise.allSettled(live.map(m => sb.rpc(m.fn, { p_summary: true }))), pkdReadFigs().catch(e => { console.error(e); return {}; }), pkdReadItems().catch(e => { console.error(e); return {}; })]);
   const rows = [], bad = []; let at = '';
   res.forEach((r, i) => {
     const d = r.status === 'fulfilled' && !r.value.error ? r.value.data : null;
     if (d && Array.isArray(d.packages)) { rows.push(pkdPrep(live[i], d)); if (d.at && d.at > at) at = d.at; } else { bad.push(live[i].name); console.error(live[i].fn, r.reason || (r.value && r.value.error)); }
   });
-  pkdRows = rows; pkdFailed = bad; pkdAt = at || new Date().toISOString(); pkdFig = figs; pkdBusy = false;
+  pkdRows = rows; pkdFailed = bad; pkdAt = at || new Date().toISOString(); pkdFig = figs; pkdItems = items; pkdBusy = false;
   pkdPaint();
 }
 
@@ -162,15 +202,16 @@ function pkdMonths() {
 const pkdMatch = r => !pkdQ || pkdQ.toLowerCase().split(/\s+/).filter(Boolean).every(w => ((r.name || '') + ' ' + (r.what || '') + ' ' + (r.cat || '') + ' ' + (r.kind || '')).toLowerCase().includes(w));
 const pkdRowsOf = l => (l.packages ? pkdRows : l.shown).filter(r => (l.packages || pkdPark || !r.parked) && pkdInMonth(r) && pkdMatch(r));
 
-// A figure of a campaign: the number as a link to its page, a dash with the reason when it is not read.
+// A figure of a campaign: the number as a link to its page, a dash with the reason when it is not read. A course or offer row carries its own figures (r.fig); a campaign's come from its page's function.
+const pkdFigOf = r => r.fig || pkdFig[r.view];
 function pkdFigCell(r, k) {
-  const f = pkdFig[r.view];
-  if (f && !f.err && f[k] != null) return pkdGo(r.view, pkdN(f[k]), 'pd-link');
-  const why = r.stat === 'Upcoming' ? 'Not started yet' : f && f.err ? 'Not available to you, or it did not load' : k === 'v' && f ? 'Not read yet: the page’s function has no visit count' : 'Not read here yet: open the page for its figures';
+  const f = pkdFigOf(r);
+  if (f && !f.err && f[k] != null) return pkdGo(r.view, pkdN(f[k]), 'pd-link', f.tip && f.tip[k]);
+  const why = r.fig ? (r.fig.why && r.fig.why[k]) || 'Not counted' : r.stat === 'Upcoming' ? 'Not started yet' : f && f.err ? 'Not available to you, or it did not load' : k === 'v' && f ? 'Not read yet: the page’s function has no visit count' : 'Not read here yet: open the page for its figures';
   return `<span class="ad-zero" title="${pkdEsc(why)}">–</span>`;
 }
-const pkdFigRaw = (r, k) => { const f = pkdFig[r.view]; return f && !f.err && f[k] != null ? f[k] : -1; };
-const pkdFigDisp = (r, k) => { const f = pkdFig[r.view]; return f && !f.err && f[k] != null ? String(f[k]) : '–'; };
+const pkdFigRaw = (r, k) => { const f = pkdFigOf(r); return f && !f.err && f[k] != null ? f[k] : -1; };
+const pkdFigDisp = (r, k) => { const f = pkdFigOf(r); return f && !f.err && f[k] != null ? String(f[k]) : '–'; };
 
 const pkdCol = (k, l, t, raw, disp, cell, x) => ({ k, l, t, raw, disp, cell, x });
 function pkdMake(id, rows, cols, extra) {
@@ -240,11 +281,12 @@ function pkdPaint() {
     <div class="pd-search"><label class="pd-sr" for="pkdQ">Search campaigns</label><input id="pkdQ" type="search" placeholder="Search campaigns" autocomplete="off" enterkeyhint="search" value="${pkdEsc(pkdQ)}"></div>
     <button class="ad-btn" type="button" onclick="renderCampaignsDirectory(true)">Refresh</button></div></div>`;
   // The lists this reader has rows in, in order. A list with no rows is left out, and so is its entry in On this page.
-  pkdVis = PKD_LISTS.map(l => l.packages ? Object.assign({}, l, { shown: pkdRows }) : Object.assign({}, l, { shown: l.rows.filter(r => pkdCan(r.view)).map(r => Object.assign({}, r, { stat: pkdStat(r, today) })) }))
+  const pkdShown = l => { const it = l.items && pkdItems[l.id], base = l.rows.filter(r => pkdCan(r.view) && !(it && l.drop.includes(r.view))); return base.concat(it || []).map(r => Object.assign({}, r, { stat: pkdStat(r, today) })); };
+  pkdVis = PKD_LISTS.map(l => l.packages ? Object.assign({}, l, { shown: pkdRows }) : Object.assign({}, l, { shown: pkdShown(l) }))
     .filter(l => l.packages ? l.shown.length : l.shown.some(r => !r.parked));
   if (!pkdVis.length) { el.innerHTML = head() + `<div class="ad-state">The directory did not load. Press Refresh to try again.</div>`; pkdRail(false); return; }
   const lists = pkdVis.filter(l => !l.packages), real = lists.reduce((a, l) => a.concat(l.shown.filter(r => !r.parked && pkdInMonth(r))), []);
-  const nLive = real.filter(r => r.stat === 'Live').length, nOf = l => l.shown.filter(r => (l.packages || !r.parked) && pkdInMonth(r)).length;
+  const nLive = real.filter(r => !r.item && r.stat === 'Live').length, nOf = l => l.shown.filter(r => (l.packages || !r.parked) && pkdInMonth(r)).length;
   // Right now: the blasts and emails that run today, or start next, soonest first.
   const soon = real.filter(r => r.end && (r.kind === 'Blast' || r.kind === 'Email') && r.stat !== 'Finished')
     .map(r => { const up = r.stat === 'Upcoming'; return { r, up, d: up ? pkdDays(today, r.start) : pkdDays(today, r.end) }; }).sort((a, b) => (a.up - b.up) || (a.d - b.d)).slice(0, 5);
@@ -261,7 +303,7 @@ function pkdPaint() {
         <p class="ad-sub">Every campaign has its own page, and the sidebar grows each time. This is the one table of contents: blasts, packages, courses and offers, each with a link.</p>
         <p class="ad-sub">Older campaigns are off the brochure and out of the sidebar’s view, so their results sit on pages that are easy to lose. Without this list nobody finds them, and the next campaign is planned without knowing what the last ones did.</p></details></section>`;
   pkdVis.forEach((l, i) => {
-    h += `<section class="ad-card" id="${l.id}"><h2>${i + 1} ${l.title} <span class="pd-n">${pkdPl(nOf(l), l.packages ? 'group' : 'page')}</span></h2><p class="ad-sub">${pkdEsc(l.packages ? 'Every package group that has its own page: when it launched, what it sold, and a link to its page. Tap a group name to open its page, or a number to see that group’s packages. Groups are not added up: two of them can share an offer.' : l.what)}</p>`;
+    h += `<section class="ad-card" id="${l.id}"><h2>${i + 1} ${l.title} <span class="pd-n">${pkdPl(nOf(l), l.packages ? 'group' : (l.items && l.shown.some(r => r.item)) ? l.title.toLowerCase().replace(/s$/, '') : 'page')}</span></h2><p class="ad-sub">${pkdEsc(l.packages ? 'Every package group that has its own page: when it launched, what it sold, and a link to its page. Tap a group name to open its page, or a number to see that group’s packages. Groups are not added up: two of them can share an offer.' : l.what)}</p>${(l.pages && l.shown.some(r => r.item)) ? '<p class="ad-sub">Each row is one ' + l.title.toLowerCase().replace(/s$/, '') + ', read from the till (lifetime). Tap a name or a number to open the page: ' + l.pages.filter(p => pkdCan(p[0])).map(p => pkdGo(p[0], pkdEsc(p[1]))).join(' · ') + '.</p>' : ''}`;
     if (l.packages) {
       h += `<div class="pd-bar"><button class="ad-btn" id="pkdAll" type="button" aria-pressed="${pkdTs.pdtab && pkdTs.pdtab.more ? 'true' : 'false'}">All columns</button></div>
         <div>${pkdPhone('pdtab')}<table id="pdtab"></table></div>
@@ -275,6 +317,7 @@ function pkdPaint() {
   h += `<details class="more" id="pd-counted"><summary>How these numbers are counted</summary>
       <p class="ad-sub"><b>Overall clients</b> are the clients who paid at the till after the blast reached her. A client who was already booked ahead when the list was built counts for nothing. <b>Overall sales (AED)</b> is what those clients spent. Both are read from the same function as that campaign’s own page, so the number here is the number there. Only the December blast pages are read so far, and a campaign you may not read shows a dash.</p>
       <p class="ad-sub"><b>Overall visits</b> are not read yet: the function behind the blast pages has no visit count. Until it does, every row shows a dash. A dash on any figure means the page has no figures here yet, or the campaign has not started. It is never a zero.</p>
+      <p class="ad-sub"><b>Courses and Offers</b> have one row each, read from Courses Performance and Active Deals Performance (lifetime). On a course row, <b>Overall sales (AED)</b> is what was paid for that course (refunds taken off) and <b>Overall visits</b> are the sessions used on it. On an offer row, Overall sales is what was paid for that offer, and visits are not counted. <b>Overall clients</b> is a dash on both, because those two reports have no client ids. An offer found by price is marked a price test and is not exact. A course or deal sold under a new name shows up here once that name is added to the two pages’ lists.</p>
       <p class="ad-sub">These are never added across campaigns, because one client can be in several of them. Click a number to open that campaign’s page.</p>
       <p class="ad-sub"><b>Status</b> is worked out from the dates, in Dubai time (GST): Live from its first day until its last day, Upcoming before, Finished after. A campaign with no end day stays Live. Parked is set by hand and is hidden until you tick Show parked.</p>
       <p class="ad-sub"><b>Launched</b> is the day of the first sale at the till under a package’s name: Phorest keeps no launch date, and a price test never sets it. <b>Last sold</b> is the latest such sale.</p>
