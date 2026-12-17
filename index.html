@@ -5852,6 +5852,8 @@ document.getElementById('calFrame')?.addEventListener('load', () => calLbFull(fa
 // Kate, 14 Dec 2026: the December blast pages (overview and one per blast). Each frame loads on first opening; it takes the page's height and the dashboard's light or dark, then follows both.
 // decFrameGo(view, url) is called from inside a frame to move to another blast: the url carries where the reader was (#keep=...), and a changing ?t= makes the frame load it again.
 const DEC_FRAMES = { decblasts: 1, decblowdry: 1, declapsed: 1, declost: 1, dec499: 1, decgifting: 1 };
+// Kate, 17 Dec 2026 ("ganon pa rin"): the pages are cached for 10 minutes (GitHub Pages, max-age=600), so a frame opened soon after a fix still showed the old page. A fresh ?t= on the first open of each December frame makes it load the current file.
+function decFresh(u) { return u + (u.indexOf('?') > -1 ? '&' : '?') + 't=' + Date.now(); }
 function decFrameInit(view, url) {
   const df = document.getElementById('decFrame-' + view);
   if (!df) return;
@@ -5869,7 +5871,7 @@ function decFrameInit(view, url) {
     });
   }
   if (url) df.setAttribute('src', url);
-  else if (!df.getAttribute('src') && df.dataset.src) df.setAttribute('src', df.dataset.src);
+  else if (!df.getAttribute('src') && df.dataset.src) df.setAttribute('src', decFresh(df.dataset.src));
 }
 window.decFrameGo = function (view, url) { decFrameInit(view, url); showView(view); };
 function showView(view, el){
@@ -6023,7 +6025,7 @@ function showView(view, el){
           new d.defaultView.ResizeObserver(fit).observe(d.body);
         } catch (e) {}
       });
-      df.setAttribute('src', df.dataset.src);
+      df.setAttribute('src', decFresh(df.dataset.src));
     }
   }
   // Kate, 25 Nov 2026: QR Code Maker. The frame loads on first opening; it takes the page's height (so the dashboard is the only scrollbar) and the dashboard's light or dark, then follows both.
