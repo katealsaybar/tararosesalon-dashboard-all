@@ -11,7 +11,7 @@
   var SALONS = [['SAA', 'Saadiyat'], ['KCA', 'Khalifa City A'], ['MC', 'Motor City'], ['AQ', 'Al Quoz']];
   var BRN = { SAA: 'Saadiyat', KCA: 'Khalifa City A', MC: 'Motor City', AQ: 'Al Quoz', BAH: 'Bahrain' };   // where a sale was rung (the Paid list)
   var GROUPS = [['smoothing', 'Smoothing'], ['lapsed', 'Lapsed'], ['regular', 'Regular blow-dry'], ['single', 'One blow-dry']];
-  var GLABEL = { smoothing: 'Smoothing', lapsed: 'Lapsed', regular: 'Regular blow-dry', single: 'One blow-dry', A1: 'Tier A1, blonde or balayage', A2: 'Tier A2, other colour' };
+  var GLABEL = { smoothing: 'Smoothing', lapsed: 'Lapsed', regular: 'Regular blow-dry', single: 'One blow-dry', A1: 'Tier A1, blonde or balayage', A2: 'Tier A2, other colour', 'beauty-lapsed': 'Beauty, lapsed 12 to 24 months', 'beauty-90': 'Beauty, none in 90 days', 'hair-only': 'Hair, no beauty in December' };
   // The blast being worked on (dec_send_info.blast) brings its own groups, name and one-line description (migrations/dec_sender_multi_blast.sql); an older database returns none and the smoothing wording stays.
   function setGroups(info) {
     var g = info && info.groups; if (!g || !g.length) return;
