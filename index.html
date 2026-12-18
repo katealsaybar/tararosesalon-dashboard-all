@@ -22,7 +22,7 @@
 <link rel="apple-touch-icon" href="assets/favicon-96x96.png">
 <!-- The list of dashboard pages (names, levels, address slugs, flags): read by the address handling just below and by everything after. -->
 <script src="js/pages.js?v=24ab15c8"></script>
-<script src="js/page-dates.js?v=8cb42f43"></script>
+<script src="js/page-dates.js?v=3689d8d8"></script>
 <script src="js/page-status.js?v=d16ab3ee"></script>
 <!-- Kate, 19 Nov 2026: offers a refresh when the page someone is on was edited and pushed while it was open (js/page-refresh.js, page-versions.json). -->
 <script src="js/page-refresh.js?v=449920b0"></script>
@@ -46,6 +46,9 @@ window.trsPlain = function (e) { return !!e && !e.defaultPrevented && (e.button 
   ['error','error_code','error_description'].forEach(function(k){ q.delete(k); });
   history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash);
 })();
+// Kate, 18 Dec 2026: the address as the link brought it. The boot strips the #hash and the first trSyncUrl() rewrites the query before the December blast frames
+// open, so decFrameInit() reads where the reader was (show, tab, as, data, r and the #section) from this copy.
+window.TR_LINK0 = { q: location.search, h: location.hash };
 // Kate, 7 Oct 2026: Client's Last Visit's address reads ?view=last-visit. Everything below still
 // knows the page as 'lostclients' (stars, favourites, the nav), so a slug (or a retired page's old name, like branchperf) is
 // turned back into its page id here before anything reads the address; trSyncUrl writes the slug out again. The slugs and
@@ -4565,7 +4568,7 @@ table.tp-cmp td.bad{color:var(--bad)}
       frame.onload = () => { if (typeof postReviewsTheme === 'function') postReviewsTheme(); };
       const slug = window.spfWantStaff || new URLSearchParams(location.search).get('staff');
       window.spfWantStaff = null;   // one-shot, set by the staff hover menu (staff-links.js whoGoDash)
-      frame.src = 'performance/index.html?v=30d3ecab&admin=' + encodeURIComponent(key) + '&embed=1&dept=' + spfDept() + '&m=' + document.getElementById('spfMonth').value + (slug ? '&staff=' + encodeURIComponent(slug) : '');
+      frame.src = 'performance/index.html?v=f8d73a4a&admin=' + encodeURIComponent(key) + '&embed=1&dept=' + spfDept() + '&m=' + document.getElementById('spfMonth').value + (slug ? '&staff=' + encodeURIComponent(slug) : '');
       frame.dataset.loaded = '1';
       frame.dataset.key = key;
     }
@@ -4620,6 +4623,13 @@ table.tp-cmp td.bad{color:var(--bad)}
     if (e.data && e.data.type === 'perf-drill' && e.origin === location.origin && e.data.spec && window.TRSD) {
       const sp = e.data.spec;
       window.TRSD.open({ title: String(sp.title || ''), cur: sp.cur || '', sk: sp.sk || '', views: (sp.views || []).map(v => ({ id: v.id, label: v.label, load: async () => v.res })) });
+    }
+    // Kate, 18 Dec 2026 ("dapat kada sub sub section iba url"): the December blast frames report their view, Money or Steps and section, and trSyncUrl() writes them
+    // into the address after ?view=, for example ?view=decblasts&as=steps#results-by-blast.
+    if (e.data && e.data.type === 'dec-url' && e.origin === location.origin && DEC_FRAMES[e.data.view]) {
+      const okP = x => /^[a-z]+=[a-z0-9-]{1,40}$/.test(x) || /^r=[a-z0-9.-]{1,200}$/.test(x), okS = x => /^[A-Za-z0-9_-]{1,60}$/.test(x);
+      DEC_URL[e.data.view] = { parts: (Array.isArray(e.data.parts) ? e.data.parts : []).map(String).filter(okP).slice(0, 7), sec: okS(String(e.data.sec || '')) ? String(e.data.sec) : '' };
+      if (CURRENT_VIEW === e.data.view) trSyncUrl(null);
     }
     // Kate, 11 Dec 2026: the figures on a framed hub page (December smoothing blast, Who gets it) open lists that open lists. The frame sends the finished tree of windows
     // (plain data, counts only, a row's _dn holds the window its figure opens) and the dashboard opens it over the whole page, with Back, Esc and the xlsx and csv buttons.
@@ -5302,7 +5312,7 @@ table.tp-cmp td.bad{color:var(--bad)}
 <script src="js/bar-hover.js?v=0a18a154"></script>
 <!-- The line that opens How a Target Is Made and the Target Calculator beside every target on the dashboard; Level 3 and 5 only (Kate, 23 Oct 2026). -->
 <script src="js/target-links.js?v=72e70df1"></script>
-<script src="js/drill.js?v=026ca294"></script>
+<script src="js/drill.js?v=797dd8ec"></script>
 <script src="js/pulse-drill.js?v=d67ecf2e"></script>
 <script src="js/dashboard.js?v=1a75e31c"></script>
 <!-- After dashboard.js: signs in on its `sb` client, so every query carries the session. -->
@@ -5868,6 +5878,22 @@ document.getElementById('calFrame')?.addEventListener('load', () => calLbFull(fa
 // Kate, 14 Dec 2026: the December blast pages (overview and one per blast). Each frame loads on first opening; it takes the page's height and the dashboard's light or dark, then follows both.
 // decFrameGo(view, url) is called from inside a frame to move to another blast: the url carries where the reader was (#keep=...), and a changing ?t= makes the frame load it again.
 const DEC_FRAMES = { decblasts: 1, decblowdry: 1, declapsed: 1, declost: 1, dec499: 1, decgifting: 1 };
+const DEC_URL = {};   // per December view: what its frame last reported for the address, { parts: ['show=results', 'as=steps'], sec: 'results-by-blast' }
+const decLinkUsed = {};
+// Kate, 18 Dec 2026: a link or a reload that names where the reader was (show, tab, as, data, r, #section) hands it to the frame as #keep=, the way moving between blasts does.
+function decLinkKeep(view) {
+  try {
+    if (decLinkUsed[view]) return ''; decLinkUsed[view] = 1;
+    const L = window.TR_LINK0; if (!L) return '';
+    const q = new URLSearchParams(L.q), v = q.get('view');
+    if (!v || trsViewOfSlug(v) !== view) return '';
+    const g = k => q.get(k) || '', sec = (L.h || '').replace(/^#/, ''), r = g('r');
+    if (!sec && !g('show') && !g('tab') && !g('as') && !g('data') && !r) return '';
+    const dk = document.documentElement.getAttribute('data-theme') === 'dark' ? 1 : 0;
+    return '#keep=' + [/^[A-Za-z0-9_-]{1,60}$/.test(sec) ? sec : '', 150, g('show') === 'results' ? 'results' : '', g('tab') === 'before' ? 'before' : '',
+      g('data') === 'example' ? 'ex' : 'now', dk, g('as') === 'steps' ? 'steps' : '', /^[a-z0-9.-]{1,200}$/.test(r) ? r : ''].join('|');
+  } catch (e) { return ''; }
+}
 // Kate, 17 Dec 2026 ("ganon pa rin"): the pages are cached for 10 minutes (GitHub Pages, max-age=600), so a frame opened soon after a fix still showed the old page. A fresh ?t= on the first open of each December frame makes it load the current file.
 function decFresh(u) { return u + (u.indexOf('?') > -1 ? '&' : '?') + 't=' + Date.now(); }
 function decFrameInit(view, url) {
@@ -5887,7 +5913,7 @@ function decFrameInit(view, url) {
     });
   }
   if (url) df.setAttribute('src', url);
-  else if (!df.getAttribute('src') && df.dataset.src) df.setAttribute('src', decFresh(df.dataset.src));
+  else if (!df.getAttribute('src') && df.dataset.src) df.setAttribute('src', decFresh(df.dataset.src) + decLinkKeep(view));
 }
 window.decFrameGo = function (view, url) { decFrameInit(view, url); showView(view); };
 function showView(view, el){
@@ -6599,6 +6625,16 @@ function trSyncUrl(sectionId){
   // The Pulse is the default view, so it stays a bare path — same URL the load
   // path builds when ?view= is absent.
   if (CURRENT_VIEW && CURRENT_VIEW !== 'dashboard') parts.push('view=' + trsSlugOf(CURRENT_VIEW));
+  // Kate, 18 Dec 2026: the December blast pages are frames, so the frame reports which view, Money or Steps and section it is on (DEC_URL), after ?view=.
+  if (typeof DEC_FRAMES !== 'undefined' && DEC_FRAMES[CURRENT_VIEW] && DEC_URL[CURRENT_VIEW]) {
+    parts.push(...DEC_URL[CURRENT_VIEW].parts);
+    if (!sectionId) sectionId = DEC_URL[CURRENT_VIEW].sec || null;
+  }
+  // A list the dashboard's own drill.js has open keeps its ?r= (it was written by drill.js, not built here).
+  if (!parts.some(x => x.indexOf('r=') === 0) && document.body.classList.contains('dr-open')) {
+    const rr = new URLSearchParams(location.search).get('r');
+    if (rr && /^[a-z0-9.-]{1,200}$/.test(rr)) parts.push('r=' + rr);
+  }
   // Kate, 4 Sep 2026: the Split too. MTD, Weekly and Daily are three readings of
   // the same month rather than a preference you happen to hold, so which one you
   // are looking at is part of where you are. Written in full including the

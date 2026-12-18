@@ -26,6 +26,9 @@
   let under = [];   // windows underneath a client window: it opens on top of the list instead of replacing it (Kate, 27 Oct 2026), so the list keeps its place and filters
   let stash = [];   // a list that another list replaced (not a window on top): its rows, filters, sort, page and tab, so Back brings it back as it was (Kate, 26 Nov 2026: the filter was lost after opening a number and going Back)
   let chain = [], pushed = 0, origin = null, ignorePop = 0;   // ignorePop: the one popstate our own Close causes, which must not close whatever opens next
+  // Kate, 18 Dec 2026: a page that is a frame in the dashboard cannot write the dashboard's address, so each change of the open list (its address slug chain, empty when closed)
+  // is announced as an event on the page's window; the December blast pages pass it up so the address names the pop-up too.
+  const announce = () => { try { window.dispatchEvent(new CustomEvent('trsd-url', { detail: chain.map(x => slug(x.sk || x.title)).join('.') })); } catch (e) {} };
   const rUrl = list => { const u = new URL(location.href); if (list && list.length) u.searchParams.set('r', list.map(x => slug(x.sk || x.title)).join('.')); else u.searchParams.delete('r'); return u.pathname + u.search + u.hash; };
 
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -103,6 +106,7 @@
       if (n > 0) { const tok = ignorePop = Date.now(); history.go(-n); setTimeout(() => { if (ignorePop === tok) ignorePop = 0; }, 800); }   // back to the address the page had before the list opened
       else if (new URL(location.href).searchParams.has('r')) history.replaceState(history.state, '', rUrl([]));
     } catch (e) {}
+    announce();
   }
 
   function paint(res, view) {
@@ -344,6 +348,7 @@
       if (replay && !nested) history.replaceState(history.state, '', rUrl(chain));   // the address already carries it
       else { history.pushState({ dr: chain.length }, '', rUrl(chain)); pushed++; }
     } catch (e) {}
+    announce();
     show(sp);
   }
   function show(sp, keep) {
@@ -425,6 +430,7 @@
     if (!box || !chain.length) return;
     box.remove(); chain[chain.length - 1] = ns;
     try { history.replaceState(history.state, '', rUrl(chain)); } catch (e) {}
+    announce();
     show(ns);
   }
   function stepUp() {
@@ -434,6 +440,7 @@
       const w = under.pop(); box = w.box; spec = w.spec; cache = w.cache; cur = w.cur; fst = w.fst; pop = null;
       document.body.classList.add('dr-open');
     } else { hide(); const k = stash[chain.length - 1]; stash.length = chain.length - 1; show(chain[chain.length - 1], k); }
+    announce();
   }
   function goBack() {
     if (chain.length < 2) return;
@@ -445,7 +452,7 @@
     if (!box) return;
     if (pushed > 0) pushed--;
     if (chain.length > 1) stepUp();
-    else { under.forEach(w => { if (w.box) w.box.remove(); }); under = []; stash = []; hide(); chain = []; pushed = 0; if (origin && document.contains(origin)) origin.focus(); origin = null; }
+    else { under.forEach(w => { if (w.box) w.box.remove(); }); under = []; stash = []; hide(); chain = []; pushed = 0; if (origin && document.contains(origin)) origin.focus(); origin = null; announce(); }
   });
   // A link with ?r=... : open that list as soon as the page has drawn the figure that holds it (and, for a list inside a list, the one inside).
   (function restore() {

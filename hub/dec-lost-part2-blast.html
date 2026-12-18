@@ -1904,7 +1904,7 @@ html.mx-embed body{background:transparent}
 })();
 
 </script>
-<script src="/js/drill.js?v=026ca294"></script>
+<script src="/js/drill.js?v=797dd8ec"></script>
 <script>
 /* kit: drill window opener (copied from dec-smoothing-blast.html, TRSD.open) and the Google Sheets heading-menu table (mkTable, openPop) */
 function $q(x){return document.querySelector(x)}
@@ -2907,6 +2907,47 @@ function embSync(){
     }
   }catch(e){}
 }
+/* The address (Kate, 18 Dec 2026: "dapat kada sub sub section iba url"). Inside the dashboard this page is a frame, so the address bar is the dashboard's:
+   tell it where the reader is (Results or Blast pages, Money or Steps, the section being read, Example numbers, the pop-up list that is open) and it writes that
+   into the address, then hands it back in #keep=... when a link or a reload opens the page again. Only the visible frame reports. */
+var URLK='',LASTCUR=null,RCH='';
+function urlReport(cur){
+  if(cur!==undefined)LASTCUR=cur;cur=LASTCUR;
+  if(!EMB)return;
+  try{if(!frameElement.getClientRects().length)return}catch(e){return}
+  var p=[],f=location.pathname.split('/').pop();
+  if(PG.kind==='blast'){if(S.view==='results')p.push('show=results');if(S.tab==='before')p.push('tab=before')}
+  if(S.rv==='steps'&&(PG.kind==='ov'||S.view==='results'))p.push('as=steps');
+  if(S.scn==='ex')p.push('data=example');
+  if(RCH)p.push('r='+RCH);
+  var sec=cur?String(cur).replace(/^#/,''):'',k=p.join('&')+'#'+sec;
+  if(k===URLK||!VIEWOF[f])return;URLK=k;
+  try{parent.postMessage({type:'dec-url',view:VIEWOF[f],parts:p,sec:sec},location.origin)}catch(e){}
+}
+window.addEventListener('trsd-url',function(e){RCH=String(e.detail||'');urlReport()});
+/* A link or reload with r=... (the pop-up list that was open, and the one inside it): open it again once the page has drawn the figure that holds it. */
+function decSlug(t){return String(t||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')}
+function decReopen(){
+  if(!(KEEP&&KEEP.r))return;var want=KEEP.r.split('.').filter(Boolean);if(!want.length)return;
+  var tries=0,tm=setInterval(function(){
+    if(++tries>20||!window.TRSD){clearInterval(tm);return}
+    var sp=null;Object.keys(FREG).some(function(k){var s;try{s=FREG[k]()}catch(e){return false}if(s&&decSlug(s.sk||s.title)===want[0]){sp=s;return true}return false});
+    if(!sp)return;clearInterval(tm);
+    window.TRSD.open(dnConv(sp));
+    var i=1;
+    (function next(cur){
+      if(i>=want.length)return;var vs=cur.views||[],j=0;
+      (function tryView(){
+        if(j>=vs.length)return;var v=vs[j++];
+        Promise.resolve(v.res?v.res:(v.load?v.load():null)).then(function(r){
+          var hit=null;
+          if(r)(r.rows||[]).concat(r.foot?[r.foot]:[]).forEach(function(row){if(hit||!row._dn)return;Object.keys(row._dn).forEach(function(k){var c=row._dn[k];if(!hit&&decSlug(c.sk||c.title)===want[i])hit=c})});
+          if(hit){window.TRSD.open(dnConv(hit));i++;next(hit)}else tryView();
+        },function(){tryView()});
+      })();
+    })(sp);
+  },700);
+}
 spy=function(){
   embSync();
   var links=[].slice.call(document.querySelectorAll('.side-nav a[href^="#"],.jn a[href^="#"]')),cur=null,line=EMB?EOFF+Math.max(220,parent.innerHeight*0.45):Math.max(220,innerHeight*0.45);
@@ -2914,6 +2955,7 @@ spy=function(){
   var atEnd=EMB?(parent.innerHeight+parent.scrollY>=parent.document.documentElement.scrollHeight-4):(innerHeight+scrollY>=document.documentElement.scrollHeight-4);
   if(atEnd){var last=links[links.length-1];if(last)cur=last.getAttribute('href')}
   if(cur)links.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')===cur)});
+  urlReport(cur);
 };
 if(EMB){try{var espy=function(){if(ERAF)return;ERAF=requestAnimationFrame(function(){ERAF=0;spy()})};parent.addEventListener('scroll',espy,{passive:true});parent.addEventListener('resize',espy)}catch(e){}}
 goTo=function(id){var t=document.getElementById(id);if(!t)return;
@@ -3037,12 +3079,13 @@ function curSec(){var best=null,bt=-1e9;document.querySelectorAll('.nvb-rs-sec[i
 function navTo(url){var c=curSec(),dk=document.documentElement.getAttribute('data-theme')==='dark'?1:0;
   location.href=url.split('#')[0]+'#keep='+[c[0],c[1],S.view||'',S.tab||'',S.scn||'',dk].join('|')}
 document.addEventListener('click',function(e){var a=e.target.closest('a[href]');if(!a||a.hasAttribute('data-a'))return;var h=a.getAttribute('href');if(/^dec-[a-z0-9-]+\.html$/.test(h)){e.preventDefault();navTo(h)}});
-var KEEP=null;(function(){var m=/#keep=([^#]*)/.exec(location.hash);if(!m)return;var p=decodeURIComponent(m[1]).split('|');KEEP={sec:p[0],off:+p[1]||0,view:p[2],tab:p[3],scn:p[4],dk:p[5]==='1'};
+var KEEP=null;(function(){var m=/#keep=([^#]*)/.exec(location.hash);if(!m)return;var p=decodeURIComponent(m[1]).split('|');KEEP={sec:p[0],off:+p[1]||0,view:p[2],tab:p[3],scn:p[4],dk:p[5]==='1',rv:p[6],r:p[7]};
   if(PG.kind==='blast'){if(KEEP.view)S.view=KEEP.view;if(KEEP.tab)S.tab=KEEP.tab}
+  if(KEEP.rv==='steps')S.rv='steps';
   if(KEEP.scn==='ex'){S.scn='ex';S.exId=PG.exId||null;document.querySelectorAll('.mock .scn button').forEach(function(x){x.setAttribute('aria-pressed',x.getAttribute('data-a')==='scn:ex')})}
   if(KEEP.dk)document.documentElement.setAttribute('data-theme','dark')})();
 
-decBoot(function(){render();decRestore();if(!gSeen()&&!/nogu/.test(location.search)&&!EMB)setTimeout(gOpen,700)});
+decBoot(function(){render();decRestore();decReopen();if(!gSeen()&&!/nogu/.test(location.search)&&!EMB)setTimeout(gOpen,700)});
 /* Refresh the numbers (Kate, 15 Dec 2026): reads the same counts again without waiting for the page cache */
 function decRefresh(btn){
   var ids=wantIds();if(btn){btn.disabled=true;btn.textContent='Reading...'}
