@@ -166,6 +166,7 @@
 #pkDirContent .ad-status .pd-ic{margin-right:2px}
 /* The campaign cell shows its status under the name on a phone card and in a narrow table; the Status column carries it on a wide one */
 #pkDirContent .pd-mst{display:none;margin-top:4px}
+#pkDirContent tr.sx-grp:has(.sx-grpin:empty){display:none}
 #pkDirContent .pd-gn{color:var(--muted);font-size:13px}
 #pkDirContent .pd-kid{color:var(--muted);margin-left:14px}
 #pkDirContent .pd-tog{display:inline-flex;align-items:center;gap:6px;margin:2px 0 0 -6px;padding:2px 6px;border:0;border-radius:6px;background:none;color:var(--muted);font:inherit;font-size:13px;cursor:pointer}

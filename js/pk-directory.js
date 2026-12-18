@@ -238,7 +238,11 @@ function pkdRan(r) {
 }
 // Kate, 18 Dec 2026: "by default, arranged per month". While a list is sorted by Ran (its default, newest first) a heading row opens each month: December 2026, November 2026, October 2026 and so on.
 // A row belongs to the month it started in (the December pages all to December). Sort by another column and the headings step aside, like any other group heading in the shared table.
-const pkdMonthGroup = { k: 'fs', key: r => String(pkdSortKey(r) || '').slice(0, 7), head: (g, r, n) => `<b>${pkdEsc(pkdMonthName(g))}</b><span class="pd-gn">${n} ${n === 1 ? 'row' : 'rows'}</span>` };
+const pkdMonthGroup = { k: 'fs', key: r => String(pkdSortKey(r) || '').slice(0, 7), head: (g, r, n) => {
+  // Kate, 18 Dec 2026: a month with one campaign gets no heading (it only adds clutter); the December pages count even while they are folded away.
+  const all = n + (g === '2026-12' && !pkdDecOpen && !pkdQ ? pkdKidN() : 0);
+  return all < 2 ? '' : `<b>${pkdEsc(pkdMonthName(g))}</b><span class="pd-gn">${all} rows</span>`;
+} };
 const pkdFigRaw = (r, k) => { const f = pkdFigOf(r); return f && !f.err && f[k] != null ? f[k] : -1; };
 const pkdFigDisp = (r, k) => { const f = pkdFigOf(r); return f && !f.err && f[k] != null ? String(f[k]) : '–'; };
 
