@@ -1582,6 +1582,7 @@ html.mx-embed body{background:transparent}
 
 </style>
 <link rel="stylesheet" href="/css/drill.css?v=238f99bb">
+<link rel="stylesheet" href="/css/scrollbars.css?v=a903788b">
 </head>
 <body>
 <div class="mock" hidden><button type="button" id="theme">Light</button></div>
@@ -2609,13 +2610,58 @@ function repHow(){
    (bdoOf()?li('Blow-dry lines:','every till line with blow-dry in its name (<code>dec_blowdry_only</code>), a slightly wider net than Paid.'):'')+
   '</ul>';
 }
+/* Results by blast: every figure opens a window (Kate, 18 Dec 2026: "all numbers should be clickable"). A blast's figure opens its four salons; a total, or a tile above the table, opens the blasts and each of those opens its salons.
+   The salon numbers come from the same arrays as the table (paid, spent and arrived by salon from dec_blast_live, visits by salon from dec_blast_visits), so a window always adds up to the figure you tapped.
+   Cost is split with alloc(), whole dirhams that add back to the blast's cost exactly. A figure of 0, "waiting" or "not read" stays plain. Counts only, the same as the Steps view: no client names. */
+var MKEY={paid:['Clients paid','Clients','num'],vis:['Visits','Visits','num'],rev:['Spent','Spent, AED','num'],cost:['Est. blast cost','Cost, AED','num'],net:['Spent minus cost','AED','num'],ret:['Return','AED per AED 1','num'],cps:['Cost a sale','AED','aed2']};
+var STEPT={list:'On the list',sent:'Sent',arr:'Arrived',wrote:'Wrote back or tapped a button',booked:'Booked or came in',paid:'Paid at the till'};
+function repCan(r,k){var v=VIS[r.b.id];return !!r.f.r&&(k!=='vis'||!!(v&&v.visits))}
+function repSalVals(r,k){
+  var f=r.f.r,A=function(x){return SN.map(function(_,i){return Number(x&&x[i])||0})},arr=A(f.arr),paid=A(f.paid),rev=A(f.rev),cost=alloc(r.cost||0,arr);
+  if(k==='paid')return paid;
+  if(k==='vis')return A(VIS[r.b.id].visits);
+  if(k==='rev')return rev;
+  if(k==='cost')return cost;
+  if(k==='net')return rev.map(function(x,i){return x-cost[i]});
+  if(k==='ret')return rev.map(function(x,i){return cost[i]?Math.round(x/cost[i]*10)/10:0});
+  if(k==='cps')return paid.map(function(x,i){return x?Math.round(cost[i]/x*100)/100:0});
+}
+function repVal(r,k){
+  if(k==='paid')return r.paid;
+  if(k==='vis')return r.vis;
+  if(k==='rev')return r.rev;
+  if(k==='cost')return r.cost;
+  if(k==='net')return r.net;
+  if(k==='ret')return r.cost?Math.round(r.rev/r.cost*10)/10:0;
+  if(k==='cps')return r.paid?Math.round(r.cost/r.paid*100)/100:0;
+}
+function repTxt(k,v){return k==='cps'?v.toFixed(2):k==='ret'?v.toFixed(1):fmt(v)}
+/* one blast's figure: its four salons */
+function repWin(r,k){
+  var m=MKEY[k],v=repVal(r,k);
+  return win('rp-'+r.b.id+'-'+k,r.b.n+', '+m[0].toLowerCase()+': '+repTxt(k,v),res([{k:'w',l:'Salon'},{k:'n',l:m[1],t:m[2]}],salRows(repSalVals(r,k)),{w:'Total',n:v},r.b.full,LAST()));
+}
+/* a total or a tile: every blast with numbers, each one opening its salons */
+function repAll(rows,k){
+  var d=rows.filter(function(r){return r.rev!=null&&repCan(r,k)}),m=MKEY[k],dd=rows.filter(function(r){return r.rev!=null}),t;
+  if(k==='ret'){var cs=sum(dd.map(function(r){return r.cost}));t=cs?Math.round(sum(dd.map(function(r){return r.rev}))/cs*10)/10:0}
+  else if(k==='cps'){var pd=sum(dd.map(function(r){return r.paid}));t=pd?Math.round(sum(dd.map(function(r){return r.cost}))/pd*100)/100:0}
+  else t=sum(dd.map(function(r){return repVal(r,k)}));
+  return win('rp-all-'+k,'All blasts, '+m[0].toLowerCase()+': '+repTxt(k,t),res([{k:'w',l:'Blast'},{k:'n',l:m[1],t:m[2]}],d.map(function(r){return cell({w:r.b.n},'n',repVal(r,k),repWin(r,k))}),{w:'Total',n:t},'All blasts with numbers ('+dd.length+').','Tap a number for the salons.'));
+}
+/* the same for the Steps view: a count per blast, each opening its salons */
+function stepAll(rows,k){
+  var d=rows.filter(function(r){var x=r.f.rows.filter(function(y){return y.k===k})[0];return x&&x.n!=null}),t=0;
+  var rs=d.map(function(r){var x=r.f.rows.filter(function(y){return y.k===k})[0];t+=x.n;return cell({w:r.b.n},'n',x.n,x.a?winSal('fn-'+r.b.id+'-'+k,STEPT[k],x.a,r.b.full):null)});
+  return win('fn-all-'+k,'All blasts, '+STEPT[k].toLowerCase()+': '+fmt(t),res([{k:'w',l:'Blast'},{k:'n',l:'Clients',t:'num'}],rs,{w:'Total',n:t},'All blasts with numbers ('+d.length+').','Tap a number for the salons.'));
+}
 function resSec(){
   var rows=repRows(),W='<span class="db-wait">waiting</span>',N='<span class="db-wait">not read</span>',view=S.rv==='steps'?'steps':'money';
   function wt(r){return r.b.id==='c499'&&REP499==='fail'?N:W}
   function vw(r){return r.vis==null&&r.rev!=null?N:wt(r)}
   function dash(r){return r.rev!=null?'–':wt(r)}
   var bcol=col('b','Blast','txt',function(r){return r.b.n},{sk:function(r){return r.i},cell:function(r){return '<a class="db-lk" href="'+r.b.file+'">'+esc(r.b.n)+'</a><small style="display:block;color:var(--muted2)">'+(r.f.r?'live numbers':r.b.id==='c499'&&REP499==='fail'?'could not be read':'not sent yet')+'</small>'}});
-  function mc(k,l,get,ff,wf){wf=wf||wt;return col(k,l,'num',function(r){var v=get(r);return v==null?-1:v},{disp:function(r){var v=get(r);return v==null?'':ff(v)},cell:function(r){var v=get(r);return v==null?wf(r):ff(v)}})}
+  function mc(k,l,get,ff,wf){wf=wf||wt;return col(k,l,'num',function(r){var v=get(r);return v==null?-1:v},{disp:function(r){var v=get(r);return v==null?'':ff(v)},cell:function(r){var v=get(r);return v==null?wf(r):(v&&repCan(r,k)?FIG(ff(v),function(){return repWin(r,k)}):ff(v))}})}
   function stp(r,k){return r.f.rows.filter(function(y){return y.k===k})[0]}
   function sc(k){return function(r){var x=stp(r,k);return x.n==null?wt(r):(stepFig(r.b,x,r.f.r)+(x.pct!=null?'<small style="display:block;color:var(--muted2)">'+x.pct+'% of '+x.pbase+'</small>':''))}}
   function sv(k){return function(r){var x=stp(r,k);return x.n==null?-1:x.n}}
@@ -2630,7 +2676,7 @@ function resSec(){
      mc('net','Spent minus cost, AED',function(r){return r.net},fmt),
      mc('ret','Return, AED per AED 1',function(r){return r.rev==null?null:(r.cost?r.rev/r.cost:0)},function(v){return v.toFixed(1)},dash),
      mc('cps','Cost a sale, AED',function(r){return (r.paid&&r.cost!=null)?r.cost/r.paid:null},function(v){return v.toFixed(2)},dash)];
-    tb=tbl('ovrep',mcols,rows,{label:'Results by blast: clients paid, visits, spent and estimated cost',total:function(rs){var dd=rs.filter(function(r){return r.rev!=null}),rv=sum(dd.map(function(r){return r.rev})),cs=sum(dd.map(function(r){return r.cost})),pd=sum(dd.map(function(r){return r.paid})),vt=visTot(dd);return {b:'All blasts with numbers ('+dd.length+')',paid:fmt(pd),vis:(vt==null?'–':fmt(vt)),rev:fmt(rv),cost:fmt(cs),net:fmt(rv-cs),ret:cs?(rv/cs).toFixed(1):'',cps:pd?(cs/pd).toFixed(2):''}}});
+    tb=tbl('ovrep',mcols,rows,{label:'Results by blast: clients paid, visits, spent and estimated cost',total:function(rs){var dd=rs.filter(function(r){return r.rev!=null}),rv=sum(dd.map(function(r){return r.rev})),cs=sum(dd.map(function(r){return r.cost})),pd=sum(dd.map(function(r){return r.paid})),vt=visTot(dd);var tf=function(k,txt,n){return n?FIG(txt,function(){return repAll(rs,k)}):txt};return {b:'All blasts with numbers ('+dd.length+')',paid:tf('paid',fmt(pd),pd),vis:(vt==null?'–':tf('vis',fmt(vt),vt)),rev:tf('rev',fmt(rv),rv),cost:tf('cost',fmt(cs),cs),net:tf('net',fmt(rv-cs),rv-cs),ret:cs?tf('ret',(rv/cs).toFixed(1),rv/cs):'',cps:pd?tf('cps',(cs/pd).toFixed(2),cs):''}}});
   }else{
     var scols=[bcol,
      col('list','On the list','num',sv('list'),{disp:sd('list'),cell:sc('list')}),
@@ -2639,12 +2685,12 @@ function resSec(){
      col('wrote','Wrote back or tapped','num',sv('wrote'),{disp:sd('wrote'),cell:sc('wrote')}),
      col('booked','Booked or came in','num',sv('booked'),{disp:sd('booked'),cell:sc('booked')}),
      col('paid','Paid','num',sv('paid'),{disp:sd('paid'),cell:sc('paid')})];
-    tb=tbl('ovflow',scols,rows,{label:'Every blast from the list to the till',total:function(rs){var o={b:'All blasts with numbers'};['list','sent','arr','wrote','booked','paid'].forEach(function(k){o[k]=fmt(sum(rs.map(function(r){var x=stp(r,k);return x.n==null?0:x.n})))});return o}});
+    tb=tbl('ovflow',scols,rows,{label:'Every blast from the list to the till',total:function(rs){var o={b:'All blasts with numbers'};['list','sent','arr','wrote','booked','paid'].forEach(function(k){var n=sum(rs.map(function(r){var x=stp(r,k);return x.n==null?0:x.n}));o[k]=n?FIG(fmt(n),function(){return stepAll(rs,k)}):fmt(n)});return o}});
   }
   var best=rows.filter(function(r){return r.f.rev!=null}).sort(function(a,b){return b.f.rev-a.f.rev});
   var chip=best.length>1?'<span class="chip">Earned most: '+esc(best[0].b.n)+', AED '+fmt(best[0].f.rev)+(best[0].f.r.fake?' (example)':'')+'</span>':best.length?'<span class="chip">Only '+esc(best[0].b.n)+' has results so far</span>':'';
   var mode=ex()?'Example numbers, all made up. Smoothing is real.':'Live data, read '+LIVENOW+'.';
-  var tiles='<div class="db-tiles db-tiles-rep"><div><small>Clients paid</small><b>'+(d.length?fmt(P):'<span class="db-wait">Waiting</span>')+'</b><span>Paid at the till, all blasts with numbers.</span></div><div><small>Visits</small><b>'+(d.length?(VT==null?'<span class="db-wait">Not read</span>':fmt(VT)):'<span class="db-wait">Waiting</span>')+'</b><span>Till visits of those clients, from the day of their first message.</span></div><div><small>Spent</small><b>'+(d.length?'AED '+fmt(R):'<span class="db-wait">Waiting</span>')+'</b><span>Their till sales.</span></div><div><small>Est. blast cost</small><b>'+(d.length?'AED '+fmt(C):'<span class="db-wait">Waiting</span>')+'</b><span>Arrived messages × USD 0.046 × AED 3.81. Not Meta’s invoice.</span></div><div><small>Spent minus cost</small><b>'+(d.length?'AED '+fmt(R-C):'<span class="db-wait">Waiting</span>')+'</b><span>Before staff, product and rent.</span></div></div>';
+  var tiles='<div class="db-tiles db-tiles-rep"><div><small>Clients paid</small><b>'+(d.length?(P?FIG(fmt(P),function(){return repAll(rows,'paid')}):fmt(P)):'<span class="db-wait">Waiting</span>')+'</b><span>Paid at the till, all blasts with numbers.</span></div><div><small>Visits</small><b>'+(d.length?(VT==null?'<span class="db-wait">Not read</span>':(VT?FIG(fmt(VT),function(){return repAll(rows,'vis')}):fmt(VT))):'<span class="db-wait">Waiting</span>')+'</b><span>Till visits of those clients, from the day of their first message.</span></div><div><small>Spent</small><b>'+(d.length?(R?FIG('AED '+fmt(R),function(){return repAll(rows,'rev')}):'AED '+fmt(R)):'<span class="db-wait">Waiting</span>')+'</b><span>Their till sales.</span></div><div><small>Est. blast cost</small><b>'+(d.length?(C?FIG('AED '+fmt(C),function(){return repAll(rows,'cost')}):'AED '+fmt(C)):'<span class="db-wait">Waiting</span>')+'</b><span>Arrived messages × USD 0.046 × AED 3.81. Not Meta’s invoice.</span></div><div><small>Spent minus cost</small><b>'+(d.length?((R-C)?FIG('AED '+fmt(R-C),function(){return repAll(rows,'net')}):'AED '+fmt(R-C)):'<span class="db-wait">Waiting</span>')+'</b><span>Before staff, product and rent.</span></div></div>';
   var seg='<div class="enq-seg" role="group" aria-label="Show the table as"><span class="db-pk">Show</span><button type="button" data-a="rv:money" aria-pressed="'+(view==='money')+'">Money</button><button type="button" data-a="rv:steps" aria-pressed="'+(view==='steps')+'">Steps, list to paid</button></div>';
   var txt=repText(rows),pre=txt?'<pre class="db-pre" id="repPre">'+esc(txt)+'</pre>':'<p class="db-note">No blast has numbers yet, so there is nothing to copy.</p>';
   return sec('db-flow','4. Results by blast','Which blast earned the most, and what it cost. Money first; switch to Steps to follow each blast from the list to the till.',
