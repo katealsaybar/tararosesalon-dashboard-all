@@ -1861,7 +1861,7 @@ function want(n, sp) { return n > 0 ? sp : null; }
 function cell(row, k, n, sp) { row[k] = n; if (n > 0 && sp) { row._dn = row._dn || {}; row._dn[k] = sp; } return row; }
 function dnConv(sp) {
   function row(x) { var o = {}; Object.keys(x).forEach(function (k) { o[k] = x[k]; }); if (x._dn) { o._dn = {}; Object.keys(x._dn).forEach(function (k) { o._dn[k] = dnConv(x._dn[k]); }); } return o; }
-  return { title: String(sp.title || ''), cur: '', sk: sp.sk || '', views: (sp.views || []).map(function (v) { return { id: v.id, label: v.label, load: function () { var r = v.res, o = {}; Object.keys(r).forEach(function (k) { o[k] = r[k]; }); o.rows = (r.rows || []).map(row); if (r.foot) o.foot = row(r.foot); return Promise.resolve(o); } }; }) };
+  return { title: String(sp.title || ''), cur: '', sk: sp.sk || '', views: (sp.views || []).map(function (v) { if (v.load) return { id: v.id, label: v.label, load: v.load }; return { id: v.id, label: v.label, load: function () { var r = v.res, o = {}; Object.keys(r).forEach(function (k) { o[k] = r[k]; }); o.rows = (r.rows || []).map(row); if (r.foot) o.foot = row(r.foot); return Promise.resolve(o); } }; }) };
 }
 function openSplit(id) {
   var mk = FREG[id]; if (!mk) return;
@@ -2088,6 +2088,22 @@ function finDay(id){var f=forecast().fin[id];return f?f.d:99}
 /* ---- the figures: every one opens a window of counts, last step has no names ---- */
 function salRows(arr){return SN.map(function(s,i){return {w:s,n:arr[i]}})}
 function winSal(sk,title,arr,sub){var t=sum(arr);return win(sk,title+': '+fmt(t),res([{k:'w',l:'Salon'},{k:'n',l:'Clients',t:'num'}],salRows(arr),{w:'Total',n:t},sub,LAST()))}
+/* the clients behind a figure (Kate, 18 Dec 2026: "dapat ganyan", same list as December smoothing: Client opens her Client Book, Phone, Messaged from, Group, Status, Sent, Why).
+   Read from dec_blast_drill (migrations/dec_blast_drill.sql, Level 5 only) for this blast; metric and reason say which figure it is. A reader under Level 5 or a failed read gets the message in the window, the salon counts stay. */
+function clView(b,metric,reason,i,sub){
+  return {id:'c',label:'Clients',load:function(){
+    var a={p_blast:DBID[b.id],p_metric:metric};if(reason!=null)a.p_reason=reason;if(i!=null)a.p_salon=SK[i];
+    return decRpc('dec_blast_drill',a).then(function(r){
+      var rows=(r.rows||[]).map(function(x){var d=String(x.ph||'').replace(/[^\d+]/g,'');return {c:x.c||'',ph:d?(d.charAt(0)==='+'?d:'+'+d):'',s:SN[SK.indexOf(x.s)]||x.s||'',g:x.g||'',st:x.st||'',at:x.at?dubai(x.at,true):'',e:x.e||''}});
+      return {cols:[{k:'c',l:'Client',cb:'ph'},{k:'ph',l:'Phone'},{k:'s',l:'Messaged from'},{k:'g',l:'Group'},{k:'st',l:'Status'},{k:'at',l:'Sent, Dubai time'},{k:'e',l:'Why'}],rows:rows,
+        sub:sub||'',empty:'Nobody is here right now.',note:r.total>rows.length?'Showing the first '+fmt(rows.length)+' of '+fmt(r.total)+'.':'Names and phone numbers, Level 5 only.'};
+    });
+  }};
+}
+function winCl(b,sk,title,arr,sub,metric,reason){
+  var t=sum(arr),rs=SN.map(function(sn,i){return cell({w:sn},'n',arr[i],wins(sk+'-'+SK[i],title+', '+sn+': '+fmt(arr[i]),[clView(b,metric,reason,i,sub)]))});
+  return wins(sk,title+': '+fmt(t),[clView(b,metric,reason,null,sub),{id:'s',label:'By salon',res:res([{k:'w',l:'Salon'},{k:'n',l:'Clients',t:'num'}],rs,{w:'Total',n:t},sub,'Tap a number for the clients.')}]);
+}
 function winGroups(sk,title,groups,sub){var t=sum(groups.map(function(g){return g[1]}));return win(sk,title+': '+fmt(t),res([{k:'w',l:'Group'},{k:'n',l:'Clients',t:'num'}],groups.map(function(g){return {w:g[0],n:g[1]}}),{w:'Total',n:t},sub,LAST()))}
 function planFig(b,txt){
   return FIG(txt,function(){
@@ -2111,9 +2127,10 @@ function arrFig(b,which){
   var t=sum(arr);if(!t)return '0';
   var title={arrived:'Arrived (delivered or read)',bad:'Did not arrive',stop:'Asked to stop',queued:'Still to send',sent:'Sent so far',cancelled:'Left in the queue and cancelled'}[which];
   return FIG(fmt(t),function(){
-    var v=[{id:'s',label:'By salon',res:winSal('x',title,arr,b.full).views[0].res}];
-    if(which==='bad'){v.unshift({id:'r',label:'By reason',res:res([{k:'w',l:'Reason'},{k:'n',l:'Clients',t:'num'}],s.why.map(function(w){return cell({w:w[1]+' ('+w[0]+')'},'n',sum(w[2]),winSal('why-'+w[0],w[1],w[2],'Meta code '+w[0]))}),{w:'Total',n:t},'Not charged for any of them.','Tap a number for the salons.')})}
-    if(which==='arrived'){v.unshift({id:'r',label:'Read or only delivered',res:res([{k:'w',l:'Status'},{k:'n',l:'Clients',t:'num'}],[cell({w:'Read'},'n',sum(s.read),winSal('read','Read',s.read,'Opened the message')),cell({w:'Delivered, not read yet'},'n',sum(s.del),winSal('del','Delivered, not read',s.del,'On her phone, not opened'))],{w:'Total',n:t},'Counted by WhatsApp status.','Tap a number for the salons.')})}
+    var M={arrived:'reached',bad:'failed_dlv',stop:'stop',queued:'queued',sent:'sent_all',cancelled:'cancelled'}[which];
+    var v=winCl(b,'x',title,arr,b.full,M,null).views;
+    if(which==='bad'){v.unshift({id:'r',label:'By reason',res:res([{k:'w',l:'Reason'},{k:'n',l:'Clients',t:'num'}],s.why.map(function(w){return cell({w:w[1]+' ('+w[0]+')'},'n',sum(w[2]),winCl(b,'why-'+w[0],w[1],w[2],'Meta code '+w[0],'why',w[0]))}),{w:'Total',n:t},'Not charged for any of them.','Tap a number for the salons.')})}
+    if(which==='arrived'){v.unshift({id:'r',label:'Read or only delivered',res:res([{k:'w',l:'Status'},{k:'n',l:'Clients',t:'num'}],[cell({w:'Read'},'n',sum(s.read),winCl(b,'read','Read',s.read,'Opened the message','read',null)),cell({w:'Delivered, not read yet'},'n',sum(s.del),winCl(b,'del','Delivered, not read',s.del,'On her phone, not opened','delivered_only',null))],{w:'Total',n:t},'Counted by WhatsApp status.','Tap a number for the salons.')})}
     return {title:b.n+': '+title.toLowerCase()+': '+fmt(t),sk:'arr-'+b.id+'-'+which,views:v};
   });
 }
@@ -2148,7 +2165,7 @@ function hrow(lbl,small,tip,n,pcv,max,figHtml,cal){
 function reasonRows(b,s){
   var t=tried(s),bad=sum(s.bad);
   var rows=s.why.map(function(w){var n=sum(w[2]);var tip=w[1]+' ('+w[0]+'): '+n+' clients, '+pc(n,t)+'% of the '+fmt(t)+' tried. '+w[3];
-    return hrow(w[1],w[0]==='none'?'no Meta code':'Meta code '+w[0],tip,n,pc(n,t),bad,FIG(fmt(n),function(){return winSal('why-'+w[0],w[1],w[2],b.n+', Meta code '+w[0])}))}).join('');
+    return hrow(w[1],w[0]==='none'?'no Meta code':'Meta code '+w[0],tip,n,pc(n,t),bad,FIG(fmt(n),function(){return winCl(b,'why-'+w[0],w[1],w[2],b.n+', Meta code '+w[0],'why',w[0])}))}).join('');
   var st=sum(s.stop),cn=sum(s.cancelled);bad=Math.max(bad,cn);
   rows+=hrow('Asked to stop','replied STOP','Asked to stop: '+st+' clients, '+pc(st,t)+'% of those tried. A STOP on any December message keeps her off every other December blast.',st,pc(st,t),bad,arrFig(b,'stop'),true);
   if(cn)rows+=hrow('Left in the queue, then cancelled','never sent, % is of the audience','Never sent: '+cn+' clients. They were left in the queue and cancelled on 14 Dec 2026. They stay on the list.',cn,pc(cn,sum(b.plan)),bad,arrFig(b,'cancelled'),true);
