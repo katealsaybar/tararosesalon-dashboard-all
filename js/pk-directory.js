@@ -22,6 +22,11 @@ const PKD_GROUPS = [
 ];
 // The campaign pages whose figures are read here: page id -> the blast id dec_blast_live() takes (the same ids as the DBID map on each December page).
 const PKD_FIG = { decsmoothing: 'dec-smoothing', decblowdry: 'dec-blowdry', declapsed: 'dec-lapsed', declost: 'dec-lost', dec499: 'dec-499', decgifting: 'dec-gifting' };
+// Kate, 18 Dec 2026: "everything for December should be under Database Blasts, December". In the Message blasts list the parent page is decblasts and these are its children: they sit directly under it,
+// indented, newest first, while the list is in its default order (Ran, newest first). Sorting by another column puts them in that order, like any other row.
+const PKD_DEC_PARENT = 'decblasts';
+const PKD_DEC_KIDS = ['decsmoothing', 'decblowdry', 'declapsed', 'declost', 'dec499', 'decgifting', 'deccheatsheet', 'decnewsletter', 'giftsell', 'gifttracker'];
+const pkdSortKey = r => r.view === PKD_DEC_PARENT ? '2026-12-31~9' : PKD_DEC_KIDS.includes(r.view) ? '2026-12-31~' + r.start : r.start;
 // The other three lists. ran = what a person reads; start and end (ISO days, end null = no end day) make the Status; kind says what the page is.
 // A new campaign page is one more line here, with the page's id from pages.js.
 const PKD_LISTS = [
@@ -50,6 +55,7 @@ const PKD_LISTS = [
     { view: 'discountsvouchers', kind: 'Performance', name: 'Discounts and Vouchers', what: 'Phorest’s Discounts and Client Vouchers lists, archived ones included, with balances and what is outstanding.', ran: '2026', start: '2026-01-01', end: null }] }
 ];
 let pkdRows = [], pkdFailed = [], pkdAt = '', pkdBusy = false, pkdTs = {}, pkdVis = [], pkdFig = {}, pkdItems = {};
+let pkdDecOpen = true;   // the December pages under Database Blasts, December are shown (the small arrow on that row hides them)
 let pkdQ = '', pkdPark = false, pkdDesc = true, pkdMonth = 'all';   // search words, "Show parked" ticked, Description column on, Month picked (all or 2026-12)
 
 const pkdEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -101,7 +107,8 @@ async function pkdReadFigs() {
   const out = {};
   res.forEach((r, i) => {
     const d = r.status === 'fulfilled' && !r.value.error ? r.value.data : null;
-    out[ids[i]] = d && Array.isArray(d.paid) ? { c: pkdArr(d.paid), s: Math.round(pkdArr(d.rev)) } : { err: true };
+    // first and last are the blast's own first_send and last_send (what the sender actually did), used for the Ran column.
+    out[ids[i]] = d && Array.isArray(d.paid) ? { c: pkdArr(d.paid), s: Math.round(pkdArr(d.rev)), first: d.first_send || '', last: d.last_send || '' } : { err: true };
     if (!d) console.error('dec_blast_live', PKD_FIG[ids[i]], r.reason || (r.value && r.value.error));
   });
   return out;
@@ -200,7 +207,10 @@ function pkdMonths() {
   return [...set].sort().reverse();
 }
 const pkdMatch = r => !pkdQ || pkdQ.toLowerCase().split(/\s+/).filter(Boolean).every(w => ((r.name || '') + ' ' + (r.what || '') + ' ' + (r.cat || '') + ' ' + (r.kind || '')).toLowerCase().includes(w));
-const pkdRowsOf = l => (l.packages ? pkdRows : l.shown).filter(r => (l.packages || pkdPark || !r.parked) && pkdInMonth(r) && pkdMatch(r));
+// A search always shows its matches, so the December pages are only folded away when nothing is typed.
+const pkdRowsOf = l => (l.packages ? pkdRows : l.shown).filter(r => (l.packages || pkdPark || !r.parked) && pkdInMonth(r) && pkdMatch(r) && !(r.kid && !pkdDecOpen && !pkdQ));
+const pkdKidN = () => { const l = pkdVis.find(x => x.id === 'pd-blasts'); return l ? l.shown.filter(r => r.kid && !r.parked && pkdInMonth(r)).length : 0; };
+const pkdTog = r => { const n = r.view === PKD_DEC_PARENT && !pkdQ ? pkdKidN() : 0; return n ? `<div><button type="button" class="pd-tog" data-pkd="dec" aria-expanded="${pkdDecOpen}" aria-label="Show or hide the ${n} December pages"><span class="chev" aria-hidden="true">▾</span><span>${n} December pages</span></button></div>` : ''; };
 
 // A figure of a campaign: the number as a link to its page, a dash with the reason when it is not read. A course or offer row carries its own figures (r.fig); a campaign's come from its page's function.
 const pkdFigOf = r => r.fig || pkdFig[r.view];
@@ -209,6 +219,22 @@ function pkdFigCell(r, k) {
   if (f && !f.err && f[k] != null) return pkdGo(r.view, pkdN(f[k]), 'pd-link', f.tip && f.tip[k]);
   const why = r.fig ? (r.fig.why && r.fig.why[k]) || 'Not counted' : r.stat === 'Upcoming' ? 'Not started yet' : f && f.err ? 'Not available to you, or it did not load' : k === 'v' && f ? 'Not read yet: the page’s function has no visit count' : 'Not read here yet: open the page for its figures';
   return `<span class="ad-zero" title="${pkdEsc(why)}">–</span>`;
+}
+// Ran: for a blast that has sent, the real first and last send from its own results, in Dubai time (Kate, 18 Dec 2026: the typed times were not accurate). Before a blast has sent, the planned times typed on the row show.
+const pkdDubai = (iso, withDay) => {
+  const d = new Date(iso), o = { timeZone: 'Asia/Dubai' };
+  const day = d.toLocaleDateString('en-GB', Object.assign({ day: 'numeric', month: 'short', year: 'numeric' }, o));
+  const tm = d.toLocaleTimeString('en-GB', Object.assign({ hour: 'numeric', minute: '2-digit', hour12: true }, o)).toUpperCase();
+  return withDay ? day + ', ' + tm : tm;
+};
+function pkdRan(r) {
+  const f = r.view && pkdFig[r.view];
+  if (!f || f.err || !f.first) return r.ran;
+  const a = new Date(f.first), b = f.last ? new Date(f.last) : null, key = x => x.toLocaleDateString('en-GB', { timeZone: 'Asia/Dubai' });
+  const tail = r.view === 'dec499' ? ', each salon’s WhatsApp' : '';
+  if (r.end == null) return 'From ' + pkdDubai(f.first, true) + tail;
+  if (!b || +a === +b) return pkdDubai(f.first, true) + tail;
+  return (key(a) === key(b) ? pkdDubai(f.first, true) + ' to ' + pkdDubai(f.last, false) : pkdDubai(f.first, true) + ' to ' + pkdDubai(f.last, true)) + tail;
 }
 const pkdFigRaw = (r, k) => { const f = pkdFigOf(r); return f && !f.err && f[k] != null ? f[k] : -1; };
 const pkdFigDisp = (r, k) => { const f = pkdFigOf(r); return f && !f.err && f[k] != null ? String(f[k]) : '–'; };
@@ -232,11 +258,11 @@ function pkdMake(id, rows, cols, extra) {
 }
 function pkdTables() {
   const camp = l => [
-    pkdCol('g', 'Campaign', 'txt', r => r.name, r => r.name, r => '<b>' + pkdGo(r.view, pkdEsc(r.name), 'pd-link', pkdDesc ? '' : r.what) + '</b><span class="pd-mst">' + pkdPill(r.stat) + '</span>'),
+    pkdCol('g', 'Campaign', 'txt', r => r.name, r => r.name, r => (r.kid ? '<span class="pd-kid" aria-label="Part of Database Blasts, December">↳ </span>' : '') + '<b>' + pkdGo(r.view, pkdEsc(r.name), 'pd-link', pkdDesc ? '' : r.what) + '</b><span class="pd-mst">' + pkdPill(r.stat) + '</span>' + pkdTog(r)),
     Object.assign(pkdCol('ds', 'Description', 'txt', r => r.what, r => r.what, r => '<span class="pd-desc">' + pkdEsc(r.what) + '</span>'), { hide: () => !pkdDesc }),
     pkdCol('st', 'Status', 'txt', r => r.stat, r => r.stat, r => pkdPill(r.stat)),
     pkdCol('kd', 'Kind', 'txt', r => r.kind, r => r.kind, r => '<span class="ad-tag">' + pkdEsc(r.kind) + '</span>'),
-    pkdCol('fs', 'Ran', 'txt', r => r.start, r => r.ran, r => pkdEsc(r.ran)),
+    pkdCol('fs', 'Ran', 'txt', r => pkdSortKey(r), r => pkdRan(r), r => pkdEsc(pkdRan(r))),
     pkdCol('oc', 'Overall clients', 'num', r => pkdFigRaw(r, 'c'), r => pkdFigDisp(r, 'c'), r => pkdFigCell(r, 'c')),
     pkdCol('ov', 'Overall visits', 'num', r => pkdFigRaw(r, 'v'), r => pkdFigDisp(r, 'v'), r => pkdFigCell(r, 'v')),
     pkdCol('os', 'Overall sales (AED)', 'num', r => pkdFigRaw(r, 's'), r => pkdFigDisp(r, 's'), r => pkdFigCell(r, 's'))];
@@ -254,7 +280,7 @@ function pkdTables() {
         pkdCol('mt', 'Match', 'txt', g => g.match, g => g.match, g => '<span class="pd-pill ' + (g.pt.length ? 'soon' : 'live') + '">' + (g.pt.length ? PKD_IC.warn : PKD_IC.ok) + pkdEsc(g.match) + '</span>', true),
         pkdCol('av', 'AED a sale', 'num', g => g.sales ? Math.round(g.aed / g.sales) : 0, g => g.sales ? pkdN(g.aed / g.sales) : '–', g => g.sales ? pkdN(g.aed / g.sales) : '<span class="ad-zero">–</span>', true)],
         { sort: { k: 's', dir: -1 } });
-    } else pkdMake(l.tbl, () => pkdRowsOf(l), camp(l));
+    } else pkdMake(l.tbl, () => pkdRowsOf(l), camp(l), { rowCls: r => r.view === PKD_DEC_PARENT && l.id === 'pd-blasts' ? 'pd-parent' : r.kid ? 'pd-kidrow' : '' });
   });
 }
 
@@ -281,7 +307,7 @@ function pkdPaint() {
     <div class="pd-search"><label class="pd-sr" for="pkdQ">Search campaigns</label><input id="pkdQ" type="search" placeholder="Search campaigns" autocomplete="off" enterkeyhint="search" value="${pkdEsc(pkdQ)}"></div>
     <button class="ad-btn" type="button" onclick="renderCampaignsDirectory(true)">Refresh</button></div></div>`;
   // The lists this reader has rows in, in order. A list with no rows is left out, and so is its entry in On this page.
-  const pkdShown = l => { const it = l.items && pkdItems[l.id], base = l.rows.filter(r => pkdCan(r.view) && !(it && l.drop.includes(r.view))); return base.concat(it || []).map(r => Object.assign({}, r, { stat: pkdStat(r, today) })); };
+  const pkdShown = l => { const it = l.items && pkdItems[l.id], base = l.rows.filter(r => pkdCan(r.view) && !(it && l.drop.includes(r.view))); return base.concat(it || []).map(r => Object.assign({}, r, { stat: pkdStat(r, today), kid: l.id === 'pd-blasts' && PKD_DEC_KIDS.includes(r.view) })); };
   pkdVis = PKD_LISTS.map(l => l.packages ? Object.assign({}, l, { shown: pkdRows }) : Object.assign({}, l, { shown: pkdShown(l) }))
     .filter(l => l.packages ? l.shown.length : l.shown.some(r => !r.parked));
   if (!pkdVis.length) { el.innerHTML = head() + `<div class="ad-state">The directory did not load. Press Refresh to try again.</div>`; pkdRail(false); return; }
@@ -316,6 +342,7 @@ function pkdPaint() {
   });
   h += `<details class="more" id="pd-counted"><summary>How these numbers are counted</summary>
       <p class="ad-sub"><b>Overall clients</b> are the clients who paid at the till after the blast reached her. A client who was already booked ahead when the list was built counts for nothing. <b>Overall sales (AED)</b> is what those clients spent. Both are read from the same function as that campaign’s own page, so the number here is the number there. Only the December blast pages are read so far, and a campaign you may not read shows a dash.</p>
+      <p class="ad-sub"><b>Ran</b>, for a December blast that has sent, is the time of its first and last send read from its own results (Dubai time). Before it has sent, the planned times show.</p>
       <p class="ad-sub"><b>Overall visits</b> are not read yet: the function behind the blast pages has no visit count. Until it does, every row shows a dash. A dash on any figure means the page has no figures here yet, or the campaign has not started. It is never a zero.</p>
       <p class="ad-sub"><b>Courses and Offers</b> have one row each, read from Courses Performance and Active Deals Performance (lifetime). On a course row, <b>Overall sales (AED)</b> is what was paid for that course (refunds taken off) and <b>Overall visits</b> are the sessions used on it. On an offer row, Overall sales is what was paid for that offer, and visits are not counted. <b>Overall clients</b> is a dash on both, because those two reports have no client ids. An offer found by price is marked a price test and is not exact. A course or deal sold under a new name shows up here once that name is added to the two pages’ lists.</p>
       <p class="ad-sub">These are never added across campaigns, because one client can be in several of them. Click a number to open that campaign’s page.</p>
@@ -335,6 +362,7 @@ function pkdPaint() {
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('#pkDirContent [data-pkd]'); if (!b) return;
   if (b.dataset.pkd === 'desc') { pkdDesc = !pkdDesc; pkdRedraw(); }
+  if (b.dataset.pkd === 'dec') { pkdDecOpen = !pkdDecOpen; pkdRedraw(); const nb = document.querySelector('#pkDirContent [data-pkd="dec"]'); if (nb) nb.focus(); }
   if (b.dataset.pkd === 'clearq') { const hadQ = !!pkdQ; pkdQ = ''; if (!hadQ) pkdMonth = 'all'; pkdPaint(); }
 });
 document.addEventListener('change', e => {
