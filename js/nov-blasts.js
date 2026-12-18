@@ -1595,7 +1595,7 @@
     var all = tasks(), open = all.filter(function (t) { return !isDone(t.id); }), dn = all.filter(function (t) { return isDone(t.id); }), pre = item('pre'), rules = (pre && pre.data.rules) || [], ed = canEdit();
     function row(t) {
       var done = isDone(t.id), st = done ? 'done' : (t.state || 'open'), mo = more === t.id;
-      return '<div class="nvb-row' + (done ? ' isdone' : '') + '"><div class="top"><span class="nvb-state ' + esc(st) + '" aria-hidden="true"></span><div><div class="t">' + esc(t.t) + '</div><div class="m">Owner <b>' + esc(t.owner) + '</b> · By <b>' + esc(t.due) + '</b>' + (st === 'wait' && t.wait ? ' · <span class="w">' + esc(t.wait) + '</span>' : '') + (st === 'later' ? ' · Not due yet' : '') + '</div></div>' +
+      return '<div class="nvb-row' + (done ? ' isdone' : '') + '"><div class="top">' + (ed ? '<button type="button" class="nvb-tick" role="checkbox" aria-checked="' + done + '" aria-label="' + esc(t.t) + '" data-nvb="done:' + esc(t.id) + '">' : '') + '<span class="nvb-state ' + esc(st) + '" aria-hidden="true"></span>' + (ed ? '</button>' : '') + '<div><div class="t">' + esc(t.t) + '</div><div class="m">Owner <b>' + esc(t.owner) + '</b> · By <b>' + esc(t.due) + '</b>' + (st === 'wait' && t.wait ? ' · <span class="w">' + esc(t.wait) + '</span>' : '') + (st === 'later' ? ' · Not due yet' : '') + '</div></div>' +
         '<div class="acts"><button type="button" data-nvb="more:' + esc(t.id) + '" aria-expanded="' + mo + '">' + (mo ? 'Hide detail' : 'Detail') + '</button>' + (ed ? '<button type="button" data-nvb="done:' + esc(t.id) + '">' + (done ? 'Undo' : 'Mark done') + '</button>' : '') + '</div></div>' +
         (mo ? '<div class="more"><p>' + esc(t.d) + '</p></div>' : '') + '</div>';
     }
