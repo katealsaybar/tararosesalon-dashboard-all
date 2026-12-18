@@ -6,7 +6,7 @@
  },
  "clientbook": {
   "created": "2026-10-22",
-  "fp": "16ea7b56fbaf",
+  "fp": "3accdeda6597",
   "modified": "2026-12-11"
  },
  "clientmix": {
@@ -76,7 +76,7 @@
  },
  "dec499": {
   "created": "2026-12-14",
-  "fp": "0e9edb71c41a",
+  "fp": "6150b1422ff1",
   "modified": "2026-12-18"
  },
  "decblasts": {
@@ -86,7 +86,7 @@
  },
  "decblowdry": {
   "created": "2026-12-14",
-  "fp": "914df5ea0bc0",
+  "fp": "2b4ba09afb26",
   "modified": "2026-12-18"
  },
  "deccheat": {
@@ -101,17 +101,17 @@
  },
  "decgifting": {
   "created": "2026-12-14",
-  "fp": "c313290c7ab0",
+  "fp": "d6c2e0af7fb3",
   "modified": "2026-12-18"
  },
  "declapsed": {
   "created": "2026-12-14",
-  "fp": "ab3bfc28c437",
+  "fp": "b52392d1b52d",
   "modified": "2026-12-18"
  },
  "declost": {
   "created": "2026-12-14",
-  "fp": "4381d9b52105",
+  "fp": "f80e2318c9ec",
   "modified": "2026-12-18"
  },
  "decnewsletter": {
@@ -228,7 +228,7 @@
  "novblasts": {
   "bump": 2,
   "created": "2026-11-02",
-  "fp": "a0d37661ef65",
+  "fp": "928ba1a99938",
   "modified": "2026-12-18"
  },
  "one2ones": {
@@ -263,7 +263,7 @@
  },
  "pkdir": {
   "created": "2026-11-26",
-  "fp": "ef86f5bf4d81",
+  "fp": "618cf85c8cf5",
   "modified": "2026-12-18"
  },
  "products": {
@@ -300,6 +300,11 @@
   "created": "2026-04-13",
   "fp": "e1541142211a",
   "modified": "2026-12-01"
+ },
+ "segmentation": {
+  "created": "2026-12-18",
+  "fp": "16445ec6f746",
+  "modified": "2026-12-18"
  },
  "servicecal": {
   "created": "2026-11-17",
