@@ -169,7 +169,7 @@
 #pkDirContent tr.sx-grp:has(.sx-grpin:empty){display:none}
 #pkDirContent .pd-gn{color:var(--muted);font-size:13px}
 #pkDirContent .pd-kid{color:var(--muted);margin-left:14px}
-#pkDirContent .pd-tog{display:inline-flex;align-items:center;gap:6px;margin:2px 0 0 -6px;padding:2px 6px;border:0;border-radius:6px;background:none;color:var(--muted);font:inherit;font-size:13px;cursor:pointer}
+#pkDirContent .pd-tog{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;margin:2px 0 0 -6px;padding:2px 6px;border:0;border-radius:6px;background:none;color:var(--muted);font:inherit;font-size:13px;cursor:pointer}
 #pkDirContent .pd-tog:hover{color:var(--text);background:var(--surface)}
 #pkDirContent .pd-tog .chev{display:inline-block;transition:transform .15s}
 #pkDirContent .pd-tog[aria-expanded=false] .chev{transform:rotate(-90deg)}
