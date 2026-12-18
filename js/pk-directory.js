@@ -26,7 +26,7 @@ const PKD_FIG = { decsmoothing: 'dec-smoothing', decblowdry: 'dec-blowdry', decl
 // indented, newest first, while the list is in its default order (Ran, newest first). Sorting by another column puts them in that order, like any other row.
 const PKD_DEC_PARENT = 'decblasts';
 const PKD_DEC_KIDS = ['decsmoothing', 'decblowdry', 'declapsed', 'declost', 'dec499', 'decgifting', 'deccheatsheet', 'decnewsletter', 'giftsell', 'gifttracker'];
-const pkdSortKey = r => r.view === PKD_DEC_PARENT ? '2026-12-31~9' : PKD_DEC_KIDS.includes(r.view) ? '2026-12-31~' + r.start : r.start;
+const pkdSortKey = r => r.view === PKD_DEC_PARENT ? '2026-12-31~z' : PKD_DEC_KIDS.includes(r.view) ? '2026-12-31~' + r.start : r.start;
 // The other three lists. ran = what a person reads; start and end (ISO days, end null = no end day) make the Status; kind says what the page is.
 // A new campaign page is one more line here, with the page's id from pages.js.
 const PKD_LISTS = [
@@ -236,6 +236,9 @@ function pkdRan(r) {
   if (!b || +a === +b) return pkdDubai(f.first, true) + tail;
   return (key(a) === key(b) ? pkdDubai(f.first, true) + ' to ' + pkdDubai(f.last, false) : pkdDubai(f.first, true) + ' to ' + pkdDubai(f.last, true)) + tail;
 }
+// Kate, 18 Dec 2026: "by default, arranged per month". While a list is sorted by Ran (its default, newest first) a heading row opens each month: December 2026, November 2026, October 2026 and so on.
+// A row belongs to the month it started in (the December pages all to December). Sort by another column and the headings step aside, like any other group heading in the shared table.
+const pkdMonthGroup = { k: 'fs', key: r => String(pkdSortKey(r) || '').slice(0, 7), head: (g, r, n) => `<b>${pkdEsc(pkdMonthName(g))}</b><span class="pd-gn">${n} ${n === 1 ? 'row' : 'rows'}</span>` };
 const pkdFigRaw = (r, k) => { const f = pkdFigOf(r); return f && !f.err && f[k] != null ? f[k] : -1; };
 const pkdFigDisp = (r, k) => { const f = pkdFigOf(r); return f && !f.err && f[k] != null ? String(f[k]) : '–'; };
 
@@ -258,7 +261,7 @@ function pkdMake(id, rows, cols, extra) {
 }
 function pkdTables() {
   const camp = l => [
-    pkdCol('g', 'Campaign', 'txt', r => r.name, r => r.name, r => (r.kid ? '<span class="pd-kid" aria-label="Part of Database Blasts, December">↳ </span>' : '') + '<b>' + pkdGo(r.view, pkdEsc(r.name), 'pd-link', pkdDesc ? '' : r.what) + '</b><span class="pd-mst">' + pkdPill(r.stat) + '</span>' + pkdTog(r)),
+    pkdCol('g', 'Campaign', 'txt', r => r.name, r => r.name, r => (r.kid ? '<span class="pd-kid" aria-label="Part of Database Blasts, December">↳ </span>' : '') + '<b>' + pkdGo(r.view, pkdEsc(r.kid ? r.name.replace(/^Database Blasts, December: /, '') : r.name), 'pd-link', pkdDesc ? '' : r.what) + '</b><span class="pd-mst">' + pkdPill(r.stat) + '</span>' + pkdTog(r)),
     Object.assign(pkdCol('ds', 'Description', 'txt', r => r.what, r => r.what, r => '<span class="pd-desc">' + pkdEsc(r.what) + '</span>'), { hide: () => !pkdDesc }),
     pkdCol('st', 'Status', 'txt', r => r.stat, r => r.stat, r => pkdPill(r.stat)),
     pkdCol('kd', 'Kind', 'txt', r => r.kind, r => r.kind, r => '<span class="ad-tag">' + pkdEsc(r.kind) + '</span>'),
@@ -280,7 +283,7 @@ function pkdTables() {
         pkdCol('mt', 'Match', 'txt', g => g.match, g => g.match, g => '<span class="pd-pill ' + (g.pt.length ? 'soon' : 'live') + '">' + (g.pt.length ? PKD_IC.warn : PKD_IC.ok) + pkdEsc(g.match) + '</span>', true),
         pkdCol('av', 'AED a sale', 'num', g => g.sales ? Math.round(g.aed / g.sales) : 0, g => g.sales ? pkdN(g.aed / g.sales) : '–', g => g.sales ? pkdN(g.aed / g.sales) : '<span class="ad-zero">–</span>', true)],
         { sort: { k: 's', dir: -1 } });
-    } else pkdMake(l.tbl, () => pkdRowsOf(l), camp(l), { rowCls: r => r.view === PKD_DEC_PARENT && l.id === 'pd-blasts' ? 'pd-parent' : r.kid ? 'pd-kidrow' : '' });
+    } else pkdMake(l.tbl, () => pkdRowsOf(l), camp(l), { group: l.id === 'pd-blasts' ? pkdMonthGroup : undefined, rowCls: r => r.view === PKD_DEC_PARENT && l.id === 'pd-blasts' ? 'pd-parent' : r.kid ? 'pd-kidrow' : '' });
   });
 }
 
