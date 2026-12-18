@@ -439,7 +439,7 @@
       ${kpi('Top clients', n0(o.top), 'Spent AED 4,000 or more in ' + win + '. ' + n0(o.top_can) + ' of them can be messaged.')}
     </div>
     <div class="sgm-card">
-      <div class="sgm-bar1" role="img" aria-label="${esc(segs.map(s => SEGNAME[s.seg] + ' ' + n0(s.n)).join(', '))}">${segs.map(s => `<i class="sgm-c-${s.seg}" style="flex:${Math.max(s.n, 1)}" title="${esc(SEGNAME[s.seg])}: ${n0(s.n)}"></i>`).join('')}</div>
+      <div class="sgm-bar1" role="img" tabindex="0" data-bh data-bh-multi aria-label="${esc(segs.map(s => SEGNAME[s.seg] + ' ' + n0(s.n)).join(', '))}" data-tip="${esc(segs.map(s => SEGNAME[s.seg] + ' ' + n0(s.n)).join(', ') + ', of ' + n0(base) + ' clients on file.')}">${segs.map(s => `<i class="sgm-c-${s.seg}" data-bh-fill style="flex:${Math.max(s.n, 1)}" data-t="${esc(SEGNAME[s.seg] + ': ' + n0(s.n) + ' of ' + n0(base) + ' clients (' + pct(s.n, base) + ')')}"></i>`).join('')}</div>
       <div class="sgm-leg">${segs.map(s => `<span><i class="sgm-dot sgm-c-${s.seg}"></i>${esc(SEGNAME[s.seg])} ${n0(s.n)}</span>`).join('')}</div>
       <p class="sgm-note" style="margin-top:0">${n0(sumSeg)} of ${n0(base)} clients on file, the five segments add up${sumSeg === base ? '' : ' (they should: tell Kate)'}.</p>
     </div>
@@ -700,6 +700,9 @@
 
   // ── EVENTS ───────────────────────────────────────────────────────────────────────────
   function wire(root) {
+    // The segment bar: the shared bar card (js/bar-hover.js) says which segment the pointer is on, above the bar, so the legend stays readable. No native title tooltip.
+    const barTip = e => { const i = e.target.closest && e.target.closest('.sgm-bar1 i[data-t]'); if (i) i.parentElement.setAttribute('data-tip', i.getAttribute('data-t')); };
+    ['mouseover', 'mousemove', 'click'].forEach(ev => root.addEventListener(ev, barTip));
     root.addEventListener('click', e => {
       const t = e.target, q = s => t.closest && t.closest(s);
       let b;
