@@ -79,6 +79,16 @@
 .cp-showing{font-size:13px;background:var(--bg);border:1px solid var(--border);border-radius:999px;padding:3px 6px 3px 12px;display:inline-flex;gap:6px;align-items:center}
 .cp-showing button{padding:0;width:40px;height:40px;margin:-8px -3px -8px 0;border-radius:50%;line-height:1}
 .cb-why{margin:0 0 2px}
+/* Folded by default (Kate, 18 Dec 2026): the three why lines open with one tap on the row. */
+.cb-whyd>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:44px;box-sizing:border-box;border-top:2px solid var(--accent);padding:4px 2px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.cb-whyd>summary::-webkit-details-marker{display:none}
+.cb-whyd>summary::before{content:'';flex:none;width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+.cb-whyd[open]>summary::before{transform:rotate(45deg)}
+.cb-whyd>summary:hover{color:var(--text)}
+.cb-whyd>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.cb-whyd-h{margin-left:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-transform:none;letter-spacing:0;font-size:13px}
+.cb-whyd[open]>summary .cb-whyd-h{display:none}
+@media(prefers-reduced-motion:reduce){.cb-whyd>summary::before{transition:none}}
 .cb-next{display:block;border:1.5px solid var(--accent,#3AA892);border-radius:12px;background:color-mix(in srgb,var(--accent,#3AA892) 10%,var(--surface));padding:10px 14px;margin:0 14px 10px;font-size:14.5px;color:var(--text);text-decoration:none}
 .cb-next b{font-weight:600;overflow-wrap:anywhere}
 .cb-steps{margin:0 14px 10px;border-radius:12px;background:color-mix(in srgb,var(--accent-butter,#F2E3B5) 45%,var(--surface));padding:12px 14px;font-size:14px}
@@ -436,9 +446,9 @@ button.tk-pill{cursor:pointer}
     var nOpen = cards.filter(function (x) { return x.stage !== 'closed'; }).length;
     var head = '<div><h1>' + (need ? (need === 1 ? 'One needs you today' : need + ' need you today') : 'Nothing is waiting for you') + '</h1>' +
       '<p class="sub">' + (parts.length ? 'Across the pipeline: ' + parts.join(', ') + '.' : (nOpen ? 'Everything open is with someone and on track.' : 'No open complaints right now.')) + '</p></div>' +
-      '<div class="cp-why cb-why"><p><b>Why this board.</b> Each complaint is a client who told us something went wrong, and how fast we answer decides whether the client stays.</p>' +
+      '<details class="cb-whyd"><summary><span>Why this board</span><span class="cb-whyd-h">Why the clocks &middot; If we do nothing</span></summary><div class="cp-why cb-why"><p><b>Why this board.</b> Each complaint is a client who told us something went wrong, and how fast we answer decides whether the client stays.</p>' +
       '<p><b>Why the clocks.</b> A complaint nobody takes moves on to the next person, and one nobody takes at all lands in Stuck for a leader.</p>' +
-      '<p><b>If we do nothing.</b> The client waits for an answer, and a problem we could have fixed becomes a client we lost.</p></div>';
+      '<p><b>If we do nothing.</b> The client waits for an answer, and a problem we could have fixed becomes a client we lost.</p></div></details>';
     var nx = nextOne(cards);
     var next = nx ? '<a class="cb-next" href="' + bhref(nx[0]) + '" target="_blank" rel="noopener">Your next one: <b>' + esc(tname(nx[0])) + '</b>. ' + esc(nx[1]) + '.</a>' : '';
     var steps = guideOpen() ? '<div class="cb-steps" role="region" aria-label="How this works"><ol><li>Open a card, or tap its button to take it.</li><li>Tell us what the client said.</li><li>Close it and say how it ended.</li></ol>' +

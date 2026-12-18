@@ -109,9 +109,10 @@ async function renderWvBlast() {
   const body = parts[mode];
   const intro = mode === 'all' ? `<section class="slv-intro"><h2>Wellness Voucher Message and Email Blasts</h2>
     <div class="wv-why">
+      <details class="why-wall-d"><summary><span class="why-wall-k">Why this page</span><span class="why-wall-h">Why now &middot; If we do nothing</span></summary>
       <p><b>Why this?</b> The voucher closes on 31 Oct. This page shows what each blast cost and brought in.</p>
       <p id="wvWhyNow"><b>Why now?</b> Blast 4, the last push, goes out on Mon 26 Oct, from the send panel on its page.</p>
-      <p id="wvWhyNo"><b>If we do nothing?</b> The clients on the last-push list will not hear from us before it closes.</p>
+      <p id="wvWhyNo"><b>If we do nothing?</b> The clients on the last-push list will not hear from us before it closes.</p></details>
       <p id="wvSoFar"></p>
       <p class="wv-act" id="wvNext"><b>Next step:</b> Mon 26 Oct, Kate sends Blast 4 with the Send button on the Blast 4 page, or schedules it from there.${wvPerfOnly() ? ' This page shows the money only.' : ''}</p>
     </div></section>` : `<section class="slv-intro"><h2>Wellness Voucher Message and Email Blasts</h2>

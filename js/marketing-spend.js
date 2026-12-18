@@ -170,11 +170,11 @@ function mspendPaint(el) {
   const synced = s && s.last_ok_at ? new Date(s.last_ok_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : null;
 
   // ── 1. The why, in three lines.
-  const why = `<div class="ms-why">
+  const why = `<details class="why-wall-d ms-why-d"><summary><span class="why-wall-k">Why this page</span><span class="why-wall-h">Why now &middot; What it changes</span></summary><div class="ms-why">
       <div class="ms-why-i"><div class="ms-why-n">01</div><div class="ms-why-t">Why this page</div><div class="ms-why-b">Marketing is one of the biggest things we pay for. This shows what it buys: new clients.</div></div>
       <div class="ms-why-i"><div class="ms-why-n">02</div><div class="ms-why-t">Why now</div><div class="ms-why-b">The agency came off in October, so this is the first month we can read without its fee.</div></div>
       <div class="ms-why-i"><div class="ms-why-n">03</div><div class="ms-why-t">What it changes</div><div class="ms-why-b">The next dirham goes where a client really costs least, decided from numbers and not a feeling.</div></div>
-    </div>`;
+    </div></details>`;
 
   // ── 2. The answer, then the four numbers and the picture.
   const answer = cac !== null && ltgp

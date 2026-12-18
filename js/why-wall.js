@@ -16,10 +16,27 @@ function whyWall(items, thisWeek) {
   if (!list.length) return '';
   const cells = list.map((it, i) =>
     `<div class="why-wall-i"><div class="why-wall-n">0${i + 1}</div><div class="why-wall-t">${whyWallEsc(it[0])}</div><div class="why-wall-b">${whyWallEsc(it[1])}</div></div>`).join('');
+  // Folded by default (Kate, 18 Dec 2026: "naka hide by default tapos i collapse na lang as needed", every page). The section stays the same hook for the page
+  // guide and the On this page nav; the three lines sit inside a closed <details> and open with one tap on the row.
+  const hint = list.slice(1).map(it => whyWallEsc(it[0])).join(' &middot; ');
   return `<section class="why-wall" aria-label="Why this page">`
+    + `<details class="why-wall-d"><summary><span class="why-wall-k">${whyWallEsc(list[0][0])}</span>`
+    + (hint ? `<span class="why-wall-h">${hint}</span>` : '') + `</summary>`
     + (cells ? `<div class="why-wall-g" style="--wn:${list.length}">${cells}</div>` : '')
-    + `</section>`;
+    + `</details></section>`;
 }
+
+// Printing and saving a page as PDF would drop the folded lines: open every Why wall while printing, then put them back as they were.
+(function () {
+  if (typeof window === 'undefined' || window.__whyWallPrint) return;
+  window.__whyWallPrint = true;
+  let was = [];
+  window.addEventListener('beforeprint', () => {
+    was = Array.prototype.filter.call(document.querySelectorAll('details.why-wall-d'), d => !d.open);
+    was.forEach(d => { d.open = true; });
+  });
+  window.addEventListener('afterprint', () => { was.forEach(d => { d.open = false; }); was = []; });
+})();
 
 // The sentence that used to open Podium Race, Quadrant, 13 Week and Benchmarks ("Dashboard sign-ins are for coordinators...").
 function whyFoot() {

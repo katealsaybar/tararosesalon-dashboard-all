@@ -1,6 +1,17 @@
 /* The shared Why wall (why-wall.js, Kate 23 Oct 2026). Three across on a laptop, one under another on a phone; the This week line sits under them
    with a bar on its left. Same look as Marketing Spend's own three lines. */
 .why-wall{margin:0 0 16px}
+/* Folded by default (Kate, 18 Dec 2026). The closed row is one line: the first title, then the other two titles in muted text. */
+.why-wall-d>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:44px;box-sizing:border-box;border-top:2px solid var(--accent);padding:4px 2px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.why-wall-d>summary::-webkit-details-marker{display:none}
+.why-wall-d>summary::before{content:'';flex:none;width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+.why-wall-d[open]>summary::before{transform:rotate(45deg)}
+.why-wall-d>summary:hover{color:var(--text)}
+.why-wall-d>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.why-wall-h{margin-left:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-transform:none;letter-spacing:0;font-size:13px}
+.why-wall-d[open]>summary .why-wall-h{display:none}
+.why-wall-d[open]>.why-wall-g .why-wall-i{border-top-color:transparent}
+@media(prefers-reduced-motion:reduce){.why-wall-d>summary::before{transition:none}}
 .why-wall-g{display:grid;grid-template-columns:repeat(var(--wn,3),minmax(0,1fr));gap:10px}
 .why-wall-i{border-top:2px solid var(--accent);padding:10px 2px 0;min-width:0}
 .why-wall-n{font-family:'Playfair Display',Georgia,serif;font-size:15px;color:var(--muted)}
