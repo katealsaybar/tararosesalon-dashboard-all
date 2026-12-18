@@ -6,7 +6,7 @@
  },
  "clientbook": {
   "created": "2026-10-22",
-  "fp": "16ea7b56fbaf",
+  "fp": "3accdeda6597",
   "modified": "2026-12-11"
  },
  "clientmix": {
@@ -76,18 +76,18 @@
  },
  "dec499": {
   "created": "2026-12-14",
-  "fp": "aa7c6f5ef467",
-  "modified": "2026-12-17"
+  "fp": "6150b1422ff1",
+  "modified": "2026-12-18"
  },
  "decblasts": {
   "created": "2026-12-14",
-  "fp": "c67895d16ef4",
-  "modified": "2026-12-17"
+  "fp": "b60fb62ad860",
+  "modified": "2026-12-18"
  },
  "decblowdry": {
   "created": "2026-12-14",
-  "fp": "7cd4763d21d4",
-  "modified": "2026-12-17"
+  "fp": "2b4ba09afb26",
+  "modified": "2026-12-18"
  },
  "deccheat": {
   "created": "2026-12-14",
@@ -101,18 +101,18 @@
  },
  "decgifting": {
   "created": "2026-12-14",
-  "fp": "d3d933430102",
-  "modified": "2026-12-17"
+  "fp": "d6c2e0af7fb3",
+  "modified": "2026-12-18"
  },
  "declapsed": {
   "created": "2026-12-14",
-  "fp": "c1d4e0e64663",
-  "modified": "2026-12-17"
+  "fp": "b52392d1b52d",
+  "modified": "2026-12-18"
  },
  "declost": {
   "created": "2026-12-14",
-  "fp": "8206f7446b47",
-  "modified": "2026-12-17"
+  "fp": "f80e2318c9ec",
+  "modified": "2026-12-18"
  },
  "decnewsletter": {
   "created": "2026-12-10",
@@ -121,8 +121,8 @@
  },
  "decsmoothing": {
   "created": "2026-12-10",
-  "fp": "5d75b2d162ad",
-  "modified": "2026-12-17"
+  "fp": "213f75427182",
+  "modified": "2026-12-18"
  },
  "depositcheck": {
   "created": "2026-11-17",
@@ -217,8 +217,8 @@
  },
  "marketingspend": {
   "created": "2026-10-23",
-  "fp": "dc09dedd0ce6",
-  "modified": "2026-11-10"
+  "fp": "50ebacef3d79",
+  "modified": "2026-12-18"
  },
  "metaads": {
   "created": "2026-11-02",
@@ -228,8 +228,8 @@
  "novblasts": {
   "bump": 2,
   "created": "2026-11-02",
-  "fp": "a0d37661ef65",
-  "modified": "2026-12-17"
+  "fp": "928ba1a99938",
+  "modified": "2026-12-18"
  },
  "one2ones": {
   "created": "2026-10-22",
@@ -263,8 +263,8 @@
  },
  "pkdir": {
   "created": "2026-11-26",
-  "fp": "1690d29fd9aa",
-  "modified": "2026-12-17"
+  "fp": "2ea6b1f87a0a",
+  "modified": "2026-12-18"
  },
  "products": {
   "created": "2026-09-28",
@@ -300,6 +300,11 @@
   "created": "2026-04-13",
   "fp": "e1541142211a",
   "modified": "2026-12-01"
+ },
+ "segmentation": {
+  "created": "2026-12-18",
+  "fp": "16445ec6f746",
+  "modified": "2026-12-18"
  },
  "servicecal": {
   "created": "2026-11-17",
@@ -364,8 +369,8 @@
  },
  "targetcalc": {
   "created": "2026-11-20",
-  "fp": "c184549581b0",
-  "modified": "2026-12-01"
+  "fp": "5c58e6ba31b8",
+  "modified": "2026-12-18"
  },
  "team": {
   "created": "2026-04-17",
@@ -389,7 +394,7 @@
  },
  "wvperf": {
   "created": "2026-09-29",
-  "fp": "df3747ecbeef",
-  "modified": "2026-11-25"
+  "fp": "42fb0ed83f49",
+  "modified": "2026-12-18"
  }
 }
