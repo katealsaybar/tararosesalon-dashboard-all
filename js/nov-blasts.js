@@ -1388,8 +1388,8 @@
       (SND.dry_run ? '<span class="chip warn">Dry run: nothing goes to any client</span>' : '<span class="chip bad">Live: real messages</span>') + '</div>' +
       '<p class="nvb-small">One number: ' + esc(SND.channel) + '. About ' + SND.slot_cap + ' every ' + SND.slot_minutes + ' minutes, ' + esc(fmtClock(SND.hour_from * 60)) + ' to ' + esc(fmtClock(SND.hour_to * 60)) +
       ' Dubai time, blast after blast in the order they were queued. A failed message is never retried and nobody is written to twice inside 24 hours.</p>' +
-      '<p class="nvb-small nvb-gate">The gate pauses everything if STOP replies pass ' + SND.stop_pct + '% or failed messages pass ' + SND.fail_pct + '% of what has been sent (judged once ' + SND.gate_min + ' have gone). So far: <b>' +
-      fmtN(d) + '</b> sent, <b>' + fmtN(f) + '</b> failed (' + pctOf(f, d) + '), <b>' + fmtN(so) + '</b> STOP (' + pctOf(so, d) + ').</p>' +
+      '<p class="nvb-small nvb-gate">The gate pauses everything if STOP replies pass ' + SND.stop_pct + '% or failed messages pass ' + SND.fail_pct + '% of what has been sent. It starts judging once ' + SND.gate_min + ' have gone. So far:</p>' +
+      '<div class="nvb-gs"><span><b>' + fmtN(d) + '</b>sent</span><span><b>' + fmtN(f) + '</b>failed<small>' + pctOf(f, d) + '</small></span><span><b>' + fmtN(so) + '</b>STOP<small>' + pctOf(so, d) + '</small></span></div>' +
       (SND.paused ? '<p class="nvb-err nvb-small" role="alert"><b>' + esc(SND.paused_reason || 'Paused') + '.</b> Look at the STOP and failed counts before you resume.</p>' : '') +
       (sndErr && !sndM ? '<p class="nvb-err nvb-small" role="alert">' + esc(sndErr) + '</p>' : '') +
       '<div class="nvb-sbtns"><button type="button" class="nvb-btn" data-nvb="snd:onoff"' + (sndBusy ? ' disabled' : '') + '>' + (SND.enabled ? 'Switch sending off' : 'Switch sending on') + '</button>' +

@@ -129,12 +129,15 @@
     else if (dm >= i.min_to) { word = 'OUTSIDE HOURS: starts tomorrow ' + hm(i.min_from); cls = 'warn'; sub = n(t.queued) + ' waiting.'; }
     else {
       var nx = Math.floor(dm / sm) * sm + sm;
-      word = 'RUNNING: ' + n(t.sent) + ' sent, ' + n(t.queued) + ' waiting, ' + (nx < i.min_to ? 'next batch at ' + hm(nx) + ' Dubai' : 'last batch of the day running');
+      word = 'RUNNING: ' + (nx < i.min_to ? 'next batch at ' + hm(nx) + ' Dubai' : 'last batch of the day running');
       cls = 'ok';
     }
-    var last = i.last_sent ? ' · last message sent at ' + esc(dubaiTime(i.last_sent)) : '';
+    var last = i.last_sent ? 'Last message sent at ' + esc(dubaiTime(i.last_sent)) : '';
+    // five numbers, each with its word under it (Kate, 18 Dec 2026: the run-on line "N sent · N waiting · ..." was not ADHD friendly)
+    var one = function (v, w, warn) { return '<span' + (warn && Number(v) > 0 ? ' class="w"' : '') + '><b>' + n(v) + '</b>' + w + '</span>'; };
     return '<div class="ds-st ' + cls + '" role="status" aria-live="polite"><b>' + word + '</b>' + (sub ? '<span>' + sub + '</span>' : '') +
-      '<span>' + n(t.sent) + ' sent · ' + n(t.queued) + ' waiting · ' + n(t.failed) + ' failed · ' + n(t.skipped) + ' skipped · ' + n(t.stop) + ' STOP' + last + '</span></div>';
+      '<div class="ds-nums">' + one(t.sent, 'sent') + one(t.queued, 'waiting') + one(t.failed, 'failed', 1) + one(t.skipped, 'skipped') + one(t.stop, 'STOP', 1) + '</div>' +
+      (last ? '<span>' + last + '</span>' : '') + '</div>';
   }
   function totalGo() { var a = DS.aud; if (!a) return null; var g = 0; (a.cells || []).forEach(function (c) { g += Number(c.go || 0); }); return g; }
   function pickRow(kind, list, cur, allLabel) {   // cur is the list picked; empty means all
@@ -153,8 +156,9 @@
       h += '<div class="ds-pr" role="row"><span role="rowheader"><b>' + esc(s[1]) + '</b></span>';
       GROUPS.forEach(function (g) {
         var c = cellOf(s[0], g[0]), t = '';
-        if (c) { var bits = []; if (c.sent) bits.push(n(c.sent) + ' sent'); if (c.queued) bits.push(n(c.queued) + ' waiting'); if (c.failed) bits.push(n(c.failed) + ' failed'); if (c.skipped) bits.push(n(c.skipped) + ' skipped'); if (c.stop) bits.push(n(c.stop) + ' STOP'); t = bits.join(', '); }
-        h += '<span role="cell" data-l="' + esc(g[1]) + '">' + (t ? esc(t) : '<i>none</i>') + '</span>';
+        // one line per fact, number first and bold, zero lines left out (Kate, 18 Dec 2026: "300 sent, 48 waiting, 28 failed" in one cell was not ADHD friendly)
+        if (c) { var bits = [], add = function (v, w, warn) { if (v) bits.push('<span class="ds-cl' + (warn ? ' w' : '') + '"><b>' + n(v) + '</b> ' + w + '</span>'); }; add(c.sent, 'sent'); add(c.queued, 'waiting'); add(c.failed, 'failed', 1); add(c.skipped, 'skipped'); add(c.stop, 'STOP', 1); t = bits.join(''); }
+        h += '<span role="cell" data-l="' + esc(g[1]) + '">' + (t ? '<span class="ds-c">' + t + '</span>' : '<i>none</i>') + '</span>';
       });
       h += '</div>';
     });
@@ -168,7 +172,10 @@
       '.nvb .ds-prog{display:grid;border:1px solid var(--border);border-radius:12px;overflow:hidden;margin:8px 0}',
       '.nvb .ds-pr{display:grid;grid-template-columns:minmax(110px,1.1fr) repeat(4,minmax(0,1fr));gap:4px 10px;padding:9px 12px;border-top:1px solid var(--border);align-items:baseline;font-size:13.5px}',
       '.nvb .ds-pr:first-child{border-top:0}.nvb .ds-ph{font-weight:600;font-size:13px;background:var(--surface)}.nvb .ds-pr i{opacity:.55;font-style:normal}',
-      '@media (max-width:620px){.nvb .ds-ph{display:none}.nvb .ds-pr{grid-template-columns:minmax(0,1fr)}.nvb .ds-pr [data-l]::before{content:attr(data-l) ": ";font-weight:600}}',
+      '.nvb .ds-prog .ds-pr{align-items:start}.nvb .ds-c{display:grid;gap:3px}.nvb .ds-cl{font-size:14px;line-height:1.35;color:var(--muted)}.nvb .ds-cl b{color:var(--text);font-size:15px;font-variant-numeric:tabular-nums}.nvb .ds-cl.w,.nvb .ds-cl.w b{color:var(--nv-warn,#b45309)}',
+      '.nvb .ds-st .ds-nums{display:flex;flex-wrap:wrap;gap:10px 26px;margin:2px 0}.nvb .ds-st .ds-nums span{display:grid;gap:0;font-size:13px;color:var(--muted2,inherit)}.nvb .ds-st .ds-nums b{font:700 22px/1.2 Inter,system-ui,sans-serif;color:var(--text);font-variant-numeric:tabular-nums}.nvb .ds-st .ds-nums .w b{color:var(--nv-warn,#b45309)}',
+      '.nvb .nvb-gs{display:flex;flex-wrap:wrap;gap:10px 28px;margin:6px 0 4px}.nvb .nvb-gs span{display:grid;font-size:13px;color:var(--muted)}.nvb .nvb-gs b{font:700 22px/1.2 Inter,system-ui,sans-serif;color:var(--text);font-variant-numeric:tabular-nums}.nvb .nvb-gs small{font-size:13px;color:var(--muted)}',
+      '@media (max-width:620px){.nvb .ds-ph{display:none}.nvb .ds-pr{grid-template-columns:minmax(0,1fr)}.nvb .ds-pr [data-l]::before{content:attr(data-l);display:block;font-weight:600;margin-bottom:3px}}',
       '.nvb .ds-who{display:grid;gap:16px}',
       '.nvb .dw-big{display:grid;gap:2px}.nvb .dw-big b{font:600 40px/1.05 "Playfair Display",Georgia,serif}.nvb .dw-big span{font-size:16px;font-weight:600}',
       '.nvb .dw-sum{display:grid;border:1px solid var(--border);border-radius:12px;overflow:hidden;margin:0}',
@@ -432,8 +439,8 @@
       (i.dry_run ? '<span class="chip warn">Dry run: nothing goes to any client</span>' : '<span class="chip bad">Live: real messages</span>') + '</div>' +
       statusHtml() +
       '<p class="nvb-small">' + (rtOwnOn().length ? 'From: ' : 'One number: ') + fromTxt(i) + '. About ' + n(i.slot_cap) + ' every ' + n(i.slot_minutes) + ' minutes, ' + hm(winFrom(i)) + ' to ' + hm(winTo(i)) + ' Dubai time. A failed message is never retried and nobody is written to twice inside 24 hours.</p>' +
-      '<p class="nvb-small nvb-gate">The gate pauses everything if STOP replies pass ' + n(i.stop_pct) + '% or failed messages pass ' + n(i.fail_pct) + '% of what has been sent (judged once ' + n(i.gate_min) + ' have gone). So far: <b>' +
-      n(gs) + '</b> sent, <b>' + n(gf) + '</b> failed (' + pctOf(gf, gs) + '), <b>' + n(gp) + '</b> STOP (' + pctOf(gp, gs) + ').</p>' +
+      '<p class="nvb-small nvb-gate">The gate pauses everything if STOP replies pass ' + n(i.stop_pct) + '% or failed messages pass ' + n(i.fail_pct) + '% of what has been sent. It starts judging once ' + n(i.gate_min) + ' have gone. So far:</p>' +
+      '<div class="nvb-gs"><span><b>' + n(gs) + '</b>sent</span><span><b>' + n(gf) + '</b>failed<small>' + pctOf(gf, gs) + '</small></span><span><b>' + n(gp) + '</b>STOP<small>' + pctOf(gp, gs) + '</small></span></div>' +
       (i.paused ? '<p class="nvb-err nvb-small" role="alert"><b>' + esc(i.paused_reason || 'Paused') + '.</b> Look at the STOP and failed counts before you resume.</p>' : '') +
       (DS.err && !DS.ask ? '<p class="nvb-err nvb-small" role="alert">' + esc(DS.err) + '</p>' : '') +
       '<div class="nvb-sbtns">' + btn('onoff', on ? 'Switch sending off' : 'Switch sending on', { off: DS.busy }) +

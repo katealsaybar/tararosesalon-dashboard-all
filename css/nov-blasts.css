@@ -352,6 +352,11 @@
 .nvb .nvb-sbar-top h3{margin-right:4px}
 .nvb .nvb-sbar p{max-width:78ch}
 .nvb .nvb-gate b{color:var(--text)}
+/* the gate's "So far" numbers: three big numbers with their word under them, not one run-on sentence (Kate, 18 Dec 2026, ADHD friendly) */
+.nvb .nvb-gs{display:flex;flex-wrap:wrap;gap:10px 28px;margin:6px 0 4px}
+.nvb .nvb-gs span{display:grid;font-size:13px;color:var(--muted)}
+.nvb .nvb-gs b{font:700 22px/1.2 Inter,system-ui,sans-serif;color:var(--text);font-variant-numeric:tabular-nums}
+.nvb .nvb-gs small{font-size:13px;color:var(--muted)}
 .nvb .nvb-sbtns{display:flex;flex-wrap:wrap;gap:8px}
 .nvb .nvb-sstate{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .nvb .nvb-prog{height:8px;border-radius:99px;background:var(--surface2);overflow:hidden;border:1px solid var(--border)}

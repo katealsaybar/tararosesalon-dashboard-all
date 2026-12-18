@@ -215,8 +215,8 @@
     var st = sndState(), g = SND.gate || {}, d = g.sent || 0, f = g.failed || 0, so = g.stop || 0;
     return '<div class="cbl-card nvb-sbar"><div class="nvb-sbar-top"><h3>Sending from the site</h3><span class="chip ' + st[0] + '">' + esc(st[1]) + '</span></div>' +
       '<p class="nvb-small">Messages are not sent one by one. Every Monday everyone due goes out together, from <a href="?view=hairrhythm&tab=weekly" data-hrb="tab:weekly">Weekly send</a>. The switch is there, in part 3.</p>' +
-      '<p class="nvb-small nvb-gate">The gate pauses everything if STOP replies pass ' + SND.stop_pct + '% or failed messages pass ' + SND.fail_pct + '% of what has been sent (judged once ' + SND.gate_min + ' have gone). So far: <b>' +
-      N(d) + '</b> sent, <b>' + N(f) + '</b> failed (' + pctOf(f, d) + '), <b>' + N(so) + '</b> STOP (' + pctOf(so, d) + ').</p></div>';
+      '<p class="nvb-small nvb-gate">The gate pauses everything if STOP replies pass ' + SND.stop_pct + '% or failed messages pass ' + SND.fail_pct + '% of what has been sent. It starts judging once ' + SND.gate_min + ' have gone. So far:</p>' +
+      '<div class="nvb-gs"><span><b>' + N(d) + '</b>sent</span><span><b>' + N(f) + '</b>failed<small>' + pctOf(f, d) + '</small></span><span><b>' + N(so) + '</b>STOP<small>' + pctOf(so, d) + '</small></span></div></div>';
   }
   function reviewHtml(i) {
     var rv = i.review || 'none', cm = i.comments || [], ed = canEdit();
@@ -409,8 +409,8 @@
       (SND.paused ? '<p class="nvb-err nvb-small" role="alert"><b>' + esc(SND.paused_reason || 'Paused') + '.</b> Look at the STOP and failed counts before you resume.</p>' : '') +
       (sndErr && !sndM ? '<p class="nvb-err nvb-small" role="alert">' + esc(sndErr) + '</p>' : '') +
       fold('wkmore', 'More controls', 'pause, run now, the gate',
-        '<p class="nvb-small nvb-gate">The gate pauses everything if STOP replies pass ' + SND.stop_pct + '% or failed messages pass ' + SND.fail_pct + '% of what has been sent (judged once ' + SND.gate_min + ' have gone). So far: <b>' +
-        N(d) + '</b> sent, <b>' + N(f) + '</b> failed (' + pctOf(f, d) + '), <b>' + N(so) + '</b> STOP (' + pctOf(so, d) + ').</p>' +
+        '<p class="nvb-small nvb-gate">The gate pauses everything if STOP replies pass ' + SND.stop_pct + '% or failed messages pass ' + SND.fail_pct + '% of what has been sent. It starts judging once ' + SND.gate_min + ' have gone. So far:</p>' +
+        '<div class="nvb-gs"><span><b>' + N(d) + '</b>sent</span><span><b>' + N(f) + '</b>failed<small>' + pctOf(f, d) + '</small></span><span><b>' + N(so) + '</b>STOP<small>' + pctOf(so, d) + '</small></span></div>' +
         '<div class="nvb-sbtns">' + (SND.paused ? '<button type="button" class="nvb-btn pri" data-hrb="snd:resume">Resume</button>' : '<button type="button" class="nvb-btn" data-hrb="snd:pause">Pause all</button>') +
         '<button type="button" class="nvb-btn" data-hrb="snd:run">Run now</button></div>') + '</div>';
   }
