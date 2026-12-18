@@ -2232,6 +2232,8 @@ function stepFig(b,x,r){
   if(x.n==null)return '<span class="db-wait">waiting</span>';
   if(!x.n)return '0';
   var title={list:'On the list',sent:'Sent',arr:'Arrived',wrote:'Wrote back or tapped a button',booked:'Booked or came in',paid:'Paid at the till'}[x.k];
+  /* Paid at the till opens the paid clients by name (Kate, 18 Dec 2026), unless the numbers are the made-up example */
+  if(x.k==='paid'&&r&&!r.fake)return FIG(fmt(x.n),function(){return paidWins(b,'fn-'+b.id+'-paid',b.n+', '+title.toLowerCase(),x.a,b.full,'Clients','num',x.n,fmt(x.n))});
   return FIG(fmt(x.n),function(){return winSal('fn-'+b.id+'-'+x.k,title,x.a,b.full+(r&&r.fake?' (example numbers)':''))});
 }
 /* the Nov style hero: booked or came in per 100 messaged, 100 dots */
@@ -2636,9 +2638,27 @@ function repVal(r,k){
   if(k==='cps')return r.paid?Math.round(r.cost/r.paid*100)/100:0;
 }
 function repTxt(k,v){return k==='cps'?v.toFixed(2):k==='ret'?v.toFixed(1):fmt(v)}
-/* one blast's figure: its four salons */
+/* the paid clients behind Clients paid, Visits and Spent (Kate, 18 Dec 2026: "show client names for paid clients too"). Read from dec_blast_paid_drill (migrations/dec_blast_paid_drill.sql, Level 5 only),
+   the same clients, visits and spend as dec_blast_visits, so the list adds up to the figure. Client opens her Client Book in its own window. A reader under Level 5 or a failed read gets the message in the window; the salon counts stay. */
+function paidView(b,i,sub){
+  return {id:'c',label:'Clients',load:function(){
+    var a={p_blast:DBID[b.id]};if(i!=null)a.p_salon=SK[i];
+    return decRpc('dec_blast_paid_drill',a).then(function(r){
+      var rows=(r.rows||[]).map(function(x){var d=String(x.ph||'').replace(/[^\d+]/g,'');return {c:x.c||'',ph:d?(d.charAt(0)==='+'?d:'+'+d):'',s:SN[SK.indexOf(x.s)]||x.s||'',g:x.g||'',vi:x.vi,aed:x.aed,d:x.d||'',cats:x.cats||'',it:x.it||''}});
+      return {cols:[{k:'c',l:'Client',cb:'ph'},{k:'ph',l:'Phone'},{k:'s',l:'Messaged from'},{k:'g',l:'Group'},{k:'vi',l:'Visits',t:'num'},{k:'aed',l:'Spent, AED',t:'num'},{k:'d',l:'Last visit',t:'date'},{k:'cats',l:'Type of service'},{k:'it',l:'What she paid for'}],rows:rows,
+        sub:sub||'',empty:'Nobody is here right now.',note:r.total>rows.length?'Showing the first '+fmt(rows.length)+' of '+fmt(r.total)+'.':'Names and phone numbers, Level 5 only.'};
+    });
+  }};
+}
+/* arr = the figure by salon [SAA,KCA,MC,AQ]; a salon number opens that salon's paid clients */
+function paidWins(b,sk,stem,arr,sub,colL,colT,foot,txt){
+  var rs=SN.map(function(sn,i){return cell({w:sn},'n',arr[i],wins(sk+'-'+SK[i],stem+', '+sn+': '+fmt(arr[i]),[paidView(b,i,sub)]))});
+  return wins(sk,stem+': '+txt,[paidView(b,null,sub),{id:'s',label:'By salon',res:res([{k:'w',l:'Salon'},{k:'n',l:colL,t:colT}],rs,{w:'Total',n:foot},sub,'Tap a number for the clients.')}]);
+}
+/* one blast's figure: its four salons (Clients paid, Visits and Spent also open the paid clients) */
 function repWin(r,k){
   var m=MKEY[k],v=repVal(r,k);
+  if(k==='paid'||k==='vis'||k==='rev')return paidWins(r.b,'rp-'+r.b.id+'-'+k,r.b.n+', '+m[0].toLowerCase(),repSalVals(r,k),r.b.full,m[1],m[2],v,repTxt(k,v));
   return win('rp-'+r.b.id+'-'+k,r.b.n+', '+m[0].toLowerCase()+': '+repTxt(k,v),res([{k:'w',l:'Salon'},{k:'n',l:m[1],t:m[2]}],salRows(repSalVals(r,k)),{w:'Total',n:v},r.b.full,LAST()));
 }
 /* a total or a tile: every blast with numbers, each one opening its salons */
@@ -2652,7 +2672,7 @@ function repAll(rows,k){
 /* the same for the Steps view: a count per blast, each opening its salons */
 function stepAll(rows,k){
   var d=rows.filter(function(r){var x=r.f.rows.filter(function(y){return y.k===k})[0];return x&&x.n!=null}),t=0;
-  var rs=d.map(function(r){var x=r.f.rows.filter(function(y){return y.k===k})[0];t+=x.n;return cell({w:r.b.n},'n',x.n,x.a?winSal('fn-'+r.b.id+'-'+k,STEPT[k],x.a,r.b.full):null)});
+  var rs=d.map(function(r){var x=r.f.rows.filter(function(y){return y.k===k})[0];t+=x.n;return cell({w:r.b.n},'n',x.n,x.a?(k==='paid'&&r.f.r&&!r.f.r.fake?paidWins(r.b,'fn-'+r.b.id+'-paid',r.b.n+', '+STEPT[k].toLowerCase(),x.a,r.b.full,'Clients','num',x.n,fmt(x.n)):winSal('fn-'+r.b.id+'-'+k,STEPT[k],x.a,r.b.full)):null)});
   return win('fn-all-'+k,'All blasts, '+STEPT[k].toLowerCase()+': '+fmt(t),res([{k:'w',l:'Blast'},{k:'n',l:'Clients',t:'num'}],rs,{w:'Total',n:t},'All blasts with numbers ('+d.length+').','Tap a number for the salons.'));
 }
 function resSec(){
