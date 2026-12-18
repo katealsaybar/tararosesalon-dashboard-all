@@ -66,7 +66,7 @@ FILE_VIEWS = {
     'compare.js': 'compare', 'quarterly-report.js': 'quarterreport', 'daily-performance.js': 'dailyperf', 'daily-addons.js': 'dailyperf', 'google-ads.js': 'googleads', 'meta-ads.js': 'metaads', 'marketing-spend.js': 'marketingspend', 'tool-spend.js': 'toolspend', 'website.js': 'website',
     'social.js': 'social', 'social-calendar.js': 'social', 'social-glance.js': 'social', 'social-google.js': 'social', 'social-competitors.js': 'social', 'products.js': 'products', 'product-spend.js': 'products', 'products-catalog.js': 'products', 'spend.js': 'supplierspend', 'out-of-stock.js': 'outofstock', 'orders.js': 'orders', 'supplier-spend.js': 'supplierpay', 'stock-cost.js': 'stockcost', 'org-chart.js': 'orgchart',
     'staff-weeks.js': 'staffweeks', 'stylist-levels.js': 'stafflevels', 'one2ones.js': 'one2ones', 'attrition.js': 'attrition', 'client-book.js': 'clientbook', 'employee-records.js': 'employeerecords', 'complaint-chats.js': 'complaintchats', 'complaints-detail.js': 'complaintsdetail', 'complaints.js': 'complaints', 'complaint-log.js': 'complaintlog',
-    'top-clients.js': 'clients',
+    'top-clients.js': 'clients', 'segmentation.js': 'segmentation',
     # Added 14 Oct 2026: these pages had no entry here, so their text was not in the index at all.
     'over-the-years.js': 'overyears', 'client-mix.js': 'clientmix', 'retention.js': 'retention', 'service-rankings.js': 'services', 'site-traffic.js': 'sitetraffic', 'reviews.js': 'reviews',
     'lost-consults.js': 'lostlists', 'lost-waves.js': 'lostlists', 'lost-review-file.js': 'lostlists',
@@ -84,6 +84,7 @@ SPECIAL = {'dashboard.js', 'branch-ledger.js', 'team-performance.js'}
 NOT_PAGES = {
     'dec-qa.js': 'the Quality assurance tab and the enquiry sections inside the hub page Database Blasts, December: Smoothing (counts, chat ratings and, for Levels 3 and 5, client names)',
     'dec-blasts-msgs.js': 'the message wording and artwork shown in the phone on the December blast pages (Database Blasts, December: overview, Blow-dry, Lapsed 999 part 1, Lost 999 part 2, 499 Mix and Match, Gifting); typed text, no figures',
+    'blast-checks.js': 'the one tick for the checklists on the December blast pages (kept in this browser only; the checklist wording is in the pages)',
     'dec-send.js': 'the Level 5 send panel inside the hub page Database Blasts, December: Smoothing (counts and switches only, no client text)',
     'dec-499-test.js': 'the Level 5 practice send card inside the hub page Database Blasts, December: 499 Mix and Match (buttons and status only, no client text)',
     'site-track.js': 'the visit counter on every page of trk-salon-os.com (writes site_page_views for Site Traffic), draws nothing',

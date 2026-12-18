@@ -21,8 +21,8 @@
 <link rel="shortcut icon" href="assets/favicon.ico">
 <link rel="apple-touch-icon" href="assets/favicon-96x96.png">
 <!-- The list of dashboard pages (names, levels, address slugs, flags): read by the address handling just below and by everything after. -->
-<script src="js/pages.js?v=b7258bb2"></script>
-<script src="js/page-dates.js?v=cb9dbffb"></script>
+<script src="js/pages.js?v=24ab15c8"></script>
+<script src="js/page-dates.js?v=46152dfc"></script>
 <script src="js/page-status.js?v=d16ab3ee"></script>
 <!-- Kate, 19 Nov 2026: offers a refresh when the page someone is on was edited and pushed while it was open (js/page-refresh.js, page-versions.json). -->
 <script src="js/page-refresh.js?v=449920b0"></script>
@@ -3763,6 +3763,8 @@ table.tp-cmp td.bad{color:var(--bad)}
       o2:  ['js/one2ones.js?v=f764e8cc'],
       at:  ['js/attrition.js?v=a65f8b49'],
       cb:  ['js/report-export.js?v=d7b73ae8', 'js/sheet-table.js?v=ed51ca42', 'js/client-book.js?v=30b25d7b'],
+      // Segmentation (Kate, 18 Dec 2026): one file and the shared Sheets table. Its counts come from seg_overview and seg_run (migrations/segmentation_functions.sql).
+      seg: ['js/sheet-table.js?v=ed51ca42', 'js/segmentation.js?v=56a2d42e'],
       // Employee Records (Kate, 3 Dec 2026): the Phorest staff list for the Zenoti move.
       er:  ['js/report-export.js?v=d7b73ae8', 'js/sheet-table.js?v=ed51ca42', 'js/employee-records.js?v=28621784'],
       // Complaint triage batch 2 (29 Oct 2026): cmp-people.js is the people list and picker shared with Team Home's complaint ticket.
@@ -3959,6 +3961,7 @@ table.tp-cmp td.bad{color:var(--bad)}
     <a class="nav-sub" href="/?view=clientmix" onclick="if(trsPlain(event)){event.preventDefault();showView('clientmix', this)}">Client Mix</a>
     <a class="nav-sub" href="/?view=retention" onclick="if(trsPlain(event)){event.preventDefault();showView('retention', this)}">Retention</a>
     <a class="nav-sub" href="/?view=clientbook" onclick="if(trsPlain(event)){event.preventDefault();showView('clientbook', this)}">Client Book</a>
+    <a class="nav-sub" href="/?view=segmentation" onclick="if(trsPlain(event)){event.preventDefault();showView('segmentation', this)}">Segmentation</a>   <!-- Kate, 18 Dec 2026 -->
     <a class="nav-sub" href="/?view=complaints" onclick="if(trsPlain(event)){event.preventDefault();showView('complaints', this)}">Client Complaints</a>
     <!-- Kate, 12 Nov 2026: the chat complaints review and the detailed complaints table sit under Client Complaints. -->
     <a class="nav-sub lvl2" href="/?view=complaintchats" onclick="if(trsPlain(event)){event.preventDefault();showView('complaintchats', this)}">Chat complaints review</a>
@@ -4707,6 +4710,19 @@ table.tp-cmp td.bad{color:var(--bad)}
        functions. client-book.js draws it. Own controls, so the masthead filters are hidden, as on Client Mix. -->
   <div id="view-clientbook" style="display:none">
     <main id="clientBookContent" style="max-width:1100px;margin:0 auto;padding:10px 28px 48px"></main>
+  </div>
+
+  <!-- SEGMENTATION (Kate, 18 Dec 2026, from the approved mockup docs/mockups/segmentation-dashboard.html in the cowork repo): the whole client base in five segments, and a builder for any segment.
+       From seg_overview, seg_run and seg_list (migrations/segmentation_base.sql and segmentation_functions.sql). Coordinators and up (pages.js lv [2], Levels 3 and 5), enforced in the functions;
+       the client list behind a count is Level 5 only, like the Client Book. Counts only on the page. segmentation.js draws it. Own controls, so the masthead filters are hidden, as on the Client Book.
+       The "On this page" rail is the Out of Stock one: a column from 1100px, a row of chips below. -->
+  <div id="view-segmentation" style="display:none">
+    <div class="lg-shell lg-shell-wide" id="sgmShell" style="max-width:1368px;margin:0 auto;padding:10px 28px 48px">
+      <aside class="lg-side" id="sgmSide"><nav class="side-nav" aria-label="On this page"><div class="side-k">On this page</div><a href="#sgm-1" onclick="lgJump(event,'sgm-1')">1 Overview</a><a href="#sgm-2" onclick="lgJump(event,'sgm-2')">2 Build a segment</a><a href="#sgm-3" onclick="lgJump(event,'sgm-3')">3 Who is in it</a><a href="#sgm-4" onclick="lgJump(event,'sgm-4')">4 By salon</a><a href="#sgm-5" onclick="lgJump(event,'sgm-5')">5 How this is counted</a></nav></aside>
+      <div class="lg-doc sgm-doc" id="sgmDoc" style="min-width:0">
+        <main id="segmentationContent"></main>
+      </div>
+    </div>
   </div>
 
   <!-- EMPLOYEE RECORDS (Kate, 3 Dec 2026): every Phorest staff record for the Zenoti move. From employee_records() (migrations/employee_records.sql), Level 5 only,
@@ -6137,7 +6153,7 @@ function showView(view, el){
   document.body.classList.toggle('stafflevels-chrome', view === 'stafflevels');
   document.body.classList.toggle('one2ones-chrome', view === 'one2ones');
   document.body.classList.toggle('staffweeks-chrome', view === 'staffweeks');
-  document.body.classList.toggle('lostclients-chrome', view === 'lostclients' || view === 'lostlists' || view === 'wvblast' || view === 'glowclub' || view === 'pkdir' || view === 'landingreview' || view === 'recruitment' || view === 'novblasts' || view === 'decnewsletter' || view === 'decsmoothing' || DEC_FRAMES[view] || view === 'hairrhythm' || view === 'clients' || view === 'clientbook' || view === 'employeerecords' || view === 'complaints' || view === 'complaintlog' || view === 'complaintchats' || view === 'complaintsdetail' || view === 'attrition');   // clientmix left it on 29 Oct 2026 (global Branch and Period filter); overyears left this list on 14 Oct 2026: it shows the global Branch filter now. dailyperf left it on 16 Oct 2026: it follows the Branch and Period filters since 15 Oct, and this class hid them while the Hide filters button stayed
+  document.body.classList.toggle('lostclients-chrome', view === 'lostclients' || view === 'lostlists' || view === 'wvblast' || view === 'glowclub' || view === 'pkdir' || view === 'landingreview' || view === 'recruitment' || view === 'novblasts' || view === 'decnewsletter' || view === 'decsmoothing' || DEC_FRAMES[view] || view === 'hairrhythm' || view === 'clients' || view === 'clientbook' || view === 'segmentation' || view === 'employeerecords' || view === 'complaints' || view === 'complaintlog' || view === 'complaintchats' || view === 'complaintsdetail' || view === 'attrition');   // clientmix left it on 29 Oct 2026 (global Branch and Period filter); overyears left this list on 14 Oct 2026: it shows the global Branch filter now. dailyperf left it on 16 Oct 2026: it follows the Branch and Period filters since 15 Oct, and this class hid them while the Hide filters button stayed
   document.body.classList.toggle('lastvisit-chrome', view === 'lostclients');
   document.body.classList.toggle('svc-chrome', view === 'servicecal');
   document.body.classList.toggle('nvb-chrome', view === 'novblasts' || view === 'hairrhythm');   // Database Blasts keeps its usual left edge and grows to the right (css/nov-blasts.css), Kate 20 Nov 2026
@@ -6179,6 +6195,7 @@ function showView(view, el){
   if (view === 'clientmix') renderClientMix();
   if (view === 'retention') renderRetention();
   if (view === 'clientbook') renderClientBook();
+  if (view === 'segmentation') renderSegmentation();
   if (view === 'employeerecords') renderEmployeeRecords();
   if (view === 'complaints') renderComplaints();
   if (view === 'complaintlog') renderComplaintLog();
