@@ -2279,10 +2279,29 @@ function funnel(b,mode){
   return {r:r,rows:rows,rev:rev,cost:c,cps:(r&&sum(r.paid)&&c)?Math.round(c/sum(r.paid)*10)/10:null,ret:(r&&c)?Math.round(rev/c*10)/10:null};
 }
 function feedChip(f){var t=f[0]==='live'?'Feed live':f[0]==='partly'?'Feed partly':'Feed to build';return '<span class="db-feed '+f[0]+'" title="'+esc(f[1])+'">'+t+'</span>'}
+/* the paid clients behind Paid at the till (Kate, 18 Dec 2026: "show client names on the blast pages too"). Read from dec_blast_paid_drill (migrations/dec_blast_paid_drill.sql, Level 5 only),
+   the same clients, visits and spend as dec_blast_visits, so the list adds up to the figure. Client opens her Client Book in its own window. A reader under Level 5 or a failed read gets the message in the window; the salon counts stay. */
+function paidView(b,i,sub){
+  return {id:'c',label:'Clients',load:function(){
+    var a={p_blast:DBID[b.id]};if(i!=null)a.p_salon=SK[i];
+    return decRpc('dec_blast_paid_drill',a).then(function(r){
+      var rows=(r.rows||[]).map(function(x){var d=String(x.ph||'').replace(/[^\d+]/g,'');return {c:x.c||'',ph:d?(d.charAt(0)==='+'?d:'+'+d):'',s:SN[SK.indexOf(x.s)]||x.s||'',g:x.g||'',vi:x.vi,aed:x.aed,d:x.d||'',cats:x.cats||'',it:x.it||''}});
+      return {cols:[{k:'c',l:'Client',cb:'ph'},{k:'ph',l:'Phone'},{k:'s',l:'Messaged from'},{k:'g',l:'Group'},{k:'vi',l:'Visits',t:'num'},{k:'aed',l:'Spent, AED',t:'num'},{k:'d',l:'Last visit',t:'date'},{k:'cats',l:'Type of service'},{k:'it',l:'What she paid for'}],rows:rows,
+        sub:sub||'',empty:'Nobody is here right now.',note:r.total>rows.length?'Showing the first '+fmt(rows.length)+' of '+fmt(r.total)+'.':'Names and phone numbers, Level 5 only.'};
+    });
+  }};
+}
+/* arr = the figure by salon [SAA,KCA,MC,AQ]; a salon number opens that salon's paid clients */
+function paidWins(b,sk,stem,arr,sub,colL,colT,foot,txt){
+  var rs=SN.map(function(sn,i){return cell({w:sn},'n',arr[i],wins(sk+'-'+SK[i],stem+', '+sn+': '+fmt(arr[i]),[paidView(b,i,sub)]))});
+  return wins(sk,stem+': '+txt,[paidView(b,null,sub),{id:'s',label:'By salon',res:res([{k:'w',l:'Salon'},{k:'n',l:colL,t:colT}],rs,{w:'Total',n:foot},sub,'Tap a number for the clients.')}]);
+}
 function stepFig(b,x,r){
   if(x.n==null)return '<span class="db-wait">waiting</span>';
   if(!x.n)return '0';
   var title={list:'On the list',sent:'Sent',arr:'Arrived',wrote:'Wrote back or tapped a button',booked:'Booked or came in',paid:'Paid at the till'}[x.k];
+  /* Paid at the till opens the paid clients by name (Kate, 18 Dec 2026), unless the numbers are the made-up example */
+  if(x.k==='paid'&&r&&!r.fake)return FIG(fmt(x.n),function(){return paidWins(b,'fn-'+b.id+'-paid',title,x.a,b.full,'Clients','num',x.n,fmt(x.n))});
   return FIG(fmt(x.n),function(){return winSal('fn-'+b.id+'-'+x.k,title,x.a,b.full+(r&&r.fake?' (example numbers)':''))});
 }
 /* the Nov style hero: booked or came in per 100 messaged, 100 dots */
@@ -2354,12 +2373,12 @@ function soldHtml(r){
 function bookSec(){
   var f=funnel(B,'page'),r=f.r;
   if(!r)return secN('bp-book','Bookings, sales and revenue','Who booked or came in, what she bought, and what it brought in.','<div class="db-empty"><b>Waiting for the first send.</b><span>Once messages go out this reads Phorest bookings and till sales for the clients on the list, with no typing. '+esc(attribution())+'</span></div>','',resWord(r));
-  var rev=sum(r.rev),pd=sum(r.paid),bk=sum(r.booked),tiles='<div class="db-tiles"><div><small>Booked or came in</small><b>'+FIG(fmt(bk),function(){return winSal('bk-'+B.id,'Booked or came in',r.booked,B.full)})+'</b><span>A booking from today on, or a sale since the send.</span></div><div><small>Paid at the till</small><b>'+(pd?FIG(fmt(pd),function(){return winSal('pd-'+B.id,'Paid at the till',r.paid,B.full)}):'0')+'</b><span>'+pc(pd,bk)+'% of those who booked or came in.</span></div><div><small>Revenue</small><b>AED '+fmt(rev)+'</b><span>About AED '+fmt(pd?Math.round(rev/pd):0)+' a client.</span></div><div><small>Still booked ahead</small><b>'+fmt(Math.max(0,bk-pd))+'</b><span>Booked, not paid yet.</span></div></div>';
+  var rev=sum(r.rev),pd=sum(r.paid),bk=sum(r.booked),tiles='<div class="db-tiles"><div><small>Booked or came in</small><b>'+FIG(fmt(bk),function(){return winSal('bk-'+B.id,'Booked or came in',r.booked,B.full)})+'</b><span>A booking from today on, or a sale since the send.</span></div><div><small>Paid at the till</small><b>'+(pd?FIG(fmt(pd),function(){return r.fake?winSal('pd-'+B.id,'Paid at the till',r.paid,B.full):paidWins(B,'pd-'+B.id,'Paid at the till',r.paid,B.full,'Clients','num',pd,fmt(pd))}):'0')+'</b><span>'+pc(pd,bk)+'% of those who booked or came in.</span></div><div><small>Revenue</small><b>AED '+fmt(rev)+'</b><span>About AED '+fmt(pd?Math.round(rev/pd):0)+' a client.</span></div><div><small>Still booked ahead</small><b>'+fmt(Math.max(0,bk-pd))+'</b><span>Booked, not paid yet.</span></div></div>';
   var rows=SN.map(function(s,i){return {i:i,sal:s,bk:r.booked[i],pd:r.paid[i],rv:r.rev[i]}});
   var tb=tbl('bkres',[
    col('sal','Salon','txt',function(x){return x.sal},{sk:function(x){return x.i}}),
    col('bk','Booked or came in','num',function(x){return x.bk},{disp:function(x){return fmt(x.bk)},cell:function(x){return x.bk?FIG(fmt(x.bk),function(){return win('bkr-'+x.i,'Booked or came in, '+SN[x.i]+': '+fmt(x.bk),res([{k:'w',l:'Step'},{k:'n',l:'Clients',t:'num'}],[{w:'Booked or came in',n:x.bk},{w:'Of those, paid at the till',n:x.pd}],{w:'Booked or came in',n:x.bk},B.full,LAST()))}):'0'}}),
-   col('pd','Paid','num',function(x){return x.pd},{disp:function(x){return fmt(x.pd)},cell:function(x){return fmt(x.pd)}}),
+   col('pd','Paid','num',function(x){return x.pd},{disp:function(x){return fmt(x.pd)},cell:function(x){return x.pd&&!r.fake?FIG(fmt(x.pd),function(){return wins('bkp-'+B.id+x.i,'Paid at the till, '+SN[x.i]+': '+fmt(x.pd),[paidView(B,x.i,B.full)])}):fmt(x.pd)}}),
    col('rv','Revenue, AED','num',function(x){return x.rv},{disp:function(x){return fmt(x.rv)},cell:function(x){return fmt(x.rv)}})
   ],rows,{label:'Bookings and revenue by salon',total:function(rs){return {sal:'All salons',bk:fmt(sum(rs.map(function(x){return x.bk}))),pd:fmt(sum(rs.map(function(x){return x.pd}))),rv:fmt(sum(rs.map(function(x){return x.rv})))}}});
   var items='';
@@ -2716,7 +2735,7 @@ function salResSec(){
   if(!r)return secN('bp-sal','By salon','Which salon got the most out of it?','<div class="db-empty"><b>Waiting for the first send.</b><span>Fills in once messages go out.</span></div>');
   var rows=SN.map(function(s,i){return {i:i,sal:s,list:B.plan[i],sent:r.sent[i],arr:r.arr[i],wrote:r.wrote[i],booked:r.booked[i],paid:r.paid[i],rev:r.rev[i]}});
   var spec=[['list','On the list'],['sent','Sent'],['arr','Arrived'],['wrote','Wrote back or tapped'],['booked','Booked or came in'],['paid','Paid']];
-  function one(k,t,x){return x[k]?FIG(fmt(x[k]),function(){return win('sr-'+B.id+k+x.i,t+', '+SN[x.i]+': '+fmt(x[k]),res([{k:'w',l:'Step'},{k:'n',l:'Clients',t:'num'}],[{w:t,n:x[k]}],{w:t,n:x[k]},B.full+(r.fake?' (example numbers)':''),LAST()))}):'0'}
+  function one(k,t,x){return x[k]?FIG(fmt(x[k]),function(){if(k==='paid'&&!r.fake)return wins('sr-'+B.id+k+x.i,t+', '+SN[x.i]+': '+fmt(x[k]),[paidView(B,x.i,B.full)]);return win('sr-'+B.id+k+x.i,t+', '+SN[x.i]+': '+fmt(x[k]),res([{k:'w',l:'Step'},{k:'n',l:'Clients',t:'num'}],[{w:t,n:x[k]}],{w:t,n:x[k]},B.full+(r.fake?' (example numbers)':''),LAST()))}):'0'}
   var cols=[col('sal','Salon','txt',function(x){return x.sal},{sk:function(x){return x.i}})];
   spec.forEach(function(p){cols.push(col(p[0],p[1],'num',function(x){return x[p[0]]},{disp:function(x){return fmt(x[p[0]])},cell:function(x){return one(p[0],p[1],x)}}))});
   cols.push(col('per','Booked per 100','num',function(x){return x.sent?x.booked/x.sent*100:0},{disp:function(x){return (x.sent?x.booked/x.sent*100:0).toFixed(1)}}));
