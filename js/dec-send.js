@@ -660,7 +660,7 @@
     var M1 = [['Accepted by respond.io', rn(sent, 'sent_all', 'Accepted by respond.io'), 'one message per client'],
       ['Delivered or read', rn(reached, 'reached', 'Delivered or read'), one(pct(reached, sent)) + '% of accepted' + (unc ? ', ' + n(unc) + ' not confirmed yet' : '')],
       ['Did not arrive', rn(failed, 'failed_dlv', 'Did not arrive'), one(pct(failed, sent)) + '% of accepted. Mostly Meta’s marketing limit: not charged'],
-      ['Wrote back', wroteOk ? n(wrote) : '–', wroteNote],
+      ['Wrote back', wroteOk ? rn(wrote, 'replied', 'Wrote back or texted') : '–', wroteNote],
       ['Booked a smoothing', bn(n(booked), booked, 'Booked a smoothing'), 'a smoothing booked from today on'],
       ['STOP', rn(stop, 'stop', 'Wrote STOP'), one(pct(stop, sent)) + '% of accepted. Limit ' + esc(String((r.gate || {}).stop_pct || 2)) + '%'],
       ['Paid so far', pn('AED ' + n(Math.round(paidAll)), t.paid_clients, 'paid', 'Paid so far'), n(t.paid_clients) + ' clients, everything they bought. Smoothing is AED ' + n(Math.round(paidSm)) + ' of it, from ' + n(t.smooth_paid_clients)],
