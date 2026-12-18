@@ -2841,10 +2841,11 @@ resWord=function(r){return r?'Live data, read '+LIVENOW:'Waiting for the first s
 
 /* headlines are built from what the database says now, not typed */
 function liveH1(){
-  var order=['lost2','blowdry','lapsed1','gifting'],started=order.filter(function(id){return hasSent(LIVE[id])}),next=order.filter(function(id){return !hasSent(LIVE[id])})[0];
-  if(!next)return 'All four December blasts have started. Smoothing went on 11 Dec 2026.';
+  /* every December blast is counted: Smoothing, Lost, Blow-dry, Lapse, 499 Mix and Match and Gifting (Kate, 18 Dec 2026: "3 of the 4? we've had more than 4"). The "next" one is still picked from the four that are queued; 499 is read on its own and left out of the count only if that read failed. */
+  var order=['lost2','blowdry','lapsed1','gifting'],all=['smoothing'].concat(order,REP499==='fail'?[]:['c499']),started=all.filter(function(id){return hasSent(LIVE[id])}),next=order.filter(function(id){return !hasSent(LIVE[id])})[0],n=started.length,cnt=n+' of the '+all.length+' December blasts '+(n===1?'has':'have')+' started. ';
+  if(!next)return n===all.length?'All '+all.length+' December blasts have started.':cnt.trim();
   var b=bl(next);
-  return (started.length?started.length+' of the 4 December blasts '+(started.length===1?'has':'have')+' started. ':'')+b.short+' is next, on '+b.date+', '+(b.after?b.after:'from '+b.from)+'. '+(b.loaded?'Its list is loaded.':'Its list is not loaded yet.');
+  return (n?cnt:'')+b.short+' is next, on '+b.date+', '+(b.after?b.after:'from '+b.from)+'. '+(b.loaded?'Its list is loaded.':'Its list is not loaded yet.');
 }
 function liveBlastH1(){
   var d=LIVE[B.id],s=d&&hasSent(d)?tried(sent(B.id)):0,bits=[];
