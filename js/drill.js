@@ -191,7 +191,7 @@
     const zero = (c, r) => NUMT(c) && r[c.k] !== '' && r[c.k] != null && +r[c.k] === 0;
     const line = (r, tag, fade) => `<tr class="${r._cls || ''}">${cols.map(c => `<${tag} class="${cls(c)}${fade && zero(c, r) ? (cls(c) ? ' ' : '') + 'dr-z' : ''}">${cell(c, r)}</${tag}>`).join('')}</tr>`;
     const rowsHtml = vw.rows.length ? shownRows.map(r => line(r, 'td', spec && spec.fadeZero)).join('') : `<tr><td colspan="${cols.length}" class="dr-empty">No rows match these filters.</td></tr>`;
-    body.innerHTML = `<div class="dr-scroll"><table class="dr-tbl"><thead><tr>${head}</tr></thead><tbody>${rowsHtml}</tbody>${vw.foot ? `<tfoot>${line(vw.foot, 'td')}</tfoot>` : ''}</table></div>${vw.rows.length > PG_SIZES[0] ? `<div class="dr-pg"><span class="dr-pgn">${(from0 + 1).toLocaleString('en-GB')} to ${Math.min(from0 + pgSize, vw.rows.length).toLocaleString('en-GB')} of ${vw.rows.length.toLocaleString('en-GB')}</span><label class="dr-pgs">Rows <select data-pgs aria-label="Rows per page">${PG_SIZES.map(n => `<option value="${n}"${n === pgSize ? ' selected' : ''}>${n}</option>`).join('')}</select></label><button type="button" data-pgn="-1"${st.pg === 0 ? ' disabled' : ''}>‹ Previous</button><button type="button" data-pgn="1"${st.pg >= pages - 1 ? ' disabled' : ''}>Next ›</button></div>` : ''}${res.note ? `<p class="dr-note">${res.note}</p>` : ''}`;
+    body.innerHTML = `<div class="dr-scroll"><table class="dr-tbl"><thead><tr>${head}</tr></thead><tbody>${rowsHtml}</tbody>${vw.foot ? `<tfoot>${line(vw.foot, 'td')}</tfoot>` : ''}</table></div>${vw.rows.length > PG_SIZES[0] ? `<div class="dr-pg"><span class="dr-pgn">${(from0 + 1).toLocaleString('en-GB')} to ${Math.min(from0 + pgSize, vw.rows.length).toLocaleString('en-GB')} of ${vw.rows.length.toLocaleString('en-GB')}</span><span class="dr-pgs" role="group" aria-label="Rows per page">Rows ${PG_SIZES.map(n => `<button type="button" data-pgs="${n}" aria-pressed="${n === pgSize}">${n}</button>`).join('')}</span><button type="button" data-pgn="-1"${st.pg === 0 ? ' disabled' : ''}>‹ Previous</button><button type="button" data-pgn="1"${st.pg >= pages - 1 ? ' disabled' : ''}>Next ›</button></div>` : ''}${res.note ? `<p class="dr-note">${res.note}</p>` : ''}`;
     body.scrollTop = top; body.scrollLeft = left;
     const fb = box.querySelector('.dr-fbar');
     if (fb) { fb.hidden = !vw.active; fb.querySelector('.dr-fcount').textContent = vw.filtered ? 'Showing ' + vw.rows.length.toLocaleString('en-GB') + ' of ' + vw.total.toLocaleString('en-GB') + ' rows' : 'Sorted'; }
@@ -379,15 +379,14 @@
         }, 60));
         return;
       }
-      const sz = e.target.closest && e.target.closest('[data-pgs]'); if (!sz) return;
-      pgSize = +sz.value; try { localStorage.setItem('trsd.pgsize', String(pgSize)); } catch (x) {}
-      const sx = fst[cur] || (fst[cur] = { f: {}, sort: null }); sx.pg = 0;
-      if (cache && cache[cur]) { drawTable(cache[cur]); const bd = box.querySelector('.dr-body'); if (bd) bd.scrollTop = 0; }
     });
     box.addEventListener('scroll', e => { if (pop && !pop.contains(e.target)) closePop(); }, true);
     box.addEventListener('click', e => {
       const fbn = e.target.closest('[data-fc]'); if (fbn) { openPop(fbn, fbn.dataset.fc); return; }
       if (pop && !e.target.closest('.dr-pop')) closePop();
+      // Rows per page is four buttons, not a dropdown: a dropdown's list is drawn by the browser and was cut off by the bottom of the window (Kate, 18 Dec 2026: "rows fix", lower right of the pop-up).
+      const pz = e.target.closest('[data-pgs]');
+      if (pz) { pgSize = +pz.dataset.pgs; try { localStorage.setItem('trsd.pgsize', String(pgSize)); } catch (x) {} const sx = fst[cur] || (fst[cur] = { f: {}, sort: null }); sx.pg = 0; if (cache && cache[cur]) { drawTable(cache[cur]); const bd = box.querySelector('.dr-body'); if (bd) bd.scrollTop = 0; } return; }
       const pn = e.target.closest('[data-pgn]');
       if (pn && !pn.disabled && cache && cache[cur]) { const sx = fst[cur] || (fst[cur] = { f: {}, sort: null }); sx.pg = (sx.pg || 0) + +pn.dataset.pgn; drawTable(cache[cur]); const bd = box.querySelector('.dr-body'); if (bd) bd.scrollTop = 0; return; }
       if (e.target.closest('[data-fclear]')) { fst[cur] = { f: {}, sort: null }; if (cache && cache[cur]) drawTable(cache[cur]); return; }

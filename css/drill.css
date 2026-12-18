@@ -116,9 +116,12 @@ body.dr-open{overflow:hidden}
 .dr-pg .dr-pgn{margin-right:auto}
 /* The page bar is slid sideways with a transform, which makes it a layer of its own: without a z-index the sticky Total row (z-index 2 to 4) was painted over the Rows menu and hid its 50 and 100 (Kate, 27 Nov 2026) */
 .dr-pg{position:relative;z-index:6}
-.dr-pg select{margin-left:6px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:5px 8px;font:inherit}
+.dr-pgs{display:inline-flex;align-items:center;gap:6px}
+.dr-pg .dr-pgs button{min-width:44px;padding:6px 10px}
+.dr-pg button[aria-pressed=true]{background:var(--text);color:var(--bg);border-color:var(--text);font-weight:600}
 .dr-pg button{background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:6px 12px;font:inherit;min-height:34px}
 .dr-pg button:disabled{opacity:.4;cursor:default}
+@media(max-width:760px){.dr-pg button{min-height:44px}}
 .dr-ed{width:78px;min-height:36px;box-sizing:border-box;text-align:right;font:inherit;font-variant-numeric:tabular-nums;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:4px 8px}
 .dr-ed.on{border-color:var(--accent);font-weight:700}
 .dr-ed.dr-tx{width:116px;text-align:left;letter-spacing:.02em}
