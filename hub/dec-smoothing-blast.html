@@ -292,6 +292,10 @@ button:disabled{cursor:default}
 .nvb-row{background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow)}
 .nvb-row>.top{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 16px;min-height:60px}
 .nvb-state{width:24px;height:24px;border-radius:50%;border:2px solid var(--border);display:block}
+.nvb-tick{appearance:none;-webkit-appearance:none;background:none;border:0;padding:0;margin:0;width:24px;height:24px;border-radius:50%;cursor:pointer;position:relative;display:block;color:inherit;font:inherit}
+.nvb-tick::after{content:"";position:absolute;inset:-10px}
+.nvb-tick:focus-visible{outline:2px solid var(--text);outline-offset:3px}
+@media (hover:hover){.nvb-tick:hover .nvb-state:not(.done){border-color:var(--text)}}
 .nvb-state.wait{border-color:var(--nv-warn);background:var(--nv-warn-bg)}
 .nvb-state.done{border-color:transparent;background:var(--nv-mint);position:relative}
 .nvb-state.done::after{content:"";position:absolute;left:8px;top:4px;width:6px;height:11px;border-right:2.5px solid #1A1A1A;border-bottom:2.5px solid #1A1A1A;transform:rotate(40deg)}
@@ -1283,6 +1287,7 @@ html.mx-embed body{background:transparent}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/auth.js?v=3823f956"></script>
 <script src="/js/dec-send.js?v=ed705192"></script>
+<script src="/js/blast-checks.js?v=5e36ab46"></script>
 <script src="/js/drill.js?v=dc633353"></script>
 <script src="/js/sheet-table.js?v=ed51ca42"></script>
 <script src="/js/dec-qa.js?v=7de68768"></script>
@@ -1558,7 +1563,8 @@ function body(t){return S.ver==='b'?t.b:t.a}
 function msgText(t){return body(t).replace(/\{1\}/g,'Layla').replace(/\{2\}/g,t.salon)}
 function tname(t){return 'tr_dec_smoothing_v5'}
 function tclock(add,suffix){var tot=11*60+30+(add||0),h=Math.floor(tot/60)%24,m=tot%60;return ((h%12)||12)+':'+String(m).padStart(2,'0')+(suffix?' '+(h>=12?'pm':'am'):'')}
-function openTasks(){return TASKS.filter(function(t){return !S.done[t.id]})}
+function taskDone(t){return blastChecks.isDone('smoothing',t.id,S.done[t.id])}   /* S.done = how a task starts; a tick is kept in this browser only (js/blast-checks.js) */
+function openTasks(){return TASKS.filter(function(t){return !taskDone(t)})}
 function pillBtn(key,title,sub,open,on){
   return '<button type="button" class="nvb-pill'+(open?' open':'')+(on?' on':'')+'" data-a="pill:'+key+'" aria-expanded="'+(open?'true':'false')+'" title="'+(open?'Hide ':'Show ')+esc(title)+'"><span class="pt">'+esc(title)+'</span>'+(sub?'<span class="ps'+(/^\d/.test(sub)?' num':'')+'">'+esc(sub)+'</span>':'')+CHEV+'</button>';
 }
@@ -1788,12 +1794,14 @@ function resultsMain(){
 function beforeHtml(){
   var open=openTasks(),all=TASKS;
   function row(t){
-    var done=!!S.done[t.id],st=done?'done':(t.state||'open'),mo=S.more===t.id;
-    return '<div class="nvb-row'+(done?' isdone':'')+'"><div class="top"><span class="nvb-state '+st+'" aria-hidden="true"></span><div><div class="t">'+esc(t.t)+'</div><div class="m">Owner <b>'+esc(t.owner)+'</b> · By <b>'+esc(t.due)+'</b>'+(st==='wait'&&t.wait?' · <span class="w">'+esc(t.wait)+'</span>':'')+'</div></div>'+
-     '<div class="acts"><button type="button" data-a="more:'+t.id+'" aria-expanded="'+mo+'">'+(mo?'Hide detail':'Detail')+'</button><button type="button" data-a="done:'+t.id+'">'+(done?'Undo':'Mark done')+'</button></div></div>'+(mo?'<div class="more"><p>'+esc(t.d)+'</p></div>':'')+'</div>';
+    var done=taskDone(t),st=done?'done':(t.state||'open'),mo=S.more===t.id;
+    return blastChecks.rowHtml({blast:'smoothing',id:t.id,text:t.t,dflt:S.done[t.id],state:t.state,
+     meta:'Owner <b>'+esc(t.owner)+'</b> · By <b>'+esc(t.due)+'</b>'+(st==='wait'&&t.wait?' · <span class="w">'+esc(t.wait)+'</span>':''),
+     acts:'<button type="button" data-a="more:'+t.id+'" aria-expanded="'+mo+'">'+(mo?'Hide detail':'Detail')+'</button>',
+     more:mo?'<div class="more"><p>'+esc(t.d)+'</p></div>':''});
   }
   return '<div class="nvb-pane"><h2>Before the first message goes out</h2><p class="lead">'+open.length+' of '+all.length+' still open. The first two are Kate’s decisions. Owners and dates are proposed.</p>'+
-   '<div class="nvb-list">'+open.map(row).join('')+all.filter(function(t){return S.done[t.id]}).map(row).join('')+'</div>'+
+   '<div class="nvb-list">'+open.map(row).join('')+all.filter(taskDone).map(row).join('')+'</div>'+
    '<div class="nvb-stack">'+fold('rules','Already settled',RULES.length+' rules, nothing to do','<div class="nvb-rules">'+RULES.map(function(r){return '<div><b>'+esc(r[0])+'.</b> '+esc(r[1])+'</div>'}).join('')+'</div>')+'</div></div>';
 }
 function nextHtml(){
@@ -1848,7 +1856,7 @@ document.addEventListener('click',function(e){
   else if(k==='flowreset'){S.path=[];S.scrollPhone=false;render()}
   else if(k==='rev'){S.rev[S.cur]=S.rev[S.cur]===v?'none':v;render()}
   else if(k==='post'){var ta=document.getElementById('nvbCmt');if(ta&&ta.value.trim()){(S.cm[S.cur]=S.cm[S.cur]||[]).push({by:'Kate Alsaybar',at:'just now',body:ta.value.trim()});render()}}
-  else if(k==='done'){S.done[v]=!S.done[v];render()}
+  else if(k==='done'){blastChecks.toggle('smoothing',v,S.done[v]);render();blastChecks.refocus(v)}
   else if(k==='more'){S.more=S.more===v?'':v;render()}
   else if(k==='example'){S.example=!S.example;render()}
   else if(k==='rv'){var q2=v.split(':');S.rv[q2[0]]=q2[1];render(true)}
