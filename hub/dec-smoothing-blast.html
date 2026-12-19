@@ -1873,6 +1873,8 @@ document.addEventListener('click',function(e){
 /* Inside the dashboard this page is a frame as tall as itself, so it never scrolls: the dashboard does (Kate, 11 Dec 2026: "not sticky when scrolling down").
    The On this page list and the "where am I" mark follow the dashboard's scroll instead: EOFF is how much of the frame has gone under the dashboard's top bar. */
 var EMB=false,EOFF=0,ERAF=0;try{EMB=document.documentElement.classList.contains('mx-embed')&&!!window.frameElement&&parent!==window}catch(e){}
+/* Kate, 19 Dec 2026: the Smoothing Results are their own page. A dashboard link with show=results (?view=decsmoothing&show=results) opens it, once per visit, so Blast pages on that page still comes back here. */
+try{if(EMB&&!parent.__smResOnce){var LK=parent.TR_LINK0;if(LK&&new URLSearchParams(LK.q).get('show')==='results'){parent.__smResOnce=1;location.replace('dec-smoothing-results.html'+location.search)}}}catch(e){}
 var VIEWOF={'dec-blasts-overview.html':'decblasts','dec-blowdry-blast.html':'decblowdry','dec-lapsed-part1-blast.html':'declapsed','dec-lost-part2-blast.html':'declost','dec-499-mixmatch-blast.html':'dec499','dec-gifting-blast.html':'decgifting'};
 /* Open another December page. Inside the dashboard it goes through the dashboard (decFrameGo / showView), so the sidebar, the address and the list stay in step; on its own it is a plain link. */
 function goPage(f){

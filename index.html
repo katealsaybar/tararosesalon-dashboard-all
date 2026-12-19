@@ -22,7 +22,7 @@
 <link rel="apple-touch-icon" href="assets/favicon-96x96.png">
 <!-- The list of dashboard pages (names, levels, address slugs, flags): read by the address handling just below and by everything after. -->
 <script src="js/pages.js?v=9397cf44"></script>
-<script src="js/page-dates.js?v=8a640179"></script>
+<script src="js/page-dates.js?v=7cc7e342"></script>
 <script src="js/page-status.js?v=55d520d8"></script>
 <!-- Kate, 19 Nov 2026: offers a refresh when the page someone is on was edited and pushed while it was open (js/page-refresh.js, page-versions.json). -->
 <script src="js/page-refresh.js?v=449920b0"></script>
@@ -3679,7 +3679,7 @@ table.tp-cmp td.bad{color:var(--bad)}
 <script src="/assets/pill-select.js?v=759948a4"></script>
 <!-- Kate, 18 Nov 2026: the first-time guide on every report (page-guide.js, page_guide_* in Supabase). showView() calls TRSGuide.maybe(view). -->
 <script src="/js/page-guide.js?v=bbb0ecb6"></script>
-<script src="js/site-track.js?v=fce53cc1" defer></script>
+<script src="js/site-track.js?v=78714a3b" defer></script>
 </head>
 <body>
 <div id="bootLoader" role="status" aria-live="polite">
@@ -6072,10 +6072,7 @@ function showView(view, el){
           new d.defaultView.ResizeObserver(fit).observe(d.body);
         } catch (e) {}
       });
-      // Kate, 19 Dec 2026: the Smoothing Results are their own page now (hub/dec-smoothing-results.html, the same layout as the other blasts); a link with show=results opens it.
-      let u0 = df.dataset.src;
-      try { const L0 = window.TR_LINK0; if (L0 && new URLSearchParams(L0.q).get('show') === 'results') u0 = '/hub/dec-smoothing-results?embed=1'; } catch (e) {}
-      df.setAttribute('src', decFresh(u0));
+      df.setAttribute('src', decFresh(df.dataset.src));
     }
   }
   // Kate, 25 Nov 2026: QR Code Maker. The frame loads on first opening; it takes the page's height (so the dashboard is the only scrollbar) and the dashboard's light or dark, then follows both.

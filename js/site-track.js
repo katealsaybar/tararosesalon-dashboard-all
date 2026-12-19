@@ -45,7 +45,7 @@
   const token = () => (typeof sb !== 'undefined' && sb && sb.auth) ? Promise.resolve(sb.auth.getSession()).then(r => (r && r.data && r.data.session && r.data.session.access_token) || null, () => null) : Promise.resolve(null);
   function call(fn, body, tok, keep) {
     return fetch(SUPA + '/rest/v1/rpc/' + fn, { method: 'POST', keepalive: !!keep, headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + (tok || KEY) }, body: JSON.stringify(body) })
-      .then(r => r.ok ? r.json() : null, () => null);
+      .then(r => r.ok ? r.text().then(s => { try { return s ? JSON.parse(s) : null; } catch (e) { return null; } }, () => null) : null, () => null);   // Kate, 19 Dec 2026: site_track_time answers 204 with no body; r.json() on it threw "Unexpected end of JSON input" every 10 seconds
   }
   function flush(keep) {
     const c = cur; if (!c || !c.id || c.sec === c.sent) return;
