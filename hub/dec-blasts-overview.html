@@ -2680,7 +2680,7 @@ function stepAll(rows,k){
 function resSec(){
   var rows=repRows(),W='<span class="db-wait">waiting</span>',N='<span class="db-wait">not read</span>',view=S.rv==='steps'?'steps':'money';
   function wt(r){return r.b.id==='c499'&&REP499==='fail'?N:W}
-  function vw(r){return r.vis==null&&r.rev!=null?N:wt(r)}
+  function vw(r){return r.vis==null&&r.rev!=null?(VISWAIT?W:N):wt(r)}
   function dash(r){return r.rev!=null?'–':wt(r)}
   var bcol=col('b','Blast','txt',function(r){return r.b.n},{sk:function(r){return r.i},cell:function(r){return '<a class="db-lk" href="'+r.b.file+'">'+esc(r.b.n)+'</a><small style="display:block;color:var(--muted2)">'+(r.f.r?'live numbers':r.b.id==='c499'&&REP499==='fail'?'could not be read':'not sent yet')+'</small>'}});
   function mc(k,l,get,ff,wf){wf=wf||wt;return col(k,l,'num',function(r){var v=get(r);return v==null?-1:v},{disp:function(r){var v=get(r);return v==null?'':ff(v)},cell:function(r){var v=get(r);return v==null?wf(r):(v&&repCan(r,k)?FIG(ff(v),function(){return repWin(r,k)}):ff(v))}})}
@@ -2766,11 +2766,26 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){closePop();
    is on the page. Nothing here sends, queues or changes anything. A blast with no sends yet shows "Waiting for the first send". If the function cannot be read, the page says so and
    offers Try again: it never falls back to made-up numbers. */
 var DBID={smoothing:'dec-smoothing',blowdry:'dec-blowdry',lapsed1:'dec-lapsed',lost2:'dec-lost',c499:'dec-499',gifting:'dec-gifting'};
-var LIVE={},LIVENOW='',REP499='',BDOREP=null,VIS={};
+var LIVE={},LIVENOW='',REP499='',BDOREP=null,VIS={},VISWAIT=false;
 function decRpc(name,args){
   var c=window.TRSAuth&&window.TRSAuth.client&&window.TRSAuth.client();
   if(!c)return Promise.reject(new Error('Not signed in'));
   return c.rpc(name,args||{}).then(function(r){if(r.error)throw new Error(r.error.message);return r.data});
+}
+/* one more try when the database cut a read off at its time limit (Kate, 19 Dec 2026) */
+function decRpcR(name,args){
+  return decRpc(name,args).catch(function(e){
+    if(/timeout|canceling/i.test(String(e&&e.message||e)))return new Promise(function(ok){setTimeout(ok,1500)}).then(function(){return decRpc(name,args)});
+    throw e;
+  });
+}
+/* runs the reads n at a time; the first one that fails (after its retry) fails the whole run */
+function decPool(fns,n){
+  return new Promise(function(done,fail){
+    var i=0,run=0,fin=0,dead=false;
+    function pump(){while(run<n&&i<fns.length&&!dead){(function(f){run++;f().then(function(){run--;fin++;if(fin===fns.length)done();else pump()},function(e){dead=true;fail(e)})})(fns[i++])}}
+    if(!fns.length)done();else pump();
+  });
 }
 function hasSent(d){return !!d&&(sum(d.read)+sum(d.del)+sum(d.wait)+sum(d.bad))>0}
 function dubai(iso,withTime){
@@ -2814,17 +2829,22 @@ function wantIds(){return PG.kind==='ov'?BL.map(function(b){return b.id}):[CFG_I
 function decBoot(go){
   var ids=wantIds(),app=document.getElementById('app');
   app.innerHTML='<div class="db-empty" style="margin:40px auto;max-width:560px"><b>Reading the December blasts.</b><span>One moment.</span></div>';
-  /* 499 Mix and Match is not in BL (it stays out of the queue, forecast and totals above). Only the group report below reads it, and a failed read there never stops the page. */
   REP499=PG.kind==='ov'?'wait':'';
-  var more=PG.kind==='ov'?decRpc('dec_blast_live',{p_blast:DBID.c499}).then(function(d){LIVE.c499=d;REP499='ok'},function(){LIVE.c499=null;REP499='fail'}):Promise.resolve();
-  /* blow-dry only (dec_blowdry_only, migrations/dec_blowdry_only.sql): read for the group report's Blow-dry lines only. Counts only. A failed read leaves those lines out and nothing else. */
-  var bdo=PG.kind==='ov'?decRpc('dec_blowdry_only',{p_blast:DBID.blowdry}).then(function(d){BDOREP=d},function(){BDOREP=null}):Promise.resolve();
-  /* visits (dec_blast_visits, migrations/dec_blast_visits.sql, 18 Dec 2026): till tickets behind each blast's Paid and Spent, for the group report only. Counts only. A blast that cannot be read shows "not read" there and nothing else changes. */
-  VIS={};
-  var vis=PG.kind==='ov'?Promise.all(Object.keys(DBID).map(function(id){return decRpc('dec_blast_visits',{p_blast:DBID[id]}).then(function(d){VIS[id]=d},function(){VIS[id]=null})})):Promise.resolve();
-  Promise.all(ids.map(function(id){return decRpc('dec_blast_live',{p_blast:DBID[id]}).then(function(d){applyLive(id,d)})}).concat([more,bdo,vis])).then(function(){
+  VIS={};VISWAIT=PG.kind==='ov';
+  /* Kate, 19 Dec 2026 ("not working": "The live numbers did not load (canceling statement due to statement timeout)"). Each blast read takes about 1.6 seconds in the database and a signed-in account is cut off at 8. The page asked for fourteen of them at once (six live reads, the 499 read, blow-dry only and six visit reads), they slowed each other down and one of the six that the page cannot do without ran past 8 seconds. Now the reads the page needs are asked three at a time, a timeout is asked once more, the page is drawn as soon as they are in, and the three extra reads (499 Mix and Match on its own, blow-dry only, visits) follow two at a time and fill in their figures when they arrive. Until then those figures say "waiting", never a guess. */
+  var extra=[];
+  if(PG.kind==='ov'){
+    /* 499 Mix and Match is not in BL (it stays out of the queue, forecast and totals above). Only the group report below reads it, and a failed read there never stops the page. */
+    extra.push(function(){return decRpcR('dec_blast_live',{p_blast:DBID.c499}).then(function(d){LIVE.c499=d;REP499='ok'},function(){LIVE.c499=null;REP499='fail'})});
+    /* blow-dry only (dec_blowdry_only, migrations/dec_blowdry_only.sql): read for the group report's Blow-dry lines only. Counts only. A failed read leaves those lines out and nothing else. */
+    extra.push(function(){return decRpcR('dec_blowdry_only',{p_blast:DBID.blowdry}).then(function(d){BDOREP=d},function(){BDOREP=null})});
+    /* visits (dec_blast_visits, migrations/dec_blast_visits.sql, 18 Dec 2026): till tickets behind each blast's Paid and Spent, for the group report only. Counts only. A blast that cannot be read shows "not read" there and nothing else changes. */
+    Object.keys(DBID).forEach(function(id){extra.push(function(){return decRpcR('dec_blast_visits',{p_blast:DBID[id]}).then(function(d){VIS[id]=d},function(){VIS[id]=null})})});
+  }
+  decPool(ids.map(function(id){return function(){return decRpcR('dec_blast_live',{p_blast:DBID[id]}).then(function(d){applyLive(id,d)})}}),3).then(function(){
     LIVENOW=dubai(new Date().toISOString(),true);
     go();
+    if(extra.length)decPool(extra.map(function(f){return function(){return f().catch(function(){})}}),2).then(function(){VISWAIT=false;try{render()}catch(e){}});
   }).catch(function(e){
     var m=String(e&&e.message||e);
     var why=/Level|permission|not allowed|Not signed/i.test(m)?'This page is for Levels 3 and 5. Sign in with your own account to see it.':'The live numbers did not load ('+esc(m)+'). Nothing on this page is guessed, so it stays empty until they do.';
@@ -2844,7 +2864,7 @@ resWord=function(r){return r?'Live data, read '+LIVENOW:'Waiting for the first s
 /* headlines are built from what the database says now, not typed */
 function liveH1(){
   /* every December blast is counted: Smoothing, Lost, Blow-dry, Lapse, 499 Mix and Match and Gifting (Kate, 18 Dec 2026: "3 of the 4? we've had more than 4"). The "next" one is still picked from the four that are queued; 499 is read on its own and left out of the count only if that read failed. */
-  var order=['lost2','blowdry','lapsed1','gifting'],all=['smoothing'].concat(order,REP499==='fail'?[]:['c499']),started=all.filter(function(id){return hasSent(LIVE[id])}),next=order.filter(function(id){return !hasSent(LIVE[id])})[0],n=started.length,cnt=n+' of the '+all.length+' December blasts '+(n===1?'has':'have')+' started. ';
+  var order=['lost2','blowdry','lapsed1','gifting'],all=['smoothing'].concat(order,REP499==='ok'?['c499']:[]),started=all.filter(function(id){return hasSent(LIVE[id])}),next=order.filter(function(id){return !hasSent(LIVE[id])})[0],n=started.length,cnt=n+' of the '+all.length+' December blasts '+(n===1?'has':'have')+' started. ';
   if(!next)return n===all.length?'All '+all.length+' December blasts have started.':cnt.trim();
   var b=bl(next);
   return (n?cnt:'')+b.short+' is next, on '+b.date+', '+(b.after?b.after:'from '+b.from)+'. '+(b.loaded?'Its list is loaded.':'Its list is not loaded yet.');
