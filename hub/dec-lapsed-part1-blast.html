@@ -2579,7 +2579,7 @@ document.addEventListener('change',function(e){var t=e.target;if(t.matches&&t.ma
 /* ===================== The shell, in the format of the December smoothing page: head, Why wall, tabs, side column, Results | Blast pages ===================== */
 var RN=CFG_ID==='gifting'?1:0;
 var BV=[['bp-aud','Who gets it'],['bp-msg','The message'],['bp-tpl','Template in respond.io'],['bp-reply','If she replies'],['bp-terms','Terms and conditions'],['bp-send','Sending'],['bp-when','When it goes out']].concat(RN?[['bp-ref','Friend referrals']]:[]);
-var RV=[['bp-flow','From blast to results'],['bp-arr','Did the message arrive?'],['bp-rep','Replies, taps and chats'],['bp-book','Bookings, sales and revenue'],['bp-cost','Cost and return'],['bp-sal','By salon'],['bp-gate','The gate']];
+var RV=[['bp-flow','From blast to results'],['bp-arr','Did the message arrive?'],['bp-rep','Replies, taps and chats'],['bp-book','Bookings, sales and revenue'],['bp-cost','Cost and return'],['bp-sal','By salon'],['bp-days','By day sent'],['bp-pace','Send times'],['bp-log','Send log'],['bp-gate','The gate']];
 var PG={kind:'blast',exId:CFG_ID,gkey:'trsGuideSeen:dec-blasts',subs:{blasts:BV,results:RV},
  gsteps:[
  {sel:'.why-wall',text:'Start with the Why wall: why this blast, why this week, and what happens if we do nothing.'},
@@ -2736,13 +2736,65 @@ function gateSec(){
   var tr=tried(s);
   return secN('bp-gate','The gate','When does sending stop on its own?','<p class="nvb-small">Did not arrive <b>'+pc(sum(s.bad),tr).toFixed(1)+'%</b> of '+g.fail+'%, STOP <b>'+pc(sum(s.stop),tr).toFixed(1)+'%</b> of '+g.stop+'%. The sender pauses at either limit'+(g.set?'.':' (default gate, not set for this blast).')+'</p>');
 }
+/* Results extras (Kate, 19 Dec 2026: "copy naman this to other blasts"). By day sent, Send times and Send log: the three sections the December smoothing Results has
+   that these pages did not. Read for this blast only from dec_blast_results_extra (migrations/dec_blast_results_extra.sql), same table and filters as the smoothing figures. Counts only. */
+var XR={};
+function xrGet(){
+  var x=XR[B.id];
+  if(!x){
+    x=XR[B.id]={d:null,err:''};
+    decRpc('dec_blast_results_extra',{p_blast:DBID[B.id]}).then(function(d){x.d=d},function(e){x.err=String((e&&e.message)||e)}).then(function(){if(S.view==='results'&&document.getElementById('bp-days'))render()});
+  }
+  return x;
+}
+var XMON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function xDay(s){var p=String(s||'').slice(0,10).split('-');return p.length===3?(+p[2])+' '+XMON[+p[1]-1]:String(s||'')}
+function xSlot(s){return xDay(s)+', '+String(s||'').slice(11,16)}
+function xState(id,title,lead){
+  var x=xrGet();
+  if(x.err)return secN(id,title,lead,'<p class="nvb-small">Did not load: '+esc(x.err)+'</p>');
+  if(!x.d)return secN(id,title,lead,'<p class="nvb-small">Reading the numbers…</p>');
+  return null;
+}
+function xNone(id,title,lead){return secN(id,title,lead,'<div class="db-empty"><b>Nothing has gone out yet.</b><span>Fills in once messages go out.</span></div>')}
+function xNum(k){return function(r){return Number(r[k]||0)}}
+function daysSec(){
+  var T='By day sent',L='Which day did it go out, and how did each day do?',w=xState('bp-days',T,L);if(w)return w;
+  var rows=xrGet().d.days||[];if(!rows.length)return xNone('bp-days',T,L);
+  var ks=[['sent','Accepted'],['reached','Reached'],['read','Read'],['unconfirmed','Not confirmed'],['failed','Failed'],['stop','STOP']];
+  var cols=[col('d','Day sent','txt',function(r){return r.d},{disp:function(r){return xDay(r.d)},cell:function(r){return esc(xDay(r.d))}})];
+  ks.forEach(function(p){cols.push(col(p[0],p[1],'num',xNum(p[0]),{disp:function(r){return fmt(r[p[0]])},cell:function(r){return fmt(r[p[0]])}}))});
+  var tb=tbl('xr-days',cols,rows,{label:'Results by day sent',total:function(rs){var o={d:'All days'};ks.forEach(function(p){o[p[0]]=fmt(sum(rs.map(xNum(p[0]))))});return o}});
+  return secN('bp-days',T,L,tb,'Days are Dubai time. Accepted is every message respond.io took. Reached is delivered or read. Not confirmed means the status has not come back yet. Counts only: the names are under Send log.');
+}
+function paceSec(){
+  var T='Send times',L='When did the messages go, and was the pace steady?',w=xState('bp-pace',T,L);if(w)return w;
+  var rows=xrGet().d.pace||[];if(!rows.length)return xNone('bp-pace',T,L);
+  var ks=[['sent','Sent'],['checked','Status known'],['failed','Failed']];
+  var cols=[col('slot','Half hour (Dubai)','txt',function(r){return r.slot},{disp:function(r){return xSlot(r.slot)},cell:function(r){return esc(xSlot(r.slot))}})];
+  ks.forEach(function(p){cols.push(col(p[0],p[1],'num',xNum(p[0]),{disp:function(r){return fmt(r[p[0]])},cell:function(r){return fmt(r[p[0]])}}))});
+  var tb=tbl('xr-pace',cols,rows,{label:'Messages sent by half hour',total:function(rs){var o={slot:'All'};ks.forEach(function(p){o[p[0]]=fmt(sum(rs.map(xNum(p[0]))))});return o}});
+  return secN('bp-pace',T,L,tb,'Each row is a half hour. Sending paces itself, so the Sent column should look level. Status known is how many of that half hour have a delivery status back.');
+}
+function logSec(){
+  var T='Send log',L='Who was sent the message, and what happened to each?',w=xState('bp-log',T,L);if(w)return w;
+  var d=xrGet().d,n=Number(d.sent||0);
+  if(!n&&!Number(d.not_gone||0)&&!Number(d.queued||0))return xNone('bp-log',T,L);
+  var at=function(s){return s?esc(dubai(s,true)):'–'};
+  var tiles='<div class="db-tiles"><div><small>Everyone sent the message</small><b>'+(n?arrFig(B,'sent'):'0')+'</b><span>Opens the list with names, salon, group and status (Level 5).</span></div>'+
+    '<div><small>Did not go out</small><b>'+fmt(d.not_gone||0)+'</b><span>Failed, skipped or cancelled before sending.</span></div>'+
+    '<div><small>Still waiting</small><b>'+fmt(d.queued||0)+'</b><span>Queued or being sent now.</span></div>'+
+    '<div><small>First and last message</small><b>'+at(d.first_send)+'</b><span>to '+at(d.last_send)+', Dubai time.</span></div></div>';
+  return secN('bp-log',T,L,tiles,'A client appears once. The list shows name, phone number and status, Level 5 only. Read '+esc(dubai(d.at,true))+'.');
+}
+
 function resultsMain(){
   SECN=0;
   var f=funnel(B,'page'),r=f.r;
   var head='<div class="cbl-head"><div><div class="cbl-eyebrow">December blasts · '+esc(B.n)+' · Results</div><h2>How the '+esc(B.short.toLowerCase())+' blast did</h2></div></div>'+
    '<div class="nvb-rs-chips"><span class="cbl-chip'+(r&&!r.real?' warn':'')+'">'+esc(resWord(r))+'</span><span class="cbl-chip">Audience '+fmt(sum(B.plan))+' clients</span></div>'+
    '<p class="nvb-rs-intro">One message per client, and a client counts once. Read from the database, nothing is typed. Every count opens the clients behind it: tap a figure with a dotted underline.</p>';
-  return '<div class="nvb-rs">'+head+funnelSec()+arriveSec()+repliesSec()+bookSec()+blastCostSec()+salResSec()+gateSec()+'</div>';
+  return '<div class="nvb-rs">'+head+funnelSec()+arriveSec()+repliesSec()+bookSec()+blastCostSec()+salResSec()+daysSec()+paceSec()+logSec()+gateSec()+'</div>';
 }
 function beforeHtml(){
   var BC=blastChecks,all=P.dec,open=openTasks(),dn=P.open.filter(function(t){return BC.isDone(CFG_ID,BC.id(t))});
@@ -2845,7 +2897,7 @@ function applyLive(id,d){
 }
 /* what the page asks for: the overview needs every blast, a blast page only its own (and smoothing, which the overview and calendar mention) */
 function wantIds(){return PG.kind==='ov'?BL.map(function(b){return b.id}):[CFG_ID]}
-function decBoot(go){
+function decBoot(go){XR={};
   var ids=wantIds(),app=document.getElementById('app');
   app.innerHTML='<div class="db-empty" style="margin:40px auto;max-width:560px"><b>Reading the December blasts.</b><span>One moment.</span></div>';
   Promise.all(ids.map(function(id){return decRpc('dec_blast_live',{p_blast:DBID[id]}).then(function(d){applyLive(id,d)})})).then(function(){
