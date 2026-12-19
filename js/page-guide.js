@@ -198,11 +198,19 @@
     ],
     decblasts: [
       { id: 'decblasts-why', need: 1, find: function () { return inFrame('decFrame-decblasts', '.why-wall'); },
-        title: 'Why this page', text: 'The three boxes say what this page is for, why now, and what happens if nothing is done. Read them first, then pick a section from the list.' },
+        title: 'Why this page', text: 'The three boxes say what this page is for, why now, and what happens if nothing is done. This page is about what the blasts earned. Read them first, then pick a section from the list.' },
       { id: 'decblasts-flow', need: 1, find: function () { return inFrame('decFrame-decblasts', '#db-flow, #bp-flow'); },
-        title: 'From blast to results', text: 'This is the flow: on the list, sent, arrived, wrote back, booked, paid. Each step shows its share of the step before it. Until the first message goes out it says Waiting for the first send.' },
+        title: 'Results table', text: 'Every blast side by side: clients paid, visits, spent, what it cost and the return. Tap a heading to sort or filter. Copy for the group gives you the post for the group chat. A blast that has not sent yet says waiting.' },
       { id: 'decblasts-fig', need: 1, find: function () { return inFrame('decFrame-decblasts', '.fd'); },
-        title: 'Tap a figure', text: 'Every underlined figure opens the salons behind it: Saadiyat, Khalifa City A, Motor City and Al Quoz. Counts only. Client names are not on this page.' }
+        title: 'Tap a figure', text: 'Every underlined figure opens the salons behind it: Saadiyat, Khalifa City A, Motor City and Al Quoz. Paid clients open with their names for Level 5. Sending and delivery are on the Sending page.' }
+    ],
+    decsending: [
+      { id: 'decsending-why', need: 1, find: function () { return inFrame('decFrame-decsending', '.why-wall'); },
+        title: 'Why this page', text: 'The three boxes say what this page is for, why now, and what happens if nothing is done. This page is about getting the messages out. What the blasts earned is on the Database Blasts, December page.' },
+      { id: 'decsending-now', need: 1, find: function () { return inFrame('decFrame-decsending', '#db-1'); },
+        title: 'Right now', text: 'The next blast and the sender: on or paused, the failure gate, the pace and when the queue should finish.' },
+      { id: 'decsending-fig', need: 1, find: function () { return inFrame('decFrame-decsending', '.fd'); },
+        title: 'Tap a figure', text: 'Every underlined figure opens the salons behind it: Saadiyat, Khalifa City A, Motor City and Al Quoz.' }
     ],
     decblowdry: [
       { id: 'decblowdry-why', need: 1, find: function () { return inFrame('decFrame-decblowdry', '.why-wall'); },

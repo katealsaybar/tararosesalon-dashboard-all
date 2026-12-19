@@ -81,7 +81,7 @@
  },
  "decblasts": {
   "created": "2026-12-14",
-  "fp": "82052ed27967",
+  "fp": "0775d5d6b8e0",
   "modified": "2026-12-19"
  },
  "decblowdry": {
@@ -118,6 +118,11 @@
   "created": "2026-12-10",
   "fp": "d193692cf491",
   "modified": "2026-12-17"
+ },
+ "decsending": {
+  "created": "2026-12-15",
+  "fp": "0d88ab8fa007",
+  "modified": "2026-12-19"
  },
  "decsmoothing": {
   "created": "2026-12-10",
@@ -263,8 +268,8 @@
  },
  "pkdir": {
   "created": "2026-11-26",
-  "fp": "618cf85c8cf5",
-  "modified": "2026-12-18"
+  "fp": "837b87f9d7c8",
+  "modified": "2026-12-19"
  },
  "products": {
   "created": "2026-09-28",

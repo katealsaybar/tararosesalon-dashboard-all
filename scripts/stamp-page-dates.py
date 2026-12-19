@@ -84,6 +84,7 @@ OWN = {
     'leagues': ['hub/leagues.html', 'migrations/league_files.sql'],
     'decsmoothing': ['hub/dec-smoothing-blast.html', 'js/dec-qa.js'],
     'decblasts': ['hub/dec-blasts-overview.html', 'js/dec-blasts-msgs.js', 'migrations/dec_blast_live.sql'],
+    'decsending': ['hub/dec-blasts-sending.html', 'js/dec-blasts-msgs.js', 'migrations/dec_blast_live.sql'],
     'decblowdry': ['hub/dec-blowdry-blast.html', 'js/dec-blasts-msgs.js', 'migrations/dec_blast_live.sql'],
     'declapsed': ['hub/dec-lapsed-part1-blast.html', 'js/dec-blasts-msgs.js', 'migrations/dec_blast_live.sql'],
     'dec499': ['hub/dec-499-mixmatch-blast.html', 'js/dec-blasts-msgs.js', 'migrations/dec_blast_live.sql'],

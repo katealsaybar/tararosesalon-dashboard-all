@@ -1582,6 +1582,40 @@ a.db-slot{color:inherit;text-decoration:none}
 html.mx-embed #theme,html.mx-embed #jnside,html.mx-embed .guide-again,html.mx-embed .pageguide,html.mx-embed .totop{display:none!important}
 html.mx-embed body{background:transparent}
 
+/* Results page (Kate, 19 Dec 2026): this page is about what the blasts earned. Sending, the week and delivery are on dec-blasts-sending.html. Same cards, tokens and hover glow as the rest of the December pages. */
+.rv-tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;padding:6px 6px 10px}
+.rv-tiles.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.rv-tiles>div{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 16px;display:grid;gap:2px;align-content:start;min-width:0;transition:transform .15s,box-shadow .15s,border-color .15s}
+.rv-tiles small{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted2)}
+.rv-tiles b{font-family:var(--serif);font-size:26px;font-weight:500;line-height:1.15;overflow-wrap:anywhere}
+.rv-tiles span{font-size:12.5px;color:var(--muted);line-height:1.4}
+.rv-tiles b .fd{font-size:inherit;font-family:inherit;font-weight:inherit}
+.rv-tiles b .db-wait{font-family:var(--serif);font-size:inherit;font-weight:inherit;color:var(--muted2)}
+.rv-tiles .db-bar{margin-top:6px;height:8px}
+.rk-list{display:grid;gap:10px;padding:6px 6px 8px}
+.rk{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 16px;display:grid;grid-template-columns:minmax(150px,210px) minmax(0,1fr) auto;grid-template-areas:'nm bar amt' '. meta meta';gap:6px 16px;align-items:center;transition:transform .15s,box-shadow .15s,border-color .15s}
+.rk-n{grid-area:nm;display:grid;gap:2px;min-width:0}
+.rk-n b{font-weight:600;font-size:16px}
+.rk-n small{font-size:12.5px;color:var(--muted)}
+.rk>.db-bar{grid-area:bar;height:16px}
+.rk-amt{grid-area:amt;text-align:right;font-family:var(--serif);font-size:22px;white-space:nowrap}
+.rk-meta{grid-area:meta;display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--muted)}
+.rk-meta span{display:inline-flex;align-items:center;gap:5px}
+.rk-meta .fd{color:var(--text);font-weight:600}
+.rv-tiles span .fd{justify-content:flex-start}
+.rk-wait{border:1px dashed var(--muted2);box-shadow:none}
+.rk-wait>.db-bar{background:repeating-linear-gradient(135deg,var(--surface2) 0 6px,transparent 6px 12px)}
+.rk-wait .rk-amt{font-family:inherit;font-size:14px}
+.rk-mv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:4px 6px 6px}
+.rk-mv a{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;text-decoration:none;color:var(--text);display:block;transition:transform .15s,box-shadow .15s,border-color .15s}
+.rk-mv a b{display:block;font-size:15px}
+.rk-mv a span{font-size:13px;color:var(--muted)}
+@media (hover:hover){.rv-tiles>div:hover,.rk:hover,.rk:focus-within,.rk-mv a:hover{transform:translateY(-3px);border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 8px 20px -8px var(--accent)}
+.rk:hover .db-bar,.rv-tiles>div:hover .db-bar{box-shadow:0 0 8px var(--accent)}}
+@media (prefers-reduced-motion:reduce){.rv-tiles>div,.rk,.rk-mv a{transition:none}.rv-tiles>div:hover,.rk:hover,.rk:focus-within,.rk-mv a:hover{transform:none}}
+@media (max-width:480px){.rv-tiles.four b{font-size:20px}.rv-tiles b{font-size:24px}}
+@media (max-width:900px){.rv-tiles,.rv-tiles.four{grid-template-columns:repeat(2,minmax(0,1fr))}.rv-tiles>div:first-child{grid-column:1/-1}.rv-tiles.four>div:first-child{grid-column:auto}
+.rk{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'nm amt' 'bar bar' 'meta meta'}.rk-mv{grid-template-columns:1fr}}
 </style>
 <link rel="stylesheet" href="/css/drill.css?v=dbe1797a">
 <link rel="stylesheet" href="/css/scrollbars.css?v=a903788b">
@@ -2332,36 +2366,33 @@ function blastCostSec(){
 
 
 /* ===================== December blasts overview: page code ===================== */
-var PG={kind:'ov',exId:'blowdry',gkey:'trsGuideSeen:dec-blasts',
- nav:[['db-1','Right now'],['db-2','The week'],['db-3','The blasts'],['db-flow','Results by blast'],['db-4','Who gets what'],['db-5','Did it arrive'],['db-6','What it costs'],['db-7','About this page']],
+var PG={kind:'ov',exId:'blowdry',gkey:'trsGuideSeen:dec-results',
+ nav:[['rv-money','The money so far'],['rv-blasts','Blast by blast'],['db-flow','Results table'],['rv-salon','By salon'],['rv-steps','Reply to till'],['rv-how','How it is counted']],
  gsteps:[
- {sel:'.why-wall',text:'Start with the Why wall: why one page for all the December blasts, why this week, and what happens if we do nothing.'},
- {sel:'#jnside .side-nav|.side-col .side-nav|#jnrail',text:'On this page lists the sections: Right now, The week, The blasts, Results by blast, Who gets what, Did it arrive, What it costs and About this page. Tap one to jump to it.'},
- {sel:'.db-pages',text:'Every blast has its own page. Tap a name here, or the Open page button on a card, to see that blast alone.'},
- {sel:'#db-1',text:'Right now is the next blast and the sender: on or paused, the failure gate, the pace and when the queue should finish.'},
- {sel:'#db-2',text:'The week shows the slots from Tuesday to Sunday. Under it, Does it fit? says how much the 18:00 stop pushes into the next day. The Sender stops at buttons test 16:00 and 21:00.'},
- {sel:'#db-3 .db-bl',text:'Each blast has its own card with six tick marks. A red cross is what still stops it going out. Tap any figure to see the counts behind it, by salon.'},
- {sel:'#db-flow .nvb-btn',text:'Results by blast puts every blast side by side: clients paid, visits, spent, estimated cost and what is left. Tap Steps to follow each blast from the list to the till. Copy for the group gives you the post for the group chat, then paste.'},
- {sel:'#db-4 th',text:'Every table heading has the Google Sheets menu: sort, filter by condition, filter by values. Tap a salon figure for how it splits.'},
- {sel:'#db-5 .db-hr.hv',text:'Pick a blast, then hover a bar (tap on a phone) to read why those clients did not arrive.'}
+ {sel:'.why-wall',text:'Start with the Why wall: what this page is for, why now, and what happens if we do nothing. This page is about what the blasts earned.'},
+ {sel:'#jnside .side-nav|.side-col .side-nav|#jnrail',text:'On this page lists the sections: The money so far, Blast by blast, Results table, By salon, Reply to till and How it is counted. Tap one to jump to it.'},
+ {sel:'#rv-money',text:'The money so far is all the December blasts together: what the clients who paid spent, how many paid, and what the blasts cost. Tap any figure to see the salons behind it.'},
+ {sel:'#rv-blasts .rk',text:'Blast by blast puts the blasts in order of what they earned. The bar is split by salon, and the figures under it are clients paid, return and cost a sale.'},
+ {sel:'#db-flow .nvb-btn',text:'The Results table has every blast side by side. Tap a heading to sort or filter. Copy for the group gives you the post for the group chat, then paste.'},
+ {sel:'#rv-salon',text:'By salon shows which salon the money came from. Tap a salon figure for its blasts, and a blast figure for her paid clients.'},
+ {sel:'#rv-steps th',text:'Reply to till follows each blast from the clients it reached, to those who wrote back, booked and paid. Sending and delivery are on the Sending page.'}
  ],
- act:function(k,v){if(k==='rs'){S.rs=v;render()}else if(k==='how'){S.how=v;render()}else if(k==='stop'){S.stop=+v;render()}else if(k==='rv'){S.rv=(v==='steps'?'steps':'money');render()}else if(k==='repcopy'){repCopy()}},
- main:function(){return nowHtml()+weekSec()+blastsSec()+resSec()+audSec()+arriveSec()+costSec()+aboutSec()}};
+ act:function(k,v){if(k==='repcopy'){repCopy()}},
+ main:function(){var c=resCtx();return moneySec(c)+rankSec(c)+tableSec(c)+salonSec(c)+stepsSec(c)+howSec()+movedSec()}};
 
 function whyHtml(){
   return '<section class="why-wall" aria-label="Why this page"><details class="why-wall-d"><summary><span class="why-wall-k">Why this page</span><span class="why-wall-h">Why now &middot; If we do nothing</span></summary><div class="why-wall-g">'+
-   '<div class="why-wall-i"><div class="why-wall-n">01</div><div class="why-wall-t">Why this page</div><div class="why-wall-b">Four WhatsApp blasts leave this week from one number, and the smoothing page only knows smoothing. This is the one place that shows all of them side by side: who gets what, what has gone, what failed and why.</div></div>'+
-   '<div class="why-wall-i"><div class="why-wall-n">02</div><div class="why-wall-t">Why now</div><div class="why-wall-b">From 15 Dec 2026 the sends share one queue, and the queue only runs from 9:00 to 18:00. What does not fit rolls into the next day, then into the day we meant to keep quiet.</div></div>'+
-   '<div class="why-wall-i"><div class="why-wall-n">03</div><div class="why-wall-t">If we do nothing</div><div class="why-wall-b">We learn that a blast is late or paused from a coordinator or a client, one page at a time, and nobody sees early that the week does not fit.</div></div>'+
+   '<div class="why-wall-i"><div class="why-wall-n">01</div><div class="why-wall-t">Why this page</div><div class="why-wall-b">The December blasts are there to bring clients back to the chair. This page answers one question: did they make money? Clients paid, what they spent, what the blast cost and what came back for every dirham.</div></div>'+
+   '<div class="why-wall-i"><div class="why-wall-n">02</div><div class="why-wall-t">Why now</div><div class="why-wall-b">Clients pay for days after a blast reaches them. The sooner we see which blast earns and which does not, the better the next ones can be.</div></div>'+
+   '<div class="why-wall-i"><div class="why-wall-n">03</div><div class="why-wall-t">If we do nothing</div><div class="why-wall-b">We hear what a blast earned from a typed message in the group chat, and the figures differ from one person to the next. Sending, delivery and the WhatsApp bill have their own page, so they no longer crowd the money.</div></div>'+
    '</div></details></section>';
 }
 function blowRange(){var b=bl('blowdry'),m=qN(b)/(PACE/60);return hm(585+m)+' to '+hm(600+m)}
 function headHtml(){
-  var s=sender(),b=bl('blowdry'),t=sent('blowdry');
   var h1=liveH1();
-  return '<header class="nvb-head"><div class="eyebrow">Campaigns · 2026 · December blasts</div><h1>'+esc(h1)+'</h1>'+
-   '<div class="nvb-chipsrow"><span class="chip'+(s.on?' good':' bad')+'">'+(s.on?(s.dry?'Sender on, dry run':'Sender on'):'Sender off')+'</span><span class="chip'+(s.paused?' bad':' good')+'">'+(s.paused?'Paused by the gate':'Not paused')+'</span><span class="chip">One WhatsApp number for all of them (channel 572200)</span><span class="chip">Levels 3 and 5 see the counts</span></div>'+whyHtml()+
-   '<p class="nvb-small db-lines"><b>'+'Read from the database, '+LIVENOW+'.'+'</b> Nothing on this page sends, queues or changes anything. Every figure opens the counts behind it.</p></header>';
+  return '<header class="nvb-head"><div class="eyebrow">Campaigns · 2026 · December blasts · Results</div><h1>'+esc(h1)+'</h1>'+
+   '<div class="nvb-chipsrow"><span class="chip">Counts and totals</span><a class="chip db-lk" href="dec-blasts-sending.html" data-a="go:dec-blasts-sending.html">Sending, delivery and the WhatsApp bill are on the Sending page &rarr;</a></div>'+whyHtml()+
+   '<p class="nvb-small db-lines"><b>'+'Read from the database, '+LIVENOW+'.</b> Nothing on this page sends, queues or changes anything. Every figure opens the counts behind it.</p></header>';
 }
 /* the sender: dec_send_config + the blast's own gate in dec_blast_defs */
 function sender(){
@@ -2607,7 +2638,8 @@ function repHow(){
    li('Cost is an estimate:','Meta’s own invoice is the truth.')+
    li('Spent minus cost:','just those two figures taken apart. Not profit.')+
    li('Return and cost a sale:','spent ÷ cost, and cost ÷ clients paid.')+
-   li('Steps view:','each count shows its share of the step named under it. A client can book without writing back, so booked is counted against arrived.')+
+   li('Reply to till:','each count shows its share of the step named under it. A client can book without writing back, so booked is counted against arrived.')+
+   li('Window:','from each blast’s first message to now, Dubai time.')+
    li('Where it comes from:','replies and button taps from respond.io (partly built), bookings and sales from Phorest (live).')+
    li('Which blast gets a sale:',esc(attribution()))+
    li('A blast with no sends:','shows “waiting” and is left out of the copied text.')+
@@ -2677,49 +2709,103 @@ function stepAll(rows,k){
   var rs=d.map(function(r){var x=r.f.rows.filter(function(y){return y.k===k})[0];t+=x.n;return cell({w:r.b.n},'n',x.n,x.a?(k==='paid'&&r.f.r&&!r.f.r.fake?paidWins(r.b,'fn-'+r.b.id+'-paid',r.b.n+', '+STEPT[k].toLowerCase(),x.a,r.b.full,'Clients','num',x.n,fmt(x.n)):winSal('fn-'+r.b.id+'-'+k,STEPT[k],x.a,r.b.full)):null)});
   return win('fn-all-'+k,'All blasts, '+STEPT[k].toLowerCase()+': '+fmt(t),res([{k:'w',l:'Blast'},{k:'n',l:'Clients',t:'num'}],rs,{w:'Total',n:t},'All blasts with numbers ('+d.length+').','Tap a number for the salons.'));
 }
-function resSec(){
-  var rows=repRows(),W='<span class="db-wait">waiting</span>',N='<span class="db-wait">not read</span>',view=S.rv==='steps'?'steps':'money';
-  function wt(r){return r.b.id==='c499'&&REP499==='fail'?N:W}
-  function vw(r){return r.vis==null&&r.rev!=null?(VISWAIT?W:N):wt(r)}
-  function dash(r){return r.rev!=null?'–':wt(r)}
-  var bcol=col('b','Blast','txt',function(r){return r.b.n},{sk:function(r){return r.i},cell:function(r){return '<a class="db-lk" href="'+r.b.file+'">'+esc(r.b.n)+'</a><small style="display:block;color:var(--muted2)">'+(r.f.r?'live numbers':r.b.id==='c499'&&REP499==='fail'?'could not be read':'not sent yet')+'</small>'}});
+/* ---- The Results page sections (Kate, 19 Dec 2026). They reuse the table, windows and paid-client lists of the old "Results by blast" section. ---- */
+function resCtx(){
+  var rows=repRows(),W='<span class="db-wait">waiting</span>',N='<span class="db-wait">not read</span>',c={rows:rows,W:W,N:N};
+  c.wt=function(r){return r.b.id==='c499'&&REP499==='fail'?N:W};
+  c.vw=function(r){return r.vis==null&&r.rev!=null?(VISWAIT?W:N):c.wt(r)};
+  c.dash=function(r){return r.rev!=null?'–':c.wt(r)};
+  c.d=rows.filter(function(r){return r.rev!=null});
+  c.P=sum(c.d.map(function(r){return r.paid}));c.R=sum(c.d.map(function(r){return r.rev}));c.C=sum(c.d.map(function(r){return r.cost}));c.VT=visTot(c.d);
+  c.bcol=col('b','Blast','txt',function(r){return r.b.n},{sk:function(r){return r.i},cell:function(r){return '<a class="db-lk" href="'+r.b.file+'">'+esc(r.b.n)+'</a><small style="display:block;color:var(--muted2)">'+(r.f.r?'live numbers':r.b.id==='c499'&&REP499==='fail'?'could not be read':'not sent yet')+'</small>'}});
+  return c;
+}
+function salOf(r,k){var f=r.f.r;return f&&f[k]?f[k]:[r[k]||0,0,0,0]}
+/* 1. the money so far */
+function moneySec(c){
+  var rows=c.rows,d=c.d,W='<span class="db-wait">Waiting</span>',R=c.R,C=c.C,P=c.P,VT=c.VT,ret=C?Math.round(R/C*10)/10:0;
+  var best=rows.filter(function(r){return r.f.rev!=null}).sort(function(a,b){return b.f.rev-a.f.rev});
+  var chip=best.length>1?'<span class="chip good">Earned most: '+esc(best[0].b.n)+', AED '+fmt(best[0].f.rev)+(best[0].f.r.fake?' (example)':'')+'</span>':best.length?'<span class="chip">Only '+esc(best[0].b.n)+' has results so far</span>':'<span class="chip warn">No blast has a paid client yet</span>';
+  var mode=ex()?'Example numbers, all made up. Smoothing is real.':'Live data, read '+LIVENOW+'.';
+  var T=function(k,txt,n){return d.length?(n?FIG(txt,function(){return repAll(rows,k)}):txt):W};
+  var tiles='<div class="rv-tiles">'+
+   '<div><small>Spent</small><b>'+T('rev','AED '+fmt(R),R)+'</b><span>'+(d.length?'Till sales of the clients who paid, '+d.length+' of '+rows.length+' blasts with numbers.':'Nothing yet.')+'</span></div>'+
+   '<div><small>Clients paid</small><b>'+T('paid',fmt(P),P)+'</b><span>Paid at the till after a blast reached them.</span></div>'+
+   '<div><small>Visits</small><b>'+(d.length?(VT==null?'<span class="db-wait">'+(VISWAIT?'Waiting':'Not read')+'</span>':(VT?FIG(fmt(VT),function(){return repAll(rows,'vis')}):fmt(VT))):W)+'</b><span>Till visits of those clients, from the day of their first message.</span></div>'+
+   '<div><small>Est. blast cost</small><b>'+T('cost','AED '+fmt(C),C)+'</b><span>Arrived messages × USD 0.046 × AED 3.81. Not Meta’s invoice.</span></div>'+
+   '<div><small>Return</small><b>'+(d.length?(C?FIG(ret.toFixed(1),function(){return repAll(rows,'ret')}):'0.0'):W)+'</b><span>'+(d.length?'AED '+ret.toFixed(1)+' for every AED 1 of cost. Spent minus cost: '+((R-C)?FIG('AED '+fmt(R-C),function(){return repAll(rows,'net')}):'AED '+fmt(R-C))+'.':'Spent divided by cost.')+'</span></div></div>';
+  return sec('rv-money','1. The money so far','What all the December blasts earned together, and what they cost.','<div class="db-fit"><span class="chip '+(ex()?'warn':'')+'">'+mode+'</span>'+chip+'</div>'+tiles,
+   'Spent and Return count only clients who paid after the blast reached them. Window: from each blast’s first message to now, Dubai time. How a sale is given to a blast is in section 6.');
+}
+/* 2. blast by blast: a bar per blast, split by salon */
+function rankSec(c){
+  var rows=c.rows,mx=Math.max.apply(null,rows.map(function(r){return r.rev||0}).concat([1]));
+  var leg='<div class="db-lg" aria-label="Salon colours" style="margin:0 6px 6px">'+SN.map(function(n,i){return '<span><i class="sw" style="background:var(--s'+(i+1)+')"></i>'+esc(n)+'</span>'}).join('')+'</div>';
+  var h=rows.slice().sort(function(a,b){return (b.rev==null?-1:b.rev)-(a.rev==null?-1:a.rev)||a.i-b.i}).map(function(r){
+    var name='<div class="rk-n"><b><a class="db-lk" href="'+r.b.file+'">'+esc(r.b.n)+'</a></b>';
+    if(r.rev==null)return '<div class="rk rk-wait" tabindex="0">'+name+'<small>'+(r.b.id==='c499'&&REP499==='fail'?'Could not be read':'Not sent yet')+'</small></div><div class="db-bar" aria-hidden="true"></div><div class="rk-amt">'+c.wt(r)+'</div><div class="rk-meta">Numbers appear after the first client from this blast pays.</div></div>';
+    var sal=salOf(r,'rev'),seg=sal.map(function(x,i){return '<i style="width:'+(r.rev?x/r.rev*100:0)+'%;background:var(--s'+(i+1)+')"></i>'}).join('');
+    var ret=r.cost?Math.round(r.rev/r.cost*10)/10:0,cps=r.paid?Math.round(r.cost/r.paid*100)/100:0;
+    var F=function(k,txt,v){return v&&repCan(r,k)?FIG(txt,function(){return repWin(r,k)}):txt};
+    return '<div class="rk" tabindex="0">'+name+'<small>'+(r.f.r&&r.f.r.fake?'Example numbers':'Live numbers')+'</small></div>'+
+     '<div class="db-bar" style="width:'+Math.max(4,r.rev/mx*100)+'%" role="img" aria-label="'+esc(r.b.n+' spent by salon: '+SN.map(function(n,i){return n+' '+fmt(sal[i])}).join(', '))+'">'+seg+'</div>'+
+     '<div class="rk-amt">'+F('rev','AED '+fmt(r.rev),r.rev)+'</div>'+
+     '<div class="rk-meta"><span>'+F('paid',fmt(r.paid)+' clients paid',r.paid)+'</span><span>'+F('ret',ret.toFixed(1)+' return',ret)+'</span><span>'+(r.paid?F('cps','AED '+cps.toFixed(2)+' a sale',cps):'–')+'</span></div></div>';
+  }).join('');
+  return sec('rv-blasts','2. Blast by blast','Which blast earned the most. The bar is split by salon.',leg+'<div class="rk-list">'+h+'</div>','Longest bar is the most spent. A blast with no sends shows waiting, never a zero.');
+}
+/* 3. the table, with Copy for the group (this is the old Results by blast, Money view) */
+function tableSec(c){
+  var rows=c.rows,d=c.d,wt=c.wt,vw=c.vw,dash=c.dash,bcol=c.bcol;
   function mc(k,l,get,ff,wf){wf=wf||wt;return col(k,l,'num',function(r){var v=get(r);return v==null?-1:v},{disp:function(r){var v=get(r);return v==null?'':ff(v)},cell:function(r){var v=get(r);return v==null?wf(r):(v&&repCan(r,k)?FIG(ff(v),function(){return repWin(r,k)}):ff(v))}})}
+  var mcols=[bcol,
+   mc('paid','Clients paid',function(r){return r.paid},fmt),
+   mc('vis','Visits',function(r){return r.vis},fmt,vw),
+   mc('rev','Spent, AED',function(r){return r.rev},fmt),
+   mc('cost','Est. blast cost, AED',function(r){return r.cost},fmt),
+   mc('net','Spent minus cost, AED',function(r){return r.net},fmt),
+   mc('ret','Return, AED per AED 1',function(r){return r.rev==null?null:(r.cost?r.rev/r.cost:0)},function(v){return v.toFixed(1)},dash),
+   mc('cps','Cost a sale, AED',function(r){return (r.paid&&r.cost!=null)?r.cost/r.paid:null},function(v){return v.toFixed(2)},dash)];
+  var tb=tbl('ovrep',mcols,rows,{label:'Results by blast: clients paid, visits, spent and estimated cost',total:function(rs){var dd=rs.filter(function(r){return r.rev!=null}),rv=sum(dd.map(function(r){return r.rev})),cs=sum(dd.map(function(r){return r.cost})),pd=sum(dd.map(function(r){return r.paid})),vt=visTot(dd);var tf=function(k,txt,n){return n?FIG(txt,function(){return repAll(rs,k)}):txt};return {b:'All blasts with numbers ('+dd.length+')',paid:tf('paid',fmt(pd),pd),vis:(vt==null?'–':tf('vis',fmt(vt),vt)),rev:tf('rev',fmt(rv),rv),cost:tf('cost',fmt(cs),cs),net:tf('net',fmt(rv-cs),rv-cs),ret:cs?tf('ret',(rv/cs).toFixed(1),rv/cs):'',cps:pd?tf('cps',(cs/pd).toFixed(2),cs):''}}});
+  var txt=repText(rows),pre=txt?'<pre class="db-pre" id="repPre">'+esc(txt)+'</pre>':'<p class="db-note">No blast has numbers yet, so there is nothing to copy.</p>';
+  return sec('db-flow','3. Results table','Every blast side by side. Tap a heading to sort or filter, tap a figure to see its four salons.',
+   '<div class="db-fit"><button type="button" class="nvb-btn" data-a="repcopy:1"'+(txt?'':' disabled')+'>Copy for the group</button></div>'+tb+bdoNote(rows)+fold('rep','The text that gets copied','',pre),
+   'Totals and Return are for the blasts that have numbers. Copy for the group writes the lines that go into the group chat.');
+}
+/* 4. by salon: where the money came from, all blasts together */
+function salMoneyWin(c,i,k){
+  var d=c.d.filter(function(r){return r.f.r}),L=k==='paid'?['Clients paid','Clients']:['Spent','Spent, AED'];
+  var rs=d.map(function(r){var v=salOf(r,k)[i]||0;return cell({w:r.b.n},'n',v,v>0?wins('rs-'+r.b.id+'-'+SK[i]+'-'+k,r.b.n+', '+SN[i]+': '+fmt(v),[paidView(r.b,i,r.b.full)]):null)});
+  var t=sum(d.map(function(r){return salOf(r,k)[i]||0}));
+  return win('rs-'+SK[i]+'-'+k,SN[i]+', '+L[0].toLowerCase()+': '+(k==='rev'?'AED ':'')+fmt(t),res([{k:'w',l:'Blast'},{k:'n',l:L[1],t:'num'}],rs,{w:'Total',n:t},'All blasts with numbers ('+d.length+').','Tap a number for her paid clients.'));
+}
+function salonSec(c){
+  var d=c.d.filter(function(r){return r.f.r}),W='<span class="db-wait">Waiting</span>';
+  var rev=SN.map(function(_,i){return sum(d.map(function(r){return salOf(r,'rev')[i]||0}))}),pd=SN.map(function(_,i){return sum(d.map(function(r){return salOf(r,'paid')[i]||0}))}),T=sum(rev);
+  var h=SN.map(function(n,i){
+    return '<div><small>'+esc(n)+'</small><b>'+(d.length?(rev[i]?FIG('AED '+fmt(rev[i]),function(){return salMoneyWin(c,i,'rev')}):'AED 0'):W)+'</b><span>'+(d.length?(pd[i]?FIG(fmt(pd[i])+' clients paid',function(){return salMoneyWin(c,i,'paid')}):'0 clients paid')+' &middot; '+pc(rev[i],T)+'% of all spent':'No paid client yet.')+'</span><div class="db-bar" aria-hidden="true"><i style="width:'+(T?rev[i]/T*100:0)+'%;background:var(--s'+(i+1)+')"></i></div></div>';
+  }).join('');
+  return sec('rv-salon','4. By salon','Which salon the money came from, all blasts together.','<div class="rv-tiles four">'+h+'</div>','A client belongs to the salon her blast message came from. The four add up to Spent in section 1.');
+}
+/* 5. reply to till: from the clients a blast reached to those who wrote back, booked and paid */
+function stepsSec(c){
+  var rows=c.rows,wt=c.wt,bcol=c.bcol;
   function stp(r,k){return r.f.rows.filter(function(y){return y.k===k})[0]}
   function sc(k){return function(r){var x=stp(r,k);return x.n==null?wt(r):(stepFig(r.b,x,r.f.r)+(x.pct!=null?'<small style="display:block;color:var(--muted2)">'+x.pct+'% of '+x.pbase+'</small>':''))}}
   function sv(k){return function(r){var x=stp(r,k);return x.n==null?-1:x.n}}
   function sd(k){return function(r){var x=stp(r,k);return x.n==null?'':fmt(x.n)}}
-  var d=rows.filter(function(r){return r.rev!=null}),P=sum(d.map(function(r){return r.paid})),R=sum(d.map(function(r){return r.rev})),C=sum(d.map(function(r){return r.cost})),VT=visTot(d),tb;
-  if(view==='money'){
-    var mcols=[bcol,
-     mc('paid','Clients paid',function(r){return r.paid},fmt),
-     mc('vis','Visits',function(r){return r.vis},fmt,vw),
-     mc('rev','Spent, AED',function(r){return r.rev},fmt),
-     mc('cost','Est. blast cost, AED',function(r){return r.cost},fmt),
-     mc('net','Spent minus cost, AED',function(r){return r.net},fmt),
-     mc('ret','Return, AED per AED 1',function(r){return r.rev==null?null:(r.cost?r.rev/r.cost:0)},function(v){return v.toFixed(1)},dash),
-     mc('cps','Cost a sale, AED',function(r){return (r.paid&&r.cost!=null)?r.cost/r.paid:null},function(v){return v.toFixed(2)},dash)];
-    tb=tbl('ovrep',mcols,rows,{label:'Results by blast: clients paid, visits, spent and estimated cost',total:function(rs){var dd=rs.filter(function(r){return r.rev!=null}),rv=sum(dd.map(function(r){return r.rev})),cs=sum(dd.map(function(r){return r.cost})),pd=sum(dd.map(function(r){return r.paid})),vt=visTot(dd);var tf=function(k,txt,n){return n?FIG(txt,function(){return repAll(rs,k)}):txt};return {b:'All blasts with numbers ('+dd.length+')',paid:tf('paid',fmt(pd),pd),vis:(vt==null?'–':tf('vis',fmt(vt),vt)),rev:tf('rev',fmt(rv),rv),cost:tf('cost',fmt(cs),cs),net:tf('net',fmt(rv-cs),rv-cs),ret:cs?tf('ret',(rv/cs).toFixed(1),rv/cs):'',cps:pd?tf('cps',(cs/pd).toFixed(2),cs):''}}});
-  }else{
-    var scols=[bcol,
-     col('list','On the list','num',sv('list'),{disp:sd('list'),cell:sc('list')}),
-     col('sent','Sent','num',sv('sent'),{disp:sd('sent'),cell:sc('sent')}),
-     col('arr','Arrived','num',sv('arr'),{disp:sd('arr'),cell:sc('arr')}),
-     col('wrote','Wrote back or tapped','num',sv('wrote'),{disp:sd('wrote'),cell:sc('wrote')}),
-     col('booked','Booked or came in','num',sv('booked'),{disp:sd('booked'),cell:sc('booked')}),
-     col('paid','Paid','num',sv('paid'),{disp:sd('paid'),cell:sc('paid')})];
-    tb=tbl('ovflow',scols,rows,{label:'Every blast from the list to the till',total:function(rs){var o={b:'All blasts with numbers'};['list','sent','arr','wrote','booked','paid'].forEach(function(k){var n=sum(rs.map(function(r){var x=stp(r,k);return x.n==null?0:x.n}));o[k]=n?FIG(fmt(n),function(){return stepAll(rs,k)}):fmt(n)});return o}});
-  }
-  var best=rows.filter(function(r){return r.f.rev!=null}).sort(function(a,b){return b.f.rev-a.f.rev});
-  var chip=best.length>1?'<span class="chip">Earned most: '+esc(best[0].b.n)+', AED '+fmt(best[0].f.rev)+(best[0].f.r.fake?' (example)':'')+'</span>':best.length?'<span class="chip">Only '+esc(best[0].b.n)+' has results so far</span>':'';
-  var mode=ex()?'Example numbers, all made up. Smoothing is real.':'Live data, read '+LIVENOW+'.';
-  var tiles='<div class="db-tiles db-tiles-rep"><div><small>Clients paid</small><b>'+(d.length?(P?FIG(fmt(P),function(){return repAll(rows,'paid')}):fmt(P)):'<span class="db-wait">Waiting</span>')+'</b><span>Paid at the till, all blasts with numbers.</span></div><div><small>Visits</small><b>'+(d.length?(VT==null?'<span class="db-wait">Not read</span>':(VT?FIG(fmt(VT),function(){return repAll(rows,'vis')}):fmt(VT))):'<span class="db-wait">Waiting</span>')+'</b><span>Till visits of those clients, from the day of their first message.</span></div><div><small>Spent</small><b>'+(d.length?(R?FIG('AED '+fmt(R),function(){return repAll(rows,'rev')}):'AED '+fmt(R)):'<span class="db-wait">Waiting</span>')+'</b><span>Their till sales.</span></div><div><small>Est. blast cost</small><b>'+(d.length?(C?FIG('AED '+fmt(C),function(){return repAll(rows,'cost')}):'AED '+fmt(C)):'<span class="db-wait">Waiting</span>')+'</b><span>Arrived messages × USD 0.046 × AED 3.81. Not Meta’s invoice.</span></div><div><small>Spent minus cost</small><b>'+(d.length?((R-C)?FIG('AED '+fmt(R-C),function(){return repAll(rows,'net')}):'AED '+fmt(R-C)):'<span class="db-wait">Waiting</span>')+'</b><span>Before staff, product and rent.</span></div></div>';
-  var seg='<div class="enq-seg" role="group" aria-label="Show the table as"><span class="db-pk">Show</span><button type="button" data-a="rv:money" aria-pressed="'+(view==='money')+'">Money</button><button type="button" data-a="rv:steps" aria-pressed="'+(view==='steps')+'">Steps, list to paid</button></div>';
-  var txt=repText(rows),pre=txt?'<pre class="db-pre" id="repPre">'+esc(txt)+'</pre>':'<p class="db-note">No blast has numbers yet, so there is nothing to copy.</p>';
-  return sec('db-flow','4. Results by blast','Which blast earned the most, and what it cost. Money first; switch to Steps to follow each blast from the list to the till.',
-   '<div class="db-fit"><span class="chip '+(ex()?'warn':'')+'">'+mode+'</span>'+chip+'<button type="button" class="nvb-btn" data-a="repcopy:1"'+(txt?'':' disabled')+'>Copy for the group</button></div>'+tiles+seg+tb+(view==='money'?bdoNote(rows):'')+fold('rep','The text that gets copied','',pre)+fold('repnote','How these numbers are worked out','',repHow()),
-   '');
+  var ks=['arr','wrote','booked','paid'],L={arr:'Reached (arrived)',wrote:'Wrote back or tapped',booked:'Booked or came in',paid:'Paid'};
+  var scols=[bcol].concat(ks.map(function(k){return col(k,L[k],'num',sv(k),{disp:sd(k),cell:sc(k)})}));
+  var tb=tbl('ovflow',scols,rows,{label:'Every blast from the clients it reached to the till',total:function(rs){var o={b:'All blasts with numbers'};ks.forEach(function(k){var n=sum(rs.map(function(r){var x=stp(r,k);return x.n==null?0:x.n}));o[k]=n?FIG(fmt(n),function(){return stepAll(rs,k)}):fmt(n)});return o}});
+  return sec('rv-steps','5. Reply to till','Of the clients a blast reached, how many wrote back, booked and paid. Whether the message arrived is on the Sending page.',tb,'Each count shows its share of the step named under it. A client can book without writing back, so booked is counted against arrived.');
 }
-
+/* 6. how it is counted */
+function howSec(){return sec('rv-how','6. How it is counted','The same words everywhere on this page.',repHow(),'')}
+/* where the old sections went */
+function movedSec(){
+  var L=[['The sender and the failure gate','Sender on or paused, pace, hours.'],['The week','Which blast goes when, and does the queue fit.'],['The blasts','Audience, sent, arrived, did not arrive, asked to stop.'],['Who gets what','Messages by blast and salon.'],['Did it arrive, and if not why','The reasons WhatsApp gave.'],['What the WhatsApp bill will be','Estimate for the sends still to go.']];
+  return '<div class="cbl-card nvb-rs-sec db-sec" id="rv-moved"><h3>Looking for sending or delivery?</h3><p class="nvb-rs-lead">These used to sit on this page. They are now on the Sending page.</p><div class="rk-mv">'+L.map(function(x){return '<a href="dec-blasts-sending.html" data-a="go:dec-blasts-sending.html"><b>'+esc(x[0])+' &rarr;</b><span>'+esc(x[1])+'</span></a>'}).join('')+'</div></div>';
+}
 function sec(id,title,lead,inner,note,centre){
   return '<div class="cbl-card nvb-rs-sec db-sec'+(centre?' db-centre':'')+'" id="'+id+'"><h3>'+esc(title)+'</h3>'+(lead?'<p class="nvb-rs-lead">'+esc(lead)+'</p>':'')+inner+(note?'<p class="nvb-small nvb-rs-note">'+note+'</p>':'')+'</div>';
 }
@@ -2863,11 +2949,10 @@ resWord=function(r){return r?'Live data, read '+LIVENOW:'Waiting for the first s
 
 /* headlines are built from what the database says now, not typed */
 function liveH1(){
-  /* every December blast is counted: Smoothing, Lost, Blow-dry, Lapse, 499 Mix and Match and Gifting (Kate, 18 Dec 2026: "3 of the 4? we've had more than 4"). The "next" one is still picked from the four that are queued; 499 is read on its own and left out of the count only if that read failed. */
-  var order=['lost2','blowdry','lapsed1','gifting'],all=['smoothing'].concat(order,REP499==='ok'?['c499']:[]),started=all.filter(function(id){return hasSent(LIVE[id])}),next=order.filter(function(id){return !hasSent(LIVE[id])})[0],n=started.length,cnt=n+' of the '+all.length+' December blasts '+(n===1?'has':'have')+' started. ';
-  if(!next)return n===all.length?'All '+all.length+' December blasts have started.':cnt.trim();
-  var b=bl(next);
-  return (n?cnt:'')+b.short+' is next, on '+b.date+', '+(b.after?b.after:'from '+b.from)+'. '+(b.loaded?'Its list is loaded.':'Its list is not loaded yet.');
+  /* the Results page headline: what the blasts have earned, from what the database says now (Kate, 19 Dec 2026) */
+  var rows=repRows(),d=rows.filter(function(r){return r.rev!=null}),n=d.length,tail=REP499==='wait'?' 499 Mix and Match is still being read.':'';
+  if(!n)return 'No December blast has a paid client yet.'+tail;
+  return 'The December blasts have earned AED '+fmt(sum(d.map(function(r){return r.rev})))+' from '+fmt(sum(d.map(function(r){return r.paid})))+' clients who paid. '+n+' of the '+rows.length+' blasts '+(n===1?'has':'have')+' numbers.'+tail;
 }
 function liveBlastH1(){
   var d=LIVE[B.id],s=d&&hasSent(d)?tried(sent(B.id)):0,bits=[];
@@ -2889,7 +2974,7 @@ sender=function(){
 
 /* ---- inside the dashboard this page is a frame as tall as itself: the dashboard scrolls, so the list, the "where am I" mark and the saved reading position follow the dashboard's scroll ---- */
 var EMB=false,EOFF=0,ERAF=0;try{EMB=document.documentElement.classList.contains('mx-embed')&&!!window.frameElement&&parent!==window}catch(e){}
-var VIEWOF={'dec-blasts-overview.html':'decblasts','dec-blowdry-blast.html':'decblowdry','dec-lapsed-part1-blast.html':'declapsed','dec-lost-part2-blast.html':'declost','dec-499-mixmatch-blast.html':'dec499','dec-gifting-blast.html':'decgifting','dec-smoothing-blast.html':'decsmoothing'};
+var VIEWOF={'dec-blasts-overview.html':'decblasts','dec-blasts-sending.html':'decsending','dec-blowdry-blast.html':'decblowdry','dec-lapsed-part1-blast.html':'declapsed','dec-lost-part2-blast.html':'declost','dec-499-mixmatch-blast.html':'dec499','dec-gifting-blast.html':'decgifting','dec-smoothing-blast.html':'decsmoothing'};
 function embTop(){try{return frameElement.getBoundingClientRect().top}catch(e){return 0}}
 function embSync(){
   if(!EMB)return;
