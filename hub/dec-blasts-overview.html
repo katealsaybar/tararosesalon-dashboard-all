@@ -1586,6 +1586,8 @@ html.mx-embed body{background:transparent}
 .rv-tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;padding:6px 6px 10px}
 .rv-tiles.four{grid-template-columns:repeat(4,minmax(0,1fr))}
 .rv-tiles>div{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 16px;display:grid;gap:2px;align-content:start;min-width:0;transition:transform .15s,box-shadow .15s,border-color .15s}
+/* label, number and note line up across the tiles even when a label wraps (Kate, 19 Dec 2026) */
+.rv-tiles:not(.four)>div{grid-row:span 3;grid-template-rows:subgrid;row-gap:2px}
 .rv-tiles small{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted2)}
 .rv-tiles b{font-family:var(--serif);font-size:26px;font-weight:500;line-height:1.15;overflow-wrap:anywhere}
 .rv-tiles span{font-size:12.5px;color:var(--muted);line-height:1.4}
@@ -2769,14 +2771,31 @@ function paidView(b,i,sub){
   }};
 }
 /* arr = the figure by salon [SAA,KCA,MC,AQ]; a salon number opens that salon's paid clients */
-function paidWins(b,sk,stem,arr,sub,colL,colT,foot,txt){
-  var rs=SN.map(function(sn,i){return cell({w:sn},'n',arr[i],wins(sk+'-'+SK[i],stem+', '+sn+': '+fmt(arr[i]),[paidView(b,i,sub)]))});
-  return wins(sk,stem+': '+txt,[paidView(b,null,sub),{id:'s',label:'By salon',res:res([{k:'w',l:'Salon'},{k:'n',l:colL,t:colT}],rs,{w:'Total',n:foot},sub,'Tap a number for the clients.')}]);
+/* the clients behind the Results split (Kate, 19 Dec 2026: "di naman detailed"): the same list and columns as the paid clients, cut to one group.
+   Read from dec_blast_offer_drill (migrations/dec_blast_offer_drill.sql, Level 5 only). */
+var OGRP={offc:'offer',offa:'offer',offs:'offer',othc:'other',oths:'other',othx:'other',otha:'all',pkgc:'pkg',pkga:'pkg',pkgs:'pkg',regc:'reg',regs:'reg'};
+function offerView(b,i,grp,sub){
+  return {id:'c',label:'Clients',load:function(){
+    var a={p_blast:DBID[b.id],p_group:grp};if(i!=null)a.p_salon=SK[i];
+    return decRpc('dec_blast_offer_drill',a).then(function(r){
+      var rows=(r.rows||[]).map(function(x){var d=String(x.ph||'').replace(/[^\d+]/g,'');var aed=Number(x.aed)||0,oa=Number(x.oa)||0;return {c:x.c||'',ph:d?(d.charAt(0)==='+'?d:'+'+d):'',s:SN[SK.indexOf(x.s)]||x.s||'',g:x.g||'',vi:x.vi,aed:aed,oa:oa,pa:Number(x.pa)||0,xa:aed-oa,d:x.d||'',cats:x.cats||'',it:x.it||''}});
+      var cols=[{k:'c',l:'Client',cb:'ph'},{k:'ph',l:'Phone'},{k:'s',l:'Messaged from'},{k:'g',l:'Group'},{k:'vi',l:'Visits',t:'num'},{k:'aed',l:'Spent, AED',t:'num'},{k:'oa',l:'Blast’s service, AED',t:'num'}];
+      if(grp==='pkg')cols.push({k:'pa',l:'Package, AED',t:'num'});
+      cols.push({k:'xa',l:'Something else, AED',t:'num'},{k:'d',l:'Last visit',t:'date'},{k:'cats',l:'Type of service'},{k:'it',l:'What she paid for'});
+      return {cols:cols,rows:rows,sub:sub||'',empty:'Nobody is here right now.',note:r.total>rows.length?'Showing the first '+fmt(rows.length)+' of '+fmt(r.total)+'.':'Names and phone numbers, Level 5 only.'};
+    });
+  }};
+}
+function paidWins(b,sk,stem,arr,sub,colL,colT,foot,txt,vf){
+  vf=vf||paidView;
+  var rs=SN.map(function(sn,i){return cell({w:sn},'n',arr[i],wins(sk+'-'+SK[i],stem+', '+sn+': '+fmt(arr[i]),[vf(b,i,sub)]))});
+  return wins(sk,stem+': '+txt,[vf(b,null,sub),{id:'s',label:'By salon',res:res([{k:'w',l:'Salon'},{k:'n',l:colL,t:colT}],rs,{w:'Total',n:foot},sub,'Tap a number for the clients.')}]);
 }
 /* one blast's figure: its four salons (Clients paid, Visits and Spent also open the paid clients) */
 function repWin(r,k){
   var m=MKEY[k],v=repVal(r,k);
   if(k==='paid'||k==='vis'||k==='rev')return paidWins(r.b,'rp-'+r.b.id+'-'+k,r.b.n+', '+m[0].toLowerCase(),repSalVals(r,k),r.b.full,m[1],m[2],v,repTxt(k,v));
+  if(OGRP[k])return paidWins(r.b,'rp-'+r.b.id+'-'+k,r.b.n+', '+m[0].toLowerCase(),repSalVals(r,k),r.b.full,m[1],m[2],v,repTxt(k,v),function(b,i,sub){return offerView(b,i,OGRP[k],sub)});
   return win('rp-'+r.b.id+'-'+k,r.b.n+', '+m[0].toLowerCase()+': '+repTxt(k,v),res([{k:'w',l:'Salon'},{k:'n',l:m[1],t:m[2]}],salRows(repSalVals(r,k)),{w:'Total',n:v},r.b.full,LAST()));
 }
 /* a total or a tile: every blast with numbers, each one opening its salons */
