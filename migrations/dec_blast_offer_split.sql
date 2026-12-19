@@ -13,13 +13,14 @@
 -- Returns { blast, rule, salons: { SAA|KCA|MC|AQ: { paid, offc, othc, offa, rev, oths } }, cats: [{ n category, c clients, a AED }] }
 --   offc  clients who bought the offer       othc  clients who booked something else only (paid = offc + othc)
 --   offa  AED on offer lines (all clients)   rev   AED spent, all lines   oths  AED spent by the "something else only" clients
+--   pkgc, pkgs, pkga (Blow-dry only, 19 Dec 2026, Kate: "bought from the campaign (AED 2,500) / bought a blow-dry (unrelated) / booked something else"): clients who bought the AED 2,500 package (JC_Unlimited_Blowdry, total > 0), what they spent in all, and AED on the package lines; 'pkg' is true for that blast. Clients who bought a blow-dry but not the package are offc - pkgc.
 --   cats  what the "something else only" clients bought, by service group (clients, AED of their lines), most AED first
 -- dec_blast_offer_split_core(p_blast)  no guard, postgres and service_role only (to check it against dec_blast_live)
 -- dec_blast_offer_split(p_blast)       guard blast_plan_guard_read() (same as dec_blast_live), granted to authenticated, what the page calls
 -- Rollback: migrations/dec_blast_offer_split_ROLLBACK.sql (drops the two new functions; no old function was replaced, so no restore point row is needed).
 create or replace function public.dec_blast_offer_split_core(p_blast text) returns jsonb
 language plpgsql stable security definer set search_path = public as $$
-declare out jsonb; v_re text;
+declare out jsonb; v_re text; v_pkg text;
 begin
   if p_blast is null or p_blast !~ '^dec-[a-z0-9]+$' then raise exception 'Unknown blast'; end if;
   v_re := case p_blast
@@ -30,6 +31,7 @@ begin
     when 'dec-499'       then '(hands|feet|mani|pedi|facial|wax|thread|massage|lash|brow|nail|scalp)'
     when 'dec-gifting'   then '(gift|voucher)'
     else '$^' end;
+  v_pkg := case when p_blast = 'dec-blowdry' then '^JC_Unlimited_Blowdry' else null end;
   with
   cfg as (select null::text as pay_re, null::text as pay_family, false as offer_only),
   s as (
@@ -59,19 +61,20 @@ begin
     where c.category <> 'SKIP' and c.family <> 'skip'
     group by 1),
   py as (select fs.k, fs.salon from fs left join ap on ap.k = fs.k join pay on pay.k = fs.k and not (coalesce(ap.pre, false) and not coalesce(ap.new, false)) where pay.spent > 0 and pay.vis),
-  sd as (select py.salon, ln.k, ln.item, ln.total, c.category, (ln.item ~* v_re) as is_offer
+  sd as (select py.salon, ln.k, ln.item, ln.total, c.category, (ln.item ~* v_re) as is_offer, (v_pkg is not null and ln.item ~* v_pkg and ln.total > 0) as is_pkg
          from ln join cl c on c.item = ln.item join py on py.k = ln.k where c.category <> 'SKIP' and c.family <> 'skip'),
-  per as (select k, min(salon) as salon, round(sum(total), 2) as rev, coalesce(round(sum(total) filter (where is_offer), 2), 0) as offa, bool_or(is_offer) as has_offer from sd group by k),
+  per as (select k, min(salon) as salon, round(sum(total), 2) as rev, coalesce(round(sum(total) filter (where is_offer), 2), 0) as offa, bool_or(is_offer) as has_offer, bool_or(is_pkg) as has_pkg, coalesce(round(sum(total) filter (where is_pkg), 2), 0) as pkga from sd group by k),
   bysal as (
     select salon, count(*) as paid, count(*) filter (where has_offer) as offc, count(*) filter (where not has_offer) as othc,
-           round(sum(offa)) as offa, round(sum(rev)) as rev, coalesce(round(sum(rev) filter (where not has_offer)), 0) as oths
+           round(sum(offa)) as offa, round(sum(rev)) as rev, coalesce(round(sum(rev) filter (where not has_offer)), 0) as oths,
+           count(*) filter (where has_pkg) as pkgc, coalesce(round(sum(rev) filter (where has_pkg)), 0) as pkgs, round(sum(pkga)) as pkga
     from per group by salon),
   cats as (
     select initcap(lower(sd.category)) as n, count(distinct sd.k) as c, round(sum(sd.total)) as a
     from sd join per on per.k = sd.k and not per.has_offer group by 1)
   select jsonb_build_object(
-    'blast', p_blast, 'rule', v_re,
-    'salons', coalesce((select jsonb_object_agg(salon, jsonb_build_object('paid', paid, 'offc', offc, 'othc', othc, 'offa', offa, 'rev', rev, 'oths', oths)) from bysal), '{}'::jsonb),
+    'blast', p_blast, 'rule', v_re, 'pkg', v_pkg is not null,
+    'salons', coalesce((select jsonb_object_agg(salon, jsonb_build_object('paid', paid, 'offc', offc, 'othc', othc, 'offa', offa, 'rev', rev, 'oths', oths, 'pkgc', pkgc, 'pkgs', pkgs, 'pkga', pkga)) from bysal), '{}'::jsonb),
     'cats', coalesce((select jsonb_agg(jsonb_build_object('n', n, 'c', c, 'a', a) order by a desc, n) from cats), '[]'::jsonb))
   into out;
   return out;

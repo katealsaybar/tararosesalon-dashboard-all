@@ -2649,9 +2649,9 @@ function repRows(){
   REPROWS=a.map(function(b,k){var f=funnel(b,'ov'),paid=f.r?sum(f.r.paid):null,arr=f.r?sum(f.r.arr):null,cost=arr==null?null:Math.round(arr*USD_MSG*AED_USD),v=VIS[b.id],vis=(f.r&&v&&v.visits_all!=null)?Number(v.visits_all):null;var o={i:k,b:b,f:f,paid:paid,vis:vis,arr:arr,rev:f.rev,cost:cost,net:f.rev==null?null:f.rev-cost,os:null};
     var q=OFS[b.id];
     if(f.r&&q&&q.salons){
-      var A=function(x){return SK.map(function(z){return Number((q.salons[z]||{})[x])||0})},sl={offc:A('offc'),offa:A('offa'),oths:A('oths')};
-      o.os={sal:sl,rule:q.rule,cats:q.cats||[]};
-      o.offc=sum(sl.offc);o.othc=paid-o.offc;o.offa=sum(sl.offa);o.otha=o.rev-o.offa;o.oths=sum(sl.oths);o.offs=o.rev-o.oths;
+      var A=function(x){return SK.map(function(z){return Number((q.salons[z]||{})[x])||0})},sl={offc:A('offc'),offa:A('offa'),oths:A('oths'),pkgc:A('pkgc'),pkgs:A('pkgs')};
+      o.os={sal:sl,rule:q.rule,cats:q.cats||[],pkg:!!q.pkg};
+      o.offc=sum(sl.offc);o.othc=paid-o.offc;o.offa=sum(sl.offa);o.otha=o.rev-o.offa;o.oths=sum(sl.oths);o.offs=o.rev-o.oths;o.pkgc=sum(sl.pkgc);o.pkgs=sum(sl.pkgs);o.regc=o.offc-o.pkgc;o.regs=o.offs-o.pkgs;
       o.retoff=cost?Math.round(o.offa/cost*10)/10:0;
     }
     return o});
@@ -2718,12 +2718,16 @@ function repHow(){
 /* Results by blast: every figure opens a window (Kate, 18 Dec 2026: "all numbers should be clickable"). A blast's figure opens its four salons; a total, or a tile above the table, opens the blasts and each of those opens its salons.
    The salon numbers come from the same arrays as the table (paid, spent and arrived by salon from dec_blast_live, visits by salon from dec_blast_visits), so a window always adds up to the figure you tapped.
    Cost is split with alloc(), whole dirhams that add back to the blast's cost exactly. A figure of 0, "waiting" or "not read" stays plain. Counts only, the same as the Steps view: no client names. */
-var MKEY={paid:['Clients paid','Clients','num'],vis:['Visits','Visits','num'],rev:['Spent','Spent, AED','num'],cost:['Est. blast cost','Cost, AED','num'],net:['Spent minus cost','AED','num'],ret:['Return','AED per AED 1','num'],cps:['Cost a sale','AED','aed2'],offc:['Bought the blast’s service','Clients','num'],othc:['Booked something else only','Clients','num'],offa:['Blast’s service','Spent, AED','num'],otha:['Something else','Spent, AED','num'],offs:['Spent by clients who bought the blast’s service','AED','num'],oths:['Spent by clients who booked something else only','AED','num'],retoff:['Return, blast’s service alone','AED per AED 1','num']};
-var OSK={offc:1,othc:1,offa:1,otha:1,offs:1,oths:1,retoff:1};
+var MKEY={paid:['Clients paid','Clients','num'],vis:['Visits','Visits','num'],rev:['Spent','Spent, AED','num'],cost:['Est. blast cost','Cost, AED','num'],net:['Spent minus cost','AED','num'],ret:['Return','AED per AED 1','num'],cps:['Cost a sale','AED','aed2'],offc:['Bought the blast’s service','Clients','num'],othc:['Booked something else only','Clients','num'],offa:['Blast’s service','Spent, AED','num'],otha:['Something else','Spent, AED','num'],offs:['Spent by clients who bought the blast’s service','AED','num'],oths:['Spent by clients who booked something else only','AED','num'],retoff:['Return, blast’s service alone','AED per AED 1','num'],pkgc:['Bought the campaign package','Clients','num'],pkgs:['Spent by clients who bought the package','AED','num'],regc:['Bought a blow-dry, not the package','Clients','num'],regs:['Spent by clients who bought a blow-dry, not the package','AED','num']};
+var OSK={offc:1,othc:1,offa:1,otha:1,offs:1,oths:1,retoff:1,pkgc:1,pkgs:1,regc:1,regs:1};
 var STEPT={list:'On the list',sent:'Sent',arr:'Arrived',wrote:'Wrote back or tapped a button',booked:'Booked or came in',paid:'Paid at the till'};
 function repCan(r,k){var v=VIS[r.b.id];return !!r.f.r&&(k!=='vis'||!!(v&&v.visits))&&(!OSK[k]||!!r.os)}
 function repSalVals(r,k){
   var f=r.f.r,A=function(x){return SN.map(function(_,i){return Number(x&&x[i])||0})},arr=A(f.arr),paid=A(f.paid),rev=A(f.rev),cost=alloc(r.cost||0,arr);
+  if(k==='pkgc')return r.os.sal.pkgc;
+  if(k==='pkgs')return r.os.sal.pkgs;
+  if(k==='regc')return r.os.sal.offc.map(function(x,i){return x-r.os.sal.pkgc[i]});
+  if(k==='regs')return rev.map(function(x,i){return x-r.os.sal.oths[i]-r.os.sal.pkgs[i]});
   if(k==='offc')return r.os.sal.offc;
   if(k==='othc')return paid.map(function(x,i){return x-r.os.sal.offc[i]});
   if(k==='offa')return r.os.sal.offa;
@@ -2830,17 +2834,18 @@ function sentOn(r){var d=LIVE[r.b.id],i=d&&d.first_send;if(!i)return '';return n
 function cardBody(r,c){
   var id=r.b.id,bu=BUY[id]||'the blast’s service';
   if(!r.os)return '<div class="rcd-b" id="rcb-'+id+'"><p class="db-note">'+(VISWAIT?'The split between the blast’s service and the rest is still being read.':'The split between the blast’s service and the rest could not be read. The totals above are not affected.')+'</p></div>';
-  var lead=r.offc===0?'None of them bought '+bu+'.':r.offc===r.paid?'All of them bought '+bu+'.':(r.offc*2<r.paid?'Only '+fmt(r.offc)+' bought '+bu+'.':fmt(r.offc)+' bought '+bu+'.');
+  var lead=r.os.pkg?(fmt(r.pkgc)+' bought the AED 2,500 campaign package and '+fmt(r.regc)+' bought a regular blow-dry.'):r.offc===0?'None of them bought '+bu+'.':r.offc===r.paid?'All of them bought '+bu+'.':(r.offc*2<r.paid?'Only '+fmt(r.offc)+' bought '+bu+'.':fmt(r.offc)+' bought '+bu+'.');
   var Fg=function(k,txt,n){return n&&repCan(r,k)?FIG(txt,function(){return repWin(r,k)}):txt};
-  var tb='<table class="rcd-t"><thead><tr><th scope="col">Group</th><th scope="col">Clients</th><th scope="col">Spent, AED</th></tr></thead><tbody>'+
-   '<tr><th scope="row">Bought '+esc(bu)+'</th><td>'+Fg('offc',fmt(r.offc),r.offc)+'</td><td>'+Fg('offs',fmt(r.offs),r.offs)+'</td></tr>'+
-   '<tr><th scope="row">Booked something else</th><td>'+Fg('othc',fmt(r.othc),r.othc)+'</td><td>'+Fg('oths',fmt(r.oths),r.oths)+'</td></tr></tbody>'+
+  var pk=r.os.pkg&&r.pkgc>0,pkn=r.os.pkg;
+  var rowB=function(lab,kc,vc,ks,vs){return '<tr><th scope="row">'+lab+'</th><td>'+Fg(kc,fmt(vc),vc)+'</td><td>'+Fg(ks,fmt(vs),vs)+'</td></tr>'};
+  var rowsB=pkn?rowB('Bought the campaign package (AED 2,500)','pkgc',r.pkgc,'pkgs',r.pkgs)+rowB('Bought a blow-dry, not the package','regc',r.regc,'regs',r.regs):rowB('Bought '+esc(bu),'offc',r.offc,'offs',r.offs);
+  var tb='<table class="rcd-t"><thead><tr><th scope="col">Group</th><th scope="col">Clients</th><th scope="col">Spent, AED</th></tr></thead><tbody>'+rowsB+rowB('Booked something else','othc',r.othc,'oths',r.oths)+'</tbody>'+
    '<tfoot><tr><td>All clients paid</td><td>'+fmt(r.paid)+'</td><td>'+fmt(r.rev)+'</td></tr></tfoot></table>';
   var cats=r.os.cats.filter(function(x){return Number(x.a)>0}),mx=Math.max.apply(null,cats.map(function(x){return Number(x.a)||0}).concat([1])),top=cats.slice(0,3).map(function(x){return x.n}).join(', ');
   var list='<div class="rcd-cats">'+cats.map(function(x){return '<div class="rcd-cat"><span>'+esc(x.n)+'</span><div class="db-bar" aria-hidden="true"><i style="width:'+((Number(x.a)||0)/mx*100)+'%"></i></div><span>'+fmt(Number(x.c))+(Number(x.c)===1?' client':' clients')+' &middot; AED '+fmt(Number(x.a))+'</span></div>'}).join('')+'</div><p class="nvb-small nvb-rs-note">Only the clients who did not buy '+esc(bu)+'. Each group counts the clients who paid for it and what they paid on it.</p>';
   var dd=r.othc&&cats.length?fold('cat-'+id,'What the '+fmt(r.othc)+' booked instead',esc(top)+(cats.length>3?' and '+(cats.length-3)+' more':''),list):'';
   return '<div class="rcd-b" id="rcb-'+id+'"><p class="rcd-lead">'+fmt(r.paid)+' clients paid after this blast. '+lead+'</p>'+tb+dd+
-   '<p class="rcd-defn"><b>“Bought '+esc(bu)+'” means '+esc(BUYRULE[id]||'the blast’s service')+'.</b> Every other line on the till counts as something else.</p></div>';
+   '<p class="rcd-defn"><b>“Bought '+esc(bu)+'” means '+esc(BUYRULE[id]||'the blast’s service')+'.</b> Every other line on the till counts as something else.'+(r.os.pkg?' The AED 2,500 package is the campaign offer. A blow-dry she paid for on its own is not the campaign, but it is still a blow-dry.':'')+'</p></div>';
 }
 function rankSec(c){
   var all=c.all,mx=Math.max.apply(null,all.filter(function(r){return !rpHid(r)}).map(function(r){return r.rev||0}).concat([1])),top=rpTop(all.filter(function(r){return !rpHid(r)}));
