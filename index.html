@@ -6072,7 +6072,10 @@ function showView(view, el){
           new d.defaultView.ResizeObserver(fit).observe(d.body);
         } catch (e) {}
       });
-      df.setAttribute('src', decFresh(df.dataset.src));
+      // Kate, 19 Dec 2026: the Smoothing Results are their own page now (hub/dec-smoothing-results.html, the same layout as the other blasts); a link with show=results opens it.
+      let u0 = df.dataset.src;
+      try { const L0 = window.TR_LINK0; if (L0 && new URLSearchParams(L0.q).get('show') === 'results') u0 = '/hub/dec-smoothing-results?embed=1'; } catch (e) {}
+      df.setAttribute('src', decFresh(u0));
     }
   }
   // Kate, 25 Nov 2026: QR Code Maker. The frame loads on first opening; it takes the page's height (so the dashboard is the only scrollbar) and the dashboard's light or dark, then follows both.

@@ -1848,7 +1848,7 @@ document.addEventListener('click',function(e){
   else if(k==='msg'){var same=(S.tab==='messages'&&S.view==='blasts');S.cur=v;S.tab='messages';S.view='blasts';S.pills.bl=true;render(same);if(!same)scrollTo({top:0,behavior:'instant'})}
   else if(k==='cal'){var m=S.cal.m+(v==='next'?1:-1);S.cal.y+=m>11?1:m<0?-1:0;S.cal.m=(m+12)%12;render()}
   else if(k==='tab'){S.tab=v;render();scrollTo({top:0,behavior:'instant'})}
-  else if(k==='view'){S.view=v;S.tab='messages';render();scrollTo({top:0,behavior:'instant'})}
+  else if(k==='view'){if(v==='results'){location.href='dec-smoothing-results.html'+location.search;return}S.view=v;S.tab='messages';render();scrollTo({top:0,behavior:'instant'})}
   else if(k==='side'){S.sideOpen=!S.sideOpen;render()}
   else if(k==='ver'){S.ver=v;render()}
   else if(k==='art'){S.art=(v==='on');render()}

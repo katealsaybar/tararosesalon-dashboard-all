@@ -82,7 +82,7 @@ OWN = {
     'gifttracker': ['hub/gift-tracker.html', 'migrations/gift_sales.sql', 'migrations/gift_tracker_frontdesk.sql'],
     'deccheat': ['hub/dec-cheat-sheet.html', 'migrations/dec_cheat_sheet.sql'],
     'leagues': ['hub/leagues.html', 'migrations/league_files.sql'],
-    'decsmoothing': ['hub/dec-smoothing-blast.html', 'js/dec-qa.js'],
+    'decsmoothing': ['hub/dec-smoothing-blast.html', 'hub/dec-smoothing-results.html', 'js/dec-qa.js'],
     'decblasts': ['hub/dec-blasts-overview.html', 'js/dec-blasts-msgs.js', 'migrations/dec_blast_live.sql'],
     'decsending': ['hub/dec-blasts-sending.html', 'js/dec-blasts-msgs.js', 'migrations/dec_blast_live.sql'],
     'decblowdry': ['hub/dec-blowdry-blast.html', 'js/dec-blasts-msgs.js', 'migrations/dec_blast_live.sql'],
