@@ -4626,7 +4626,10 @@ table.tp-cmp td.bad{color:var(--bad)}
     }
     // Kate, 18 Dec 2026 ("dapat kada sub sub section iba url"): the December blast frames report their view, Money or Steps and section, and trSyncUrl() writes them
     // into the address after ?view=, for example ?view=decblasts&as=steps#results-by-blast.
-    if (e.data && e.data.type === 'dec-url' && e.origin === location.origin && DEC_FRAMES[e.data.view]) {
+    // Kate, 21 Dec 2026 ("url slugs per sub section"): the December cheat sheet reports the section or sub section being read the same way, for example ?view=deccheatsheet#r-blowdry.
+    // Only its own page frame counts (the copy in the Campaigns Directory frame must not write into this address).
+    if (e.data && e.data.type === 'dec-url' && e.origin === location.origin && (DEC_FRAMES[e.data.view]
+        || (e.data.view === 'deccheatsheet' && e.source && e.source === (document.getElementById('decCheatFrame') || {}).contentWindow))) {
       const okP = x => /^[a-z]+=[a-z0-9-]{1,40}$/.test(x) || /^r=[a-z0-9.-]{1,200}$/.test(x), okS = x => /^[A-Za-z0-9_-]{1,60}$/.test(x);
       DEC_URL[e.data.view] = { parts: (Array.isArray(e.data.parts) ? e.data.parts : []).map(String).filter(okP).slice(0, 7), sec: okS(String(e.data.sec || '')) ? String(e.data.sec) : '' };
       if (CURRENT_VIEW === e.data.view) trSyncUrl(null);
@@ -5899,6 +5902,15 @@ function decLinkKeep(view) {
       g('data') === 'example' ? 'ex' : 'now', dk, g('as') === 'steps' ? 'steps' : '', /^[a-z0-9.-]{1,200}$/.test(r) ? r : ''].join('|');
   } catch (e) { return ''; }
 }
+// Kate, 21 Dec 2026: a link or reload like ?view=deccheatsheet#r-blowdry hands the slug to the cheat sheet page (as #slug on its frame), which scrolls the sheet there. First opening only.
+function csLinkHash() {
+  try {
+    if (decLinkUsed.deccheatsheet) return ''; decLinkUsed.deccheatsheet = 1;
+    const L = window.TR_LINK0; if (!L) return '';
+    const v = new URLSearchParams(L.q).get('view'), sec = (L.h || '').replace(/^#/, '');
+    return v && trsViewOfSlug(v) === 'deccheatsheet' && /^[A-Za-z0-9_-]{1,60}$/.test(sec) ? '#' + sec : '';
+  } catch (e) { return ''; }
+}
 // Kate, 17 Dec 2026 ("ganon pa rin"): the pages are cached for 10 minutes (GitHub Pages, max-age=600), so a frame opened soon after a fix still showed the old page. A fresh ?t= on the first open of each December frame makes it load the current file.
 function decFresh(u) { return u + (u.indexOf('?') > -1 ? '&' : '?') + 't=' + Date.now(); }
 function decFrameInit(view, url) {
@@ -6055,7 +6067,7 @@ function showView(view, el){
   // Kate, 14 Dec 2026: December offers cheat sheet. The frame loads on first opening.
   if (view === 'deccheatsheet') {
     const cf = document.getElementById('decCheatFrame');
-    if (cf && !cf.getAttribute('src') && cf.dataset.src) cf.setAttribute('src', cf.dataset.src);
+    if (cf && !cf.getAttribute('src') && cf.dataset.src) cf.setAttribute('src', cf.dataset.src + csLinkHash());
   }
   // Kate, 10 Dec 2026: December smoothing blast. The frame loads on first opening; it takes the page's height and the dashboard's light or dark, then follows both.
   if (DEC_FRAMES[view]) decFrameInit(view);
@@ -6631,7 +6643,7 @@ function trSyncUrl(sectionId){
   // path builds when ?view= is absent.
   if (CURRENT_VIEW && CURRENT_VIEW !== 'dashboard') parts.push('view=' + trsSlugOf(CURRENT_VIEW));
   // Kate, 18 Dec 2026: the December blast pages are frames, so the frame reports which view, Money or Steps and section it is on (DEC_URL), after ?view=.
-  if (typeof DEC_FRAMES !== 'undefined' && DEC_FRAMES[CURRENT_VIEW] && DEC_URL[CURRENT_VIEW]) {
+  if (typeof DEC_FRAMES !== 'undefined' && (DEC_FRAMES[CURRENT_VIEW] || CURRENT_VIEW === 'deccheatsheet') && DEC_URL[CURRENT_VIEW]) {
     parts.push(...DEC_URL[CURRENT_VIEW].parts);
     if (!sectionId) sectionId = DEC_URL[CURRENT_VIEW].sec || null;
   }

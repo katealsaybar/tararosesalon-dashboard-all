@@ -99,11 +99,84 @@ if (CS_PUBLIC) {
   // The sheet's own "Jump to" rail is fixed at the left from 1240px wide (left 24px, 176px wide), so from there the page starts 216px in; under 1240px it is a Contents button and the page takes the full width.
   var SKIN_EMB = '.logo,.themebtn{display:none!important}.wrap{max-width:1100px;margin:0;padding:6px 0 70px}@media (min-width:1240px){.wrap{margin-left:216px}}';
   var LISTEN = '<script>addEventListener("message",function(e){if(e.source!==parent)return;var d=e.data;if(d&&(d.trsTheme==="dark"||d.trsTheme==="light"))document.documentElement.setAttribute("data-theme",d.trsTheme)})<\/script>';
+  // Kate, 21 Dec 2026 ("update cheat sheet to have url slugs per sub section"): every section and sub section of the sheet gets an address. This function runs INSIDE the sheet
+  // (its source is added to the file as it is shown; nothing of the sheet's words is here). It names each section (h2 block) and each h3 that has no name yet from its section and
+  // its heading, for example #c-lost-what-she-received, and keeps the names the sheet already has (#blowdry, #r-lost, #gift-vouchers, #finder ...). While she reads, it tells this page which
+  // one holds the reading line (150px from the top, the same line the sheet's own Jump to list uses); this page puts it in the address. A message back (trsSheetGo) scrolls to one.
+  function sheetSlugs() {
+    var LINE = 150, anchors = [], used = {}, last = null, raf = 0, touched = false;
+    function slug(t) { return String(t || '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); }
+    function uniq(base) { base = base.slice(0, 56).replace(/-+$/, '') || 'part'; var id = base, n = 2; while (used[id]) id = base + '-' + n++; used[id] = 1; return id; }
+    function build() {
+      [].forEach.call(document.querySelectorAll('[id]'), function (e) { used[e.id] = 1; });
+      var toc = {}, sec = '';
+      [].forEach.call(document.querySelectorAll('.toc a[href^="#"]'), function (a) { toc[a.getAttribute('href').slice(1)] = 1; });
+      [].forEach.call(document.querySelectorAll('section, h3, [id]'), function (e) {
+        if (anchors.indexOf(e) > -1 || e.closest('nav,header,.toc')) return;
+        var tag = e.tagName;
+        if (tag === 'SECTION') { if (e.id) { sec = e.id; anchors.push(e); } return; }
+        if (tag === 'H3') {
+          if (!e.id) {
+            var p = e.parentNode && e.parentNode.closest ? e.parentNode.closest('[id]') : null;
+            if (p && p.tagName !== 'SECTION' && toc[p.id]) return;   // already one of the sheet's own named blocks (for example #r-lost)
+            e.id = uniq((sec ? sec + '-' : '') + slug(e.textContent));
+          }
+          anchors.push(e); return;
+        }
+        if (e.id && toc[e.id]) anchors.push(e);
+      });
+    }
+    function cur() {
+      var c = '', end = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
+      for (var i = 0; i < anchors.length; i++) if (anchors[i].getBoundingClientRect().top <= LINE) c = anchors[i].id;
+      if (end && anchors.length && scrollY > 0) c = anchors[anchors.length - 1].id;
+      return c;
+    }
+    function tell() { raf = 0; var c = cur(); if (c !== last) { last = c; try { parent.postMessage({ trsSheetAt: c }, '*'); } catch (e) {} } }
+    function go(id) {
+      var el = id && document.getElementById(id); if (!el) return;
+      var h = document.documentElement; h.style.scrollBehavior = 'auto'; el.scrollIntoView({ block: 'start' }); setTimeout(function () { h.style.scrollBehavior = ''; }, 60);
+    }
+    function init() {
+      build();
+      addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(tell); }, { passive: true });
+      ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (n) { addEventListener(n, function () { touched = true; }, { passive: true }); });
+      addEventListener('message', function (e) {
+        var d = e.data; if (e.source !== parent || !d || typeof d.trsSheetGo !== 'string') return;
+        go(d.trsSheetGo);
+        setTimeout(function () { if (!touched) go(d.trsSheetGo); }, 500);   // pictures can still be settling; once more unless she has already moved
+      });
+      try { parent.postMessage({ trsSheetReady: 1 }, '*'); } catch (e) {}
+    }
+    if (document.readyState === 'complete') init(); else addEventListener('load', init);
+  }
+  var SLUGS = '<script>(' + sheetSlugs.toString() + ')()<\/script>';
   function skin(html, emb) {
     var css = '<style id="dash-skin">' + SKIN + (emb ? SKIN_EMB : '') + '</style>';
     html = /<\/head>/i.test(html) ? html.replace(/<\/head>/i, function () { return css + '</head>'; }) : css + html;
-    return emb ? (/<\/body>/i.test(html) ? html.replace(/<\/body>/i, function () { return LISTEN + '</body>'; }) : html + LISTEN) : html;
+    var add = SLUGS + (emb ? LISTEN : '');
+    return /<\/body>/i.test(html) ? html.replace(/<\/body>/i, function () { return add + '</body>'; }) : html + add;
   }
+  // The address. Inside the dashboard the address bar is the dashboard's, so the visible frame tells it (the same message the December blast pages send, type dec-url) and it
+  // writes ?view=deccheatsheet#slug. On its own (the page, or ?full=1) this page writes #slug itself. A link or a reload with #slug hands the slug to the sheet once it is ready.
+  var EMB = document.documentElement.classList.contains('mx-embed'), SLUG_OK = /^[A-Za-z0-9_-]{1,60}$/, AT = '', WANT = (location.hash || '').replace(/^#/, ''), WENT = false;
+  if (!SLUG_OK.test(WANT)) WANT = '';
+  function inView() { if (!EMB) return true; try { return !!frameElement.getClientRects().length; } catch (e) { return false; } }
+  function report(sec) {
+    if (sec === AT) return; AT = sec;
+    var full = $('csFull'); if (full) full.href = '/hub/dec-cheat-sheet?full=1' + (sec ? '#' + sec : '');
+    if (EMB) { if (inView()) { try { parent.postMessage({ type: 'dec-url', view: 'deccheatsheet', parts: [], sec: sec }, location.origin); } catch (e) {} } return; }
+    try { history.replaceState(null, '', location.pathname + location.search + (sec ? '#' + sec : '')); } catch (e) {}
+  }
+  function goWanted() {
+    var f = $('csFrame'); if (!WANT || WENT || !f || !f.contentWindow) return;
+    WENT = true; f.contentWindow.postMessage({ trsSheetGo: WANT }, '*');
+  }
+  window.addEventListener('message', function (e) {
+    var f = $('csFrame'), d = e.data; if (!f || e.source !== f.contentWindow || !d) return;
+    if (d.trsSheetReady) { goWanted(); return; }
+    if (typeof d.trsSheetAt === 'string' && (d.trsSheetAt === '' || SLUG_OK.test(d.trsSheetAt))) report(d.trsSheetAt);
+  });
   function pushTheme() {
     var f = $('csFrame'), th = document.documentElement.getAttribute('data-theme');
     if (f && f.contentWindow && (th === 'dark' || th === 'light')) f.contentWindow.postMessage({ trsTheme: th }, '*');
@@ -111,6 +184,8 @@ if (CS_PUBLIC) {
   try { new MutationObserver(pushTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); } catch (e) {}
   async function draw() {
     var box = $('csBox'), meta = $('csMeta');
+    if (AT) WANT = AT;   // a replaced sheet opens where she was reading
+    WENT = false;
     box.innerHTML = '<p class="kb-meta">Loading…</p>';
     // Kate, 15 Dec 2026: a replaced sheet kept showing the old file for up to an hour (the storage cache). A signed link is a new address every time, so the team always reads the file that was last saved.
     var r;
@@ -136,7 +211,8 @@ if (CS_PUBLIC) {
     url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
     box.innerHTML = '<iframe class="cs-frame" id="csFrame" title="December offers: call centre and reception cheat sheet" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe>';
     $('csFrame').src = url;
-    $('csFrame').onload = pushTheme;
+    $('csFrame').onload = function () { pushTheme(); goWanted(); };
+    if (WANT) { var fl = $('csFull'); if (fl) fl.href = '/hub/dec-cheat-sheet?full=1#' + WANT; }
     if (/[?&]full=1\b/.test(location.search)) document.title = 'December offers cheat sheet · Tara Rose Salons';
     try { var t = await stamp(); meta.textContent = t ? 'Updated ' + when(t) + ' (UAE time). Internal, for the team only.' : 'Internal, for the team only.'; } catch (e) { meta.textContent = 'Internal, for the team only.'; }
   }
