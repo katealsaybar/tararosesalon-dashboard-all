@@ -795,17 +795,19 @@ async function doSave(){
   } catch (e) { S.err = friendly(e.message); }
   S.saving = false; draw();
 }
+function hasMail(){ return !!(S.gemail && String(S.gemail).trim() && emailOk(S.gemail)); }
 function autoBlock(){
   var a = S.auto || {}, who = esc(giverName()), go = '<button class="btn pri" type="button" data-rung="1">I rang it up, send the card</button>';
   if (a.st === 'work') return '<div class="autob"><p class="tag">Making the card and sending it to ' + who + '. One moment.</p><button class="btn pri" type="button" disabled>Sending&hellip;</button></div>';
-  if (a.st === 'sent' && a.practice) return '<div class="autob"><p class="ok">Practice: the card would go to ' + who + ' on WhatsApp now. Nothing was sent.</p></div>';
-  if (a.st === 'sent' && a.dry) return '<div class="autob"><p class="tag">Test run: the system did everything except the real send. Send the card to ' + who + ' by hand (Card and message).</p></div>';
-  if (a.st === 'sent') return '<div class="autob"><p class="ok">Card sent to ' + who + ' on WhatsApp' + (a.at ? ' at ' + esc(new Date(a.at).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'})) : '') + '. She passes it on herself.</p></div>';
+  if (a.st === 'sent' && a.practice) return '<div class="autob"><p class="ok">Practice: the card would go to ' + who + ' on WhatsApp' + (hasMail() ? ' and by email' : '') + ' now. Nothing was sent.</p></div>';
+  var badh = a.bad && a.bad.length ? '<p class="tag bad">' + esc(a.bad.join(' ')) + ' Send that one by hand (Card and message).</p>' : '';
+  if (a.st === 'sent' && a.dry) return '<div class="autob"><p class="tag">Test run: the system did everything except the real send. Send the card to ' + who + ' by hand (Card and message).</p>' + badh + '</div>';
+  if (a.st === 'sent') return '<div class="autob"><p class="ok">Card sent to ' + who + ' ' + esc((a.via || ['on WhatsApp']).join(' and ')) + (a.at ? ' at ' + esc(new Date(a.at).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'})) : '') + '. She passes it on herself.</p>' + badh + '</div>';
   var h = '<div class="autob">';
   if (a.st === 'off' || a.st === 'nophone') h += '<p class="tag bad">' + esc(a.msg) + '</p>';
   else if (a.st === 'fail') h += '<p class="tag bad">The card was not sent: ' + esc(a.msg) + ' Send it by hand (Card and message), or try again.</p>' + go;
   else if (a.st === 'wait') h += '<p class="tag">' + esc(a.msg) + '</p>';
-  else h += '<p class="tag">1. Ring it up in Phorest, under ' + esc(S.rname) + '&rsquo;s profile.<br>2. Tap the button. The card goes to ' + who + ' on WhatsApp by itself.</p>' + go;
+  else h += '<p class="tag">1. Ring it up in Phorest, under ' + esc(S.rname) + '&rsquo;s profile.<br>2. Tap the button. The card goes to ' + who + ' on WhatsApp' + (hasMail() ? ' and by email' : '') + ' by itself.</p>' + go;
   return h + '</div>';
 }
 /* the card as a one-page PDF: drawn by the browser (html2canvas) at 300 dpi, saved as a JPEG and wrapped in a tiny hand-made PDF, 150 mm square like the printed card */
@@ -853,16 +855,26 @@ async function doRung(){
     if (up.error) throw new Error('The card file did not save (' + up.error.message + ').');
     var rq = await sb().rpc('gift_send_request', {p_code: S.code, p_file: file});
     if (rq.error) throw new Error(rq.error.message);
-    var st = rq.data && rq.data.state;
+    var st = rq.data && rq.data.state, rw = rq.data && rq.data.whatsapp, noWa = !!(rw && rw.state === 'nophone');
     if (st === 'off') { S.auto = {st: 'off', msg: 'Auto-send is not switched on yet. Send the card by hand (Card and message).'}; draw(); return; }
     if (st === 'nophone') { S.auto = {st: 'nophone', msg: 'The buyer has no valid WhatsApp number on file. Send it by hand once you have one.'}; draw(); return; }
     try { await sb().functions.invoke('gift-send-worker', {body: {}}); } catch (e) { /* the status below tells the story */ }
-    var done = false;
+    var done = false, term = function (x) { return !x || x.state === 'sent' || x.state === 'failed' || x.state === 'skipped'; };
     for (var i = 0; i < 10 && !done; i++) {
-      var ss = await sb().rpc('gift_send_status', {p_code: S.code}), d = ss.data || {};
-      if (d.state === 'sent') { S.auto = {st: 'sent', dry: !!d.dry, at: d.sent_at}; if (!d.dry) S.sent = true; done = true; }
-      else if (d.state === 'failed' || d.state === 'skipped') { S.auto = {st: 'fail', msg: (d.error || 'it did not go') + '.'}; done = true; }
-      else await sleepMs(1500);
+      var ss = await sb().rpc('gift_send_status', {p_code: S.code}), d = ss.data || {}, w = d.whatsapp, m = d.email;
+      if (d.state === 'some' && term(w) && term(m)) {
+        var via = [], bad = [], at = null, dry = false;
+        if (noWa) bad.push('WhatsApp: no valid number on file.');
+        [[w, 'on WhatsApp', 'WhatsApp'], [m, 'by email' + (m && m.to ? ' to ' + m.to : ''), 'Email']].forEach(function (c) {
+          var x = c[0]; if (!x) return;
+          if (x.state === 'sent') { if (x.dry) dry = true; else { via.push(c[1]); if (x.sent_at && (!at || x.sent_at > at)) at = x.sent_at; } }
+          else bad.push(c[2] + ': ' + String(x.error || 'it did not go').replace(/\.$/, '') + '.');
+        });
+        if (via.length) { S.auto = {st: 'sent', via: via, at: at, bad: bad}; S.sent = true; }
+        else if (dry) S.auto = {st: 'sent', dry: true, bad: bad};
+        else S.auto = {st: 'fail', msg: bad.join(' ')};
+        done = true;
+      } else await sleepMs(1500);
     }
     if (!done) S.auto = {st: 'wait', msg: 'Still sending. Look at the gift in the tracker in a minute, or send it by hand.'};
   } catch (e) { S.auto = {st: 'fail', msg: String(e && e.message || e).replace(/\.$/, '') + '.'}; }
