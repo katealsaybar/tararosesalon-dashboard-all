@@ -704,14 +704,15 @@ function fitCards(){
 }
 var MV = 'card';
 function firstName(n){ return String(n || '').trim().split(/\s+/)[0]; }
+var TERMS_URL = 'https://www.tararosesalon.com/en/ae/gift-terms/';
 function msgParts(){
   var f = 'Tara-Rose-Gift-' + S.code + '.pdf';
-  return {file: f, body: 'Hi ' + esc(firstName(giverName())) + ', your gift card from Tara Rose Salons is attached, ready for you to pass on. It has everything your friend needs to book. ' + 'It can be used on or before ' + esc(expiry()) + '.', subj: 'Your gift card, ready to pass on', to: esc(giverName()), mail: S.gemail ? esc(S.gemail) : ''};
+  return {file: f, body: 'Hi ' + esc(firstName(giverName())) + ', your gift card from Tara Rose Salons is attached, ready for you to pass on. It has everything your friend needs to book. ' + 'It can be used on or before ' + esc(expiry()) + '.', subj: 'Your gift card, ready to pass on', terms: TERMS_URL, to: esc(giverName()), mail: S.gemail ? esc(S.gemail) : ''};
 }
 function modalBody(){
   var m = msgParts();
-  if (MV === 'wa') return '<div class="mwrap" id="mwrap"><div class="mscale" id="mscale"><div class="mphone"><div class="sb"><span>11:02</span><span>5G</span></div><div class="wh"><i>TR</i><div><b>Tara Rose Salons</b><small>Business account</small></div></div><div class="wc"><span class="dchip">Today</span><div class="wb"><div class="doc"><i></i><span>' + m.file + '</span></div>' + m.body + '<small>11:02</small></div><div class="wabtn">Gift terms</div></div><div class="wi"><span>Message</span></div></div></div></div><p class="mnote">Send to the gifter, ' + m.to + ', ' + esc(giverPhone()) + '. Not to the receiver' + (S.rname ? ', ' + esc(S.rname) : '') + '. The card is the attached PDF.</p>';
-  if (MV === 'em') return '<div class="mwrap" id="mwrap"><div class="mscale" id="mscale"><div class="mphone mail"><div class="sb"><span>11:02</span><span>5G</span></div><div class="mh"><span class="bk">&lsaquo; Inbox</span></div><div class="mbody"><div class="mfrom"><i>TR</i><div><b>Tara Rose Salons</b><small>' + (m.mail ? 'To the gifter, ' + m.mail : 'The gifter has no email on file') + '</small></div></div><div class="msub">' + m.subj + '</div><div class="eml"><div class="elogo"><i></i><b>TARA ROSE</b><span>SALONS</span></div><div class="eband"><h1>YOUR GIFT</h1></div><div class="ebody"><p class="ehi">' + m.body + '</p><div class="euse"><span>' + 'USE ON OR BEFORE' + '</span><b>' + esc(expiry()) + '</b></div><div class="edoc"><i></i><span>' + m.file + '</span></div><p class="eref">Reference number<br><b>' + esc(S.code) + '</b></p><p class="ebtn">Gift terms</p></div><div class="efoot">www.tararosesalon.com &nbsp;|&nbsp; @tararosesalon<br><b>Book your appointment: +971 58 155 9679</b></div></div></div></div></div></div>' + (m.mail ? '' : '<p class="mnote">The gifter, ' + m.to + ', has no email on file, so this one is not sent. WhatsApp only. Nothing goes to the receiver.</p>');
+  if (MV === 'wa') return '<div class="mwrap" id="mwrap"><div class="mscale" id="mscale"><div class="mphone"><div class="sb"><span>11:02</span><span>5G</span></div><div class="wh"><i>TR</i><div><b>Tara Rose Salons</b><small>Business account</small></div></div><div class="wc"><span class="dchip">Today</span><div class="wb"><div class="doc"><i></i><span>' + m.file + '</span></div>' + m.body + '<br><br>Gift terms:<br>' + m.terms + '<small>11:02</small></div><div class="wabtn">Gift terms</div></div><div class="wi"><span>Message</span></div></div></div></div><p class="mnote">Send to the gifter, ' + m.to + ', ' + esc(giverPhone()) + '. Not to the receiver' + (S.rname ? ', ' + esc(S.rname) : '') + '. The card is the attached PDF.</p>';
+  if (MV === 'em') return '<div class="mwrap" id="mwrap"><div class="mscale" id="mscale"><div class="mphone mail"><div class="sb"><span>11:02</span><span>5G</span></div><div class="mh"><span class="bk">&lsaquo; Inbox</span></div><div class="mbody"><div class="mfrom"><i>TR</i><div><b>Tara Rose Salons</b><small>' + (m.mail ? 'To the gifter, ' + m.mail : 'The gifter has no email on file') + '</small></div></div><div class="msub">' + m.subj + '</div><div class="eml"><div class="elogo"><i></i><b>TARA ROSE</b><span>SALONS</span></div><div class="eband"><h1>YOUR GIFT</h1></div><div class="ebody"><p class="ehi">' + m.body + '</p><p class="ehi" style="margin-top:6px">Gift terms: ' + m.terms + '</p><div class="euse"><span>' + 'USE ON OR BEFORE' + '</span><b>' + esc(expiry()) + '</b></div><div class="edoc"><i></i><span>' + m.file + '</span></div><p class="eref">Reference number<br><b>' + esc(S.code) + '</b></p><p class="ebtn">Gift terms</p></div><div class="efoot">www.tararosesalon.com &nbsp;|&nbsp; @tararosesalon<br><b>Book your appointment: +971 58 155 9679</b></div></div></div></div></div></div>' + (m.mail ? '' : '<p class="mnote">The gifter, ' + m.to + ', has no email on file, so this one is not sent. WhatsApp only. Nothing goes to the receiver.</p>');
   return cardHtml();
 }
 function drawModal(){
@@ -720,7 +721,7 @@ function drawModal(){
   drawActs(); fitCards();
 }
 function plain(h){ var d = document.createElement('div'); d.innerHTML = h; return d.textContent; }
-function waText(){ var m = msgParts(); return plain(m.body) + (S.msgOn && S.msg ? '\n\n' + S.msg : ''); }
+function waText(){ var m = msgParts(); return plain(m.body) + '\n\nGift terms: ' + m.terms + (S.msgOn && S.msg ? '\n\n' + S.msg : ''); }
 function drawActs(){ var v = $('#vact'); if (!v) return; v.innerHTML = MV === 'card' ? '<button class="btn pri" type="button" data-print="1">Save card as PDF</button>' : MV === 'wa' ? '<button class="btn pri" type="button" data-copy-wa="1">Copy message</button>' : '<button class="btn pri" type="button" data-copy-em="1">Copy email text</button>'; }
 function openCard(){ MV = 'card'; $('#vmodal').hidden = false; embSync(); drawModal(); $('#vclose').focus(); }
 function closeCard(){ $('#vmodal').hidden = true; var b = document.querySelector('#sum .vbtn'); if (b) b.focus(); }
@@ -761,7 +762,7 @@ document.addEventListener('click', function (e) {
   if (t.closest('[data-sent]')) { doSent(); return; }
   if (t.closest('[data-print]')) { window.print(); return; }
   if (t.closest('[data-copy-wa]')) { copyText(PRTAG() + waText()); return; }
-  if (t.closest('[data-copy-em]')) { var mm = msgParts(); copyText(PRTAG() + 'Subject: ' + plain(mm.subj) + '\n\n' + plain(mm.body) + '\n\nReference number: ' + S.code); return; }
+  if (t.closest('[data-copy-em]')) { var mm = msgParts(); copyText(PRTAG() + 'Subject: ' + plain(mm.subj) + '\n\n' + plain(mm.body) + '\n\nGift terms: ' + mm.terms + '\n\nReference number: ' + S.code); return; }
   if (t.closest('[data-again]')) { S = freshS(); draw(); return; }
   if (t.closest('[data-prac]')) { PR = !PR; S = freshS(); document.body.classList.toggle('pr', PR); drawPr(); draw(); toast(PR ? 'Practice on. Nothing will be saved.' : 'Practice off. Gifts are saved again.'); return; }
   var hr = t.closest('[data-href]'); if (hr) { location.href = hr.dataset.href; return; } var ta = t.closest('[data-toast]'); if (ta) toast(ta.dataset.toast);
