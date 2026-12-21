@@ -12,7 +12,7 @@
           ]
         }
       },
-      "id": "425d2b6d-bae1-456b-be2c-a1fc2e808a22",
+      "id": "08fe53eb-bae3-4d15-b085-aa7f860f6cb7",
       "name": "Every 30 minutes",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
@@ -43,7 +43,7 @@
         "jsonBody": "{}",
         "options": {}
       },
-      "id": "73951737-164d-420b-aa31-8d908211edce",
+      "id": "ea09bcae-65df-4776-9264-a6d1dfedd8e3",
       "name": "Rung up gifts (dashboard)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -58,7 +58,7 @@
         "mode": "runOnceForEachItem",
         "jsCode": "const g = $json;\nconst norm = (p) => {\n  let d = String(p || '').replace(/\\D/g, '');\n  if (!d) return '';\n  if (d.startsWith('00')) d = d.slice(2);\n  else if (d.startsWith('0') && d.length === 10) d = '971' + d.slice(1);\n  return '+' + d;\n};\nconst lookup = (phone, email) => {\n  const p = norm(phone);\n  if (p) return 'phone:' + p;\n  const e = String(email || '').trim();\n  return e ? 'email:' + e : 'phone:none';\n};\nreturn { json: { ...g, giver_lookup: lookup(g.giver_phone, g.giver_email), receiver_lookup: lookup(g.receiver_phone, '') } };"
       },
-      "id": "19f47b07-c8bd-4afb-aed0-1a8cf9f87eea",
+      "id": "ef0a887a-cada-43da-b2e4-5644854627a3",
       "name": "Clean numbers",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -83,7 +83,7 @@
         },
         "options": {}
       },
-      "id": "87c23379-a653-42c2-8380-f30a5067dba3",
+      "id": "0c9dfc99-c91a-4875-9edd-a0af5aa92fb3",
       "name": "Gifter in respond.io",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -98,7 +98,7 @@
         "mode": "runOnceForEachItem",
         "jsCode": "const prev = $('Clean numbers').item.json;\nconst r = $json || {};\nconst found = !!r.id && !r.error;\nconst nm = found ? [r.firstName, r.lastName].filter(Boolean).join(' ') : null;\nreturn { json: { ...prev, gifter_found: found, gifter_rid: found ? r.id : null, gifter_rname: nm } };"
       },
-      "id": "d614f00f-77de-427c-a832-273b6e5f7d54",
+      "id": "f78ef8e1-e954-486e-8dab-7e5f5a5984a8",
       "name": "Gifter result",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -123,7 +123,7 @@
         },
         "options": {}
       },
-      "id": "f63ffd2a-311b-4825-b643-f2067eb35e3c",
+      "id": "0bdaa8dc-8ed0-40ae-9720-bdaf462a6123",
       "name": "Receiver in respond.io",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -138,7 +138,7 @@
         "mode": "runOnceForEachItem",
         "jsCode": "const prev = $('Gifter result').item.json;\nconst r = $json || {};\nconst found = !!r.id && !r.error;\nconst nm = found ? [r.firstName, r.lastName].filter(Boolean).join(' ') : null;\nreturn { json: { ...prev, receiver_found: found, receiver_rid: found ? r.id : null, receiver_rname: nm } };"
       },
-      "id": "fd93e743-8a59-4ead-9554-7c6c976d26c1",
+      "id": "f94b2c9d-1dd7-43ed-be26-047a1c6ce654",
       "name": "Receiver result",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -153,7 +153,7 @@
         "mode": "runOnceForEachItem",
         "jsCode": "const g = $json;\nconst yn = (f, nm) => f ? ('found in respond.io' + (nm ? ' as ' + nm : '')) : 'NOT found in respond.io';\nconst what = (g.kind === 'vo' ? 'Gift Voucher' : g.item) + ' AED ' + g.amount;\nconst note = 'Gifter ' + yn(g.gifter_found, g.gifter_rname) + '; receiver ' + yn(g.receiver_found, g.receiver_rname) + '.';\nconst lines = [\n  'A gift was rung up in Phorest.',\n  '',\n  'Gift: ' + g.code + ' (' + what + ')',\n  'Receiver: ' + (g.receiver_name || '-') + ' ' + (g.receiver_phone || ''),\n  'Gifter: ' + (g.giver_name || '-') + ' ' + (g.giver_phone || '') + ' ' + (g.giver_email || ''),\n  '',\n  'Phorest: ' + g.sale_item + ', AED ' + g.sale_total + ', ' + g.sale_branch + ' on ' + g.sale_date + ' (client ' + g.sale_client + ', matched by ' + g.matched_by + ')',\n  'respond.io: gifter ' + yn(g.gifter_found, g.gifter_rname) + '. Receiver ' + yn(g.receiver_found, g.receiver_rname) + '.',\n  '',\n  'Next: open Sell a gift (https://trk-salon-os.com/hub/gift-sell.html), find ' + g.code + ' and tap \"I rang it up, send the card\".'\n];\nconst warn = (!g.gifter_found || !g.receiver_found) ? 'CHECK ' : '';\nreturn { json: { ...g, note, email_subject: warn + 'Gift rung up in Phorest: ' + g.code + ' (' + what + ') for ' + (g.receiver_name || 'receiver'), email_text: lines.join('\\n') } };"
       },
-      "id": "7681bc35-ae79-4f33-9c29-45d2360c3bad",
+      "id": "afdab079-9c0c-411b-9bac-8d700f819e49",
       "name": "Build result",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -185,7 +185,7 @@
         "jsonBody": "={{ JSON.stringify({ p_code: $json.code, p_sale_key: $json.sale_key, p_sale_date: $json.sale_date, p_branch: $json.sale_branch, p_item: $json.sale_item, p_total: $json.sale_total, p_note: $json.note }) }}",
         "options": {}
       },
-      "id": "bcd92d31-ca64-4d41-bc47-1793f90ed946",
+      "id": "64b23fc8-8bb2-4b4d-8303-e2c37bb230e5",
       "name": "Record in dashboard",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -206,7 +206,7 @@
           ]
         }
       },
-      "id": "e966799e-f91b-40c3-b32a-58a415653cef",
+      "id": "e2f75119-dee7-4971-aa59-033dd57f8945",
       "name": "Newly recorded?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 1,
@@ -225,26 +225,131 @@
           "appendAttribution": false
         }
       },
-      "id": "dfb2aed0-bffe-4d78-9500-a832dc44b6e6",
+      "id": "14ecd72d-23c7-49b8-86f0-8917c87b2cc0",
       "name": "Notify Kate",
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        2400,
-        200
+        3360,
+        300
       ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $('Build result').item.json.gifter_found }}",
+              "value2": true
+            },
+            {
+              "value1": "={{ $('Build result').item.json.receiver_found }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "7dcf6c70-7f3b-417f-9c79-24293ab5c19e",
+      "name": "Gifter and receiver found?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        2400,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://gvijxenafoowajqktqvd.supabase.co/rest/v1/rpc/gift_ringup_send",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "PASTE_SUPABASE_SERVICE_ROLE_KEY"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer PASTE_SUPABASE_SERVICE_ROLE_KEY"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ p_code: $('Build result').item.json.code }) }}",
+        "options": {}
+      },
+      "id": "7073f0b4-e54a-4478-a64e-c743374d6ae1",
+      "name": "Queue the card",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2640,
+        200
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://gvijxenafoowajqktqvd.supabase.co/functions/v1/gift-send-worker",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "PASTE_SUPABASE_SERVICE_ROLE_KEY"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer PASTE_SUPABASE_SERVICE_ROLE_KEY"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "2ed6eacc-5f28-4343-b072-c0f83bf7c47a",
+      "name": "Send now",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2880,
+        200
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const b = $('Build result').item.json;\nlet state = 'manual', worker = null, q = null;\nif ($('Queue the card').isExecuted) { q = $('Queue the card').item.json; state = q.state || 'unknown'; }\nif ($('Send now').isExecuted) worker = $('Send now').item.json;\nlet line, head;\nif (!b.gifter_found || !b.receiver_found) { head = 'CHECK '; line = 'The card was NOT sent: the gifter or the receiver is not in respond.io, so I did not trust the match. Send it by hand from Sell a gift.'; }\nelse if (state === 'queued' || state === 'sent') {\n  const w = worker || {};\n  if (w.failed) { head = 'CHECK '; line = 'The card was queued but ' + w.failed + ' send(s) failed. Open the gift in the tracker, then send it by hand if needed.'; }\n  else if (w.sent) { head = 'SENT '; line = 'The card went to the gifter automatically (' + w.sent + ' message' + (w.sent > 1 ? 's' : '') + ' handed to WhatsApp / email). Nothing for you to do. WhatsApp can still refuse it afterwards, so look at the tracker if the gifter says she did not get it.'; }\n  else { head = 'QUEUED '; line = 'The card is queued for the gifter and will go out on the next sender run. If it is not marked sent in the tracker in a few minutes, send it by hand.'; }\n}\nelse if (state === 'auto_off') { head = 'CHECK '; line = 'Automatic sending is switched OFF, so the card was not sent. Send it by hand from Sell a gift.'; }\nelse if (state === 'nofile') { head = 'CHECK '; line = 'The card file is not ready (this gift was saved before auto-send existed). Open Sell a gift and tap \"I rang it up, send the card\".'; }\nelse if (state === 'nophone') { head = 'CHECK '; line = 'The gifter has no valid WhatsApp number, so the card was not sent. Send it by hand.'; }\nelse { head = 'CHECK '; line = 'The card was not sent (' + state + '). Send it by hand from Sell a gift.'; }\nreturn { json: { ...b, email_subject: head + b.email_subject.replace(/^CHECK /, ''), email_text: b.email_text.replace(/\\nNext: [\\s\\S]*$/, '\\nCard: ' + line) } };"
+      },
+      "id": "0cb22dca-52d9-42a2-ac9f-bda3ba205c75",
+      "name": "Add send result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3120,
+        300
+      ],
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
         "mode": "runOnceForAllItems",
         "jsCode": "const first = $input.first().json || {};\nconst e = first.error;\nconst msg = (e && (e.message || e.description)) || (typeof e === 'string' ? e : JSON.stringify(first).slice(0, 600));\nconst sd = $getWorkflowStaticData('global');\nconst now = Date.now();\nif (sd.lastAlert && now - sd.lastAlert < 3 * 3600 * 1000) return [];\nsd.lastAlert = now;\nconst url = 'https://tararosesalons.app.n8n.cloud/workflow/' + $workflow.id + '/executions/' + $execution.id;\nreturn [{ json: {\n  subject: 'ERROR: Gift ring-up detector stopped',\n  text: ['The gift ring-up detector hit an error and did not finish this run.', '', 'Error: ' + msg, '', 'See the run: ' + url, '', 'Nothing was sent to any client. Gifts it had not recorded yet will be tried again on the next run. You get one of these emails every 3 hours at most.'].join('\\n')\n} }];"
       },
-      "id": "8280a38b-443a-42b5-8216-28bc453be313",
+      "id": "22d5907a-aaab-4a5f-ae68-26f8e1ef3bf6",
       "name": "Describe error",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2160,
+        2640,
         560
       ]
     },
@@ -258,22 +363,22 @@
           "appendAttribution": false
         }
       },
-      "id": "b42ba202-efba-4c03-8353-3d6422495bb2",
+      "id": "c618504b-b70e-413f-bf07-27f9e0b2c05c",
       "name": "Alert Kate (error)",
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        2400,
+        2880,
         560
       ]
     },
     {
       "parameters": {
         "width": 760,
-        "height": 230,
-        "content": "## Gift ring-up detector (Sell a gift)\n1. Rung up gifts (dashboard) + Record in dashboard: replace PASTE_SUPABASE_SERVICE_ROLE_KEY in both headers.\n2. Gifter in respond.io + Receiver in respond.io: replace PASTE_RESPOND_IO_TOKEN (same token the Hair Rhythm flow uses).\n3. Notify Kate and Alert Kate (error): pick your Gmail credential in both. If any step fails you get an ERROR email (one every 3 hours at most).\n4. Run it once by hand (Execute workflow). With no rung-up gifts it stops after the first node, that is normal. Then Publish."
+        "height": 260,
+        "content": "## Gift ring-up detector (Sell a gift)\n1. Rung up gifts (dashboard), Record in dashboard, Queue the card and Send now: replace PASTE_SUPABASE_SERVICE_ROLE_KEY in the headers of all four.\n2. Gifter in respond.io + Receiver in respond.io: replace PASTE_RESPOND_IO_TOKEN (same token the Hair Rhythm flow uses).\n3. Notify Kate and Alert Kate (error): pick your Gmail credential in both. If any step fails you get an ERROR email (one every 3 hours at most).\n4. Cards only go out automatically when the dashboard switch is on (update gift_send_config set ringup_auto = true where id = 1). It is OFF now, so the email just says to send by hand.\n5. Run it once by hand (Execute workflow). With no rung-up gifts it stops after the first node, that is normal. Then Publish."
       },
-      "id": "33ecbe92-05e1-4283-ab20-d622ef3269cf",
+      "id": "c47bd486-7efc-4299-8ef7-29d31a0782f6",
       "name": "READ ME",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -440,12 +545,84 @@
       "main": [
         [
           {
-            "node": "Notify Kate",
+            "node": "Gifter and receiver found?",
             "type": "main",
             "index": 0
           }
         ],
         []
+      ]
+    },
+    "Gifter and receiver found?": {
+      "main": [
+        [
+          {
+            "node": "Queue the card",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Add send result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Queue the card": {
+      "main": [
+        [
+          {
+            "node": "Send now",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Describe error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send now": {
+      "main": [
+        [
+          {
+            "node": "Add send result",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Describe error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add send result": {
+      "main": [
+        [
+          {
+            "node": "Notify Kate",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Describe error",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     }
   },
