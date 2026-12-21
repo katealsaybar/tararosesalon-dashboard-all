@@ -12,7 +12,7 @@
           ]
         }
       },
-      "id": "21cff063-8e29-48da-837b-ebea61e857ef",
+      "id": "425d2b6d-bae1-456b-be2c-a1fc2e808a22",
       "name": "Every 30 minutes",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
@@ -43,28 +43,30 @@
         "jsonBody": "{}",
         "options": {}
       },
-      "id": "a076250d-2db4-4e5e-bb9a-c3d3522e1910",
+      "id": "73951737-164d-420b-aa31-8d908211edce",
       "name": "Rung up gifts (dashboard)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
         240,
         300
-      ]
+      ],
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
         "mode": "runOnceForEachItem",
         "jsCode": "const g = $json;\nconst norm = (p) => {\n  let d = String(p || '').replace(/\\D/g, '');\n  if (!d) return '';\n  if (d.startsWith('00')) d = d.slice(2);\n  else if (d.startsWith('0') && d.length === 10) d = '971' + d.slice(1);\n  return '+' + d;\n};\nconst lookup = (phone, email) => {\n  const p = norm(phone);\n  if (p) return 'phone:' + p;\n  const e = String(email || '').trim();\n  return e ? 'email:' + e : 'phone:none';\n};\nreturn { json: { ...g, giver_lookup: lookup(g.giver_phone, g.giver_email), receiver_lookup: lookup(g.receiver_phone, '') } };"
       },
-      "id": "ab86136b-1270-4dfb-aad7-5cb1eadfc11b",
+      "id": "19f47b07-c8bd-4afb-aed0-1a8cf9f87eea",
       "name": "Clean numbers",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
         480,
         300
-      ]
+      ],
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -81,7 +83,7 @@
         },
         "options": {}
       },
-      "id": "32c6b63a-8960-463d-b05e-09eb23c05e0c",
+      "id": "87c23379-a653-42c2-8380-f30a5067dba3",
       "name": "Gifter in respond.io",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -96,14 +98,15 @@
         "mode": "runOnceForEachItem",
         "jsCode": "const prev = $('Clean numbers').item.json;\nconst r = $json || {};\nconst found = !!r.id && !r.error;\nconst nm = found ? [r.firstName, r.lastName].filter(Boolean).join(' ') : null;\nreturn { json: { ...prev, gifter_found: found, gifter_rid: found ? r.id : null, gifter_rname: nm } };"
       },
-      "id": "9c826afa-e92e-4a45-a91b-abe8995eaafe",
+      "id": "d614f00f-77de-427c-a832-273b6e5f7d54",
       "name": "Gifter result",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
         960,
         300
-      ]
+      ],
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -120,7 +123,7 @@
         },
         "options": {}
       },
-      "id": "5a48c0c4-5774-463c-a7f3-ff5fdae15688",
+      "id": "f63ffd2a-311b-4825-b643-f2067eb35e3c",
       "name": "Receiver in respond.io",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -135,28 +138,30 @@
         "mode": "runOnceForEachItem",
         "jsCode": "const prev = $('Gifter result').item.json;\nconst r = $json || {};\nconst found = !!r.id && !r.error;\nconst nm = found ? [r.firstName, r.lastName].filter(Boolean).join(' ') : null;\nreturn { json: { ...prev, receiver_found: found, receiver_rid: found ? r.id : null, receiver_rname: nm } };"
       },
-      "id": "b88a93a7-ecf3-4b13-95f8-bbf0359b74dc",
+      "id": "fd93e743-8a59-4ead-9554-7c6c976d26c1",
       "name": "Receiver result",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
         1440,
         300
-      ]
+      ],
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
         "mode": "runOnceForEachItem",
         "jsCode": "const g = $json;\nconst yn = (f, nm) => f ? ('found in respond.io' + (nm ? ' as ' + nm : '')) : 'NOT found in respond.io';\nconst what = (g.kind === 'vo' ? 'Gift Voucher' : g.item) + ' AED ' + g.amount;\nconst note = 'Gifter ' + yn(g.gifter_found, g.gifter_rname) + '; receiver ' + yn(g.receiver_found, g.receiver_rname) + '.';\nconst lines = [\n  'A gift was rung up in Phorest.',\n  '',\n  'Gift: ' + g.code + ' (' + what + ')',\n  'Receiver: ' + (g.receiver_name || '-') + ' ' + (g.receiver_phone || ''),\n  'Gifter: ' + (g.giver_name || '-') + ' ' + (g.giver_phone || '') + ' ' + (g.giver_email || ''),\n  '',\n  'Phorest: ' + g.sale_item + ', AED ' + g.sale_total + ', ' + g.sale_branch + ' on ' + g.sale_date + ' (client ' + g.sale_client + ', matched by ' + g.matched_by + ')',\n  'respond.io: gifter ' + yn(g.gifter_found, g.gifter_rname) + '. Receiver ' + yn(g.receiver_found, g.receiver_rname) + '.',\n  '',\n  'Next: open Sell a gift (https://trk-salon-os.com/hub/gift-sell.html), find ' + g.code + ' and tap \"I rang it up, send the card\".'\n];\nconst warn = (!g.gifter_found || !g.receiver_found) ? 'CHECK ' : '';\nreturn { json: { ...g, note, email_subject: warn + 'Gift rung up in Phorest: ' + g.code + ' (' + what + ') for ' + (g.receiver_name || 'receiver'), email_text: lines.join('\\n') } };"
       },
-      "id": "03b2ec5d-76c1-41d9-b51c-8859670ed0b2",
+      "id": "7681bc35-ae79-4f33-9c29-45d2360c3bad",
       "name": "Build result",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
         1680,
         300
-      ]
+      ],
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -180,14 +185,15 @@
         "jsonBody": "={{ JSON.stringify({ p_code: $json.code, p_sale_key: $json.sale_key, p_sale_date: $json.sale_date, p_branch: $json.sale_branch, p_item: $json.sale_item, p_total: $json.sale_total, p_note: $json.note }) }}",
         "options": {}
       },
-      "id": "840f06cb-0849-4ad4-a0e7-091427f16227",
+      "id": "bcd92d31-ca64-4d41-bc47-1793f90ed946",
       "name": "Record in dashboard",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
         1920,
         300
-      ]
+      ],
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -200,7 +206,7 @@
           ]
         }
       },
-      "id": "75fdddff-95d1-4b07-9066-d12f16ffefeb",
+      "id": "e966799e-f91b-40c3-b32a-58a415653cef",
       "name": "Newly recorded?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 1,
@@ -219,7 +225,7 @@
           "appendAttribution": false
         }
       },
-      "id": "ff2eda4e-d6ca-4854-9053-4c5a6e550ca0",
+      "id": "dfb2aed0-bffe-4d78-9500-a832dc44b6e6",
       "name": "Notify Kate",
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
@@ -230,11 +236,44 @@
     },
     {
       "parameters": {
-        "width": 760,
-        "height": 190,
-        "content": "## Gift ring-up detector (Sell a gift)\n1. Rung up gifts (dashboard) + Record in dashboard: replace PASTE_SUPABASE_SERVICE_ROLE_KEY in both headers.\n2. Gifter in respond.io + Receiver in respond.io: replace PASTE_RESPOND_IO_TOKEN (same token the Hair Rhythm flow uses).\n3. Notify Kate: pick your Gmail credential.\n4. Run it once by hand (Execute workflow). With no rung-up gifts it stops after the first node, that is normal. Then Publish."
+        "mode": "runOnceForAllItems",
+        "jsCode": "const first = $input.first().json || {};\nconst e = first.error;\nconst msg = (e && (e.message || e.description)) || (typeof e === 'string' ? e : JSON.stringify(first).slice(0, 600));\nconst sd = $getWorkflowStaticData('global');\nconst now = Date.now();\nif (sd.lastAlert && now - sd.lastAlert < 3 * 3600 * 1000) return [];\nsd.lastAlert = now;\nconst url = 'https://tararosesalons.app.n8n.cloud/workflow/' + $workflow.id + '/executions/' + $execution.id;\nreturn [{ json: {\n  subject: 'ERROR: Gift ring-up detector stopped',\n  text: ['The gift ring-up detector hit an error and did not finish this run.', '', 'Error: ' + msg, '', 'See the run: ' + url, '', 'Nothing was sent to any client. Gifts it had not recorded yet will be tried again on the next run. You get one of these emails every 3 hours at most.'].join('\\n')\n} }];"
       },
-      "id": "d1e0dba6-66ba-42d7-9df6-ea5cfa1c80ac",
+      "id": "8280a38b-443a-42b5-8216-28bc453be313",
+      "name": "Describe error",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2160,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "kate@tararosesalon.com",
+        "subject": "={{ $json.subject }}",
+        "emailType": "text",
+        "message": "={{ $json.text }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "b42ba202-efba-4c03-8353-3d6422495bb2",
+      "name": "Alert Kate (error)",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2400,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "width": 760,
+        "height": 230,
+        "content": "## Gift ring-up detector (Sell a gift)\n1. Rung up gifts (dashboard) + Record in dashboard: replace PASTE_SUPABASE_SERVICE_ROLE_KEY in both headers.\n2. Gifter in respond.io + Receiver in respond.io: replace PASTE_RESPOND_IO_TOKEN (same token the Hair Rhythm flow uses).\n3. Notify Kate and Alert Kate (error): pick your Gmail credential in both. If any step fails you get an ERROR email (one every 3 hours at most).\n4. Run it once by hand (Execute workflow). With no rung-up gifts it stops after the first node, that is normal. Then Publish."
+      },
+      "id": "33ecbe92-05e1-4283-ab20-d622ef3269cf",
       "name": "READ ME",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -264,6 +303,13 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "Describe error",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
@@ -272,6 +318,13 @@
         [
           {
             "node": "Gifter in respond.io",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Describe error",
             "type": "main",
             "index": 0
           }
@@ -297,6 +350,13 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "Describe error",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
@@ -319,6 +379,13 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "Describe error",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
@@ -330,6 +397,13 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "Describe error",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
@@ -338,6 +412,24 @@
         [
           {
             "node": "Newly recorded?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Describe error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Describe error": {
+      "main": [
+        [
+          {
+            "node": "Alert Kate (error)",
             "type": "main",
             "index": 0
           }
