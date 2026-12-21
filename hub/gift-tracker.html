@@ -87,8 +87,8 @@ html.mx-embed #gtApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
 </head>
 <body>
 <div id="gtApp">
-  <h1>Gift tracker</h1>
-  <p class="sub">Every gift saved on Sell a gift. Tap one to see its steps.</p>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><h1 style="margin:0">Gift tracker</h1><a class="btn pri" id="gtAdd" href="/hub/gift-sell" style="display:inline-flex;align-items:center;text-decoration:none">Add gift</a></div>
+  <p class="sub">Every gift, from sold to redeemed. Tap one to see its steps, or tap Add gift to save a new one.</p>
   <div id="gtBody"><div class="msg">Loading gifts...</div></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -98,6 +98,7 @@ html.mx-embed #gtApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
 <script>
 (function () {
   'use strict';
+  try { document.getElementById('gtAdd').href = '/hub/gift-sell' + location.search; } catch (e) {}
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); };
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -160,7 +161,7 @@ html.mx-embed #gtApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
 
   function tile(k, n, label, hot) { return '<button type="button" class="tile' + (hot && n ? ' hot' : '') + '" data-f="' + k + '" aria-pressed="' + (FILT === k) + '"><b>' + n0(n) + '</b><span>' + label + '</span></button>'; }
   function shell() {
-    if (!G.length) { $('#gtBody').innerHTML = '<div class="msg">No gifts saved yet. They appear here as soon as one is saved on Sell a gift.</div>'; return; }
+    if (!G.length) { $('#gtBody').innerHTML = '<div class="msg">No gifts saved yet. Tap Add gift to save the first one.</div>'; return; }
     $('#gtBody').innerHTML = '<div class="tiles" id="gtTiles"></div><div id="gtDet"></div>' +
       '<div class="bar"><input class="inp" id="gtQ" type="search" placeholder="Find a code or a name" aria-label="Find a gift" value="' + esc(Q) + '"><button class="btn" type="button" id="gtClear" hidden>Clear filters</button><span class="sp"></span><button class="btn" type="button" id="gtCsv">CSV</button></div>' +
       '<div class="sx-box"><table id="gtTbl"></table></div><div class="sx-pg" id="gtPg"></div>' +

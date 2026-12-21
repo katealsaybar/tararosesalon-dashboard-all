@@ -115,14 +115,11 @@
     // Kate, 14 Oct 2026: the 2022 ROSES magazine issues, in a private Storage bucket (kb_magazines.sql), Level 2 and up.
     { key: 'magazines', dept: 'Content', title: 'ROSES Magazine', href: '/hub/magazines', live: true, rule: 'var(--accent-coral)',
       blurb: 'Our ROSES magazine, 2021 to 2023, to read or download.' },
-    // Kate, 15 Dec 2026: "ndi accessible sa tools ng call centre or front desk". Sell a gift and Gift tracker are the December gifting pages (also in the dashboard under Tools > Operations > December 2026);
-    // these two cards are their door for Level 1 Front Desk and Call Centre ('Reception') and database levels 2 and up (migrations/gift_team_home_doors.sql). The pages check the database themselves.
-    { key: 'gift-sell', dept: 'Campaigns', title: 'Sell a gift', href: '/hub/gift-sell', live: true, rule: 'var(--accent-coral)',
-      words: 'sell a gift gifting gift voucher december issue card whatsapp email giver receiver practice',
-      blurb: 'Make a gift for a client: the card, the message and the code to ring up.' },
+    // Kate, 15 Dec 2026: "ndi accessible sa tools ng call centre or front desk". Gift tracker is the December gifting page (Add gift, to save a new one, is a button inside it; Sell a gift as a page of its own was removed 21 Dec 2026) (also in the dashboard under Tools > Operations > December 2026);
+    // this card is its door for Level 1 Front Desk and Call Centre ('Reception') and database levels 2 and up (migrations/gift_team_home_doors.sql). The pages check the database themselves.
     { key: 'gift-tracker', dept: 'Campaigns', title: 'Gift tracker', href: '/hub/gift-tracker', live: true, rule: 'var(--accent-coral)',
       words: 'gift tracker gifting gift voucher december sent redeemed used code receiver giver',
-      blurb: 'Every gift sold: sent, redeemed or still waiting.' },
+      blurb: 'Every gift sold: sent, redeemed or still waiting. Add a new gift here.' },
     // Kate, 14 Dec 2026: the December offers cheat sheet for the call centre and reception, one internal page in the private bucket team-sheets (migrations/dec_cheat_sheet.sql).
     // Level 1 Front Desk and Call Centre ('Reception'), and database levels 2 and up.
     { key: 'dec-cheat-sheet', dept: 'Campaigns', title: 'December Offers Cheat Sheet', href: '/hub/dec-cheat-sheet', live: true, rule: 'var(--accent-coral)',
@@ -675,7 +672,7 @@
     var needPages = typeof TRS_PAGES === 'undefined';
     function js(src) { return new Promise(function (ok) { var sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); }); }
     var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/css/account-menu.css?v=47fdee74'; document.head.appendChild(css);
-    KB._acct = (needPages ? js('/js/pages.js?v=78db2280') : Promise.resolve())
+    KB._acct = (needPages ? js('/js/pages.js?v=b92379d1') : Promise.resolve())
       .then(function () { return js('/js/account-menu.js?v=701fb982'); })
       .then(function () { if (needPages && typeof trsAccessLoad === 'function') return trsAccessLoad(c); });
     return KB._acct;

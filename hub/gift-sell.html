@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;800&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sell a gift · Team Home</title>
+<title>Add gift · Team Home</title>
 <meta name="robots" content="noindex, nofollow">
 <script>try{if(/[?&]embed=1\b/.test(location.search))document.documentElement.classList.add("mx-embed")}catch(e){}try{var th=localStorage.getItem("trs-theme");if(th==="dark"||th==="light")document.documentElement.setAttribute("data-theme",th)}catch(e){}</script>
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -272,11 +272,11 @@ html.mx-embed #vmodal{align-items:flex-start;padding-top:calc(var(--emb-top,0px)
 </head>
 <body><header class="bar0"><div class="hin">
   <div class="lg" aria-label="Tara Rose Salons"><i></i><b>TARA ROSE</b><span>SALONS</span></div>
-  <h1 class="ttl">Sell a gift</h1>
+  <h1 class="ttl">Add gift</h1>
   <button class="tg" type="button" id="theme">Dark</button>
 </div></header>
 <div class="wrap" id="wrap">
-  <main class="main"><div id="prbar"></div><nav class="prog" id="prog" aria-label="Steps"></nav><section class="card" id="card" aria-live="polite"></section></main>
+  <main class="main"><p style="margin:0 0 10px"><a class="link" id="backTr" href="/hub/gift-tracker" style="display:inline-flex;align-items:center;min-height:44px">&larr; Back to Gift tracker</a></p><div id="prbar"></div><nav class="prog" id="prog" aria-label="Steps"></nav><section class="card" id="card" aria-live="polite"></section></main>
   <aside class="sum card" id="sum" aria-label="So far"></aside>
 </div>
 <div class="toast" id="toast" hidden></div>
@@ -695,6 +695,7 @@ function cardHtml(){
     foot('Saadiyat, Khalifa City A, Motor City and Al Quoz. Valid for six months from ' + dl(NOWD) + '.' + (valOf() > S.amt ? ' The 20% added value is for services only.' : ''));
   return top + '<div class="band"><h1>GIFT CARD</h1><p>' + esc(giftLabel()) + '</p></div>' + cwho() + '<div class="r"><div class="f"><span>YOURS:</span> <b>' + esc(giftLabel()) + '</b></div></div>' + '<div class="r"><div class="f"><span>USE ON OR BEFORE:</span> <b>' + esc(expiry()) + '</b></div></div>' + cmsg() + foot('Use on or before ' + esc(expiry()) + '. Terms of this offer apply.');
 }
+try { document.getElementById('backTr').href = '/hub/gift-tracker' + location.search; } catch (e) {}
 var EAV = 0; var EMB = false; try { EMB = document.documentElement.classList.contains('mx-embed') && !!window.frameElement && parent !== window; } catch (e) {}
 function evh(){ return EMB && EAV > 0 ? EAV : vh(); }
 function vh(){ try { return EMB ? parent.innerHeight : innerHeight; } catch (e) { return innerHeight; } }

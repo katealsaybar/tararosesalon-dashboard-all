@@ -2814,11 +2814,11 @@ function grGet(){
   return GR;
 }
 function giftsSec(){
-  var T='Gifts sold',L='Gifts saved on Sell a gift, counted from the Gift tracker.',x=grGet();
+  var T='Gifts sold',L='Gifts saved in the Gift tracker.',x=grGet();
   if(x.err)return secN('bp-gifts',T,L,'<p class="nvb-small">Did not load: '+esc(x.err)+'</p>');
   if(!x.d)return secN('bp-gifts',T,L,'<p class="nvb-small">Reading the numbers…</p>');
   var d=x.d,n=Number(d.gifts||0);
-  if(!n)return secN('bp-gifts',T,L,'<div class="db-empty"><b>No gifts saved yet.</b><span>Fills in as the front desk and call centre save gifts on Sell a gift.</span></div>');
+  if(!n)return secN('bp-gifts',T,L,'<div class="db-empty"><b>No gifts saved yet.</b><span>Fills in as the front desk and call centre add gifts in the Gift tracker.</span></div>');
   var pc=function(a,b){return b?Math.round(a/b*100)+'%':'0%'};
   var tiles='<div class="db-tiles db-tiles5"><div><small>Gifts sold</small><b>'+fmt(n)+'</b><span>AED '+fmt(d.aed)+' in gift value.</span></div>'+
     '<div><small>Bought by someone who got this blast</small><b>'+fmt(d.from_blast)+'</b><span>AED '+fmt(d.from_blast_aed)+', '+pc(d.from_blast,n)+' of gifts sold.</span></div>'+
