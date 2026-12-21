@@ -216,7 +216,7 @@ html.mx-embed #gtApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
   function csvq(v) { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
   function csv() {
     var rs = T.rows(), head = ['Gift code', 'Sold', 'Gift', 'AED', 'Giver', 'Receiver', 'State', 'Expires', 'Salon', 'Sold by', 'Card goes to', 'Giver name shown', 'Message'];
-    var lines = [head].concat(rs.map(function (g) { return [g.code, fd(isoD(new Date(g.sold_at))), g.label, g.amount, g.giver, g.receiver, STT[stateOf(g)], g.expires_on ? fd(g.expires_on) : g.expires_text, SALON[g.salon] || g.salon, g.sold_by, g.delivery_to === 'rcv' ? 'Receiver' : 'Giver', g.named ? 'Yes' : 'No', g.has_message ? 'Yes (private)' : 'None']; }));
+    var lines = [head].concat(rs.map(function (g) { return [g.code, fd(isoD(new Date(g.sold_at))), g.label, g.amount, g.giver, g.receiver, STT[stateOf(g)], g.expires_on ? fd(g.expires_on) : g.expires_text, SALON[g.salon] || g.salon || 'All salons', g.sold_by, g.delivery_to === 'rcv' ? 'Receiver' : 'Giver', g.named ? 'Yes' : 'No', g.has_message ? 'Yes (private)' : 'None']; }));
     var blob = new Blob(['﻿' + lines.map(function (l) { return l.map(csvq).join(','); }).join('\r\n')], {type: 'text/csv'}), a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = 'gifts.csv'; document.body.appendChild(a); a.click(); a.remove();
   }
