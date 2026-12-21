@@ -254,6 +254,7 @@ html.mx-embed #vmodal{align-items:flex-start;padding-top:calc(var(--emb-top,0px)
 .vact{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap}
 .vact .btn{min-height:44px}
 .saveerr{color:#B3402A;font-weight:600;font-size:14px;margin:10px 0 0}
+.done .autob{margin:14px 0 4px}.done .autob .tag{margin:0 0 10px}.done .autob .btn{width:100%;justify-content:center}.done .autob .ok{font-weight:600;color:var(--ink)}.done .autob .bad{color:#e08585}.done .autob .ok:before{content:'\2713  ';color:#74e3c4}
 .done .sent{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:14px;color:var(--muted);margin:0}
 @media print{
   html,body{background:#fff!important}
@@ -673,8 +674,7 @@ function giverName(){ return S.gname; }
 function giverPhone(){ return S.gphone; }
 function doneView(){ var h = doneView0(); if (!PR) return h; return h.replace('<h2>Saved</h2>', '<h2>Practice done</h2>').replace('Reference number for the buyer', 'Practice number. Not real').replace(/Give this number to [^<]*<\/p>/, 'Nothing was saved. Do not give this number to anyone.</p>').replace('She quotes it for any question about this gift.', ''); }
 function doneView0(){
-  var who = esc(giverName()), nx = 'Send the card to ' + who + ' on WhatsApp' + (S.gemail ? ' and by email' : '') + ', to pass on.';
-  return '<div class="done"><h2>Saved</h2><div class="refbox"><div class="rk">Reference number for the buyer</div><div class="codebox">' + esc(S.code) + '</div><p class="rt">Give this number to ' + esc(giverName()) + '. Write it on her receipt.</p><p class="rt">She quotes it for any question about this gift.</p><button class="btn" type="button" data-copy="' + esc(S.code) + '">Copy number</button></div><p class="sub">' + nx + '</p><p class="tag">Not rung up in Phorest yet? Do it now, under ' + esc(S.rname) + '&rsquo;s profile.</p><div class="nav"><button class="btn pri" type="button" data-vopen="1">Card and message</button><span class="sp"></span>' + (S.sent ? '<span class="sent">Marked as sent</span>' : '<button class="btn" type="button" data-sent="1">I sent it</button>') + '</div><div class="nav"><button class="btn" type="button" data-undo="1">Undo</button><span class="sp"></span><button class="btn" type="button" data-again="1">Sell another gift</button></div></div>';
+  return '<div class="done"><h2>Saved</h2><div class="refbox"><div class="rk">Reference number for the buyer</div><div class="codebox">' + esc(S.code) + '</div><p class="rt">Give this number to ' + esc(giverName()) + '. Write it on her receipt.</p><p class="rt">She quotes it for any question about this gift.</p><button class="btn" type="button" data-copy="' + esc(S.code) + '">Copy number</button></div>' + autoBlock() + '<div class="nav"><button class="btn pri" type="button" data-vopen="1">Card and message</button><span class="sp"></span>' + (S.sent ? '<span class="sent">Marked as sent</span>' : '<button class="btn" type="button" data-sent="1">I sent it</button>') + '</div><div class="nav"><button class="btn" type="button" data-undo="1">Undo</button><span class="sp"></span><button class="btn" type="button" data-again="1">Sell another gift</button></div></div>';
 }
 
 /* the saved gift: the card, small under So far, big on a tap (same card as gift-card-preview.html) */
@@ -759,6 +759,7 @@ document.addEventListener('click', function (e) {
   var cp = t.closest('[data-copy]'); if (cp) { copyText(cp.dataset.copy); ptMark(cp.dataset.pt); return; }
   if (t.closest('[data-ptdone]')) { ptMark('rang'); toast('Practice: marked as rung up'); return; }
   var sv = t.closest('[data-save]'); if (sv) { doSave(); return; }
+  if (t.closest('[data-rung]')) { doRung(); return; }
   if (t.closest('[data-undo]')) { doUndo(); return; }
   if (t.closest('[data-sent]')) { doSent(); return; }
   if (t.closest('[data-print]')) { window.print(); return; }
@@ -794,9 +795,83 @@ async function doSave(){
   } catch (e) { S.err = friendly(e.message); }
   S.saving = false; draw();
 }
+function autoBlock(){
+  var a = S.auto || {}, who = esc(giverName()), go = '<button class="btn pri" type="button" data-rung="1">I rang it up, send the card</button>';
+  if (a.st === 'work') return '<div class="autob"><p class="tag">Making the card and sending it to ' + who + '. One moment.</p><button class="btn pri" type="button" disabled>Sending&hellip;</button></div>';
+  if (a.st === 'sent' && a.practice) return '<div class="autob"><p class="ok">Practice: the card would go to ' + who + ' on WhatsApp now. Nothing was sent.</p></div>';
+  if (a.st === 'sent' && a.dry) return '<div class="autob"><p class="tag">Test run: the system did everything except the real send. Send the card to ' + who + ' by hand (Card and message).</p></div>';
+  if (a.st === 'sent') return '<div class="autob"><p class="ok">Card sent to ' + who + ' on WhatsApp' + (a.at ? ' at ' + esc(new Date(a.at).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'})) : '') + '. She passes it on herself.</p></div>';
+  var h = '<div class="autob">';
+  if (a.st === 'off' || a.st === 'nophone') h += '<p class="tag bad">' + esc(a.msg) + '</p>';
+  else if (a.st === 'fail') h += '<p class="tag bad">The card was not sent: ' + esc(a.msg) + ' Send it by hand (Card and message), or try again.</p>' + go;
+  else if (a.st === 'wait') h += '<p class="tag">' + esc(a.msg) + '</p>';
+  else h += '<p class="tag">1. Ring it up in Phorest, under ' + esc(S.rname) + '&rsquo;s profile.<br>2. Tap the button. The card goes to ' + who + ' on WhatsApp by itself.</p>' + go;
+  return h + '</div>';
+}
+/* the card as a one-page PDF: drawn by the browser (html2canvas) at 300 dpi, saved as a JPEG and wrapped in a tiny hand-made PDF, 150 mm square like the printed card */
+var H2C = null;
+function loadH2C(){
+  if (window.html2canvas) return Promise.resolve();
+  if (!H2C) H2C = new Promise(function (res, rej) { var s = document.createElement('script'); s.src = '/assets/vendor/html2canvas.min.js'; s.onload = res; s.onerror = function () { H2C = null; rej(new Error('Could not load the card maker')); }; document.head.appendChild(s); });
+  return H2C;
+}
+function pdfFromJpeg(jpg, w, h){
+  var enc = new TextEncoder(), parts = [], off = [], len = 0, pt = (150 / 25.4 * 72).toFixed(2);
+  function add(x){ var b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); len += b.length; }
+  var cs = 'q ' + pt + ' 0 0 ' + pt + ' 0 0 cm /Im0 Do Q';
+  add('%PDF-1.4\n');
+  off[1] = len; add('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+  off[2] = len; add('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+  off[3] = len; add('3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pt + ' ' + pt + '] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n');
+  off[4] = len; add('4 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + w + ' /Height ' + h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpg.length + ' >>\nstream\n'); add(jpg); add('\nendstream\nendobj\n');
+  off[5] = len; add('5 0 obj\n<< /Length ' + cs.length + ' >>\nstream\n' + cs + '\nendstream\nendobj\n');
+  var x = len; add('xref\n0 6\n0000000000 65535 f \n');
+  for (var i = 1; i <= 5; i++) add(('0000000000' + off[i]).slice(-10) + ' 00000 n \n');
+  add('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + x + '\n%%EOF');
+  return new Blob(parts, {type: 'application/pdf'});
+}
+async function cardPdf(){
+  await loadH2C(); if (document.fonts && document.fonts.ready) await document.fonts.ready;
+  var host = document.createElement('div'); host.style.cssText = 'position:fixed;left:-9999px;top:0;z-index:-1'; host.innerHTML = cardHtml(); document.body.appendChild(host);
+  try {
+    await new Promise(function (r) { setTimeout(r, 300); });
+    var el = host.querySelector('.gc');
+    var cv = await window.html2canvas(el, {scale: 3.125, backgroundColor: '#1c1c1f', useCORS: true, logging: false});
+    var data = cv.toDataURL('image/jpeg', 0.92), bin = atob(data.split(',')[1]), u8 = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    return pdfFromJpeg(u8, cv.width, cv.height);
+  } finally { host.remove(); }
+}
+function sleepMs(ms){ return new Promise(function (r) { setTimeout(r, ms); }); }
+async function doRung(){
+  if (S.auto && S.auto.st === 'work') return;
+  S.auto = {st: 'work'}; draw();
+  if (PR) { await sleepMs(700); S.auto = {st: 'sent', practice: true}; draw(); return; }
+  try {
+    var blob = await cardPdf(), file = S.code + '.pdf';
+    var up = await sb().storage.from('gift-cards').upload(file, blob, {contentType: 'application/pdf', upsert: true});
+    if (up.error) throw new Error('The card file did not save (' + up.error.message + ').');
+    var rq = await sb().rpc('gift_send_request', {p_code: S.code, p_file: file});
+    if (rq.error) throw new Error(rq.error.message);
+    var st = rq.data && rq.data.state;
+    if (st === 'off') { S.auto = {st: 'off', msg: 'Auto-send is not switched on yet. Send the card by hand (Card and message).'}; draw(); return; }
+    if (st === 'nophone') { S.auto = {st: 'nophone', msg: 'The buyer has no valid WhatsApp number on file. Send it by hand once you have one.'}; draw(); return; }
+    try { await sb().functions.invoke('gift-send-worker', {body: {}}); } catch (e) { /* the status below tells the story */ }
+    var done = false;
+    for (var i = 0; i < 10 && !done; i++) {
+      var ss = await sb().rpc('gift_send_status', {p_code: S.code}), d = ss.data || {};
+      if (d.state === 'sent') { S.auto = {st: 'sent', dry: !!d.dry, at: d.sent_at}; if (!d.dry) S.sent = true; done = true; }
+      else if (d.state === 'failed' || d.state === 'skipped') { S.auto = {st: 'fail', msg: (d.error || 'it did not go') + '.'}; done = true; }
+      else await sleepMs(1500);
+    }
+    if (!done) S.auto = {st: 'wait', msg: 'Still sending. Look at the gift in the tracker in a minute, or send it by hand.'};
+  } catch (e) { S.auto = {st: 'fail', msg: String(e && e.message || e).replace(/\.$/, '') + '.'}; }
+  draw();
+}
 async function doUndo(){
-  if (PR) { S.saved = false; S.sent = false; S.code = ''; draw(); toast('Practice undone'); return; }
-  try { var r = await sb().rpc('gift_cancel', {p_code: S.code}); if (r.error) throw new Error(r.error.message); S.saved = false; S.sent = false; S.code = ''; draw(); toast('Gift form removed'); }
+  if (!PR && S.auto && S.auto.st === 'sent' && !S.auto.dry) { toast('The card has already gone to the buyer, so this cannot be taken back here'); return; }
+  if (PR) { S.saved = false; S.sent = false; S.auto = {}; S.code = ''; draw(); toast('Practice undone'); return; }
+  try { var r = await sb().rpc('gift_cancel', {p_code: S.code}); if (r.error) throw new Error(r.error.message); S.saved = false; S.sent = false; S.auto = {}; S.code = ''; draw(); toast('Gift form removed'); }
   catch (e) { toast(/2 hours|Only the person/.test(String(e.message)) ? 'Only the person who saved it can take it back, within 2 hours' : 'Not removed. Try again.'); }
 }
 async function doSent(){
