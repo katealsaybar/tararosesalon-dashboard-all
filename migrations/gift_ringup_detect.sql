@@ -18,7 +18,7 @@ alter table public.gift_ringup_seen enable row level security;   -- no policy: o
 revoke all on public.gift_ringup_seen from anon, authenticated;
 
 -- A saved gift with no ring-up recorded yet, matched to a Phorest sale line:
---   voucher (kind vo): an item starting with "Voucher" for the same amount;  blow-dry package (kind bd): an item with "Unlimited Blow-dry";  anything else: the item name Kate typed.
+--   voucher (kind vo): an item starting with "Voucher" for the same amount;  anything else, blow-dry packages (kind bd3, bd1) included: the gift's own Phorest item name (the gift page stores the exact till item).
 --   Same receiver: the Phorest client's mobile ends in the same 9 digits as the receiver's number, or the names are the same letters. Sale on or after the day the gift was saved, not a refund, paid.
 --   One sale line is used for one gift only.
 create or replace function public.gift_ringup_due()
