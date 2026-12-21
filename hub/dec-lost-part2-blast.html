@@ -2279,8 +2279,8 @@ function whyStep(x){
   if(x.k==='sent')return fmt(n)+' messages have gone out.'+base+' The rest of the list has not been sent yet: still waiting, held back, or failed.';
   if(x.k==='arr')return fmt(n)+' messages reached her phone (delivered or read).'+base+' The others did not arrive: no WhatsApp on that number, a wrong number, or WhatsApp refused it.';
   if(x.k==='wrote')return fmt(n)+' clients replied or tapped a button, each counted once. Read from respond.io chats about every 2 minutes.'+base;
-  if(x.k==='booked')return fmt(n)+' clients booked an appointment in Phorest after this blast reached them (any service, any date, a same day walk in too), or paid at the till.'+base+' A client who was already booked before the blast reached her is not counted. It is not only this offer: any booking counts, and an appointment still to come counts before she has paid.';
-  if(x.k==='paid')return (n?fmt(n)+' clients spent at the till in Phorest (services and retail) from the day of their first send.'+base+' It is any spend, not only this offer.':'Nobody has paid at the till yet. The clients who booked may be coming on a later day, and Phorest sales are read a few times a day.')+(gift?' A gift voucher shows in Phorest only after it is rung up.':'');
+  if(x.k==='booked')return fmt(n)+' clients booked an appointment in Phorest after this blast reached them (any service), or paid at the till without one.'+base+' A day she had already booked before the blast is not counted, and a client on several blasts counts for the last one before she booked. An appointment still to come counts before she has paid.';
+  if(x.k==='paid')return (n?fmt(n)+' clients paid at the till in Phorest (services and retail) for a visit they booked after this blast reached them.'+base+' It is any service, not only this offer. Visits already booked before the blast are left out.':'Nobody has paid at the till yet. The clients who booked may be coming on a later day, and Phorest sales are read a few times a day.')+(gift?' A gift voucher shows in Phorest only after it is rung up.':'');
   return x.l;
 }
 function funnel(b,mode){
@@ -2343,7 +2343,7 @@ function funnelSec(){
   return secN('bp-flow','From blast to results','One flow, top to bottom: how many she reached, wrote back, booked and paid, and what it earned against what it cost.',hero(B,f)+head+rows+money,
    'Every count opens its salons. Each step shows its share of the step named beside it. A client can book without writing back, so booked is counted against arrived. Revenue and cost are estimates read from Phorest and WhatsApp prices. '+attribution(),resWord(r),r&&r.real?'warn':r?'':'')
 }
-function attribution(){return 'Counts clients who booked any service or paid at the till (services or retail) after the blast, from the day of her first send until the data was last read. Phorest says when each booking was made: a visit booked before the blast reached her does not count. Each client counts once. Updated 16 Dec 2026.'}
+function attribution(){return 'A visit counts for a blast only when the client booked it after the blast reached her. A day she had already booked before the blast never counts, and a client whose message failed never counts. Any service and retail she pays for on that visit counts. If several blasts reached her, the last one before she booked gets it, so no sale is in two blasts. A sale with no booking counts from the day after the send. It shows she booked after the blast, not that the blast was the reason. Updated 22 Dec 2026.'}
 
 /* a numbered section in the November style: a title, a chip saying how fresh the data is, then its question */
 var SECN=0;

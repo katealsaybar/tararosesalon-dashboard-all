@@ -2327,8 +2327,8 @@ function whyStep(x){
   if(x.k==='sent')return fmt(n)+' messages have gone out.'+base+' The rest of the list has not been sent yet: still waiting, held back, or failed.';
   if(x.k==='arr')return fmt(n)+' messages reached her phone (delivered or read).'+base+' The others did not arrive: no WhatsApp on that number, a wrong number, or WhatsApp refused it.';
   if(x.k==='wrote')return fmt(n)+' clients replied or tapped a button, each counted once. Read from respond.io chats about every 2 minutes.'+base;
-  if(x.k==='booked')return fmt(n)+' clients booked an appointment in Phorest after this blast reached them (any service, any date, a same day walk in too), or paid at the till.'+base+' A client who was already booked before the blast reached her is not counted. It is not only this offer: any booking counts, and an appointment still to come counts before she has paid.';
-  if(x.k==='paid')return (n?fmt(n)+' clients spent at the till in Phorest (services and retail) from the day of their first send.'+base+' It is any spend, not only this offer.':'Nobody has paid at the till yet. The clients who booked may be coming on a later day, and Phorest sales are read a few times a day.')+(gift?' A gift voucher shows in Phorest only after it is rung up.':'');
+  if(x.k==='booked')return fmt(n)+' clients booked an appointment in Phorest after this blast reached them (any service), or paid at the till without one.'+base+' A day she had already booked before the blast is not counted, and a client on several blasts counts for the last one before she booked. An appointment still to come counts before she has paid.';
+  if(x.k==='paid')return (n?fmt(n)+' clients paid at the till in Phorest (services and retail) for a visit they booked after this blast reached them.'+base+' It is any service, not only this offer. Visits already booked before the blast are left out.':'Nobody has paid at the till yet. The clients who booked may be coming on a later day, and Phorest sales are read a few times a day.')+(gift?' A gift voucher shows in Phorest only after it is rung up.':'');
   return x.l;
 }
 function funnel(b,mode){
@@ -2374,7 +2374,7 @@ function funnelSec(){
   return secN('bp-flow','From blast to results','One flow, top to bottom: how many she reached, wrote back, booked and paid, and what it earned against what it cost.',hero(B,f)+head+rows+money,
    'Every count opens its salons. Each step shows its share of the step named beside it. A client can book without writing back, so booked is counted against arrived. Revenue and cost are estimates read from Phorest and WhatsApp prices. '+attribution(),resWord(r),r&&r.real?'warn':r?'':'')
 }
-function attribution(){return 'A sale counts for a blast when the client paid at the till from the day of her first send to 7 days after it. If she is on two blasts, the first one she was sent gets it. Each client counts once. This 7 day rule is proposed: November counted to the end date of its offer.'}
+function attribution(){return 'A visit counts for a blast only when the client booked it after the blast reached her. A day she had already booked before the blast never counts, and a client whose message failed never counts. Any service and retail she pays for on that visit counts. If several blasts reached her, the last one before she booked gets it, so no sale is in two blasts. A sale with no booking counts from the day after the send. It shows she booked after the blast, not that the blast was the reason. Updated 22 Dec 2026.'}
 
 /* a numbered section in the November style: a title, a chip saying how fresh the data is, then its question */
 var SECN=0;
@@ -2737,20 +2737,21 @@ function repHow(){
   var G=function(h,rows,extra){return '<section class="hw-g"><h3>'+h+'</h3><dl>'+rows.join('')+'</dl>'+(extra||'')+'</section>'};
   var NM=[['Smoothing','smoothing'],['Blow-dry','blowdry'],['Lost 999','lost2'],['Lapse 999','lapsed1'],['499 Mix and Match','c499'],['Gifting','gifting']];
   var rules='<table class="hw-t"><caption>What counts as the blast’s service</caption><tbody>'+NM.map(function(n){return '<tr><th scope="row">'+n[0]+'</th><td>'+esc(BUYRULE[n[1]])+'</td></tr>'}).join('')+'</tbody></table>';
-  return '<div class="hw"><p class="hw-lead"><b>One rule for the whole page:</b> a number counts clients who paid at the till after a blast reached them.</p><div class="hw-gs">'+
+  return '<div class="hw"><p class="hw-lead"><b>One rule for the whole page:</b> a number counts clients who paid for a visit they booked after a blast reached them.</p><div class="hw-gs">'+
    G('Who is counted',[
-    R('Clients paid','Paid at the till, out of those messaged.'),
+    R('Clients paid','Paid at the till for a visit booked after the blast. Failed messages are left out.'),
     R('Window','From each blast’s first message to now. Dubai time.'),
-    R('Which blast gets a sale','The first blast she was sent. Her sale counts from her first send to 7 days after. Each client counts once.'),
-    R('The 7 day rule','Proposed. November counted to the end date of its offer.'),
+    R('Which blast gets a sale','The last blast that reached her before she booked. One sale is never in two blasts.'),
+    R('Already booked','A day she had booked before the blast never counts.'),
+    R('Sale with no booking','Counts from the day after the send.'),
     R('A blast with no sends','Shows “waiting”. Left out of the copied text.')])+
    G('The split',[
     R('Bought the blast’s service','She paid for the service the blast was about.'),
-    R('Booked something else only','She paid after the blast, but not for its service.'),
+    R('Booked something else only','She booked after the blast, but not for its service.'),
     R('They add up','Bought the blast’s service + booked something else only = Clients paid.'),
     R('Blast’s service, AED','What she paid on those lines.'),
     R('Something else, AED','Every other line of every client who paid.'),
-    R('Together','The two are Spent. Something else does not prove the blast caused it, only that she came after it.')],rules)+
+    R('Together','The two are Spent. Neither one proves the blast caused it, only that she booked after it.')],rules)+
    G('The money',[
     R('Spent','What those clients paid. Same lines as Visits.'),
     R('Visits','One salon, one day, one bill is one visit. Came twice: 2 visits, 1 client.'),
@@ -2889,13 +2890,13 @@ function moneySec(c){
   var part=nos&&nos<d.length?'<span class="chip warn">Split read for '+nos+' of '+d.length+' blasts</span>':'';
   var F=function(k,txt,n){return n?FIG(txt,function(){return repAll(rows,k)}):txt};
   var tiles='<div class="rv-tiles">'+
-   '<div><small>Spent, all</small><b>'+T('rev','AED '+fmt(R),R)+'</b><span>'+(d.length?'Every till sale of the clients who paid, '+d.length+' of '+rows.length+' blasts with numbers.':'Nothing yet.')+'</span></div>'+
+   '<div><small>Spent, all</small><b>'+T('rev','AED '+fmt(R),R)+'</b><span>'+(d.length?'What clients paid for visits they booked after a blast, '+d.length+' of '+rows.length+' blasts with numbers.':'Nothing yet.')+'</span></div>'+
    '<div><small>Bought the blast’s service</small><b>'+(d.length?(nos?F('offa','AED '+fmt(OA),OA):NOS):W)+'</b><span>'+(nos?Math.round(pc(OA,RO))+'% of all spent. The service the blast was about, such as smoothing or a blow-dry.':'The service the blast was about.')+'</span></div>'+
-   '<div><small>Booked something else</small><b>'+(d.length?(nos?F('otha','AED '+fmt(RO-OA),RO-OA):NOS):W)+'</b><span>'+(nos?Math.round(pc(RO-OA,RO))+'% of all spent. Another service, but she came after the blast.':'Another service, but she came after the blast.')+'</span></div>'+
-   '<div><small>Clients paid</small><b>'+T('paid',fmt(P),P)+'</b><span>'+(nos?F('offc',fmt(OC)+' bought the blast’s service',OC)+', '+F('othc',fmt(XC)+' booked something else only',XC)+'.':'Paid at the till after a blast reached them.')+'</span></div>'+
+   '<div><small>Booked something else</small><b>'+(d.length?(nos?F('otha','AED '+fmt(RO-OA),RO-OA):NOS):W)+'</b><span>'+(nos?Math.round(pc(RO-OA,RO))+'% of all spent. Another service, on a visit she booked after the blast.':'Another service, on a visit she booked after the blast.')+'</span></div>'+
+   '<div><small>Clients paid</small><b>'+T('paid',fmt(P),P)+'</b><span>'+(nos?F('offc',fmt(OC)+' bought the blast’s service',OC)+', '+F('othc',fmt(XC)+' booked something else only',XC)+'.':'Paid for a visit booked after a blast reached them.')+'</span></div>'+
    '<div><small>Return</small><b>'+(d.length?(C?FIG(ret.toFixed(1),function(){return repAll(rows,'ret')}):'0.0'):W)+'</b><span>'+(d.length?'AED '+ret.toFixed(1)+' for every AED 1 of cost (est. blast cost '+F('cost','AED '+fmt(C),C)+'), on all spent. On the blast’s service alone: '+(nos&&CS?FIG((Math.round(OA/CS*10)/10).toFixed(1),function(){return repAll(rows,'retoff')}):(nos?'0.0':'–'))+'.':'Spent divided by cost.')+'</span></div></div>';
   return sec('rv-money','1. The money so far','What the blasts earned together, split into the blast’s own service and everything else she booked.','<div class="db-fit"><span class="chip '+(ex()?'warn':'')+'">'+mode+'</span>'+chip+hchip+part+'</div>'+tiles,
-   'Clients paid and Spent count every client the blast reached who then paid at the till. Window: from each blast’s first message to now, Dubai time. How the split is worked out is in section 6.');
+   'Clients paid and Spent count only visits booked after a blast reached the client. A sale is in one blast only. Window: from each blast’s first message to now, Dubai time. How the split is worked out is in section 6.');
 }
 /* 3. results by blast: a card per blast that opens, closes and hides (Kate, 19 Dec 2026) */
 var BUY={smoothing:'Smoothing',blowdry:'a blow-dry',lost2:'colour',lapsed1:'colour',c499:'a Mix and Match service',gifting:'a gift voucher'};
@@ -2914,7 +2915,7 @@ function cardBody(r,c){
   var cats=r.os.cats.filter(function(x){return Number(x.a)>0}),mx=Math.max.apply(null,cats.map(function(x){return Number(x.a)||0}).concat([1])),top=cats.slice(0,3).map(function(x){return x.n}).join(', ');
   var list='<div class="rcd-cats">'+cats.map(function(x){return '<div class="rcd-cat"><span>'+esc(x.n)+'</span><div class="db-bar" aria-hidden="true"><i style="width:'+((Number(x.a)||0)/mx*100)+'%"></i></div><span>'+fmt(Number(x.c))+(Number(x.c)===1?' client':' clients')+' &middot; AED '+fmt(Number(x.a))+'</span></div>'}).join('')+'</div><p class="nvb-small nvb-rs-note">Only the clients who did not buy '+esc(bu)+'. Each group counts the clients who paid for it and what they paid on it.</p>';
   var dd=r.othc&&cats.length?fold('cat-'+id,'What the '+fmt(r.othc)+' booked instead',esc(top)+(cats.length>3?' and '+(cats.length-3)+' more':''),list):'';
-  return '<div class="rcd-b" id="rcb-'+id+'"><p class="rcd-lead">'+fmt(r.paid)+' clients paid after this blast. '+lead+'</p>'+tb+dd+
+  return '<div class="rcd-b" id="rcb-'+id+'"><p class="rcd-lead">'+fmt(r.paid)+' clients paid for a visit they booked after this blast. '+lead+'</p>'+tb+dd+
    '<p class="rcd-defn"><b>“Bought '+esc(bu)+'” means '+esc(BUYRULE[id]||'the blast’s service')+'.</b> Every other line on the till counts as something else.'+(r.os.pkg?' The AED 2,500 package is the campaign offer. A blow-dry she paid for on its own is not the campaign, but it is still a blow-dry.'+(r.pkgs>r.pkga?' The package row shows the package lines only. The AED '+fmt(r.pkgs-r.pkga)+' these clients paid for other things at the till is in Booked something else.':''):'')+'</p></div>';
 }
 function rankSec(c){
