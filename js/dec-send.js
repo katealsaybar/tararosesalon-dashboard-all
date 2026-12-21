@@ -399,19 +399,30 @@
       '<p class="nvb-small">A salon number can be switched on once a test from it has gone through for this blast. The test goes to Kate’s own number, and needs sending switched on.</p></div>';
   }
   function i0() { return DS.info || {}; }
+  // A test row as the database has it, plus what WhatsApp did with it: respond.io only accepts a message, Meta can refuse it a moment later (Kate, 21 Dec 2026, error #132000 on the gifting test).
+  // dec-test-status reads that for this one test row; if it cannot be reached the plain row is used.
+  async function testGet(id) {
+    var s = await rpc('dec_send_test_get', { p_id: id });
+    if (s && s.status === 'sent' && !s.dry && s.delivery !== 'delivered' && s.delivery !== 'read' && s.delivery !== 'failed') {
+      try { var r = await client().functions.invoke('dec-test-status', { body: { id: id } }); if (r && r.data && r.data.status) return r.data; } catch (e) { /* the plain row below */ }
+    }
+    return s;
+  }
   async function rtTest(salon) {
     DS.rtTest[salon] = 'Sending the test…'; DS.busy = true; redraw();
     try {
       var id = await rpc('dec_send_route_test', { p_salon: salon });
-      for (var k = 0; k < 30; k++) {
+      for (var k = 0; k < 45; k++) {
         await new Promise(function (r) { setTimeout(r, 2000); });
-        var s = await rpc('dec_send_test_get', { p_id: id });
+        var s = await testGet(id);
         if (!s) break;
         if (s.dry && s.status === 'sent') { DS.rtTest[salon] = 'Dry run: it went through the queue, nothing was posted. Go live to test for real.'; break; }
-        if (s.status === 'sent') { DS.route = await rpc('dec_send_route_ready', { p_salon: salon, p_ready: true }); DS.rtTest[salon] = 'Sent to Kate’s number from this salon, so the template is there. You can switch this salon on.'; break; }
+        if (s.status === 'sent' && (s.delivery === 'delivered' || s.delivery === 'read')) { DS.route = await rpc('dec_send_route_ready', { p_salon: salon, p_ready: true }); DS.rtTest[salon] = 'Delivered to Kate’s number from this salon (' + s.delivery + '), so the template is there. You can switch this salon on.'; break; }
+        if (s.status === 'sent' && s.delivery === 'failed') { DS.rtTest[salon] = 'Not delivered. WhatsApp refused it: ' + (s.err_code || 'no reason given') + '. Not marked ready.'; break; }
         if (s.status === 'failed' || s.status === 'skipped') { DS.rtTest[salon] = 'It did not go: ' + (s.error || s.status) + '. The template is probably not on this number yet.'; break; }
-        DS.rtTest[salon] = 'Waiting for the sender… (sending has to be on)'; redraw();
+        DS.rtTest[salon] = s.status === 'sent' ? 'Accepted by respond.io, waiting for WhatsApp to confirm…' : 'Waiting for the sender… (sending has to be on)'; redraw();
       }
+      if (/^(Accepted by respond|Waiting)/.test(DS.rtTest[salon] || '')) DS.rtTest[salon] = 'Accepted by respond.io, but WhatsApp has not confirmed it reached the phone. Not marked ready. Check the phone and try again.';
     } catch (e) { DS.rtTest[salon] = 'The test did not start: ' + (e.message || e); }
     DS.busy = false; redraw();
   }
@@ -758,16 +769,18 @@
     DS.test = 'Sending the test…'; DS.busy = true; redraw();
     try {
       var id = await rpc('dec_send_test');
-      for (var k = 0; k < 20; k++) {
+      for (var k = 0; k < 45; k++) {
         await new Promise(function (r) { setTimeout(r, 2000); });
-        var s = await rpc('dec_send_test_get', { p_id: id });
+        var s = await testGet(id);
         if (!s) break;
         if (s.dry && s.status === 'sent') { DS.test = 'Dry run: the test went through the queue, nothing was posted.'; break; }
-        if (s.status === 'sent') { DS.test = 'Sent to Kate’s number' + (s.delivery ? ' (' + s.delivery + ')' : '') + '. Check the phone, then close the chat in respond.io before you test the buttons.'; if (s.delivery) break; }
-        else if (s.status === 'failed' || s.status === 'skipped') { DS.test = 'It did not go: ' + (s.error || s.status); break; }
-        else DS.test = 'Waiting for the sender…';
+        if (s.status === 'sent' && (s.delivery === 'delivered' || s.delivery === 'read')) { DS.test = 'Delivered to Kate’s number (' + s.delivery + '). Check the phone, then close the chat in respond.io before you test the buttons.'; break; }
+        if (s.status === 'sent' && s.delivery === 'failed') { DS.test = 'Not delivered. WhatsApp refused it: ' + (s.err_code || 'no reason given') + '. Nothing reached the phone.'; break; }
+        if (s.status === 'failed' || s.status === 'skipped') { DS.test = 'It did not go: ' + (s.error || s.status); break; }
+        DS.test = s.status === 'sent' ? 'Accepted by respond.io, waiting for WhatsApp to confirm…' : 'Waiting for the sender…';
         redraw();
       }
+      if (/^(Accepted by respond|Waiting)/.test(DS.test || '')) DS.test = 'Accepted by respond.io, but WhatsApp has not confirmed it reached the phone yet. Check the phone; if nothing comes, open Kate Test 2 in respond.io.';
     } catch (e) { DS.test = 'The test did not start: ' + (e.message || e); }
     DS.busy = false; redraw();
   }

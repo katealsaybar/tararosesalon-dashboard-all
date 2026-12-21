@@ -23,22 +23,34 @@
     ST.loading = false; redraw();
   }
 
+  // respond.io only accepts a message; Meta can refuse it a moment later (21 Dec 2026). dec-test-status reads what WhatsApp did with this one test row.
+  async function testGet(id) {
+    var s = await rpc('dec_send_test_get', { p_id: id });
+    if (s && s.status === 'sent' && !s.dry && s.delivery !== 'delivered' && s.delivery !== 'read' && s.delivery !== 'failed') {
+      try { var r = await client().functions.invoke('dec-test-status', { body: { id: id } }); if (r && r.data && r.data.status) return r.data; } catch (e) { /* the plain row below */ }
+    }
+    return s;
+  }
+
   async function run(code) {
     if (ST.busy) return;
     ST.busy = true; ST.msg = {}; ST.msg[code] = 'Sending the practice…'; redraw();
     try {
       var id = await rpc('dec_send_test_blast', { p_salon: code, p_blast: BLAST });
       var done = false;
-      for (var k = 0; k < 30 && !done; k++) {
+      for (var k = 0; k < 45 && !done; k++) {
         await sleep(2000);
-        var s = await rpc('dec_send_test_get', { p_id: id });
+        var s = await testGet(id);
         if (!s) { ST.msg[code] = 'The practice message could not be found.'; done = true; break; }
         if (s.dry && s.status === 'sent') { ST.msg[code] = 'Dry run: it went through the queue and nothing was posted.'; done = true; }
-        else if (s.status === 'sent') { ST.msg[code] = 'Sent to Kate’s number from ' + label(code) + (s.delivery ? ' (' + s.delivery + ')' : '') + '. Check the phone: the text, the picture and the three buttons.'; done = true; }
+        else if (s.status === 'sent' && (s.delivery === 'delivered' || s.delivery === 'read')) { ST.msg[code] = 'Delivered to Kate’s number from ' + label(code) + ' (' + s.delivery + '). Check the phone: the text, the picture and the three buttons.'; done = true; }
+        else if (s.status === 'sent' && s.delivery === 'failed') { ST.msg[code] = 'Not delivered. WhatsApp refused it: ' + (s.err_code || 'no reason given') + '. Nothing reached the phone.'; done = true; }
+        else if (s.status === 'sent') { ST.msg[code] = 'Accepted by respond.io, waiting for WhatsApp to confirm…'; redraw(); }
         else if (s.status === 'failed' || s.status === 'skipped') { ST.msg[code] = 'It did not go: ' + (s.error || s.status) + '.' + (/template/i.test(String(s.error || '')) ? ' The template is probably not on this number yet.' : ''); done = true; }
         else { ST.msg[code] = 'Waiting for the sender…'; redraw(); }
       }
-      if (!done) ST.msg[code] = 'Still waiting in the queue. It goes when sending is switched on and not paused. This page does not switch it.';
+      if (!done && /^Accepted by respond/.test(ST.msg[code] || '')) ST.msg[code] = 'Accepted by respond.io, but WhatsApp has not confirmed it reached the phone yet. Check the phone; if nothing comes, open the test contact in respond.io.';
+      else if (!done) ST.msg[code] = 'Still waiting in the queue. It goes when sending is switched on and not paused. This page does not switch it.';
     } catch (e) { ST.msg[code] = 'The practice did not start: ' + (e.message || e); }
     ST.busy = false; redraw(); loadInfo();
   }
