@@ -102,7 +102,7 @@ html.mx-embed #gtApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); };
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   var SALON = {SAA: 'Saadiyat', KCA: 'Khalifa City A', MC: 'Motor City', AQ: 'Al Quoz'};
-  var G = [], FILT = 'all', Q = '', OPEN = null, T = null, SAL = '';
+  var PH = null, G = [], FILT = 'all', Q = '', OPEN = null, T = null, SAL = '';
   try { SAL = localStorage.getItem('trs-gift-salon') || ''; } catch (e) {}
   function dubai(d) { var o = {}; new Intl.DateTimeFormat('en-GB', {timeZone: 'Asia/Dubai', year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).formatToParts(d).forEach(function (x) { o[x.type] = x.value; }); return o; }
   function isoD(d) { var o = dubai(d); return o.year + '-' + ('0' + o.month).slice(-2) + '-' + ('0' + o.day).slice(-2); }
@@ -118,6 +118,8 @@ html.mx-embed #gtApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
     if (g.expires_on && g.expires_on < TODAY) return 'exp';
     return has(g, 'sent') ? 'sent' : 'send';
   }
+  function phText(g) { if (!PH) return 'Not checked'; var x = PH[g.code]; return x && x.found ? 'Rung up ' + fd(x.date) : 'Not rung up yet'; }
+  function phLong(g) { if (!PH) return 'Could not be checked just now.'; var x = PH[g.code]; if (!x || !x.found) return 'Not rung up yet. Phorest sales load a few times a day, so a new ring-up can take a few hours to show.'; return 'Rung up' + (x.date ? ' on ' + fd(x.date) : '') + (x.branch ? ' at ' + (SALON[x.branch] || x.branch) : '') + (x.item ? ': ' + x.item : '') + (+x.total ? ', AED ' + n0(x.total) : '') + '.'; }
   var STT = {send: 'To send', sent: 'Sent', used: 'Redeemed', exp: 'Expired'};
   function soon(g) { return !has(g, 'used') && g.expires_on && g.expires_on >= TODAY && g.expires_on <= plus(TODAY, 7); }
   var FILTERS = {
@@ -148,6 +150,7 @@ html.mx-embed #gtApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
       if (r.error) throw new Error(r.error.message);
       G = Array.isArray(r.data) ? r.data : [];
     } catch (e) { var f = friendly(e.message); $('#gtBody').innerHTML = '<div class="msg">' + esc(f.t) + '</div>'; return false; }
+    try { var pv = await sb().rpc('gift_ringup_view'); if (pv.error) throw new Error(pv.error.message); PH = {}; (pv.data || []).forEach(function (x) { PH[x.code] = x; }); } catch (e) { PH = null; }
     if (keep) draw(); else shell();
     return true;
   }
@@ -158,7 +161,7 @@ html.mx-embed #gtApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
     $('#gtBody').innerHTML = '<div class="tiles" id="gtTiles"></div><div id="gtDet"></div>' +
       '<div class="bar"><input class="inp" id="gtQ" type="search" placeholder="Find a code or a name" aria-label="Find a gift" value="' + esc(Q) + '"><button class="btn" type="button" id="gtClear" hidden>Clear filters</button><span class="sp"></span><button class="btn" type="button" id="gtCsv">CSV</button></div>' +
       '<div class="sx-box"><table id="gtTbl"></table></div><div class="sx-pg" id="gtPg"></div>' +
-      '<p class="tg">Steps are typed by hand for now: Sent and Redeemed. Phorest sales are not matched yet. The giver\'s message is never shown here.</p>';
+      '<p class="tg">Steps are typed by hand for now: Sent and Redeemed. Phorest is checked by who the gift is for, the item and the amount; its sales load a few times a day. The giver\'s message is never shown here.</p>';
     table(); draw();
   }
   function table() {
@@ -175,6 +178,7 @@ html.mx-embed #gtApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
         tx('giver', 'Giver', function (g) { return g.giver; }),
         tx('rcv', 'Receiver', function (g) { return g.receiver; }),
         tx('st', 'State', function (g) { return STT[stateOf(g)]; }, function (g) { var s = stateOf(g); return '<span class="st s-' + s + '">' + STT[s] + '</span>'; }),
+        tx('ph', 'Phorest', phText, function (g) { var x = PH && PH[g.code]; return '<span class="st ' + (x && x.found ? 's-sent' : 's-send') + '">' + esc(phText(g)) + '</span>'; }),
         dc('exp', 'Expires', function (g) { return g.expires_on; }),
         tx('salon', 'Salon', function (g) { return SALON[g.salon] || g.salon || 'All salons'; }, null, true),
         tx('by', 'Sold by', function (g) { return (g.sold_by || '') + (g.via ? ', ' + g.via : ''); }, null, true),
@@ -196,7 +200,7 @@ html.mx-embed #gtApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
     var used = has(g, 'used'), sent = has(g, 'sent');
     var steps = ev.map(function (e) { var w = {saved: 'Saved', sent: 'Card sent', used: 'Redeemed', note: 'Note', cancelled: 'Removed'}[e.kind] || e.kind; return '<li><time>' + esc(fdt(e.at)) + '</time><span><b>' + w + '</b>' + (e.by ? ' by ' + esc(e.by) : '') + (e.salon ? ', ' + esc(SALON[e.salon] || e.salon) : '') + (e.detail ? '. ' + esc(e.detail) : '') + '</span></li>'; }).join('');
     el.innerHTML = '<section class="det" id="gtCard" aria-label="Gift ' + esc(g.code) + '"><div class="code">' + esc(g.code) + ' <span class="st s-' + s + '">' + STT[s] + '</span></div><h2>' + esc(g.label) + '</h2>' +
-      '<dl><dt>From</dt><dd>' + esc(g.giver) + (g.named ? '' : ' (name hidden on the card)') + '</dd><dt>To</dt><dd>' + esc(g.receiver) + '</dd><dt>Card goes to</dt><dd>' + (g.delivery_to === 'rcv' ? 'The receiver' : 'The giver, to pass on') + '</dd><dt>Value</dt><dd>' + (+g.amount ? 'AED ' + n0(g.amount) : (g.kind === 'ds' ? '20% off hair services' : 'Not set')) + '</dd><dt>Use by</dt><dd>' + esc(g.expires_text) + '</dd><dt>Sold</dt><dd>' + esc(fdt(g.sold_at)) + ', ' + esc(SALON[g.salon] || g.salon) + ', ' + esc(g.sold_by || '') + '</dd>' + (g.use_at ? '<dt>Use at</dt><dd>' + esc(g.use_at) + '</dd>' : '') + '</dl>' +
+      '<dl><dt>From</dt><dd>' + esc(g.giver) + (g.named ? '' : ' (name hidden on the card)') + '</dd><dt>To</dt><dd>' + esc(g.receiver) + '</dd><dt>Card goes to</dt><dd>' + (g.delivery_to === 'rcv' ? 'The receiver' : 'The giver, to pass on') + '</dd><dt>Value</dt><dd>' + (+g.amount ? 'AED ' + n0(g.amount) : (g.kind === 'ds' ? '20% off hair services' : 'Not set')) + '</dd><dt>Use by</dt><dd>' + esc(g.expires_text) + '</dd><dt>Phorest</dt><dd>' + esc(phLong(g)) + '</dd><dt>Sold</dt><dd>' + esc(fdt(g.sold_at)) + ', ' + esc(SALON[g.salon] || g.salon) + ', ' + esc(g.sold_by || '') + '</dd>' + (g.use_at ? '<dt>Use at</dt><dd>' + esc(g.use_at) + '</dd>' : '') + '</dl>' +
       '<b>Steps</b><ul class="steps">' + steps + '</ul>' +
       '<div class="acts">' + (sent ? '' : '<button class="btn pri" type="button" data-do="sent">Mark as sent</button>') + (used ? '' : '<button class="btn" type="button" data-do="usedgo">Mark as redeemed</button>') + '<button class="btn" type="button" data-do="notego">Add a note</button><span style="flex:1"></span><button class="btn" type="button" data-do="close">Close</button></div>' +
       '<div id="gtAsk"></div></section>';
@@ -215,8 +219,8 @@ html.mx-embed #gtApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
   }
   function csvq(v) { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
   function csv() {
-    var rs = T.rows(), head = ['Gift code', 'Sold', 'Gift', 'AED', 'Giver', 'Receiver', 'State', 'Expires', 'Salon', 'Sold by', 'Card goes to', 'Giver name shown', 'Message'];
-    var lines = [head].concat(rs.map(function (g) { return [g.code, fd(isoD(new Date(g.sold_at))), g.label, g.amount, g.giver, g.receiver, STT[stateOf(g)], g.expires_on ? fd(g.expires_on) : g.expires_text, SALON[g.salon] || g.salon || 'All salons', g.sold_by, g.delivery_to === 'rcv' ? 'Receiver' : 'Giver', g.named ? 'Yes' : 'No', g.has_message ? 'Yes (private)' : 'None']; }));
+    var rs = T.rows(), head = ['Gift code', 'Sold', 'Gift', 'AED', 'Giver', 'Receiver', 'State', 'Phorest', 'Expires', 'Salon', 'Sold by', 'Card goes to', 'Giver name shown', 'Message'];
+    var lines = [head].concat(rs.map(function (g) { return [g.code, fd(isoD(new Date(g.sold_at))), g.label, g.amount, g.giver, g.receiver, STT[stateOf(g)], phText(g), g.expires_on ? fd(g.expires_on) : g.expires_text, SALON[g.salon] || g.salon || 'All salons', g.sold_by, g.delivery_to === 'rcv' ? 'Receiver' : 'Giver', g.named ? 'Yes' : 'No', g.has_message ? 'Yes (private)' : 'None']; }));
     var blob = new Blob(['﻿' + lines.map(function (l) { return l.map(csvq).join(','); }).join('\r\n')], {type: 'text/csv'}), a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = 'gifts.csv'; document.body.appendChild(a); a.click(); a.remove();
   }
