@@ -60,6 +60,8 @@ button,input,textarea,select{font:inherit;color:inherit}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:22px;box-shadow:var(--shadow)}
 .q{font-family:var(--serif);font-size:28px;line-height:1.2;margin:0 0 4px}
 .sub{color:var(--muted);margin:0 0 16px;font-size:15px}
+.tf{border:1.5px solid var(--border);border-radius:16px;padding:6px 18px 18px;margin:0 0 14px;background:var(--surface)}
+.tfh{font-family:var(--serif);font-weight:500;font-size:22px;margin:14px 0 0}.tfh small{font-family:inherit;font-size:14px;font-weight:400;color:var(--muted);margin-left:8px}
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .opts.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 .opt{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;min-height:96px;padding:16px 18px;border-radius:16px;border:1.5px solid var(--border);background:var(--surface);cursor:pointer}
@@ -570,25 +572,23 @@ function offerRows(){
 }
 var SALONS = [['SAA', 'Saadiyat'], ['KCA', 'Khalifa City A'], ['AQ', 'Al Quoz'], ['MC', 'Motor City']];
 var SALKEY = 'trs-gift-salon';
-function freshS(){ var sal = ''; try { sal = localStorage.getItem(SALKEY) || ''; } catch (e) {} return {gemail:'', oq:'', step:0, kind:null, amt:null, price:null, salon:sal, len:null, other:null, gname:'', gphone:'', q:'', newR:false, rq:'', rres:null, rbusy:false, rerr:'', rid:null, rpick:false, to:'giv', rname:'', rphone:'', remail:'', named:null, msgOn:null, msg:'', vno:'', saved:false, sent:false, saving:false, err:'', code:''}; }
+function freshS(){ var sal = ''; try { sal = localStorage.getItem(SALKEY) || ''; } catch (e) {} return {gemail:'', oq:'', step:0, kind:null, amt:null, price:null, salon:sal, len:null, other:null, gname:'', gphone:'', q:'', newR:false, rq:'', rres:null, rbusy:false, rerr:'', rid:null, rpick:false, rname:'', rphone:'', remail:'', named:null, msgOn:null, msg:'', vno:'', saved:false, sent:false, saving:false, err:'', code:''}; }
 var S = freshS();
 var EMOJI = ['\uD83C\uDF81', '\uD83C\uDF89', '\uD83E\uDD42', '\uD83C\uDF82', '\uD83D\uDC90', '\uD83C\uDF38', '\uD83C\uDF39', '\u2728', '\uD83D\uDC96', '\uD83E\uDD0D', '\uD83E\uDEF6', '\uD83D\uDE4F', '\uD83D\uDE0A', '\uD83D\uDE0D', '\uD83E\uDD70', '\uD83D\uDE18', '\uD83E\uDD17', '\uD83D\uDE02', '\uD83E\uDD79', '\uD83D\uDE0E'];
-var STEPS = ['Gift', 'Receiver', 'Delivery', 'Details', 'Ring up'];
+var STEPS = ['Gift', 'To and from', 'Ring up'];
 function phoneMsg(p){ var d = String(p).replace(/[^\d+]/g, ''); if (!d || phoneOk(p)) return ''; if (d.charAt(0) === '+') return d.indexOf('+971') === 0 ? 'UAE numbers look like +971 5x xxx xxxx.' : 'Check the digits after the country code.'; if (d.indexOf('05') === 0) return 'UAE mobiles have 10 digits: 05x xxx xxxx. This has ' + d.length + '.'; return 'UAE mobile: 05x xxx xxxx. Other country: start with + and the country code.'; }
 function phoneOk(p){ var d = String(p).replace(/[^\d+]/g, ''); return /^(\+9715\d{8}|05\d{8}|009715\d{8})$/.test(d) || /^\+(?!971)\d{8,14}$/.test(d); }
 function itemName(){ if (S.kind === 'ot') return S.other || ''; return CAT[S.kind] ? CAT[S.kind].phorest : ''; }
 function giftLabel(){ if (!S.kind) return ''; if (S.kind === 'vo') return 'Gift Voucher' + (S.amt ? ', AED ' + n0(S.amt) : ''); if (S.kind === 'bd') return 'Blow-dry package' + (S.len ? ', ' + S.len : ''); var o = OTHERS.filter(function (x) { return x[0] === S.other; })[0]; return o ? o[1] : 'Another gift'; }
 function ok(i){
   if (i === 0) { if (!S.salon) return false; var co = chosenOffer(); if (co && co.price && !(S.price > 0)) return false; return S.kind === 'vo' ? S.amt >= 200 : S.kind === 'bd' ? !!S.len : S.kind === 'ot' ? !!S.other : false; }
-  if (i === 1) return S.newR ? S.rname.trim().length > 1 && phoneOk(S.rphone) : S.rpick;
-  if (i === 2) return !!S.to;
-  if (i === 3) { return S.gname.trim().length > 1 && phoneOk(S.gphone) && S.msgOn !== null && (!S.msgOn || S.msg.trim().length > 0); }
+  if (i === 1) return (S.newR ? S.rname.trim().length > 1 && phoneOk(S.rphone) : S.rpick) && S.gname.trim().length > 1 && phoneOk(S.gphone);
   return true;
 }
-function go(i){ if (i > S.step) { for (var k = S.step; k < i; k++) if (!ok(k)) return; } S.step = Math.max(0, Math.min(4, i)); draw(); }
+function go(i){ if (i > S.step) { for (var k = S.step; k < i; k++) if (!ok(k)) return; } S.step = Math.max(0, Math.min(2, i)); draw(); }
 function opt(id, val, cur, b, s, dis){ return '<button type="button" class="opt" data-set="' + id + '" data-v="' + esc(val) + '" aria-pressed="' + (cur === val) + '"' + (dis ? ' disabled' : '') + '><b>' + b + '</b>' + (s ? '<small>' + s + '</small>' : '') + '</button>'; }
 function chip(id, val, cur, txt, dis){ return '<button type="button" class="chp" data-set="' + id + '" data-v="' + esc(val) + '" aria-pressed="' + (String(cur) === String(val)) + '"' + (dis ? ' disabled' : '') + '>' + txt + '</button>'; }
-function nav(last){ return '<div class="nav">' + (S.step ? '<button class="btn" type="button" data-go="-1">Back</button>' : '') + (S.kind ? '<button class="link" type="button" data-again="1" style="padding:0 10px">Start over</button>' : '') + '<span class="sp"></span>' + (last || '<button class="btn pri" type="button" data-go="1"' + (ok(S.step) ? '' : ' disabled') + '>' + ['Next: receiver', 'Next: delivery', 'Next: details', 'Next: ring it up'][S.step] + '</button>') + '</div>'; }
+function nav(last){ return '<div class="nav">' + (S.step ? '<button class="btn" type="button" data-go="-1">Back</button>' : '') + (S.kind ? '<button class="link" type="button" data-again="1" style="padding:0 10px">Start over</button>' : '') + '<span class="sp"></span>' + (last || '<button class="btn pri" type="button" data-go="1"' + (ok(S.step) ? '' : ' disabled') + '>' + ['Next: to and from', 'Next: ring it up'][S.step] + '</button>') + '</div>'; }
 var VIEW = [
   function () {
     var chosen = OFFERS.filter(offerOn)[0], h;
@@ -601,18 +601,13 @@ var VIEW = [
     return h + nav();
   },
   function () {
-    var h = '<h2 class="q">Who is it for?</h2><p class="sub">The receiver. ' + (S.newR ? 'Not in Phorest yet. Type her details.' : 'Search Phorest. We ring it up under her profile.') + '</p>';
-    if (S.newR) { h += '<label class="lab" for="rn">Name</label><input class="in" id="rn" value="' + esc(S.rname) + '"><label class="lab" for="rp">WhatsApp mobile</label><input class="in' + (S.rphone && !phoneOk(S.rphone) ? ' bad' : '') + '" id="rp" inputmode="tel" placeholder="05x xxx xxxx" value="' + esc(S.rphone) + '"><div class="err">' + (S.rphone && !phoneOk(S.rphone) ? phoneMsg(S.rphone) : '') + '</div><label class="lab" for="re">Email, if she has one</label><input class="in" id="re" type="email" inputmode="email" placeholder="name@example.com" value="' + esc(S.remail) + '"><button class="link" type="button" data-new="0" style="margin-top:10px">Search Phorest instead</button>'; }
-    else h += '<input class="in" id="rq" type="search" placeholder="Name or mobile" autocomplete="off" value="' + esc(S.rq) + '" aria-label="Search Phorest clients"><div class="rhd"><span>Name</span><span>Phone</span><span>Email</span></div><div class="res" id="rres" aria-live="polite">' + rRows() + '</div><button class="link" type="button" data-new="1">Not in Phorest? Type her details</button>';
-    return h + nav();
-  },
-  function () {
-    return '<h2 class="q">How does it arrive?</h2><p class="sub">The giver gets the card. She passes it on herself.</p><div class="opts">' + opt('to', 'giv', S.to, 'To the giver', 'You send her the card on WhatsApp.') + '</div>' + nav();
-  },
-  function () {
-    var h = '<h2 class="q">Who is giving it?</h2><p class="sub">The card comes to her WhatsApp to pass on.</p><label class="lab" for="gn">Name</label><input class="in" id="gn" value="' + esc(S.gname) + '"><label class="lab" for="gp">WhatsApp mobile</label><input class="in' + (S.gphone && !phoneOk(S.gphone) ? ' bad' : '') + '" id="gp" inputmode="tel" placeholder="05x xxx xxxx" value="' + esc(S.gphone) + '"><div class="err">' + (S.gphone && !phoneOk(S.gphone) ? phoneMsg(S.gphone) : '') + '</div><label class="lab" for="ge">Email, if she wants it there too</label><input class="in" id="ge" type="email" inputmode="email" placeholder="name@example.com" value="' + esc(S.gemail) + '">';
-    h += '<label class="lab">A message?</label><div class="opts">' + opt('msgOn', 'n', S.msgOn === null ? null : S.msgOn ? 'y' : 'n', 'No message', '') + opt('msgOn', 'y', S.msgOn === null ? null : S.msgOn ? 'y' : 'n', 'Add a message', 'A code name is fine.') + '</div>';
-    if (S.msgOn) h += '<textarea class="in" id="msg" maxlength="140" aria-label="Message" placeholder="Short and sweet">' + esc(S.msg) + '</textarea><div class="emo" role="group" aria-label="Add an emoji">' + EMOJI.map(function (x) { return '<button type="button" data-emo="' + x + '" aria-label="Add ' + x + '">' + x + '</button>'; }).join('') + '</div><div class="err" style="color:var(--muted)"><span id="cnt">' + S.msg.length + '</span> of 140</div>';
+    /* Kate, 21 Dec 2026 ("steps 3 and 4 redundant", "mas madali ui ng to and from"): To (who gets it) and From (who is buying it) on one step. The card always goes to the giver, so there is no Delivery step; Details is just the giver's name and WhatsApp. */
+    var h = '<h2 class="q">To and from</h2><p class="sub">The card goes to the one giving it. She passes it on herself.</p>';
+    h += '<div class="tf"><h3 class="tfh">To<small>who gets the gift</small></h3>';
+    if (S.newR) { h += '<label class="lab" for="rn">Name</label><input class="in" id="rn" autocomplete="off" value="' + esc(S.rname) + '"><label class="lab" for="rp">WhatsApp mobile</label><input class="in' + (S.rphone && !phoneOk(S.rphone) ? ' bad' : '') + '" id="rp" inputmode="tel" placeholder="05x xxx xxxx" value="' + esc(S.rphone) + '"><div class="err">' + (S.rphone && !phoneOk(S.rphone) ? phoneMsg(S.rphone) : '') + '</div><button class="link" type="button" data-new="0" style="margin-top:10px">Search Phorest instead</button>'; }
+    else h += '<input class="in" id="rq" type="search" placeholder="Search Phorest: name or mobile" autocomplete="off" value="' + esc(S.rq) + '" aria-label="Search Phorest clients" style="margin-top:10px"><div class="rhd"><span>Name</span><span>Phone</span><span>Email</span></div><div class="res" id="rres" aria-live="polite">' + rRows() + '</div><button class="link" type="button" data-new="1">Not in Phorest? Type her details</button>';
+    h += '</div><div class="tf"><h3 class="tfh">From<small>who is buying it</small></h3><label class="lab" for="gn">Name</label><input class="in" id="gn" autocomplete="off" value="' + esc(S.gname) + '"><label class="lab" for="gp">WhatsApp mobile</label><input class="in' + (S.gphone && !phoneOk(S.gphone) ? ' bad' : '') + '" id="gp" inputmode="tel" placeholder="05x xxx xxxx" value="' + esc(S.gphone) + '"><div class="err">' + (S.gphone && !phoneOk(S.gphone) ? phoneMsg(S.gphone) : '') + '</div>';
+    h += '<label class="lab" for="msg">Message on the card, if she wants one</label><textarea class="in" id="msg" maxlength="140" placeholder="Short and sweet. A code name is fine.">' + esc(S.msg) + '</textarea><div class="err" style="color:var(--muted)"><span id="cnt">' + S.msg.length + '</span> of 140</div></div>';
     return h + nav();
   },
   function () {
@@ -711,10 +706,10 @@ document.addEventListener('click', function (e) { var vt = e.target.closest('[da
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('#vmodal').hidden) closeCard(); });
 addEventListener('resize', fitCards);
 function drawSum(){
-  var rows = [['Gift', giftLabel()], ['Phorest item', itemName()], ['Expires', expiry()], ['Receiver', S.rname], ['Giver', giverName()], ['Arrives', S.step >= 2 ? 'To the giver' : ''], ['Message', S.msgOn === true ? 'Yes' : S.msgOn === false ? 'None' : '']].filter(function (r) { return r[1]; });
+  var rows = [['Gift', giftLabel()], ['Phorest item', itemName()], ['Expires', expiry()], ['Receiver', S.rname], ['Giver', giverName()], ['Message', S.msgOn === true ? 'Yes' : S.msgOn === false ? 'None' : '']].filter(function (r) { return r[1]; });
   $('#sum').innerHTML = '<h2>So far</h2>' + (rows.length ? '<dl>' + rows.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('') + '</dl>' : '<p class="sub" style="margin:0">Nothing yet.</p>');
   $('#sum').classList.toggle('saved', !!S.saved);
-  if (S.saved || (PR && S.step >= 4)) { $('#sum').innerHTML += '<button type="button" class="vbtn" data-vopen="1" aria-label="See the card and the messages"><span class="vh">' + cardHtml() + '</span><span class="vcap">Tap to see the card and what she gets</span></button>'; fitCards(); }
+  if (S.saved || (PR && S.step >= 2)) { $('#sum').innerHTML += '<button type="button" class="vbtn" data-vopen="1" aria-label="See the card and the messages"><span class="vh">' + cardHtml() + '</span><span class="vcap">Tap to see the card and what she gets</span></button>'; fitCards(); }
 }
 function PRTAG(){ return PR ? 'PRACTICE, DO NOT SEND\n\n' : ''; }
 function drawPr(){ var b = $('#prbar'); if (!b) return; b.className = PR ? 'prbar on' : 'prbar'; b.innerHTML = PR ? '<div class="prt"><b>Practice.</b> Nothing is saved, sent or rung up.</div><button class="btn" type="button" data-prac="1">Leave practice</button>' : '<button class="prsw" type="button" data-prac="1" aria-pressed="false">Practice mode</button>'; }
@@ -730,7 +725,7 @@ document.addEventListener('click', function (e) {
   var rp = t.closest('[data-rpick]'); if (rp) { pickR(+rp.dataset.rpick); return; }
   var nw = t.closest('[data-new]'); if (nw) { toggleNew(nw.dataset.new === '1'); return; }
   if (o) { var k = o.dataset.set, v = o.dataset.v;
-    if (k === 'kind') S.kind = v; else if (k === 'amt') S.amt = +v; else if (k === 'len') S.len = v; else if (k === 'salon') { S.salon = v; try { localStorage.setItem(SALKEY, v); } catch (e) {} } else if (k === 'to') S.to = v; else if (k === 'named') S.named = v; else if (k === 'msgOn') S.msgOn = v === 'y';
+    if (k === 'kind') S.kind = v; else if (k === 'amt') S.amt = +v; else if (k === 'len') S.len = v; else if (k === 'salon') { S.salon = v; try { localStorage.setItem(SALKEY, v); } catch (e) {} } else if (k === 'named') S.named = v;
     draw(); return; }
   var of = t.closest('[data-offer]'); if (of) { var od = OFFERS[+of.dataset.offer]; S.price = null; S.kind = od.k; S.other = od.o || null; S.amt = null; S.len = null; draw(); return; }
   if (t.closest('[data-clear]')) { S.kind = null; S.other = null; S.price = null; draw(); return; }
@@ -791,7 +786,7 @@ document.addEventListener('input', function (e) {
   else if (id === 'oq') { S.oq = e.target.value; $('#offerList').innerHTML = offerRows(); }
   else if (id === 'gn') S.gname = e.target.value; else if (id === 'gp') S.gphone = e.target.value; else if (id === 'ge') S.gemail = e.target.value; else if (id === 'rn') S.rname = e.target.value; else if (id === 'rp') S.rphone = e.target.value; else if (id === 're') S.remail = e.target.value;
   else if (id === 'rq') { rqInput(e.target.value); }
-  else if (id === 'msg') { S.msg = e.target.value; $('#cnt').textContent = S.msg.length; }
+  else if (id === 'msg') { S.msg = e.target.value; S.msgOn = S.msg.trim().length > 0 ? true : null; var cn = $('#cnt'); if (cn) cn.textContent = S.msg.length; }
   if (['gn', 'gp', 'rn', 'rp', 're', 'msg'].indexOf(id) >= 0) { var nb = $('[data-go="1"]'); if (nb) nb.disabled = !ok(S.step); drawSum(); }
 });
 function $$chips(){ [].forEach.call(document.querySelectorAll('.chp[data-set="amt"]'), function (c) { c.setAttribute('aria-pressed', String(S.amt) === c.dataset.v); }); }

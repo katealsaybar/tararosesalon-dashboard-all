@@ -158,7 +158,7 @@
     // Sell a gift and Gift tracker (Kate, 14 Dec 2026): Team Home pages in frames.
     giftsell: [
       { id: 'gs-find', need: 1, find: function () { return inFrame('giftSellFrame', '#card'); },
-        title: 'One question at a time', text: 'Pick the gift, say which salon you are selling at, then the giver, how the card should arrive, and the details. The grey panel on the right adds up as you go.' },
+        title: 'One question at a time', text: 'Pick the gift, say which salon you are selling at, then fill in To (who gets it) and From (who is buying it) on one step. The card always goes to the giver, who passes it on herself. The grey panel on the right adds up as you go.' },
       { id: 'gs-save', need: 1, find: function () { return inFrame('giftSellFrame', '#sum'); },
         title: 'Ring it up, then save', text: 'On the last step you ring the gift up in Phorest with the item name shown, then tap Save gift. You get a reference number to give the buyer. Nothing is sent from here: copy the card or the WhatsApp text and send it yourself.' }
     ],
