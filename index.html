@@ -21,8 +21,8 @@
 <link rel="shortcut icon" href="assets/favicon.ico">
 <link rel="apple-touch-icon" href="assets/favicon-96x96.png">
 <!-- The list of dashboard pages (names, levels, address slugs, flags): read by the address handling just below and by everything after. -->
-<script src="js/pages.js?v=9397cf44"></script>
-<script src="js/page-dates.js?v=b0a16933"></script>
+<script src="js/pages.js?v=78db2280"></script>
+<script src="js/page-dates.js?v=9c400b4a"></script>
 <script src="js/page-status.js?v=55d520d8"></script>
 <!-- Kate, 19 Nov 2026: offers a refresh when the page someone is on was edited and pushed while it was open (js/page-refresh.js, page-versions.json). -->
 <script src="js/page-refresh.js?v=449920b0"></script>
@@ -4055,6 +4055,8 @@ table.tp-cmp td.bad{color:var(--bad)}
     <!-- Kate, 4 Nov 2026: Find a Stylist (Client to Staff Matching) in Tools. Kate, 18 Nov 2026: now a dashboard page, so the main sidebar stays: the Team Home page (hub/find-stylist, still the door
          from its Team Home card) shown in a frame with ?embed=1 (view-findstylist). Its row has a new key (the old one was the link out) and data-nav-sub="Operations", so a menu she saved lists it in Operations. -->
     <a class="nav-sub" data-tool-min="1" data-nav-sub="Operations" href="/?view=findstylist" onclick="if(trsPlain(event)){event.preventDefault();showView('findstylist', this)}">Find a Stylist</a>
+    <!-- Kate, 21 Dec 2026: Holiday waiting list (Babel card #36). hub/holiday-waitlist in a frame with ?embed=1 (view-waitlist), for Front Desk, Call Centre and Leadership like the Gift tracker. -->
+    <a class="nav-sub" data-tool-min="1" data-nav-sub="Operations" href="/?view=waitlist" onclick="if(trsPlain(event)){event.preventDefault();showView('waitlist', this)}">Holiday waiting list</a>
     <!-- Kate, 15 Dec 2026: December 2026, a folder in Tools > Operations holding the December gifting pages: Sell a gift, Gift tracker and the December cheat sheet. Same shape as Stock & Supplier Spend: a .nav-parent row (it is not a page, the whole row folds) and the pages inside it as .lvl2 rows straight after it. data-nav-sub="Operations" is the hint nav-layout.js uses to keep the folder in Operations; data-tool-min is the OLD level number (1 = Front Desk and Call Centre and up). Sell a gift and Gift tracker are Team Home pages (hub/gift-sell, hub/gift-tracker) and the cheat sheet is hub/dec-cheat-sheet, each in a frame with ?embed=1. -->
     <div class="nav-sub nav-parent" data-tool-min="1" data-nav-sub="Operations">December 2026</div>
     <a class="nav-sub lvl2" data-tool-min="1" href="/?view=giftsell" onclick="if(trsPlain(event)){event.preventDefault();showView('giftsell', this)}">Sell a gift</a>
@@ -4812,6 +4814,11 @@ table.tp-cmp td.bad{color:var(--bad)}
   </div>
   <div id="view-gifttracker" style="display:none">
     <iframe id="giftTrackerFrame" title="Gift tracker" scrolling="no" data-src="/hub/gift-tracker?embed=1"
+      style="width:100%;height:calc(100vh - 160px);min-height:560px;border:none;display:block;background:transparent"></iframe>
+  </div>
+  <!-- HOLIDAY WAITING LIST (Kate, 21 Dec 2026): hub/holiday-waitlist in a same-origin frame with ?embed=1, loaded on first open. -->
+  <div id="view-waitlist" style="display:none">
+    <iframe id="waitlistFrame" title="Holiday waiting list" scrolling="no" data-src="/hub/holiday-waitlist?embed=1"
       style="width:100%;height:calc(100vh - 160px);min-height:560px;border:none;display:block;background:transparent"></iframe>
   </div>
   <!-- DECEMBER CHEAT SHEET (Kate, 15 Dec 2026): hub/dec-cheat-sheet in a same-origin frame with ?embed=1, loaded on first open. The sheet itself is in the private bucket team-sheets and is fetched signed in. The page keeps its own height (it fills the frame), so the frame has a fixed height and follows only the dashboard's light or dark. -->
@@ -6011,8 +6018,8 @@ function showView(view, el){
     }
   }
   // Kate, 14 Dec 2026: Sell a gift and Gift tracker. Each frame loads on first opening; it takes the page's height and the dashboard's light or dark, then follows both.
-  if (view === 'giftsell' || view === 'gifttracker') {
-    const gf = document.getElementById(view === 'giftsell' ? 'giftSellFrame' : 'giftTrackerFrame');
+  if (view === 'giftsell' || view === 'gifttracker' || view === 'waitlist') {
+    const gf = document.getElementById(view === 'giftsell' ? 'giftSellFrame' : view === 'waitlist' ? 'waitlistFrame' : 'giftTrackerFrame');
     if (gf && !gf.getAttribute('src') && gf.dataset.src) {
       gf.addEventListener('load', () => {
         try {
