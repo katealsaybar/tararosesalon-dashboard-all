@@ -2042,7 +2042,7 @@ function sum(a){return a.reduce(function(x,y){return x+y},0)}
 function pc(a,b){return b?Math.round(a/b*1000)/10:0}
 function $q(x){return document.querySelector(x)}
 var SK=['SAA','KCA','MC','AQ'],SN=['Saadiyat','Khalifa City A','Motor City','Al Quoz'];
-var PACE=567;            /* accepted messages an hour, observed on 11 Dec (dec_send_jobs.sent_at). The queue itself drained 780 and 763 tries an hour, about a quarter failed. */
+var PACE=2500;           /* accepted messages an hour. Gifting page only, 21 Dec 2026: the sender is faster than on 11 Dec (567 an hour). Seen in dec_send_jobs.sent_at: Lapse 999, 17 Dec, 2,585 in the 13:00 hour; Mix and Match 499, 17 Dec, 1,757 in 35 minutes. The other December pages still say 567. */
 var USD_MSG=0.046,AED_USD=3.81;   /* estimated WhatsApp price of one delivered marketing message, and the dirham rate (Kate, 14 Dec 2026) */
 var S={scn:'now',rs:'smoothing',how:'finish',open:{},stop:1080};   /* stop = dec_send_config.min_to: 16:00 Dubai until 14 Dec, 18:00 from 15 Dec 2026 (Kate, 14 Dec night, relayed) */
 function ex(){return S.scn==='ex'}
@@ -2072,12 +2072,12 @@ var BL=[
   gate:{fail:5,stop:2,min:50,set:false},hours:'11:00, 14:00 and 16:00, to 18:00',day:2,exDay:2,exStart:675,
   splits:[{l:'Tier A1, blonde or balayage',s:'Tier A1',plan:[835,698,379,218]},{l:'Tier A2, other colour',s:'Tier A2',plan:[347,386,150,94]}],
   groups:[['Tier A1, blonde or balayage',2130],['Tier A2, other colour',977]],reply:'buttons',hand:true},
- {id:'gifting',n:'Gifting',short:'Gifting',full:'Gifting, five gift ideas, 6 month list',c:5,file:'dec-gifting-blast.html',dow:'Fri',date:'18 Dec 2026',from:'11:00',start:660,after:'Fri 18 Dec and Sun 20 Dec, 11:00 each',
-  plan:[1779,1782,742,535],flag:[132,144,76,35],flagMode:'last',planSrc:'list',loaded:true,def:false,tpl:false,img:false,wf:false,terms:false,tplName:'tr_dec_gifting_v2',
-  gate:{fail:5,stop:2,min:50,set:false},hours:'11:00 to 20:00, approved in principle',day:3,exDay:3,exStart:660,
-  splits:[{l:'Sent first',s:'Sent first',plan:[1647,1638,666,500]},{l:'Flagged, sent last (Meta refused her on Friday)',s:'Flagged, last',plan:[132,144,76,35],note:'Last in the queue'}],
-  groups:[['One message for everyone',4838]],
-  note:'The 6 month list, loaded on 14 Dec 2026. 1,292 of them are booked ahead. Final audience not signed off.',valid:'The gift voucher is valid at all UAE salons.',unapproved:true,reply:'buttons',hand:true}
+ {id:'gifting',n:'Gifting',short:'Gifting',full:'Gifting, five gift ideas, 6 month list',c:5,file:'dec-gifting-blast.html',dow:'Mon',date:'21 Dec 2026',from:'13:00',start:780,after:'1 PM and 3 PM',
+  plan:[1778,1779,740,535],planSrc:'list',loaded:true,def:false,tpl:false,img:false,wf:false,terms:false,tplName:'tr_dec_gifting_v2',
+  gate:{fail:25,stop:2,min:100,set:true},hours:'13:00 and 15:00, window 11:00 to 20:00 (set on this blast)',day:6,exDay:6,exStart:780,
+  splits:[{l:'Batch 1, goes at 1 PM',s:'Batch 1',plan:[809,771,391,252],note:'goes first'},{l:'Batch 2, goes at 3 PM',s:'Batch 2',plan:[837,864,273,248],note:'goes at the end'},{l:'Flagged, sent last (Meta refused her before)',s:'Flagged, last',plan:[132,144,76,35],note:'last in the queue'}],
+  groups:[['No December blast yet',1256],['One December blast',2391],['Two or more December blasts',1191]],
+  note:'The 6 month list, loaded on 14 Dec 2026: 4,838 clients, and 6 opted out since, so 4,832 go. 1,292 of them are booked ahead. It is split into two batches for today, 21 Dec 2026 (call centre, 2:30 PM). The three groups above count the whole list of 4,838 by how many December blasts each client has had, read on the morning of 21 Dec 2026.',valid:'The gift voucher is valid at all UAE salons.',reply:'buttons',hand:true}
 ];
 function bl(id){return BL.filter(function(b){return b.id===id})[0]}
 function held(b){return b.flag&&b.flagMode==='wave2'?b.flag:[0,0,0,0]}
@@ -2120,7 +2120,7 @@ function costTxt(n){var c=cost(n);return aed(c[0])+' to '+aed(c[1])}
 function hm(m){m=Math.round(m);var h=Math.floor(m/60),mm=m%60;return h+':'+(mm<10?'0':'')+mm}
 function dur(h){var m=Math.round(h*60);return m>=60?Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':''):m+' min'}
 var DAYD=['15 Dec 2026','16 Dec 2026','17 Dec 2026','18 Dec 2026','19 Dec 2026','20 Dec 2026','21 Dec 2026','22 Dec 2026','23 Dec 2026','24 Dec 2026'];
-var QID=['lost2','blowdry','lapsed1','gifting'];   /* queue order, one day each (Kate, Zoom of 15 Dec 2026): Lost Tue 15, blow-dry Wed 16, Lapse Thu 17, gifting Fri 18 and Sun 20. The 499 Mix and Match is parked. */
+var QID=['lost2','blowdry','lapsed1','gifting'];   /* queue order, one day each (Kate, Zoom of 15 Dec 2026): Lost Tue 15, blow-dry Wed 16, Lapse Thu 17, gifting Fri 18 and Sun 20. The 499 Mix and Match is parked. Gifting moved to Mon 21 Dec 2026, 1 PM and 3 PM (call centre). */
 function forecast(){
   var rate=PACE/60,items=QID.map(function(id){var b=bl(id);return {id:id,lbl:b.short,rem:qN(b),day:b.day==null?0:b.day,from:b.start}}),fin={},begin={},days=[],d,d0=0,startT=600;
   if(ex()&&S.exId){var xi=QID.indexOf(S.exId),xb=bl(S.exId);var done=xb.exDone||QID.slice(0,xi);items.forEach(function(it){if(done.indexOf(it.id)>-1)it.rem=0});items[xi].rem=sum(exOf(xb).queued);items[xi].day=xb.exDay;items[xi].from=0;d0=xb.exDay;startT=exNow(xb)}
@@ -2146,7 +2146,9 @@ function forecast(){
   }
   return {fin:fin,begin:begin,days:days,d0:d0};
 }
-function finTxt(id){var f=forecast().fin[id];if(!f)return 'after 24 Dec 2026';return (f.d===0?'':DAYD[f.d]+', ')+hm(f.t)}
+/* Gifting goes in two fixed batches today (21 Dec 2026): batch 2 starts at 15:00 and the flagged clients follow it. The calendar forecast above does not know that. */
+function gifEnd(){var s=(bl('gifting').splits||[]);if(s.length<3)return null;return 900+(sum(s[1].plan)+sum(s[2].plan))/(PACE/60)}
+function finTxt(id){if(id==='gifting'&&gifEnd()!=null)return hm(gifEnd());var f=forecast().fin[id];if(!f)return 'after 24 Dec 2026';return (f.d===0?'':DAYD[f.d]+', ')+hm(f.t)}
 function startTxt(id){var f=forecast().begin[id];if(!f)return '';return (f.d===0?'':DAYD[f.d]+', ')+hm(f.t)}
 function finDay(id){var f=forecast().fin[id];return f?f.d:99}
 
@@ -2435,14 +2437,14 @@ var PAGES={
   steps:'Two sends, 2 PM and 4 PM',handover:true,
   note:'Lost is tier B. If Kate means months since the last visit instead, the counts change. That split is not counted yet.'},
   gifting:{
-  h1:function(){return 'Gifting has its 6 month list loaded (4,838) but is not set up in the sender, and its audience is not signed off.'},
+  h1:function(){return 'Gifting goes out today, 21 Dec 2026, in two batches: 1 PM and 3 PM. The list is split (4,832 clients) and the failure gate is set to 25%.'},
   h1ex:function(f){return 'Gifting is sending: '+fmt(tried(sent(B.id)))+' of '+fmt(qN(B))+' tried, finishing about '+finTxt('gifting')+'.'},
-  when:'Fri 18 Dec 2026 and Sun 20 Dec 2026, launch slot 11:00 each: the list is split in two (Kate, 15 Dec). One message for everyone. The 387 flagged clients go last. The send window goes to 8 pm, approved in principle.',
-  why:['Five gift ideas for clients who may buy for someone else. It goes to the biggest list of the week.','It is the last blast. It is split in two, Fri 18 Dec and Sun 20 Dec, 11:00 each (Kate, 15 Dec).','If we do nothing, an unsigned audience goes out on the day the sender is busiest, with reception not yet briefed on the friend offer.'],
-  tpl:'tr_dec_gifting_v2, a short message with the gifting poster as its header and three buttons: Gift Voucher, Gift a Friend and More gift ideas. The ideas and the details come in the replies after each tap. Meta’s own status is in respond.io, not on this page. The reply workflow, Dec gifting - button replies, is published in respond.io (16 Dec 2026). It is not tested on the Kate Test contact yet.',
-  dec:['The list is the 6 month list: 4,838 clients, 387 flagged retry_risk.','The header is the gifting image.','The gift voucher is valid at all UAE salons, for any service. Minimum AED 200, valid 6 months.','The friend offer terms are ruled (see Friend referrals): 20% off hair services, minimum spend AED 200, 6 months from the referral.','Five ideas: Gift Voucher, Blow-dry Package, Treatment Package, Keratin & Smoothing Treatment and Gift a Friend. The AED 499 Mix and Match gift is out, and the Home Care Bundle stays dropped (Kate, 15 Dec: “wala nang mix and match”).','The send window to 8 pm is approved in principle.'],
-  open:['Keratin & Smoothing Treatment as a gift: the price and the December offer are not known yet. Kate answers both before the wording is final.','The gifting session also proposes a short message with one button per gift idea (v2.18 of the draft). This page shows the five-idea message. Kate decides which one goes.','The 8 pm window is applied on Thursday morning, once Kate confirms it in the gifting session.','VAT: not answered yet.','Who sees the friend referral list? Kate decides the level.','The template is not submitted and the brand review has not run on the new wording.','The reply workflow has two gaps (read on 18 Dec 2026): after its 1 hour wait nothing fires if the team has not replied, and it assigns to the Call Center even when a person already owns the chat. Kate decides whether to add a call-back and an owner check.'],
-  steps:'Sent first then flagged last',handover:true}
+  when:'Mon 21 Dec 2026, in two batches: batch 1 at 1 PM and batch 2 at 3 PM, Dubai time (call centre, 21 Dec, 2:30 PM). One message for everyone. The 387 flagged clients go last, after batch 2. The send window for this blast is 11:00 to 20:00.',
+  why:['Gift ideas for clients who may buy for someone else. It goes to the biggest list of the week.','The offer ends on 24 Dec 2026 and the 24th is a half day, so today is the last full day to send. The call centre asked for two batches, 1 PM and 3 PM, so the chats do not all arrive at once.','If we do nothing, the biggest list of the week hears nothing from us before the 24th.'],
+  tpl:'tr_dec_gifting_v2, a short message with the gifting poster as its header and three buttons: Gift Voucher, Gift a Friend and More gift ideas. The ideas and the details come in the replies after each tap. Meta’s own status is in respond.io, not on this page: it showed Approved there on 21 Dec 2026. The reply workflow, Dec gifting - button replies, is published in respond.io (16 Dec 2026). It is not tested on the Kate Test contact yet.',
+  dec:['The list is the 6 month list: 4,838 clients on 14 Dec. 6 opted out since and are left out, so 4,832 go. 387 of them are flagged (Meta refused them before). Kate kept them in: “sayang eh baka interested pa sila”.','Two batches for today (Kate and the call centre, 21 Dec 2026): batch 1 at 1 PM, batch 2 at 3 PM. Clients with no December blast yet go first, then clients with one, then clients with two or more, so the 1,050 who already had two or more are at the end of batch 2.','The 387 flagged clients are their own group. They go last, after batch 2, with their own SEND, so a refusal from Meta cannot hold up the two big batches.','The failure gate for this blast is 25% failed (judged after 100 sent) or 2% STOP, the same as Lost and Lapse. December blasts failed 21.5% on a client’s first blast and 14.4% on her second, so the default 5% would pause Gifting almost at once.','Gifting has no gap rule, so clients who already had a December blast are in the list.','The header is the gifting image.','The gift voucher is valid at all UAE salons, for any service. Minimum AED 200, valid 6 months.','The friend offer terms are ruled (see Friend referrals): 20% off hair services, minimum spend AED 200, 6 months from the referral.','Five ideas: Gift Voucher, Blow-dry Package, Treatment Package, Keratin & Smoothing Treatment and Gift a Friend. The AED 499 Mix and Match gift is out, and the Home Care Bundle stays dropped (Kate, 15 Dec: “wala nang mix and match”).','The send window for this blast is 11:00 to 20:00, set on the blast in the sender.'],
+  open:['Keratin & Smoothing Treatment as a gift: the price and the December offer are not known yet. Kate answers both before the wording is final.','VAT: not answered yet.','Who sees the friend referral list? Kate decides the level.','The brand review of the approved template wording is not recorded on this page.','The reply workflow has two gaps (read on 18 Dec 2026, still open on 21 Dec): after its 1 hour wait nothing fires if the team has not replied, and it assigns to the Call Center even when a person already owns the chat. It is also not tested on the Kate Test contact. With 4,832 clients in one day these matter more. Kate decides whether to add a call-back and an owner check.','Call centre load: other December blasts got a reply from about 6 in 100 clients, so expect about 290 chats from 4,832 (an estimate). The busiest day so far was 236 chats opened, on 17 Dec. The capacity of the call centre itself is not known.','A client who gets two blasts can tap a button of either. The chat counter keeps a tap on an old blast’s button with that blast; Lost and Lapse share their button names, so they cannot be told apart.'],
+  steps:'Two batches, 1 PM and 3 PM, then the flagged last',handover:true}
 };
 var P=PAGES[CFG_ID];
 function whyHtml(){
@@ -2457,6 +2459,7 @@ function whyHtml(){
 function finishLine(){
   var f=forecast();
   if(B.id==='blowdry'&&!ex())return 'Finishes about '+blowRange()+'.';
+  if(B.id==='gifting'&&gifEnd()!=null)return 'Batch 1 goes at 13:00 and batch 2 at 15:00, Dubai time. At about '+fmt(PACE)+' an hour, batch 2 and the flagged clients finish about '+hm(gifEnd())+'.';
   var fin=f.fin[B.id];
   return fin?'Forecast finish '+(fin.d===0?'':DAYD[fin.d]+', ')+hm(fin.t)+'.':'Does not finish by 24 Dec 2026 at this pace.';
 }
@@ -2702,7 +2705,7 @@ function sendSec(){
   var senderTxt=B.id==='blowdry'?'Nothing is waiting. It is pointed at this blast.':'Nothing is waiting. It is pointed at blow-dry now. It is pointed here on '+B.date+'.';
   if(s){
     var tr=tried(s),q=sum(s.queued),fp=pc(sum(s.bad),tr),sp=pc(sum(s.stop),tr);
-    tiles='<div><small>Sender</small><b class="good">On</b><span>Sending about '+fmt(PACE)+' an hour (limit set to 801 tries).</span></div>'+
+    tiles='<div><small>Sender</small><b class="good">On</b><span>Sending about '+fmt(PACE)+' an hour (the pace seen on 17 Dec).</span></div>'+
      '<div><small>Failure gate</small><b>'+fp.toFixed(1)+'% of '+g.fail+'%</b><span>'+fmt(sum(s.bad))+' of '+fmt(tr)+' did not arrive. '+(fp<g.fail?'Under the limit.':'Over the limit, the sender pauses.')+' STOP '+sp.toFixed(1)+'% of '+g.stop+'%.'+(g.set?'':' Default gate, not set for this blast.')+'</span></div>'+
      '<div><small>Still to send</small><b>'+fmt(q)+'</b><span>'+(B.id==='blowdry'?'Wave 1 only. Wave 2 is not queued.':'Of '+fmt(qN(B))+' in the queue.')+'</span></div>'+
      '<div><small>Finishes</small><b>about '+esc(finTxt(B.id).replace(' 2026',''))+'</b><span>'+fmt(q)+' ÷ '+fmt(PACE)+' an hour, inside '+B.hours+'.</span></div>';
@@ -2713,7 +2716,7 @@ function sendSec(){
   }else{
     tiles='<div><small>Sender</small><b class="good">On</b><span>'+esc(senderTxt)+'</span></div>'+
      '<div><small>Failure gate</small><b>'+g.fail+'% failed</b><span>Pauses at '+g.fail+'% failed (after '+g.min+' sent) or '+g.stop+'% STOP. '+(g.set?'Set for this blast.':'Sender default, not set for this blast yet.')+'</span></div>'+
-     '<div><small>Pace</small><b>'+fmt(PACE)+' an hour</b><span>Accepted messages on 11 Dec. The sender limit is 801 tries an hour.</span></div>'+
+     '<div><small>Pace</small><b>'+fmt(PACE)+' an hour</b><span>Accepted messages seen on 17 Dec: Lapse 999 sent 2,585 in one hour.</span></div>'+
      '<div><small>Hours</small><b>'+esc(B.hours)+'</b><span>Dubai. The worker runs 9:00 to 18:59.</span></div>';
   }
   if(!s&&window.decSendHtml)tiles='';   // before the first send the real panel below says it all; these tiles were typed defaults (5% gate, 'pointed at blow-dry')
@@ -2903,8 +2906,16 @@ function applyLive(id,d){
       b.splits=[{l:'Tier B, no colour in 24 months',s:'Tier B',plan:mix.B.slice()}];
       b.groups=[['Tier B, no colour in 24 months',sum(mix.B)]];
     }else if(id==='gifting'){
-      b.groups=[['One message for everyone',tot]];
-      b.splits=[{l:'Sent first',s:'Sent first',plan:b.plan.map(function(x,i){return x-(b.flag?b.flag[i]:0)})},{l:'Flagged, sent last (Meta refused her on Friday)',s:'Flagged, last',plan:(b.flag||[0,0,0,0]).slice(),note:'Last in the queue'}];
+      /* the two batches (Kate, 21 Dec 2026): dec_blast_list.grp is b1-1pm, b2-3pm, w5-retry-held (flagged, last) and x-stopped (opted out since the list was built, never sent), by salon.
+         Read from grpwave of dec_blast_live. The groups by December blast history stay as typed in BL (they are not in the function). */
+      var gw=d.grpwave||{},gsum=function(g){var o=gw[g];return o?SN.map(function(_,i){return ((o.w1||[])[i]||0)+((o.w2||[])[i]||0)}):[0,0,0,0]};
+      var g1=gsum('b1-1pm'),g2=gsum('b2-3pm'),g3=gsum('w5-retry-held'),g4=gsum('x-stopped');
+      if(sum(g1)+sum(g2)>0){
+        b.plan=b.plan.map(function(x,i){return Math.max(0,x-g4[i])});
+        b.splits=[{l:'Batch 1, goes at 1 PM',s:'Batch 1',plan:g1,note:'goes first'},{l:'Batch 2, goes at 3 PM',s:'Batch 2',plan:g2,note:'goes at the end'},{l:'Flagged, sent last (Meta refused her before)',s:'Flagged, last',plan:g3,note:'last in the queue'}];
+      }else{
+        b.splits=[{l:'One message for everyone, the list is not split into batches',s:'Everyone',plan:b.plan.slice()}];
+      }
     }else if(id==='smoothing'){
       b.groups=[['Everyone with a blow-dry or smoothing this year',tot]];
     }
