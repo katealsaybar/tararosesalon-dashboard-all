@@ -1,0 +1,4 @@
+-- Undo gift_salon_optional. Gifts saved without a salon must be given one first, or the last line fails.
+-- update public.gifts set salon = 'SAA' where salon is null;   -- pick the right salon, or fix by hand
+-- alter table public.gifts alter column salon set not null;
+-- gift_save: put p ->> 'salon' back in place of nullif(p ->> 'salon', '') in the insert.

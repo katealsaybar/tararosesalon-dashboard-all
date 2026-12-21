@@ -176,7 +176,7 @@ html.mx-embed #gtApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
         tx('rcv', 'Receiver', function (g) { return g.receiver; }),
         tx('st', 'State', function (g) { return STT[stateOf(g)]; }, function (g) { var s = stateOf(g); return '<span class="st s-' + s + '">' + STT[s] + '</span>'; }),
         dc('exp', 'Expires', function (g) { return g.expires_on; }),
-        tx('salon', 'Salon', function (g) { return SALON[g.salon] || g.salon; }, null, true),
+        tx('salon', 'Salon', function (g) { return SALON[g.salon] || g.salon || 'All salons'; }, null, true),
         tx('by', 'Sold by', function (g) { return (g.sold_by || '') + (g.via ? ', ' + g.via : ''); }, null, true),
         tx('to', 'Card goes to', function (g) { return g.delivery_to === 'rcv' ? 'Receiver' : 'Giver'; }, null, true),
         tx('nm', 'Giver name shown', function (g) { return g.named ? 'Yes' : 'No'; }, null, true),

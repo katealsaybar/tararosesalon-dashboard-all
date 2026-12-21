@@ -581,7 +581,7 @@ function phoneOk(p){ var d = String(p).replace(/[^\d+]/g, ''); return /^(\+9715\
 function itemName(){ if (S.kind === 'ot') return S.other || ''; return CAT[S.kind] ? CAT[S.kind].phorest : ''; }
 function giftLabel(){ if (!S.kind) return ''; if (S.kind === 'vo') return 'Gift Voucher' + (S.amt ? ', AED ' + n0(S.amt) : ''); if (S.kind === 'bd') return 'Blow-dry package' + (S.len ? ', ' + S.len : ''); var o = OTHERS.filter(function (x) { return x[0] === S.other; })[0]; return o ? o[1] : 'Another gift'; }
 function ok(i){
-  if (i === 0) { if (!S.salon) return false; var co = chosenOffer(); if (co && co.price && !(S.price > 0)) return false; return S.kind === 'vo' ? S.amt >= 200 : S.kind === 'bd' ? true : S.kind === 'ot' ? !!S.other : false; }
+  if (i === 0) { var co = chosenOffer(); if (co && co.price && !(S.price > 0)) return false; return S.kind === 'vo' ? S.amt >= 200 : S.kind === 'bd' ? true : S.kind === 'ot' ? !!S.other : false; }
   if (i === 1) return (S.newR ? S.rname.trim().length > 1 && phoneOk(S.rphone) : S.rpick) && (S.newG || S.gpick) && S.gname.trim().length > 1 && phoneOk(S.gphone);
   return true;
 }
@@ -596,7 +596,6 @@ var VIEW = [
     else h = '<h2 class="q">Find a gift</h2><input class="in" id="oq" type="search" placeholder="Search gifts" aria-label="Search gifts" value="' + esc(S.oq) + '"><div class="opts list" id="offerList">' + offerRows() + '</div>';
     if (S.kind === 'vo') h += '<label class="lab">Amount in AED, from 200</label><div class="chips">' + [200, 300, 500, 1000, 1500].map(function (a) { return chip('amt', a, S.amt, n0(a)); }).join('') + '</div><input class="in" id="amtIn" inputmode="numeric" placeholder="Other amount" value="' + ([200, 300, 500, 1000, 1500].indexOf(S.amt) < 0 && S.amt ? S.amt : '') + '" style="margin-top:10px;max-width:220px"><div class="err" id="amtErr">' + (S.amt && S.amt < 200 ? 'The minimum is AED 200.' : '') + '</div>';
     if (chosen && chosen.price) h += '<label class="lab" for="priceIn">Price in AED, as rung up</label><input class="in" id="priceIn" inputmode="numeric" placeholder="e.g. 1,650" value="' + (S.price || '') + '" style="max-width:220px">';
-    if (chosen) h += '<label class="lab">You are selling at</label><div class="chips">' + SALONS.map(function (x) { return chip('salon', x[0], S.salon, x[1]); }).join('') + '</div>';
     return h + nav();
   },
   function () {
@@ -773,7 +772,7 @@ function sb(){ return window.TRSAuth ? window.TRSAuth.client() : null; }
 async function whoAmI(){ if (SELLER) return SELLER; try { var m = await window.TRSAuth.me(); if (m && m.name) SELLER = m.name; } catch (e) {} if (!SELLER) { try { var u = (await sb().auth.getUser()).data.user; if (u && u.email) SELLER = u.email.split('@')[0].replace(/[._]+/g, ' '); } catch (e) {} } return SELLER; }
 function payload(){
   var o = chosenOffer(), e = expOf(o), amount = S.kind === 'vo' ? S.amt : S.kind === 'bd' ? 2500 : o.kd === 'ds' ? 0 : (S.price || 0);
-  return {code:S.code, kind:o.kd, item:itemName(), label:giftLabel(), amount:amount, use_at:'', hair_length:S.kind === 'bd' ? S.len : '', salon:S.salon, sold_by:SELLER,
+  return {code:S.code, kind:o.kd, item:itemName(), label:giftLabel(), amount:amount, use_at:'', hair_length:'', salon:'', sold_by:SELLER,
     giver_name:giverName().trim(), giver_phone:giverPhone().trim(), giver_email:(S.gemail || '').trim(), delivery_to:'giv', receiver_name:S.rname.trim(), receiver_phone:S.rphone.trim(), receiver_email:(S.remail || '').trim(),
     named:true, message:S.msgOn ? S.msg.trim() : '', expires_text:e.text, expires_on:e.on ? iso(e.on) : ''};
 }
@@ -799,7 +798,7 @@ async function doUndo(){
 }
 async function doSent(){
   if (PR) { S.sent = true; draw(); toast('Practice: marked as sent'); return; }
-  try { var r = await sb().rpc('gift_event_add', {p_code: S.code, p_kind: 'sent', p_detail: 'Card sent by hand to the giver.', p_salon: S.salon}); if (r.error) throw new Error(r.error.message); S.sent = true; draw(); toast('Marked as sent'); }
+  try { var r = await sb().rpc('gift_event_add', {p_code: S.code, p_kind: 'sent', p_detail: 'Card sent by hand to the giver.', p_salon: ''}); if (r.error) throw new Error(r.error.message); S.sent = true; draw(); toast('Marked as sent'); }
   catch (e) { toast('Not marked. Try again.'); }
 }
 function fb(txt){ var a = document.createElement('textarea'); a.value = txt; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); toast('Copied'); } catch (e) { toast('Copy it by hand'); } a.remove(); }
