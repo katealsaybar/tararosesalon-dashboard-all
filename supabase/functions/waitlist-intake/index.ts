@@ -14,7 +14,9 @@ const pick = (o: Record<string, unknown>, keys: string[], max: number): string |
   for (const k of keys) {
     const v = o[k];
     if (v == null) continue;
-    const s = (Array.isArray(v) ? v.join(', ') : String(v)).replace(/\s+/g, ' ').trim();
+    // Gravity Forms choice labels can carry an invisible word joiner (U+2060) or other zero-width marks (seen on the
+    // branch, 21 Dec 2026). Strip them so the same branch is always the same text on the dashboard.
+    const s = (Array.isArray(v) ? v.join(', ') : String(v)).replace(/[\u200B-\u200D\u2060\uFEFF\u00AD]/g, '').replace(/\s+/g, ' ').trim();
     if (s) return s.slice(0, max);
   }
   return null;
