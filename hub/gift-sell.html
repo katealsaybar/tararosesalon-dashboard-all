@@ -551,14 +551,12 @@ function expOf(o){ if (o.r === 'fx') return {text:dl(FX), on:FX}; if (o.r === 'f
 var CAT = {
   vo:{t:'Gift Voucher', s:'From AED 200. Six months. Hair services, beauty services or retail.', phorest:'Voucher GV-0001'},
   bd:{t:'Blow-dry package', s:'AED 2,500. Three months.', phorest:'DEC26_Unlimited Blow-dry_3 Months_GV'},
-  ot:{t:'Another gift', s:'A package, course or offer.', phorest:''}
+  ot:{t:'Another gift', s:'An offer.', phorest:''}
 };
-var OTHERS = [['DEC26_Treatment Course_3_GV', 'Treatment package, 3 sessions'], ['DEC26_Treatment Course_5_GV', 'Treatment package, 5 sessions'], ['DEC26_Gift a Friend 20%_GV', 'Gift a Friend, 20% off hair services']];
+var OTHERS = [['DEC26_Gift a Friend 20%_GV', 'Gift a Friend, 20% off hair services']];
 var OFFERS = [
   {k:'vo', kd:'vo', r:'m6', t:'Gift Voucher', s:'From AED 200. Six months. Hair services, beauty services or retail.'},
   {k:'bd', kd:'bd3', r:'m3', t:'Blow-dry package', s:'AED 2,500. Three months.'},
-  {k:'ot', kd:'t3', r:'first6', price:1, o:'DEC26_Treatment Course_3_GV', t:'Treatment package, 3 sessions', s:'Three sessions.'},
-  {k:'ot', kd:'t5', r:'first6', price:1, o:'DEC26_Treatment Course_5_GV', t:'Treatment package, 5 sessions', s:'Five sessions.'},
   {k:'ot', kd:'ds', r:'m6', o:'DEC26_Gift a Friend 20%_GV', t:'Gift a Friend, 20% off hair services', s:'For the friend. Minimum spend AED 200. Six months from the referral.'}
 ];
 function expiry(){ var o = OFFERS.filter(offerOn)[0]; return o ? expOf(o).text : ''; }
