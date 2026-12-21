@@ -111,6 +111,9 @@ html.mx-embed #gtApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
   function fd(iso) { if (!iso) return ''; var p = String(iso).slice(0, 10).split('-'); return +p[2] + ' ' + MON[+p[1] - 1] + ' ' + p[0]; }
   function fdt(ts) { var o = dubai(new Date(ts)); return +o.day + ' ' + MON[+o.month - 1] + ' ' + o.year + ' ' + o.hour + ':' + o.minute; }
   function n0(n) { return Number(n || 0).toLocaleString('en-GB'); }
+  /* paid = g.amount (what was rung up in Phorest); value = what the voucher is worth. Older gifts have no value, so it is the paid amount. */
+  function valOf(g) { return +g.value || +g.amount || 0; }
+  function bonusOf(g) { var d = valOf(g) - (+g.amount || 0); return d > 0 ? d : 0; }
   function has(g, k) { return (g.events || []).some(function (e) { return e.kind === k; }); }
   function lastOf(g, k) { var r = null; (g.events || []).forEach(function (e) { if (e.kind === k) r = e; }); return r; }
   function stateOf(g) {
@@ -169,12 +172,13 @@ html.mx-embed #gtApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
     var dc = function (k, l, get, x) { return {k: k, l: l, t: 'date', x: x, raw: function (g) { return get(g) || ''; }, disp: function (g) { return fd(get(g)) || 'Not fixed'; }, cell: function (g) { return esc(fd(get(g)) || 'Six months from first visit'); }}; };
     T = TRSheet.table({id: 'gifts', el: '#gtTbl', limit: 10, rows: rows,
       after: function (TT, rs) { TRSheet.pager('#gtPg', TT, rs, 'gifts'); var c = $('#gtClear'); if (c) c.hidden = !TT.active(); },
-      total: function (rs) { var a = 0; rs.forEach(function (g) { a += +g.amount || 0; }); return {code: '<b>Total: ' + rs.length + ' gift' + (rs.length === 1 ? '' : 's') + '</b>', aed: n0(a)}; },
+      total: function (rs) { var a = 0, v = 0; rs.forEach(function (g) { a += +g.amount || 0; v += valOf(g); }); return {code: '<b>Total: ' + rs.length + ' gift' + (rs.length === 1 ? '' : 's') + '</b>', aed: n0(a), val: n0(v)}; },
       cols: [
         tx('code', 'Gift code', function (g) { return g.code; }, function (g) { return '<button type="button" class="codebtn" data-open="' + esc(g.code) + '">' + esc(g.code) + '</button>'; }),
         dc('sold', 'Sold', function (g) { return isoD(new Date(g.sold_at)); }),
         tx('gift', 'Gift', function (g) { return g.label; }),
-        {k: 'aed', l: 'AED', t: 'num', raw: function (g) { return +g.amount || 0; }, disp: function (g) { return +g.amount ? n0(g.amount) : (g.kind === 'ds' ? '20% off' : 'Not set'); }, cell: function (g) { return esc(+g.amount ? n0(g.amount) : (g.kind === 'ds' ? '20% off' : 'Not set')); }},
+        {k: 'aed', l: 'Paid (AED)', t: 'num', raw: function (g) { return +g.amount || 0; }, disp: function (g) { return +g.amount ? n0(g.amount) : (g.kind === 'ds' ? '20% off' : 'Not set'); }, cell: function (g) { return esc(+g.amount ? n0(g.amount) : (g.kind === 'ds' ? '20% off' : 'Not set')); }},
+        {k: 'val', l: 'Value (AED)', t: 'num', raw: function (g) { return valOf(g); }, disp: function (g) { return valOf(g) ? n0(valOf(g)) : (g.kind === 'ds' ? '20% off' : 'Not set'); }, cell: function (g) { return esc(valOf(g) ? n0(valOf(g)) : (g.kind === 'ds' ? '20% off' : 'Not set')) + (bonusOf(g) ? ' <span class="st s-sent" title="Added value">+' + n0(bonusOf(g)) + '</span>' : ''); }},
         tx('giver', 'Giver', function (g) { return g.giver; }),
         tx('rcv', 'Receiver', function (g) { return g.receiver; }),
         tx('st', 'State', function (g) { return STT[stateOf(g)]; }, function (g) { var s = stateOf(g); return '<span class="st s-' + s + '">' + STT[s] + '</span>'; }),
@@ -200,7 +204,7 @@ html.mx-embed #gtApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
     var used = has(g, 'used'), sent = has(g, 'sent');
     var steps = ev.map(function (e) { var w = {saved: 'Saved', sent: 'Card sent', used: 'Redeemed', note: 'Note', cancelled: 'Removed'}[e.kind] || e.kind; return '<li><time>' + esc(fdt(e.at)) + '</time><span><b>' + w + '</b>' + (e.by ? ' by ' + esc(e.by) : '') + (e.salon ? ', ' + esc(SALON[e.salon] || e.salon) : '') + (e.detail ? '. ' + esc(e.detail) : '') + '</span></li>'; }).join('');
     el.innerHTML = '<section class="det" id="gtCard" aria-label="Gift ' + esc(g.code) + '"><div class="code">' + esc(g.code) + ' <span class="st s-' + s + '">' + STT[s] + '</span></div><h2>' + esc(g.label) + '</h2>' +
-      '<dl><dt>From</dt><dd>' + esc(g.giver) + (g.named ? '' : ' (name hidden on the card)') + '</dd><dt>To</dt><dd>' + esc(g.receiver) + '</dd><dt>Card goes to</dt><dd>' + (g.delivery_to === 'rcv' ? 'The receiver' : 'The giver, to pass on') + '</dd><dt>Value</dt><dd>' + (+g.amount ? 'AED ' + n0(g.amount) : (g.kind === 'ds' ? '20% off hair services' : 'Not set')) + '</dd><dt>Use by</dt><dd>' + esc(g.expires_text) + '</dd><dt>Phorest</dt><dd>' + esc(phLong(g)) + '</dd><dt>Sold</dt><dd>' + esc(fdt(g.sold_at)) + ', ' + esc(SALON[g.salon] || g.salon) + ', ' + esc(g.sold_by || '') + '</dd>' + (g.use_at ? '<dt>Use at</dt><dd>' + esc(g.use_at) + '</dd>' : '') + '</dl>' +
+      '<dl><dt>From</dt><dd>' + esc(g.giver) + (g.named ? '' : ' (name hidden on the card)') + '</dd><dt>To</dt><dd>' + esc(g.receiver) + '</dd><dt>Card goes to</dt><dd>' + (g.delivery_to === 'rcv' ? 'The receiver' : 'The giver, to pass on') + '</dd><dt>' + (bonusOf(g) ? 'Paid' : 'Value') + '</dt><dd>' + (+g.amount ? 'AED ' + n0(g.amount) : (g.kind === 'ds' ? '20% off hair services' : 'Not set')) + '</dd>' + (bonusOf(g) ? '<dt>Value</dt><dd>AED ' + n0(valOf(g)) + ' (AED ' + n0(bonusOf(g)) + ' added value)</dd>' : '') + '<dt>Use by</dt><dd>' + esc(g.expires_text) + '</dd><dt>Phorest</dt><dd>' + esc(phLong(g)) + '</dd><dt>Sold</dt><dd>' + esc(fdt(g.sold_at)) + ', ' + esc(SALON[g.salon] || g.salon) + ', ' + esc(g.sold_by || '') + '</dd>' + (g.use_at ? '<dt>Use at</dt><dd>' + esc(g.use_at) + '</dd>' : '') + '</dl>' +
       '<b>Steps</b><ul class="steps">' + steps + '</ul>' +
       '<div class="acts">' + (sent ? '' : '<button class="btn pri" type="button" data-do="sent">Mark as sent</button>') + (used ? '' : '<button class="btn" type="button" data-do="usedgo">Mark as redeemed</button>') + '<button class="btn" type="button" data-do="notego">Add a note</button><span style="flex:1"></span><button class="btn" type="button" data-do="close">Close</button></div>' +
       '<div id="gtAsk"></div></section>';
@@ -219,8 +223,8 @@ html.mx-embed #gtApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
   }
   function csvq(v) { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
   function csv() {
-    var rs = T.rows(), head = ['Gift code', 'Sold', 'Gift', 'AED', 'Giver', 'Receiver', 'State', 'Phorest', 'Expires', 'Salon', 'Sold by', 'Card goes to', 'Giver name shown', 'Message'];
-    var lines = [head].concat(rs.map(function (g) { return [g.code, fd(isoD(new Date(g.sold_at))), g.label, g.amount, g.giver, g.receiver, STT[stateOf(g)], phText(g), g.expires_on ? fd(g.expires_on) : g.expires_text, SALON[g.salon] || g.salon || 'All salons', g.sold_by, g.delivery_to === 'rcv' ? 'Receiver' : 'Giver', g.named ? 'Yes' : 'No', g.has_message ? 'Yes (private)' : 'None']; }));
+    var rs = T.rows(), head = ['Gift code', 'Sold', 'Gift', 'Paid AED', 'Value AED', 'Giver', 'Receiver', 'State', 'Phorest', 'Expires', 'Salon', 'Sold by', 'Card goes to', 'Giver name shown', 'Message'];
+    var lines = [head].concat(rs.map(function (g) { return [g.code, fd(isoD(new Date(g.sold_at))), g.label, g.amount, valOf(g), g.giver, g.receiver, STT[stateOf(g)], phText(g), g.expires_on ? fd(g.expires_on) : g.expires_text, SALON[g.salon] || g.salon || 'All salons', g.sold_by, g.delivery_to === 'rcv' ? 'Receiver' : 'Giver', g.named ? 'Yes' : 'No', g.has_message ? 'Yes (private)' : 'None']; }));
     var blob = new Blob(['﻿' + lines.map(function (l) { return l.map(csvq).join(','); }).join('\r\n')], {type: 'text/csv'}), a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = 'gifts.csv'; document.body.appendChild(a); a.click(); a.remove();
   }
