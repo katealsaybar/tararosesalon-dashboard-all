@@ -115,7 +115,7 @@ textarea.in{padding:10px 14px;min-height:92px;resize:vertical}
 .gc .band h1{margin:0;font-size:6.2mm;font-weight:800;letter-spacing:.9mm;line-height:1.2}
 .gc p{color:#1c1c1f}
 .gc .band p{color:#1c1c1f;margin:0;font-size:2.4mm;letter-spacing:.45mm;text-transform:uppercase}
-.gc .r{display:flex;gap:6mm;margin-bottom:2.6mm}
+.gc .r{display:flex;gap:6mm;margin-bottom:2.2mm}
 .gc .f{flex:1;border-bottom:.35mm dotted #1c1c1f;padding-bottom:.7mm;min-height:6.2mm;font-size:3.3mm;letter-spacing:.22mm;text-transform:uppercase}
 .gc .f span{font-weight:400}.gc .f b{font-weight:500}
 .gc .lst{margin:0 0 2mm;padding:0;list-style:none;columns:2;column-gap:5mm;font-size:2.55mm;line-height:1.5;letter-spacing:.1mm}
@@ -126,6 +126,7 @@ textarea.in{padding:10px 14px;min-height:92px;resize:vertical}
 .gc .serial{text-align:right;font-size:2.5mm;letter-spacing:.3mm;margin:1.6mm 0 0}
 .gc .foot{margin-top:auto;text-align:center;font-size:2.4mm;letter-spacing:.2mm;text-transform:uppercase;line-height:1.5}
 .gc .foot b{font-weight:600}
+.gc .tq{display:flex;align-items:center;justify-content:center;gap:3mm;margin-top:1.2mm}.gc .tq img{width:14mm;height:14mm;flex:none;display:block}.gc .tq .terms{margin-top:0;text-align:left;max-width:112mm}
 .gc .terms{margin-top:1mm;text-transform:none;letter-spacing:0;font-size:2.05mm;color:#4a4a4f;line-height:1.35}
 .vbtn{display:block;width:100%;padding:0;border:0;background:none;cursor:pointer;text-align:left;margin-top:14px}
 .vbtn .vh{display:block;position:relative;overflow:hidden;border-radius:4px;box-shadow:0 14px 30px -18px rgba(0,0,0,.55);transition:transform .22s ease,box-shadow .22s ease}
@@ -683,7 +684,7 @@ function cwho(){
 function cmsg(){ return '<div class="msg">MESSAGE:<i>' + esc(S.msgOn ? S.msg : '') + '</i></div>'; }
 function cardHtml(){
   var top = '<div class="gc"><div class="frame"><div class="panel"><div class="logo"><i></i><b>TARA ROSE</b><span>SALONS</span></div>';
-  var foot = function (terms) { return '<div class="serial">GIFT CODE ' + esc(S.code) + '</div><div class="foot">www.tararosesalon.com &nbsp;|&nbsp; @tararosesalon<br><b>Book your appointment: +971 58 155 9679</b><div class="terms">' + terms + ' Full terms at tararosesalon.com/gift-terms</div></div></div></div></div>'; };
+  var foot = function (terms) { return '<div class="serial">GIFT CODE ' + esc(S.code) + '</div><div class="foot">www.tararosesalon.com &nbsp;|&nbsp; @tararosesalon<br><b>Book your appointment: +971 58 155 9679</b><div class="tq"><img src="/assets/gift-terms-qr.png" alt="Scan for the full terms" onerror="this.remove()"><div class="terms">' + terms + ' Scan the code for the full terms, or go to tararosesalon.com/gift-terms</div></div></div></div></div></div>'; };
   if (S.kind === 'vo') return top + '<div class="band"><h1>GIFT VOUCHER</h1><p>Use at any UAE salon</p></div>' + cwho() +
     '<div class="r"><div class="f"><span>VALUE:</span> <b>AED ' + n0(S.amt || 0) + '</b></div><div class="f"><span>DATE:</span> <b>' + esc(ds(NOWD)) + '</b></div></div><div class="r"><div class="f"><span>VALID AT:</span> <b>All UAE salons</b></div></div><div class="r"><div class="f"><span>FOR:</span> <b>Hair services, beauty services or retail</b></div></div>' + '<div class="r"><div class="f"><span>USE ON OR BEFORE:</span> <b>' + esc(expiry()) + '</b></div></div>' + cmsg() +
     foot('Saadiyat, Khalifa City A, Motor City and Al Quoz. Valid for six months from ' + dl(NOWD) + '.');
