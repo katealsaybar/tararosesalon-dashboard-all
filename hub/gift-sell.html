@@ -581,7 +581,7 @@ function phoneOk(p){ var d = String(p).replace(/[^\d+]/g, ''); return /^(\+9715\
 function itemName(){ if (S.kind === 'ot') return S.other || ''; return CAT[S.kind] ? CAT[S.kind].phorest : ''; }
 function giftLabel(){ if (!S.kind) return ''; if (S.kind === 'vo') return 'Gift Voucher' + (S.amt ? ', AED ' + n0(S.amt) : ''); if (S.kind === 'bd') return 'Blow-dry package' + (S.len ? ', ' + S.len : ''); var o = OTHERS.filter(function (x) { return x[0] === S.other; })[0]; return o ? o[1] : 'Another gift'; }
 function ok(i){
-  if (i === 0) { if (!S.salon) return false; var co = chosenOffer(); if (co && co.price && !(S.price > 0)) return false; return S.kind === 'vo' ? S.amt >= 200 : S.kind === 'bd' ? !!S.len : S.kind === 'ot' ? !!S.other : false; }
+  if (i === 0) { if (!S.salon) return false; var co = chosenOffer(); if (co && co.price && !(S.price > 0)) return false; return S.kind === 'vo' ? S.amt >= 200 : S.kind === 'bd' ? true : S.kind === 'ot' ? !!S.other : false; }
   if (i === 1) return (S.newR ? S.rname.trim().length > 1 && phoneOk(S.rphone) : S.rpick) && (S.newG || S.gpick) && S.gname.trim().length > 1 && phoneOk(S.gphone);
   return true;
 }
@@ -595,7 +595,6 @@ var VIEW = [
     if (chosen) h = '<h2 class="q">Find a gift</h2><div class="opts list"><button type="button" class="opt" aria-pressed="true" data-clear="1"><b>' + chosen.t + '</b><small>' + chosen.s + ' Tap to change.</small></button></div>';
     else h = '<h2 class="q">Find a gift</h2><input class="in" id="oq" type="search" placeholder="Search gifts" aria-label="Search gifts" value="' + esc(S.oq) + '"><div class="opts list" id="offerList">' + offerRows() + '</div>';
     if (S.kind === 'vo') h += '<label class="lab">Amount in AED, from 200</label><div class="chips">' + [200, 300, 500, 1000, 1500].map(function (a) { return chip('amt', a, S.amt, n0(a)); }).join('') + '</div><input class="in" id="amtIn" inputmode="numeric" placeholder="Other amount" value="' + ([200, 300, 500, 1000, 1500].indexOf(S.amt) < 0 && S.amt ? S.amt : '') + '" style="margin-top:10px;max-width:220px"><div class="err" id="amtErr">' + (S.amt && S.amt < 200 ? 'The minimum is AED 200.' : '') + '</div>';
-    if (S.kind === 'bd') h += '<label class="lab">Hair length</label><div class="chips">' + ['Short', 'Medium', 'Long', 'X-long'].map(function (l) { return chip('len', l, S.len, l); }).join('') + '</div>';
     if (chosen && chosen.price) h += '<label class="lab" for="priceIn">Price in AED, as rung up</label><input class="in" id="priceIn" inputmode="numeric" placeholder="e.g. 1,650" value="' + (S.price || '') + '" style="max-width:220px">';
     if (chosen) h += '<label class="lab">You are selling at</label><div class="chips">' + SALONS.map(function (x) { return chip('salon', x[0], S.salon, x[1]); }).join('') + '</div>';
     return h + nav();
