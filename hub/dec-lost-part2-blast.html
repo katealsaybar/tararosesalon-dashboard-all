@@ -1540,6 +1540,10 @@ a.db-slot{color:inherit;text-decoration:none}
 .db-fnr.head{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted2);padding-top:4px}
 .db-fnr .db-hn{justify-content:flex-end;font-size:15px}
 .db-fl2{font-size:15px;font-weight:600}
+/* Kate, 21 Dec 2026: "dapat explained, an i button, when you hover over it may lalabas na why/information bakit ganon ang bilang" (and "across all blasts"). The i reuses the page's hover card (.hv + data-tip): hover or focus on a computer, tap on a phone. */
+.db-i{display:inline-flex;align-items:center;justify-content:center;position:relative;width:18px;height:18px;margin:0 0 0 7px;padding:0;border:1px solid var(--muted2);border-radius:50%;background:transparent;color:var(--muted);font:600 11px/1 Georgia,'Times New Roman',serif;font-style:italic;cursor:help;vertical-align:middle;text-transform:none;letter-spacing:0}
+.db-i::after{content:'';position:absolute;inset:-13px}
+.db-i:hover,.db-i:focus-visible{border-color:var(--accent);color:var(--text);outline:none;box-shadow:0 0 0 1px var(--accent)}
 .db-fnb{height:14px;border-radius:7px;background:var(--surface2);overflow:hidden}
 .db-fnb i{display:block;height:100%;border-radius:7px}
 .db-fnf{justify-self:end}
@@ -2266,6 +2270,19 @@ function RES(b,mode){
 function resWord(r){return r?(r.real?'Real data, read 14 Dec 2026':'Example numbers, made up'):'Waiting for the first send'}
 /* the funnel steps. feed = what supplies it today */
 var FEED={list:['live','dec_blast_list'],sent:['live','dec_send_jobs'],arr:['live','dec_send_jobs, delivery status from respond.io'],wrote:['live','respond.io chats (dec_blast_chat, read about every 2 minutes) and lost_wa_status last_in, whichever is higher'],booked:['live','client_bookings (Phorest, six times a day)'],paid:['live','sales_transaction_lines (Phorest, nightly)']};
+/* the i button: its text is the reason for the number, written from the numbers on screen and from the rule in dec_blast_live_core (migrations/dec_blast_live_phorest_booked_at.sql). Plain text only (the hover card shows text, not markup). */
+function infoI(t){return '<button type="button" class="db-i hv" data-tip="'+esc(t)+'" aria-label="Why this number">i</button>'}
+function whyStep(x){
+  var n=x.n,base=x.pct!=null?' That is '+x.pct+'% of '+x.pbase+'.':'',gift=window.DEC_PAGE_BLAST==='dec-gifting';
+  if(n==null)return x.l+': fills in after the first message goes out.';
+  if(x.k==='list')return fmt(n)+' clients are on this blast\'s list: the people the rules picked to get it. Clients the rules left out are not counted.';
+  if(x.k==='sent')return fmt(n)+' messages have gone out.'+base+' The rest of the list has not been sent yet: still waiting, held back, or failed.';
+  if(x.k==='arr')return fmt(n)+' messages reached her phone (delivered or read).'+base+' The others did not arrive: no WhatsApp on that number, a wrong number, or WhatsApp refused it.';
+  if(x.k==='wrote')return fmt(n)+' clients replied or tapped a button, each counted once. Read from respond.io chats about every 2 minutes.'+base;
+  if(x.k==='booked')return fmt(n)+' clients booked an appointment in Phorest after this blast reached them (any service, any date, a same day walk in too), or paid at the till.'+base+' A client who was already booked before the blast reached her is not counted. It is not only this offer: any booking counts, and an appointment still to come counts before she has paid.';
+  if(x.k==='paid')return (n?fmt(n)+' clients spent at the till in Phorest (services and retail) from the day of their first send.'+base+' It is any spend, not only this offer.':'Nobody has paid at the till yet. The clients who booked may be coming on a later day, and Phorest sales are read a few times a day.')+(gift?' A gift voucher shows in Phorest only after it is rung up.':'');
+  return x.l;
+}
 function funnel(b,mode){
   var r=RES(b,mode);
   var rows=[
@@ -2313,16 +2330,16 @@ function hero(b,f){
   var r=f.r;
   if(!r)return '<div class="db-hero"><div class="db-hk">Booked or came in, per 100 messaged</div><div class="db-hn"><span class="db-wait">Waiting for the first send</span></div>'+dots(0)+'<div class="db-hl">Fills in as soon as the first message goes out.</div></div>';
   var sN=sum(r.sent),bN=sum(r.booked),per=sN?bN/sN*100:0,reached=pc(sum(r.arr),sN);
-  return '<div class="db-hero"><div class="db-hk">Booked or came in, per 100 messaged</div><div class="db-hn"><b>'+(Math.round(per*10)/10).toFixed(1)+'</b> <span>per 100</span></div><div class="db-hl">'+fmt(bN)+' of '+fmt(sN)+' clients booked or came in</div>'+dots(per)+'<div class="db-hl"><span>Reached '+reached+'%</span> · <span>'+(f.cps?'AED '+f.cps.toFixed(2)+' of WhatsApp cost a sale':'No sale yet')+'</span></div></div>';
+  return '<div class="db-hero"><div class="db-hk">Booked or came in, per 100 messaged'+infoI(fmt(bN)+' clients booked or came in, out of '+fmt(sN)+' messaged: '+fmt(bN)+' ÷ '+fmt(sN)+' × 100 = '+(Math.round(per*10)/10).toFixed(1)+'. Booked counts a new booking after the blast reached her, or a payment, in any service. It is not the same as sales.')+'</div><div class="db-hn"><b>'+(Math.round(per*10)/10).toFixed(1)+'</b> <span>per 100</span></div><div class="db-hl">'+fmt(bN)+' of '+fmt(sN)+' clients booked or came in</div>'+dots(per)+'<div class="db-hl"><span>Reached '+reached+'%</span> · <span>'+(f.cps?'AED '+f.cps.toFixed(2)+' of WhatsApp cost a sale':'No sale yet')+'</span></div></div>';
 }
 function funnelSec(){
   var f=funnel(B,'page'),r=f.r,max=sum(B.plan)||1;
   var head='<div class="db-fnr head" aria-hidden="true"><div>Step</div><div class="db-fnb"></div><div class="db-hn">Clients</div><div class="db-hn">Share of</div><div class="db-fnf">Feed</div></div>';
   var rows=f.rows.map(function(x){
     var w=x.n==null?0:Math.max(x.n?1.5:0,pc(x.n,max)),tip=x.l+': '+(x.n==null?'waiting for the first send':fmt(x.n)+(x.pct!=null?', '+x.pct+'% of '+x.pbase:''))+'. Feed: '+x.feed[1]+'.';
-    return '<div class="db-fnr hv" tabindex="0" data-tip="'+esc(tip)+'"><div class="db-fl2">'+esc(x.l)+'</div><div class="db-fnb"><i style="width:'+w+'%;background:var(--text)"></i></div><div class="db-hn">'+stepFig(B,x,r)+'</div><div class="db-hn">'+(x.pct!=null?x.pct+'% of '+x.pbase:'–')+'</div><div class="db-fnf">'+feedChip(x.feed)+'</div></div>'
+    return '<div class="db-fnr hv" tabindex="0" data-tip="'+esc(tip)+'"><div class="db-fl2">'+esc(x.l)+infoI(whyStep(x))+'</div><div class="db-fnb"><i style="width:'+w+'%;background:var(--text)"></i></div><div class="db-hn">'+stepFig(B,x,r)+'</div><div class="db-hn">'+(x.pct!=null?x.pct+'% of '+x.pbase:'–')+'</div><div class="db-fnf">'+feedChip(x.feed)+'</div></div>'
   }).join('');
-  var money='<div class="db-tiles"><div><small>Revenue</small><b>'+(f.rev!=null?'AED '+fmt(f.rev):'Waiting')+'</b><span>Till sales of the clients who paid.</span></div><div><small>WhatsApp cost</small><b>'+(f.cost!=null?'AED '+fmt(f.cost):'Waiting')+'</b><span>Delivered messages, estimate.</span></div><div><small>Cost a sale</small><b>'+(f.cps!=null?'AED '+f.cps.toFixed(2):'Waiting')+'</b><span>Cost ÷ clients who paid.</span></div><div><small>Return</small><b>'+(f.ret!=null?'AED '+f.ret.toFixed(1):'Waiting')+'</b><span>Revenue for each AED 1 of cost.</span></div></div>';
+  var money='<div class="db-tiles"><div><small>Revenue'+infoI('Till sales, in AED, of the clients counted in Paid at the till. It stays at 0 until someone pays.'+(window.DEC_PAGE_BLAST==='dec-gifting'?' Gifts sold has its own figures lower on this page.':''))+'</small><b>'+(f.rev!=null?'AED '+fmt(f.rev):'Waiting')+'</b><span>Till sales of the clients who paid.</span></div><div><small>WhatsApp cost'+infoI('An estimate: the messages that arrived times WhatsApp\'s price for each message. It is not a bill.')+'</small><b>'+(f.cost!=null?'AED '+fmt(f.cost):'Waiting')+'</b><span>Delivered messages, estimate.</span></div><div><small>Cost a sale'+infoI('WhatsApp cost divided by the clients who paid. It says Waiting until at least one client has paid.')+'</small><b>'+(f.cps!=null?'AED '+f.cps.toFixed(2):'Waiting')+'</b><span>Cost ÷ clients who paid.</span></div><div><small>Return'+infoI('Revenue divided by WhatsApp cost: the AED that came in for each AED 1 spent. It is 0 until revenue comes in.')+'</small><b>'+(f.ret!=null?'AED '+f.ret.toFixed(1):'Waiting')+'</b><span>Revenue for each AED 1 of cost.</span></div></div>';
   return secN('bp-flow','From blast to results','One flow, top to bottom: how many she reached, wrote back, booked and paid, and what it earned against what it cost.',hero(B,f)+head+rows+money,
    'Every count opens its salons. Each step shows its share of the step named beside it. A client can book without writing back, so booked is counted against arrived. Revenue and cost are estimates read from Phorest and WhatsApp prices. '+attribution(),resWord(r),r&&r.real?'warn':r?'':'')
 }
