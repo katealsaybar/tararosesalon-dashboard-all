@@ -2908,10 +2908,10 @@ function rankSec(c){
   var strip=hid.length?'<div class="rcd-hs" role="region" aria-label="Hidden blasts"><b>Hidden:</b>'+hid.map(function(r){return '<button type="button" class="nvb-btn" data-a="rshow:'+r.b.id+'" aria-label="Show '+esc(r.b.n)+' again">'+esc(r.b.n)+' &middot; Show</button>'}).join('')+'<button type="button" class="nvb-btn" data-a="rall:show">Show all</button></div>':'';
   var cards=shown.slice().sort(function(a,b){return (b.rev==null?-1:b.rev)-(a.rev==null?-1:a.rev)||a.i-b.i}).map(function(r){
     var id=r.b.id,hb='<button type="button" class="rcd-hide" data-a="rhide:'+id+'" aria-label="Hide '+esc(r.b.n)+' results">Hide</button>';
-    if(r.rev==null)return '<div class="rcd wait" id="rcd-'+id+'"><div class="rcd-h"><div class="rcd-tg"><b>'+esc(r.b.n)+'</b></div><span class="rcd-dt">'+(id==='c499'&&REP499==='fail'?'Could not be read':'Not sent yet')+'</span><div class="rcd-bar" aria-hidden="true"></div><div class="rcd-amt">'+c.wt(r)+'</div><span class="rcd-cl"></span>'+hb+'</div></div>';
+    if(r.rev==null)return '<div class="rcd wait" id="rcd-'+id+'" data-sub="1"><div class="rcd-h"><div class="rcd-tg"><b>'+esc(r.b.n)+'</b></div><span class="rcd-dt">'+(id==='c499'&&REP499==='fail'?'Could not be read':'Not sent yet')+'</span><div class="rcd-bar" aria-hidden="true"></div><div class="rcd-amt">'+c.wt(r)+'</div><span class="rcd-cl"></span>'+hb+'</div></div>';
     var op=rpOpen(id,top),po=r.os&&r.rev?r.offa/r.rev*100:0;
     var bar='<div class="rcd-bar" style="width:'+Math.max(4,r.rev/mx*100)+'%" role="img" aria-label="'+esc(r.b.n+': '+(r.os?'AED '+fmt(r.offa)+' on the blast’s service, AED '+fmt(r.otha)+' on something else':'AED '+fmt(r.rev)+', split not read yet'))+'">'+(r.os?'<i class="o" style="width:'+po+'%"></i><i class="x" style="width:'+(100-po)+'%"></i>':'<i class="n" style="width:100%"></i>')+'</div>';
-    return '<div class="rcd" id="rcd-'+id+'"><div class="rcd-h"><button type="button" class="rcd-tg" data-a="rtg:'+id+'" aria-expanded="'+op+'" aria-controls="rcb-'+id+'"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate('+(op?'0':'-90')+'deg)"><path d="m6 9 6 6 6-6"/></svg><b>'+esc(r.b.n)+'</b></button><span class="rcd-dt">'+(sentOn(r)?'Sent '+sentOn(r):'')+'</span>'+bar+
+    return '<div class="rcd" id="rcd-'+id+'" data-sub="1"><div class="rcd-h"><button type="button" class="rcd-tg" data-a="rtg:'+id+'" aria-expanded="'+op+'" aria-controls="rcb-'+id+'"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate('+(op?'0':'-90')+'deg)"><path d="m6 9 6 6 6-6"/></svg><b>'+esc(r.b.n)+'</b></button><span class="rcd-dt">'+(sentOn(r)?'Sent '+sentOn(r):'')+'</span>'+bar+
      '<div class="rcd-amt">'+(repCan(r,'rev')?FIG('AED '+fmt(r.rev),function(){return repWin(r,'rev')}):'AED '+fmt(r.rev))+'</div><div class="rcd-cl">'+(r.paid&&repCan(r,'paid')?FIG(fmt(r.paid)+' clients paid',function(){return repWin(r,'paid')}):fmt(r.paid)+' clients paid')+'</div>'+hb+'</div>'+(op?cardBody(r,c):'')+'</div>';
   }).join('');
   if(!shown.length)cards='<div class="db-empty"><b>Every blast is hidden</b><span>Press Show all to bring them back.</span></div>';
@@ -3219,8 +3219,15 @@ spy=function(){
   var atEnd=EMB?(parent.innerHeight+parent.scrollY>=parent.document.documentElement.scrollHeight-4):(innerHeight+scrollY>=document.documentElement.scrollHeight-4);
   if(atEnd){var last=links[links.length-1];if(last)cur=last.getAttribute('href')}
   if(cur)links.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')===cur)});
-  urlReport(cur);
+  urlReport(subOf(cur,line)||cur);
 };
+/* The sub sub section (Kate, 21 Dec 2026: "update slug per sub sub section"): inside the section being read, a part marked data-sub (a blast card under 3. Results by blast)
+   that holds the reading line gives its own address, for example ?view=decblasts#rcd-blowdry. The rail keeps lighting the section. */
+function subOf(cur,line){
+  if(!cur)return null;var s=document.getElementById(String(cur).replace(/^#/,''));if(!s)return null;var hit=null;
+  [].forEach.call(s.querySelectorAll('[data-sub][id]'),function(el){var r=el.getBoundingClientRect();if(r.top<=line&&r.bottom>line)hit=el.id});
+  return hit;
+}
 if(EMB){try{var espy=function(){if(ERAF)return;ERAF=requestAnimationFrame(function(){ERAF=0;spy()})};parent.addEventListener('scroll',espy,{passive:true});parent.addEventListener('resize',espy)}catch(e){}}
 goTo=function(id){var t=document.getElementById(id);if(!t)return;
   if(EMB){try{var P=parent,bar=parseFloat(P.getComputedStyle(P.document.documentElement).getPropertyValue('--topbar-cond-h'))||104;P.scrollTo({top:Math.max(0,P.scrollY+t.getBoundingClientRect().top+embTop()-bar-70),behavior:'smooth'});return}catch(e){}}
@@ -3346,7 +3353,8 @@ var KEEP=null;(function(){var m=/#keep=([^#]*)/.exec(location.hash);if(!m)return
   if(KEEP.scn==='ex'){S.scn='ex';S.exId=PG.exId||null;document.querySelectorAll('.mock .scn button').forEach(function(x){x.setAttribute('aria-pressed',x.getAttribute('data-a')==='scn:ex')})}
   if(KEEP.dk)document.documentElement.setAttribute('data-theme','dark')})();
 
-decBoot(function(){render();decRestore();decReopen();if(!gSeen()&&!/nogu/.test(location.search)&&!EMB)setTimeout(gOpen,700)});
+/* a link to one blast card (#rcd-blowdry) opens that card, this visit only (nothing is saved to the device) */
+decBoot(function(){if(KEEP&&/^rcd-/.test(KEEP.sec||'')&&PG.kind==='ov')RP.open[KEEP.sec.slice(4)]=true;render();decRestore();decReopen();if(!gSeen()&&!/nogu/.test(location.search)&&!EMB)setTimeout(gOpen,700)});
 
 /* back to top: shows after 600px, smooth scroll, focus goes to the page heading */
 (function(){var t=document.getElementById('totop');if(!t)return;
