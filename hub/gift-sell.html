@@ -61,6 +61,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .q{font-family:var(--serif);font-size:28px;line-height:1.2;margin:0 0 4px}
 .sub{color:var(--muted);margin:0 0 16px;font-size:15px}
 .tf{border:1.5px solid var(--border);border-radius:16px;padding:6px 18px 18px;margin:0 0 14px;background:var(--surface)}
+.ptl{list-style:none;margin:0 0 12px;padding:12px 16px;border-radius:14px;border:1.5px dashed var(--border);display:grid;gap:6px}.ptl li{display:flex;gap:10px;align-items:center}.ptl li i{font-style:normal;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--border);display:inline-flex;align-items:center;justify-content:center;font-size:13px;flex:none}.ptl li.on i{background:var(--good-bg);border-color:var(--accent)}.ptl li.on{color:var(--muted)}
 .picked{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px;padding:12px 16px;border-radius:14px;border:1.5px solid var(--accent);background:var(--good-bg)}.picked small{color:var(--muted)}.need{margin:6px 0 0;color:var(--muted);font-size:14px}
 .tfh{font-family:var(--serif);font-weight:500;font-size:22px;margin:14px 0 0}.tfh small{font-family:inherit;font-size:14px;font-weight:400;color:var(--muted);margin-left:8px}
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -571,7 +572,7 @@ function offerRows(){
 }
 var SALONS = [['SAA', 'Saadiyat'], ['KCA', 'Khalifa City A'], ['AQ', 'Al Quoz'], ['MC', 'Motor City']];
 var SALKEY = 'trs-gift-salon';
-function freshS(){ var sal = ''; try { sal = localStorage.getItem(SALKEY) || ''; } catch (e) {} return {gq:'', gres:null, gbusy:false, gerr:'', gid:null, gpick:false, newG:false, gemail:'', oq:'', step:0, kind:null, amt:null, price:null, salon:sal, len:null, other:null, gname:'', gphone:'', q:'', newR:false, rq:'', rres:null, rbusy:false, rerr:'', rid:null, rpick:false, rname:'', rphone:'', remail:'', named:null, msgOn:null, msg:'', vno:'', saved:false, sent:false, saving:false, err:'', code:''}; }
+function freshS(){ var sal = ''; try { sal = localStorage.getItem(SALKEY) || ''; } catch (e) {} return {pt:{}, gq:'', gres:null, gbusy:false, gerr:'', gid:null, gpick:false, newG:false, gemail:'', oq:'', step:0, kind:null, amt:null, price:null, salon:sal, len:null, other:null, gname:'', gphone:'', q:'', newR:false, rq:'', rres:null, rbusy:false, rerr:'', rid:null, rpick:false, rname:'', rphone:'', remail:'', named:null, msgOn:null, msg:'', vno:'', saved:false, sent:false, saving:false, err:'', code:''}; }
 var S = freshS();
 var EMOJI = ['\uD83C\uDF81', '\uD83C\uDF89', '\uD83E\uDD42', '\uD83C\uDF82', '\uD83D\uDC90', '\uD83C\uDF38', '\uD83C\uDF39', '\u2728', '\uD83D\uDC96', '\uD83E\uDD0D', '\uD83E\uDEF6', '\uD83D\uDE4F', '\uD83D\uDE0A', '\uD83D\uDE0D', '\uD83E\uDD70', '\uD83D\uDE18', '\uD83E\uDD17', '\uD83D\uDE02', '\uD83E\uDD79', '\uD83D\uDE0E'];
 var STEPS = ['Gift', 'To and from', 'Ring up'];
@@ -612,10 +613,11 @@ var VIEW = [
     if (S.saved) return doneView();
     var nm = itemName();
     ensureCode();
-    var h = '<h2 class="q">' + (PR ? 'Practice: do not ring this up' : 'Ring it up in Phorest') + '</h2><p class="sub">' + (PR ? 'This is how the real step looks. Do not use these in Phorest. Nothing is saved. ' : '') + 'Ring it up under the receiver, not the giver. Copy the item name. Use it as it is.' + (S.kind === 'vo' ? ' Old vouchers with a balance: honour them. Six months is for new vouchers only.' : '') + '</p><div class="refbox" style="margin:0 0 12px"><div class="rk">Reference number for the buyer</div><div class="codebox" id="refc">' + esc(S.code) + '</div><p class="rt">' + (PR ? 'Practice number. It is not real.' : 'Write it on her receipt.') + '</p><button class="btn" type="button" data-copy="' + esc(S.code) + '">Copy number</button></div><div class="ring"><div class="k">Ring it up under this profile (the receiver)</div><div class="v">' + esc(S.rname) + '<br>' + esc(S.rphone) + '</div><button class="btn" type="button" data-copy="' + esc(S.rphone) + '">Copy mobile</button></div>' + (S.newR ? '<p class="tag">Not in Phorest yet. Add her as a new client first.</p>' : '') + '<div class="ring"><div class="k">Phorest item</div><div class="v" id="pn">' + esc(nm) + '</div><button class="btn" type="button" data-copy="' + esc(nm) + '">Copy item name</button></div>';
-    if (S.kind === 'vo') h += '<div class="ring"><div class="k">Amount</div><div class="v">AED ' + n0(S.amt) + '</div><button class="btn" type="button" data-copy="' + S.amt + '">Copy amount</button></div><div class="ring"><div class="k">Expiry date. Phorest shows 6 months, leave it</div><div class="v">' + esc(ds(addM(NOWD, 6))) + '</div></div>';
-    if (PR) h += '<button class="btn" type="button" data-vopen="1" style="margin:4px 0 6px">See the card, WhatsApp and email</button>';
-    return h + (S.err ? '<p class="saveerr" role="alert">' + esc(S.err) + '</p>' : '') + nav('<button class="btn pri" type="button" data-save="1"' + (S.saving ? ' disabled' : '') + '>' + (S.saving ? 'Saving...' : (PR ? 'Finish practice' : 'Save gift')) + '</button>');
+    var h = '<h2 class="q">' + (PR ? 'Practice: ring it up' : 'Ring it up in Phorest') + '</h2><p class="sub">' + (PR ? 'Do the same steps as the real thing, then tap I rang it up. Do not ring anything up in Phorest. Nothing is saved. ' : '') + 'Ring it up under the receiver, not the giver. Copy the item name. Use it as it is.' + (S.kind === 'vo' ? ' Old vouchers with a balance: honour them. Six months is for new vouchers only.' : '') + '</p><div class="refbox" style="margin:0 0 12px"><div class="rk">Reference number for the buyer</div><div class="codebox" id="refc">' + esc(S.code) + '</div><p class="rt">' + (PR ? 'Practice number. It is not real.' : 'Write it on her receipt.') + '</p><button class="btn" type="button" data-pt="num" data-copy="' + esc(S.code) + '">Copy number</button></div><div class="ring"><div class="k">Ring it up under this profile (the receiver)</div><div class="v">' + esc(S.rname) + '<br>' + esc(S.rphone) + '</div><button class="btn" type="button" data-pt="mobile" data-copy="' + esc(S.rphone) + '">Copy mobile</button></div>' + (S.newR ? '<p class="tag">Not in Phorest yet. Add her as a new client first.</p>' : '') + '<div class="ring"><div class="k">Phorest item</div><div class="v" id="pn">' + esc(nm) + '</div><button class="btn" type="button" data-pt="item" data-copy="' + esc(nm) + '">Copy item name</button></div>';
+    if (S.kind === 'vo') h += '<div class="ring"><div class="k">Amount</div><div class="v">AED ' + n0(S.amt) + '</div><button class="btn" type="button" data-pt="amount" data-copy="' + S.amt + '">Copy amount</button></div><div class="ring"><div class="k">Expiry date. Phorest shows 6 months, leave it</div><div class="v">' + esc(ds(addM(NOWD, 6))) + '</div></div>';
+    if (PR) h = h.replace('</p><div class="refbox"', '</p><ul class="ptl" id="ptl">' + ptHtml() + '</ul><div class="refbox"');
+    if (PR) h += '<button class="btn" type="button" data-ptdone="1" style="margin:4px 6px 6px 0">I rang it up (practice)</button><button class="btn" type="button" data-vopen="1" style="margin:4px 0 6px">See the card, WhatsApp and email</button>';
+    return h + (S.err ? '<p class="saveerr" role="alert">' + esc(S.err) + '</p>' : '') + nav('<button class="btn pri" type="button" data-save="1"' + (S.saving || (PR && !S.pt.rang) ? ' disabled' : '') + '>' + (S.saving ? 'Saving...' : (PR ? 'Finish practice' : 'Save gift')) + '</button>');
   }
 ];
 var RT = {r:null, g:null}, RSEQ = {r:0, g:0}, BN = {SAA:'Saadiyat', KCA:'Khalifa City A', MC:'Motor City', AQ:'Al Quoz'};
@@ -663,6 +665,9 @@ function pickR(w, i){
 function changeR(w){ S[w + 'pick'] = false; S[w + 'id'] = null; S[w + 'name'] = ''; S[w + 'phone'] = ''; if (w === 'r') S.remail = ''; draw(); }
 function toggleNew(w, on){ S[nk(w)] = on; S[w + 'pick'] = false; S[w + 'id'] = null; S[w + 'name'] = ''; S[w + 'phone'] = ''; if (w === 'r') S.remail = ''; draw(); }
 var PR = false;
+function ptSteps(){ var a = [['num', 'Copy the reference number'], ['mobile', 'Copy her mobile'], ['item', 'Copy the item name']]; if (S.kind === 'vo') a.push(['amount', 'Copy the amount']); a.push(['rang', 'Pretend to ring it up, then tap I rang it up']); return a; }
+function ptHtml(){ return ptSteps().map(function (x) { return '<li class="' + (S.pt[x[0]] ? 'on' : '') + '"><i>' + (S.pt[x[0]] ? '&#10003;' : '') + '</i>' + x[1] + '</li>'; }).join(''); }
+function ptMark(k){ if (!PR || !k) return; S.pt[k] = true; var l = $('#ptl'); if (l) l.innerHTML = ptHtml(); var b = $('[data-save="1"]'); if (b) b.disabled = !S.pt.rang || S.saving; }
 function ensureCode(){ if (!S.code) { var al = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', c = PR ? 'PRACTICE-' : 'TRG-'; for (var i = 0; i < (PR ? 4 : 6); i++) c += al[Math.floor(Math.random() * al.length)]; S.code = c; } return S.code; }
 function giverName(){ return S.gname; }
 function giverPhone(){ return S.gphone; }
@@ -750,7 +755,8 @@ document.addEventListener('click', function (e) {
   if (t.closest('[data-clear]')) { S.kind = null; S.other = null; S.price = null; draw(); return; }
   var g = t.closest('[data-go]'); if (g) { go(S.step + +g.dataset.go); return; }
   var st = t.closest('[data-step]'); if (st) { go(+st.dataset.step); return; }
-  var cp = t.closest('[data-copy]'); if (cp) { copyText(cp.dataset.copy); return; }
+  var cp = t.closest('[data-copy]'); if (cp) { copyText(cp.dataset.copy); ptMark(cp.dataset.pt); return; }
+  if (t.closest('[data-ptdone]')) { ptMark('rang'); toast('Practice: marked as rung up'); return; }
   var sv = t.closest('[data-save]'); if (sv) { doSave(); return; }
   if (t.closest('[data-undo]')) { doUndo(); return; }
   if (t.closest('[data-sent]')) { doSent(); return; }
