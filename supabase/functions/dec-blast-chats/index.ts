@@ -5,7 +5,8 @@
 // Each run (body { max?: 150, key }):
 //   1. dec_qa_config.enabled must be on (the same switch as the smoothing chat reader), otherwise it answers { off: true }.
 //   2. dec_bc_todo(max) lists contacts with every blast message sent to them: new ones first, then the least recently read. A contact who replied is read again after 20 minutes.
-//   3. For a contact, its messages since the first blast message are read (newest first, up to 4 pages of 50). An incoming message belongs to the LATEST blast sent to her before it.
+//   3. For a contact, its messages since the first blast message are read (newest first, up to 4 pages of 50). An incoming message belongs to the LATEST blast sent to her before it,
+//      except a button tap whose title is in an earlier blast's list and not in a later one's: that stays with the earlier blast (see owner(), 21 Dec 2026).
 //      replied = she wrote anything for that blast. A TAP = respond.io marks the message as a button reply, or its text is one of the blast's button titles (dec_blast_buttons).
 //      waiting = the last message in the whole chat is hers. assigned = the contact has an assignee (a person) in respond.io, read only for contacts who replied.
 //   4. dec_bc_save writes one row per blast message.
@@ -107,20 +108,29 @@ Deno.serve(async (req) => {
     const since = Date.parse(jobs[0].sent_at);
     const msgs = await chatOf(Number(c.contact_id), since);
     const acc = jobs.map((j) => ({ j, ms: Date.parse(j.sent_at), replied: false, first: 0, n_in: 0, taps: new Set<string>(), waiting: false }));
-    const owner = (ts: number) => { let o = null as (typeof acc)[number] | null; for (const a of acc) if (a.ms <= ts) o = a; return o; };
+    // Which blast a message belongs to (21 Dec 2026, Kate: clients who got 2 blasts must still show which one they ordered from).
+    // Default: the LATEST blast sent before it. But a tap on a button title that belongs to an EARLIER blast (and not to the later ones) stays with that earlier blast:
+    // among the blasts sent before the message, those whose button list (dec_blast_buttons) has this title are the candidates, and the latest of them wins.
+    // A free-text reply, or a title nobody lists, still goes to the latest blast, as before.
+    const owner = (ts: number, t = '') => {
+      const before = acc.filter((a) => a.ms <= ts);
+      const own = t ? before.filter((a) => { const k = btn.get(a.j.blast); return !!k && k.has(t); }) : [];
+      const pool = own.length ? own : before;
+      return pool.length ? pool[pool.length - 1] : null;
+    };
     for (const m of msgs) {
       if (!m.incoming) continue;
       seen[m.type || '(none)'] = (seen[m.type || '(none)'] || 0) + 1;
-      const a = owner(m.ts); if (!a) continue;
+      const t = norm(m.text);
+      const a = owner(m.ts, t); if (!a) continue;
       a.replied = true; a.n_in++; if (!a.first || m.ts < a.first) a.first = m.ts;
       const known = btn.get(a.j.blast);
-      const t = norm(m.text);
       const byType = /quick_?reply|button|interactive|postback/i.test(m.type);
       if (known && t && known.has(t)) a.taps.add(known.get(t)!);
       else if (byType && t) a.taps.add(m.text.slice(0, 60));
     }
     const last = msgs.length ? msgs[msgs.length - 1] : null;
-    if (last && last.incoming) { const a = owner(last.ts); if (a) a.waiting = true; }
+    if (last && last.incoming) { const a = owner(last.ts, norm(last.text)); if (a) a.waiting = true; }
     let assigned: boolean | null = null;
     if (acc.some((a) => a.replied)) {
       const r = await rio(`/contact/id:${c.contact_id}`);
