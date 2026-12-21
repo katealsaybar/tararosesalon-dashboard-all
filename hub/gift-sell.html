@@ -61,6 +61,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .q{font-family:var(--serif);font-size:28px;line-height:1.2;margin:0 0 4px}
 .sub{color:var(--muted);margin:0 0 16px;font-size:15px}
 .tf{border:1.5px solid var(--border);border-radius:16px;padding:6px 18px 18px;margin:0 0 14px;background:var(--surface)}
+.picked{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px;padding:12px 16px;border-radius:14px;border:1.5px solid var(--accent);background:var(--good-bg)}.picked small{color:var(--muted)}.need{margin:6px 0 0;color:var(--muted);font-size:14px}
 .tfh{font-family:var(--serif);font-weight:500;font-size:22px;margin:14px 0 0}.tfh small{font-family:inherit;font-size:14px;font-weight:400;color:var(--muted);margin-left:8px}
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .opts.three{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -570,7 +571,7 @@ function offerRows(){
 }
 var SALONS = [['SAA', 'Saadiyat'], ['KCA', 'Khalifa City A'], ['AQ', 'Al Quoz'], ['MC', 'Motor City']];
 var SALKEY = 'trs-gift-salon';
-function freshS(){ var sal = ''; try { sal = localStorage.getItem(SALKEY) || ''; } catch (e) {} return {gemail:'', oq:'', step:0, kind:null, amt:null, price:null, salon:sal, len:null, other:null, gname:'', gphone:'', q:'', newR:false, rq:'', rres:null, rbusy:false, rerr:'', rid:null, rpick:false, rname:'', rphone:'', remail:'', named:null, msgOn:null, msg:'', vno:'', saved:false, sent:false, saving:false, err:'', code:''}; }
+function freshS(){ var sal = ''; try { sal = localStorage.getItem(SALKEY) || ''; } catch (e) {} return {gq:'', gres:null, gbusy:false, gerr:'', gid:null, gpick:false, newG:false, gemail:'', oq:'', step:0, kind:null, amt:null, price:null, salon:sal, len:null, other:null, gname:'', gphone:'', q:'', newR:false, rq:'', rres:null, rbusy:false, rerr:'', rid:null, rpick:false, rname:'', rphone:'', remail:'', named:null, msgOn:null, msg:'', vno:'', saved:false, sent:false, saving:false, err:'', code:''}; }
 var S = freshS();
 var EMOJI = ['\uD83C\uDF81', '\uD83C\uDF89', '\uD83E\uDD42', '\uD83C\uDF82', '\uD83D\uDC90', '\uD83C\uDF38', '\uD83C\uDF39', '\u2728', '\uD83D\uDC96', '\uD83E\uDD0D', '\uD83E\uDEF6', '\uD83D\uDE4F', '\uD83D\uDE0A', '\uD83D\uDE0D', '\uD83E\uDD70', '\uD83D\uDE18', '\uD83E\uDD17', '\uD83D\uDE02', '\uD83E\uDD79', '\uD83D\uDE0E'];
 var STEPS = ['Gift', 'To and from', 'Ring up'];
@@ -580,7 +581,7 @@ function itemName(){ if (S.kind === 'ot') return S.other || ''; return CAT[S.kin
 function giftLabel(){ if (!S.kind) return ''; if (S.kind === 'vo') return 'Gift Voucher' + (S.amt ? ', AED ' + n0(S.amt) : ''); if (S.kind === 'bd') return 'Blow-dry package' + (S.len ? ', ' + S.len : ''); var o = OTHERS.filter(function (x) { return x[0] === S.other; })[0]; return o ? o[1] : 'Another gift'; }
 function ok(i){
   if (i === 0) { if (!S.salon) return false; var co = chosenOffer(); if (co && co.price && !(S.price > 0)) return false; return S.kind === 'vo' ? S.amt >= 200 : S.kind === 'bd' ? !!S.len : S.kind === 'ot' ? !!S.other : false; }
-  if (i === 1) return (S.newR ? S.rname.trim().length > 1 && phoneOk(S.rphone) : S.rpick) && S.gname.trim().length > 1 && phoneOk(S.gphone);
+  if (i === 1) return (S.newR ? S.rname.trim().length > 1 && phoneOk(S.rphone) : S.rpick) && (S.newG || S.gpick) && S.gname.trim().length > 1 && phoneOk(S.gphone);
   return true;
 }
 function go(i){ if (i > S.step) { for (var k = S.step; k < i; k++) if (!ok(k)) return; } S.step = Math.max(0, Math.min(2, i)); draw(); }
@@ -601,11 +602,10 @@ var VIEW = [
   function () {
     /* Kate, 21 Dec 2026 ("steps 3 and 4 redundant", "mas madali ui ng to and from"): To (who gets it) and From (who is buying it) on one step. The card always goes to the giver, so there is no Delivery step; Details is just the giver's name and WhatsApp. */
     var h = '<h2 class="q">To and from</h2><p class="sub">The card goes to the one giving it. She passes it on herself.</p>';
-    h += '<div class="tf"><h3 class="tfh">To<small>who gets the gift</small></h3>';
-    if (S.newR) { h += '<label class="lab" for="rn">Name</label><input class="in" id="rn" autocomplete="off" value="' + esc(S.rname) + '"><label class="lab" for="rp">WhatsApp mobile</label><input class="in' + (S.rphone && !phoneOk(S.rphone) ? ' bad' : '') + '" id="rp" inputmode="tel" placeholder="05x xxx xxxx" value="' + esc(S.rphone) + '"><div class="err">' + (S.rphone && !phoneOk(S.rphone) ? phoneMsg(S.rphone) : '') + '</div><button class="link" type="button" data-new="0" style="margin-top:10px">Search Phorest instead</button>'; }
-    else h += '<input class="in" id="rq" type="search" placeholder="Search Phorest: name or mobile" autocomplete="off" value="' + esc(S.rq) + '" aria-label="Search Phorest clients" style="margin-top:10px"><div class="rhd"><span>Name</span><span>Phone</span><span>Email</span></div><div class="res" id="rres" aria-live="polite">' + rRows() + '</div><button class="link" type="button" data-new="1">Not in Phorest? Type her details</button>';
-    h += '</div><div class="tf"><h3 class="tfh">From<small>who is buying it</small></h3><label class="lab" for="gn">Name</label><input class="in" id="gn" autocomplete="off" value="' + esc(S.gname) + '"><label class="lab" for="gp">WhatsApp mobile</label><input class="in' + (S.gphone && !phoneOk(S.gphone) ? ' bad' : '') + '" id="gp" inputmode="tel" placeholder="05x xxx xxxx" value="' + esc(S.gphone) + '"><div class="err">' + (S.gphone && !phoneOk(S.gphone) ? phoneMsg(S.gphone) : '') + '</div>';
+    h += '<div class="tf"><h3 class="tfh">To<small>who gets the gift</small></h3>' + who('r') + '</div>';
+    h += '<div class="tf"><h3 class="tfh">From<small>who is buying it</small></h3>' + who('g');
     h += '<label class="lab" for="msg">Message on the card, if she wants one</label><textarea class="in" id="msg" maxlength="140" placeholder="Short and sweet. A code name is fine.">' + esc(S.msg) + '</textarea><div class="err" style="color:var(--muted)"><span id="cnt">' + S.msg.length + '</span> of 140</div></div>';
+    h += '<p class="need" id="need">' + needMsg() + '</p>';
     return h + nav();
   },
   function () {
@@ -618,30 +618,50 @@ var VIEW = [
     return h + (S.err ? '<p class="saveerr" role="alert">' + esc(S.err) + '</p>' : '') + nav('<button class="btn pri" type="button" data-save="1"' + (S.saving ? ' disabled' : '') + '>' + (S.saving ? 'Saving...' : (PR ? 'Finish practice' : 'Save gift')) + '</button>');
   }
 ];
-var RT = null, RSEQ = 0, BN = {SAA:'Saadiyat', KCA:'Khalifa City A', MC:'Motor City', AQ:'Al Quoz'};
+var RT = {r:null, g:null}, RSEQ = {r:0, g:0}, BN = {SAA:'Saadiyat', KCA:'Khalifa City A', MC:'Motor City', AQ:'Al Quoz'};
 function rFull(c){ return ((c.first || '') + ' ' + (c.last || '')).replace(/\s+/g, ' ').trim() || 'No name'; }
 function rFriendly(m){ m = String(m || ''); if (/Could not find the function|schema cache|does not exist/i.test(m)) return 'Client search is not switched on yet. Type her details instead.'; if (/JWT|not authenticated|permission denied|Front Desk, Call Centre/i.test(m)) return 'This sign-in cannot search clients. Type her details instead.'; return 'The search did not work. Try again, or type her details.'; }
-function rRows(){
-  if (S.rbusy) return '<p class="sub">Searching...</p>';
-  if (S.rerr) return '<p class="err" role="alert">' + esc(S.rerr) + '</p>';
-  if (S.rres === null) return '<p class="sub">Type 3 letters of her name, or 4 digits of her mobile.</p>';
-  if (!S.rres.length) return '<p class="sub">No match. Try fewer letters, or type her details.</p>';
-  return S.rres.map(function (c, i) { var vis = (c.branches || []).map(function (b) { return BN[b] || b; }).join(', '); return '<button type="button" data-rpick="' + i + '" aria-pressed="' + (S.rid === c.id) + '"><span><b>' + esc(rFull(c)) + '</b>' + (vis ? '<br><small>' + esc(vis) + '</small>' : '') + '</span><small class="cp">' + esc(c.mobile || 'No mobile') + '</small><small class="ce">' + (c.email ? esc(c.email) : 'No email') + '</small></button>'; }).join('');
+function nk(w){ return w === 'r' ? 'newR' : 'newG'; }
+function whoDone(w){ return S[nk(w)] ? S[w + 'name'].trim().length > 1 && phoneOk(S[w + 'phone']) : (S[w + 'pick'] && (w === 'r' || phoneOk(S.gphone))); }
+function needMsg(){ if (ok(1)) return 'All set. Tap Next.'; if (!whoDone('r')) return 'Pick who gets the gift, or type her details.'; if (!S.newG && !S.gpick) return 'Now pick who is buying it, or type her details.'; return 'The buyer needs a valid WhatsApp number.'; }
+function rRows(w){
+  if (S[w + 'busy']) return '<p class="sub">Searching...</p>';
+  if (S[w + 'err']) return '<p class="err" role="alert">' + esc(S[w + 'err']) + '</p>';
+  if (S[w + 'res'] === null) return '<p class="sub">Type 3 letters of her name, or 4 digits of her mobile.</p>';
+  if (!S[w + 'res'].length) return '<p class="sub">No match. Try fewer letters, or type her details.</p>';
+  return S[w + 'res'].map(function (c, i) { var vis = (c.branches || []).map(function (b) { return BN[b] || b; }).join(', '); return '<button type="button" data-pick="' + w + ':' + i + '" aria-pressed="' + (S[w + 'id'] === c.id) + '"><span><b>' + esc(rFull(c)) + '</b>' + (vis ? '<br><small>' + esc(vis) + '</small>' : '') + '</span><small class="cp">' + esc(c.mobile || 'No mobile') + '</small><small class="ce">' + (c.email ? esc(c.email) : 'No email') + '</small></button>'; }).join('');
 }
-function rDraw(){ var el = $('#rres'); if (el) el.innerHTML = rRows(); }
-function rqInput(v){
-  S.rq = v; clearTimeout(RT); var q = v.trim(), d = q.replace(/\D/g, '');
-  if (q.length < 3 && d.length < 4) { RSEQ++; S.rres = null; S.rbusy = false; S.rerr = ''; rDraw(); return; }
-  S.rbusy = true; S.rerr = ''; rDraw(); RT = setTimeout(function () { rSearch(q); }, 300);
+/* one box for To (w = 'r') and one for From (w = 'g'): search Phorest and pick, or type the details */
+function who(w){
+  var n = S[w + 'name'], ph = S[w + 'phone'], idn = w === 'r' ? 'rn' : 'gn', idp = w === 'r' ? 'rp' : 'gp', h = '';
+  if (S[nk(w)]) return '<label class="lab" for="' + idn + '">Name</label><input class="in" id="' + idn + '" autocomplete="off" value="' + esc(n) + '"><label class="lab" for="' + idp + '">WhatsApp mobile</label><input class="in' + (ph && !phoneOk(ph) ? ' bad' : '') + '" id="' + idp + '" inputmode="tel" placeholder="05x xxx xxxx" value="' + esc(ph) + '"><div class="err">' + (ph && !phoneOk(ph) ? phoneMsg(ph) : '') + '</div><button class="link" type="button" data-new="' + w + ':0" style="margin-top:10px">Search Phorest instead</button>';
+  if (S[w + 'pick']) {
+    h = '<div class="picked"><span><b>' + esc(n) + '</b><br><small>' + esc(ph || 'No mobile') + (w === 'r' && S.remail ? ' &middot; ' + esc(S.remail) : '') + '</small></span><button class="link" type="button" data-chg="' + w + '">Change</button></div>';
+    if (w === 'g' && !phoneOk(ph)) h += '<label class="lab" for="gp">WhatsApp mobile (not on file, type it)</label><input class="in' + (ph && !phoneOk(ph) ? ' bad' : '') + '" id="gp" inputmode="tel" placeholder="05x xxx xxxx" value="' + esc(ph) + '"><div class="err">' + (ph && !phoneOk(ph) ? phoneMsg(ph) : '') + '</div>';
+    return h;
+  }
+  return '<input class="in" id="' + w + 'q" type="search" placeholder="Search Phorest: name or mobile" autocomplete="off" value="' + esc(S[w + 'q']) + '" aria-label="Search Phorest clients" style="margin-top:10px"><div class="rhd"><span>Name</span><span>Phone</span><span>Email</span></div><div class="res" id="' + w + 'res" aria-live="polite">' + rRows(w) + '</div><button class="link" type="button" data-new="' + w + ':1">Not in Phorest? Type her details</button>';
 }
-async function rSearch(q){
-  var my = ++RSEQ;
-  try { var r = await sb().rpc('gift_client_search', {p_q: q, p_limit: 8}); if (my !== RSEQ) return; if (r.error) throw new Error(r.error.message); S.rres = (r.data && r.data.rows) || []; S.rerr = ''; }
-  catch (e) { if (my !== RSEQ) return; S.rres = null; S.rerr = rFriendly(e && e.message); }
-  S.rbusy = false; rDraw();
+function rDraw(w){ var el = $('#' + w + 'res'); if (el) el.innerHTML = rRows(w); }
+function rqInput(w, v){
+  S[w + 'q'] = v; clearTimeout(RT[w]); var q = v.trim(), d = q.replace(/\D/g, '');
+  if (q.length < 3 && d.length < 4) { RSEQ[w]++; S[w + 'res'] = null; S[w + 'busy'] = false; S[w + 'err'] = ''; rDraw(w); return; }
+  S[w + 'busy'] = true; S[w + 'err'] = ''; rDraw(w); RT[w] = setTimeout(function () { rSearch(w, q); }, 300);
 }
-function pickR(i){ var c = S.rres && S.rres[i]; if (!c) return; S.rname = rFull(c); S.rphone = c.mobile || ''; S.remail = c.email || ''; S.rid = c.id; S.rpick = true; draw(); }
-function toggleNew(on){ S.newR = on; S.rpick = false; S.rid = null; S.rname = ''; S.rphone = ''; S.remail = ''; draw(); }
+async function rSearch(w, q){
+  var my = ++RSEQ[w];
+  try { var r = await sb().rpc('gift_client_search', {p_q: q, p_limit: 8}); if (my !== RSEQ[w]) return; if (r.error) throw new Error(r.error.message); S[w + 'res'] = (r.data && r.data.rows) || []; S[w + 'err'] = ''; }
+  catch (e) { if (my !== RSEQ[w]) return; S[w + 'res'] = null; S[w + 'err'] = rFriendly(e && e.message); }
+  S[w + 'busy'] = false; rDraw(w);
+}
+function pickR(w, i){
+  var c = S[w + 'res'] && S[w + 'res'][i]; if (!c) return; var m = c.mobile || '';
+  if (w === 'g' && /^9715\d{8}$/.test(m.replace(/\D/g, '')) && m.indexOf('+') !== 0) m = '+' + m.replace(/\D/g, '');
+  S[w + 'name'] = rFull(c); S[w + 'phone'] = m; if (w === 'r') S.remail = c.email || ''; S[w + 'id'] = c.id; S[w + 'pick'] = true; draw();
+  setTimeout(function () { var f = w === 'r' ? $('#gq') : ($('#gp') || $('#msg')); if (f) f.focus(); }, 0);
+}
+function changeR(w){ S[w + 'pick'] = false; S[w + 'id'] = null; S[w + 'name'] = ''; S[w + 'phone'] = ''; if (w === 'r') S.remail = ''; draw(); }
+function toggleNew(w, on){ S[nk(w)] = on; S[w + 'pick'] = false; S[w + 'id'] = null; S[w + 'name'] = ''; S[w + 'phone'] = ''; if (w === 'r') S.remail = ''; draw(); }
 var PR = false;
 function ensureCode(){ if (!S.code) { var al = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', c = PR ? 'PRACTICE-' : 'TRG-'; for (var i = 0; i < (PR ? 4 : 6); i++) c += al[Math.floor(Math.random() * al.length)]; S.code = c; } return S.code; }
 function giverName(){ return S.gname; }
@@ -720,8 +740,9 @@ function draw(){
 document.addEventListener('click', function (e) {
   var em = e.target.closest('[data-emo]'); if (em) { var ta = $('#msg'); if (ta) { var s0 = ta.selectionStart == null ? ta.value.length : ta.selectionStart, s1 = ta.selectionEnd == null ? s0 : ta.selectionEnd, nv = ta.value.slice(0, s0) + em.dataset.emo + ta.value.slice(s1); if (nv.length <= 140) { ta.value = nv; S.msg = nv; $('#cnt').textContent = nv.length; var nb = $('[data-go="1"]'); if (nb) nb.disabled = !ok(S.step); drawSum(); } ta.focus(); var pos = Math.min(s0 + em.dataset.emo.length, ta.value.length); ta.setSelectionRange(pos, pos); } return; }
   var t = e.target, o = t.closest('[data-set]');
-  var rp = t.closest('[data-rpick]'); if (rp) { pickR(+rp.dataset.rpick); return; }
-  var nw = t.closest('[data-new]'); if (nw) { toggleNew(nw.dataset.new === '1'); return; }
+  var rp = t.closest('[data-pick]'); if (rp) { var pp = rp.dataset.pick.split(':'); pickR(pp[0], +pp[1]); return; }
+  if (t.closest('[data-chg]')) { changeR(t.closest('[data-chg]').dataset.chg); return; }
+  var nw = t.closest('[data-new]'); if (nw) { var nn = nw.dataset.new.split(':'); toggleNew(nn[0], nn[1] === '1'); return; }
   if (o) { var k = o.dataset.set, v = o.dataset.v;
     if (k === 'kind') S.kind = v; else if (k === 'amt') S.amt = +v; else if (k === 'len') S.len = v; else if (k === 'salon') { S.salon = v; try { localStorage.setItem(SALKEY, v); } catch (e) {} } else if (k === 'named') S.named = v;
     draw(); return; }
@@ -783,9 +804,9 @@ document.addEventListener('input', function (e) {
   else if (id === 'priceIn') { var pv = parseInt(e.target.value.replace(/\D/g, ''), 10); S.price = isFinite(pv) ? pv : null; var pb = $('[data-go="1"]'); if (pb) pb.disabled = !ok(0); drawSum(); }
   else if (id === 'oq') { S.oq = e.target.value; $('#offerList').innerHTML = offerRows(); }
   else if (id === 'gn') S.gname = e.target.value; else if (id === 'gp') S.gphone = e.target.value; else if (id === 'ge') S.gemail = e.target.value; else if (id === 'rn') S.rname = e.target.value; else if (id === 'rp') S.rphone = e.target.value; else if (id === 're') S.remail = e.target.value;
-  else if (id === 'rq') { rqInput(e.target.value); }
+  else if (id === 'rq' || id === 'gq') { rqInput(id.charAt(0), e.target.value); }
   else if (id === 'msg') { S.msg = e.target.value; S.msgOn = S.msg.trim().length > 0 ? true : null; var cn = $('#cnt'); if (cn) cn.textContent = S.msg.length; }
-  if (['gn', 'gp', 'rn', 'rp', 're', 'msg'].indexOf(id) >= 0) { var nb = $('[data-go="1"]'); if (nb) nb.disabled = !ok(S.step); drawSum(); }
+  if (['gn', 'gp', 'rn', 'rp', 're', 'msg'].indexOf(id) >= 0) { var nb = $('[data-go="1"]'); if (nb) nb.disabled = !ok(S.step); var nd = $('#need'); if (nd) nd.textContent = needMsg(); drawSum(); }
 });
 function $$chips(){ [].forEach.call(document.querySelectorAll('.chp[data-set="amt"]'), function (c) { c.setAttribute('aria-pressed', String(S.amt) === c.dataset.v); }); }
 document.addEventListener('focusout', function (e) { var id = e.target.id; if (id === 'gp' || id === 'rp') { var bad = e.target.value && !phoneOk(e.target.value); e.target.classList.toggle('bad', !!bad); var er = e.target.nextElementSibling; if (er && er.classList.contains('err')) er.textContent = bad ? phoneMsg(e.target.value) : ''; } });
