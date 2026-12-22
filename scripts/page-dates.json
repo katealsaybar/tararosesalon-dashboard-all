@@ -76,17 +76,17 @@
  },
  "dec499": {
   "created": "2026-12-14",
-  "fp": "0ac6f78941d0",
+  "fp": "b70fde841c64",
   "modified": "2026-12-21"
  },
  "decblasts": {
   "created": "2026-12-14",
-  "fp": "09fff51a4ed1",
-  "modified": "2026-12-21"
+  "fp": "8c3df1557c58",
+  "modified": "2026-12-22"
  },
  "decblowdry": {
   "created": "2026-12-14",
-  "fp": "6e9f8090b3f3",
+  "fp": "1abd877b613a",
   "modified": "2026-12-21"
  },
  "deccheat": {
@@ -101,17 +101,17 @@
  },
  "decgifting": {
   "created": "2026-12-14",
-  "fp": "f2f7a7ca71fb",
+  "fp": "d331d9a0550c",
   "modified": "2026-12-21"
  },
  "declapsed": {
   "created": "2026-12-14",
-  "fp": "1c158b7aca2b",
+  "fp": "d312ac1ef954",
   "modified": "2026-12-21"
  },
  "declost": {
   "created": "2026-12-14",
-  "fp": "84844ba432c7",
+  "fp": "a9af46cdefc6",
   "modified": "2026-12-21"
  },
  "decnewsletter": {
@@ -121,12 +121,12 @@
  },
  "decsending": {
   "created": "2026-12-15",
-  "fp": "ce8534f4e318",
+  "fp": "da23e21520d8",
   "modified": "2026-12-21"
  },
  "decsmoothing": {
   "created": "2026-12-10",
-  "fp": "52b23aecee86",
+  "fp": "016d07a65a81",
   "modified": "2026-12-21"
  },
  "depositcheck": {
@@ -263,7 +263,7 @@
  },
  "pkdir": {
   "created": "2026-11-26",
-  "fp": "fee918d02c40",
+  "fp": "898fa1af7781",
   "modified": "2026-12-21"
  },
  "products": {
