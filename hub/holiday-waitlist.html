@@ -48,6 +48,8 @@ html.mx-embed #wlApp h1,html.mx-embed #wlApp .sub{display:none}
 #wlApp .bar .sp{flex:1}
 #wlApp .inp{min-height:44px;border:1px solid var(--border);border-radius:999px;padding:0 16px;background:var(--surface);min-width:0;flex:1 1 220px;max-width:340px;font-size:16px}
 #wlApp .btn{min-height:44px;border:1px solid var(--border);border-radius:999px;padding:0 18px;background:var(--surface);font-weight:600;font-size:14px;cursor:pointer}
+#wlApp a.btn{display:inline-flex;align-items:center;justify-content:center;color:inherit;text-decoration:none;margin-top:0}
+#wlApp .msg a.btn{margin-top:12px}
 #wlApp .btn.pri{background:#2D2E37;color:#fff;border-color:#2D2E37}
 :root[data-theme="dark"] #wlApp .btn.pri{background:#99F6E4;color:#1a1a1a;border-color:#99F6E4}
 html.mx-embed #wlApp .btn.pri{background:var(--text);color:var(--bg);border-color:var(--text)}
@@ -99,7 +101,7 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); };
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   var STT = {todo: 'To call', called: 'Called', booked: 'Booked', noans: 'No answer'};
-  var W = [], FILT = 'all', Q = '', OPEN = null, T = null, LOADED = null;
+  var W = [], FILT = 'all', Q = '', OPEN = null, T = null, LOADED = null, SHEET = null;
   function dubai(d) { var o = {}; new Intl.DateTimeFormat('en-GB', {timeZone: 'Asia/Dubai', year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).formatToParts(d).forEach(function (x) { o[x.type] = x.value; }); return o; }
   function isoD(d) { var o = dubai(d); return o.year + '-' + ('0' + o.month).slice(-2) + '-' + ('0' + o.day).slice(-2); }
   function fdt(ts) { if (!ts) return ''; var o = dubai(new Date(ts)); return +o.day + ' ' + MON[+o.month - 1] + ' ' + o.hour + ':' + o.minute; }
@@ -124,6 +126,7 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
       if (r.error) throw new Error(r.error.message);
       W = Array.isArray(r.data) ? r.data : [];
       LOADED = new Date();
+      try { var u = await sb().rpc('waitlist_sheet_url'); SHEET = /^https:\/\/docs\.google\.com\//.test(u.data || '') ? u.data : null; } catch (e2) { SHEET = null; }
     } catch (e) {
       var f = friendly(e.message);
       $('#wlBody').innerHTML = '<div class="msg err">' + esc(f.t) + (f.k === 'err' ? '<br><button class="btn" type="button" id="wlRetry" style="margin-top:8px">Try again</button>' : '') + '</div>';
@@ -139,11 +142,14 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
   function rows() { return base().filter(function (w) { return FILT === 'all' || w.status === FILT; }); }
   function tile(k, n, label, of, hot) { return '<button type="button" class="tile' + (hot && n ? ' hot' : '') + '" data-f="' + k + '" aria-pressed="' + (FILT === k) + '"><b>' + n0(n) + '</b><span>' + label + '</span><small>' + of + '</small></button>'; }
 
+  // Kate, 22 Dec 2026: the Google Sheet that fills itself from this list (migrations/holiday_waitlist_sheet.sql). No address, no button.
+  function sheetBtn() { return SHEET ? '<a class="btn" href="' + esc(SHEET) + '" target="_blank" rel="noopener">Google Sheets</a>' : ''; }
+
   function shell() {
-    if (!W.length) { $('#wlBody').innerHTML = '<div class="msg">No requests yet. They appear here as soon as someone sends the Waitlist form on tararosesalon.com.</div>'; return; }
+    if (!W.length) { $('#wlBody').innerHTML = '<div class="msg">No requests yet. They appear here as soon as someone sends the Waitlist form on tararosesalon.com.' + (SHEET ? '<br>' + sheetBtn() : '') + '</div>'; return; }
     $('#wlBody').innerHTML = '<p class="asof" id="wlAsof"></p><div class="tiles" id="wlTiles"></div><div id="wlDet"></div>' +
       '<div class="bar"><input class="inp" id="wlQ" type="search" placeholder="Search name, phone or service" aria-label="Search requests" value="' + esc(Q) + '"><button class="btn" type="button" id="wlClear" hidden>Clear all filters</button><span class="sp"></span>' +
-      '<button class="btn" type="button" id="wlRefresh">Refresh</button><button class="btn" type="button" id="wlCopy">Copy for Google Sheets</button><button class="btn" type="button" id="wlCsv">Download CSV</button><button class="btn" type="button" id="wlXlsx">Download XLSX</button></div>' +
+      '<button class="btn" type="button" id="wlRefresh">Refresh</button>' + sheetBtn() + '<button class="btn" type="button" id="wlCsv">Download CSV</button><button class="btn" type="button" id="wlXlsx">Download XLSX</button></div>' +
       '<div class="sx-box"><table id="wlTbl"></table></div><div class="sx-pg" id="wlPg"></div>' +
       '<div class="how"><b class="h">How this is counted</b><ul>' +
       '<li><b>Requests</b> is every client who sent the form. Someone who sends it twice with the same phone number is one request: the newest details are kept and she is marked with how many times she sent it.</li>' +
@@ -202,10 +208,6 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
   function save(blob, name) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); }
   function csvq(v) { v = String(v == null ? '' : v); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
   function csv() { save(new Blob(['\ufeff' + table2d().map(function (l) { return l.map(csvq).join(','); }).join('\r\n')], {type: 'text/csv;charset=utf-8'}), fname('csv')); }
-  function copySheets() {
-    var tsv = table2d().map(function (l) { return l.map(function (v) { return String(v == null ? '' : v).replace(/[\t\r\n]+/g, ' '); }).join('\t'); }).join('\n');
-    (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(tsv) : Promise.reject()).then(function () { toast('Copied. Open a Google Sheet and press Ctrl+V.'); }, function () { toast('Could not copy. Use Download CSV instead.'); });
-  }
   // A small .xlsx written by hand: a stored (uncompressed) zip of the five parts Excel and Google Sheets need, text kept as text so a phone number keeps its +.
   var CRCT = (function () { var t = [], c, n, k; for (n = 0; n < 256; n++) { c = n; for (k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
   function crc32(b) { var c = 0xFFFFFFFF; for (var i = 0; i < b.length; i++) c = CRCT[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
@@ -253,7 +255,6 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
     if (t.id === 'wlRetry') { load(false); return; }
     if (t.id === 'wlCsv') csv();
     if (t.id === 'wlXlsx') xlsx();
-    if (t.id === 'wlCopy') copySheets();
   });
   document.addEventListener('input', function (e) { if (e.target.id === 'wlQ') { Q = e.target.value; draw(); } });
   document.addEventListener('visibilitychange', function () { if (!document.hidden && LOADED && new Date() - LOADED > 120000) load(true); });
