@@ -3625,7 +3625,7 @@ table.tp-cmp td.bad{color:var(--bad)}
 <link rel="stylesheet" href="css/nav-collapse.css?v=7809b314">
 <link rel="stylesheet" href="css/home-boxes.css?v=a4363c22">
 <!-- Phones (≤ 760px) only; see its header. Last, so it wins ties. -->
-<link rel="stylesheet" href="css/mobile.css?v=246bf989">
+<link rel="stylesheet" href="css/mobile.css?v=56d7db0b">
 <link rel="stylesheet" href="css/search.css?v=ad896c51">
 <link rel="stylesheet" href="css/client-mix.css?v=1dc5b877">
 <link rel="stylesheet" href="css/sheet-table.css?v=3b9bd282">   <!-- the table with Google Sheets heading menus (sheet-table.js) -->
@@ -3672,7 +3672,7 @@ table.tp-cmp td.bad{color:var(--bad)}
 <link rel="stylesheet" href="css/marketing-spend.css?v=3af355da">
 <link rel="stylesheet" href="css/daily-reports.css?v=c53fb127">
 <link rel="stylesheet" href="css/mobile-late.css?v=ceebeb5b">   <!-- phone rules for the pages whose sheets load after mobile.css -->
-<link rel="stylesheet" href="css/nav-style.css?v=2c884cca">
+<link rel="stylesheet" href="css/nav-style.css?v=e7d3c743">
 <link rel="stylesheet" href="css/account-menu.css?v=47fdee74">
 <link rel="stylesheet" href="css/drill.css?v=dbe1797a">   <!-- the figure that opens the list behind it (drill.js) -->
 <!-- Kate, 3 Oct 2026: every dropdown drawn as the site's pill menu. -->
@@ -3740,7 +3740,7 @@ table.tp-cmp td.bad{color:var(--bad)}
       // Stripe vs Phorest (9 Nov 2026): one file, reads stripe_vs_phorest(); the header's Branch and Period drive it.
       spv: ['js/stripe-phorest.js?v=a458b008'],
       // Daily reports (17 Nov 2026): one file, reads sync_runs, sync_squares and sync_latest and presses the sync-now button (Level 5 only).
-      drp: ['js/daily-reports.js?v=3470daae'],
+      drp: ['js/daily-reports.js?v=f79b5732'],
       // Site Traffic (25 Nov 2026): Level 6 only; the page, the shared Sheets table and the report buttons.
       st:  ['js/report-export.js?v=d7b73ae8', 'js/sheet-table.js?v=ed51ca42', 'js/site-traffic.js?v=80b90f40'],
       // Deposit Checking (17 Nov 2026): its own page, one file, reads open_deposits(); the header's Branch and Period drive it.
@@ -3772,7 +3772,7 @@ table.tp-cmp td.bad{color:var(--bad)}
       // Employee Records (Kate, 3 Dec 2026): the Phorest staff list for the Zenoti move.
       er:  ['js/report-export.js?v=d7b73ae8', 'js/sheet-table.js?v=ed51ca42', 'js/employee-records.js?v=28621784'],
       // Complaint triage batch 2 (29 Oct 2026): cmp-people.js is the people list and picker shared with Team Home's complaint ticket.
-      cp:  ['js/report-export.js?v=d7b73ae8', 'js/complaints.js?v=118595a6', 'js/complaint-chats.js?v=b7e5edc7', 'js/complaints-detail.js?v=8f2511a9', 'js/cmp-people.js?v=5925547b', 'js/complaint-log.js?v=33607687'],
+      cp:  ['js/report-export.js?v=d7b73ae8', 'js/complaints.js?v=6b66a795', 'js/complaint-chats.js?v=b7e5edc7', 'js/complaints-detail.js?v=8f2511a9', 'js/cmp-people.js?v=5925547b', 'js/complaint-log.js?v=33607687'],
       // Audit 18 Oct 2026 (P1-07, step 4): Products; the Staff Cards words; the Org Chart (search reads ORG_CHART, so search asks for this group);
       // Podium Race and Staff Quadrant. Staff's 13 Week reads tpLoadLevels(), so its group brings team-performance.js too.
       pr:  ['js/report-export.js?v=d7b73ae8', 'js/sheet-table.js?v=ed51ca42', 'js/products.js?v=4e27009d', 'js/product-spend.js?v=095cef82', 'js/products-catalog.js?v=6bdd2473'],
@@ -5338,7 +5338,7 @@ table.tp-cmp td.bad{color:var(--bad)}
 <!-- Who is on the site now (29 Oct 2026): joins the Realtime Presence channel and says it is open, for the green dot in the complaint pickers. -->
 <script src="js/site-presence.js?v=b7e5ccac"></script>
 <!-- After dashboard.js: reuses its aggregators, formatters and section chrome. -->
-<script src="js/branch-ledger.js?v=bc378b17"></script>
+<script src="js/branch-ledger.js?v=197b59df"></script>
 <!-- over-the-years.js and daily-performance.js + daily-addons.js load on first use (trsLazy, in the boot script above). So do compare.js, the Marketing pages (marketing-chart, google-ads, website, social), staff-weeks.js and stylist-levels.js. -->
 <!-- ledger-export.js (spreadsheet export, built from branch-ledger.js's series and target helpers) loads on first use too: trsLazy. -->
 <!-- After the three renderers it decorates: the hover menu on every staff name. -->
