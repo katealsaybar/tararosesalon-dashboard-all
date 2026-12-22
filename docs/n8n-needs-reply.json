@@ -1,0 +1,468 @@
+{
+  "name": "Needs reply keeper (respond.io)",
+  "nodes": [
+    {
+      "id": "nr-1",
+      "name": "Every 10 minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 10
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "nr-2",
+      "name": "Settings",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// The only things you change are here.\nconst writeEnabled = false;   // false = only look and list, change nothing. true = really add / remove the tag.\nconst onlyContactId = 0;      // test: put one respond.io contact ID here. 0 = everyone.\nconst lookbackHours = 48;     // the tag is only ADDED when the client's last message is this recent.\nconst day = (ms) => new Date(ms + 4 * 3600e3).toISOString().slice(0, 10); // Dubai date\nconst now = Date.now();\nreturn [{ json: { writeEnabled, onlyContactId, lookbackHours, fromDay: day(now - lookbackHours * 3600e3), toDay: day(now + 24 * 3600e3) } }];"
+      }
+    },
+    {
+      "id": "nr-3",
+      "name": "Two searches",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const s = $input.first().json;\nconst base = { search: '', timezone: 'Asia/Dubai' };\nreturn [\n  { json: { body: { ...base, filter: { $and: [{ category: 'contactTag', field: null, operator: 'hasAnyOf', value: ['needs-reply'] }] } } } },\n  { json: { body: { ...base, filter: { $and: [{ category: 'contactField', field: 'lastInteractionTime', operator: 'isTimestampBetween', value: { from: s.fromDay, to: s.toDay } }] } } } },\n];"
+      }
+    },
+    {
+      "id": "nr-4",
+      "name": "Find contacts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.respond.io/v2/contact/list?limit=100",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "pagination": {
+            "pagination": {
+              "paginationMode": "responseContainsNextURL",
+              "nextURL": "={{ $response.body.pagination.next }}",
+              "paginationCompleteWhen": "other",
+              "completeExpression": "={{ !$response.body.pagination.next }}",
+              "limitPagesFetched": true,
+              "maxRequests": 200,
+              "requestInterval": 300
+            }
+          }
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "id": "nr-5",
+      "name": "Open chats",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const only = Number($('Settings').first().json.onlyContactId) || 0;\nconst seen = new Map();\nfor (const page of $input.all()) {\n  for (const c of page.json.items || []) {\n    if (c.status !== 'open') continue;\n    if (only && c.id !== only) continue;\n    seen.set(c.id, { id: c.id, hasTag: (c.tags || []).includes('needs-reply') });\n  }\n}\nreturn [...seen.values()].map((json) => ({ json }));"
+      }
+    },
+    {
+      "id": "nr-6",
+      "name": "Read messages",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        300
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://api.respond.io/v2/contact/id:' + $json.id + '/message/list?limit=50' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 300
+            }
+          }
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "nr-7",
+      "name": "Decide",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const HUMAN = ['user', 'echo'];   // everything else (workflow, api, broadcast, ai_agent) is a bot\nconst { lookbackHours } = $('Settings').first().json;\nconst contacts = $('Open chats').all();\nconst replies = $input.all();\nconst actions = [];\nfor (let i = 0; i < replies.length; i++) {\n  const c = contacts[i].json;\n  const items = replies[i].json.items;\n  if (!Array.isArray(items)) continue;              // could not read this chat: leave it alone\n  const msgs = items\n    .map((m) => ({ ms: Number(m.messageId) / 1000, m }))   // messageId is in microseconds\n    .sort((a, b) => a.ms - b.ms);\n  let lastIn = null;\n  for (const x of msgs) if (x.m.traffic === 'incoming') lastIn = x;\n  if (!lastIn) continue;                            // no client message in view: leave it alone\n  const answered = msgs.some((x) => x.ms > lastIn.ms && x.m.traffic === 'outgoing'\n    && HUMAN.includes(x.m.sender && x.m.sender.source)\n    && !(x.m.status || []).some((s) => s.value === 'failed'));\n  const recent = Date.now() - lastIn.ms <= lookbackHours * 3600e3;\n  if (answered && c.hasTag) actions.push({ json: { id: c.id, action: 'remove' } });\n  else if (!answered && !c.hasTag && recent) actions.push({ json: { id: c.id, action: 'add' } });\n}\nreturn actions;"
+      }
+    },
+    {
+      "id": "nr-8",
+      "name": "Changes switched on?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "Changes switched on?",
+              "leftValue": "={{ $('Settings').first().json.writeEnabled }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "nr-9",
+      "name": "Add or remove?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1860,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "Add or remove?",
+              "leftValue": "={{ $json.action }}",
+              "rightValue": "add",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "nr-10",
+      "name": "Add needs-reply",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2160,
+        200
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'https://api.respond.io/v2/contact/id:' + $json.id + '/tag' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "[\"needs-reply\"]",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 300
+            }
+          }
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "nr-11",
+      "name": "Remove needs-reply",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2160,
+        420
+      ],
+      "parameters": {
+        "method": "DELETE",
+        "url": "={{ 'https://api.respond.io/v2/contact/id:' + $json.id + '/tag' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "[\"needs-reply\"]",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 300
+            }
+          }
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "nr-12",
+      "name": "When the flow fails",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        640
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "nr-13",
+      "name": "Describe error",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2440,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// One email for any failure, at most one every 3 hours.\nconst problems = [];\nfor (const i of $input.all()) {\n  const j = i.json;\n  const e = j.error || (j.execution && j.execution.error) || (j.trigger && j.trigger.error);\n  if (!e) continue;\n  problems.push(typeof e === 'string' ? e : (e.message || JSON.stringify(e)));\n}\nif (!problems.length) return [];\nconst store = $getWorkflowStaticData('global');\nif (Date.now() - (store.lastAlert || 0) < 3 * 3600e3) return [];\nstore.lastAlert = Date.now();\nreturn [{ json: {\n  subject: 'Needs reply keeper: may error (' + problems.length + ')',\n  text: 'May pumalya sa Needs reply automation (respond.io). Habang may error, pwedeng hindi tama ang needs-reply tag, kaya paki-check din ang inbox.\\n\\nDetalye:\\n- ' + [...new Set(problems)].slice(0, 5).join('\\n- ') + '\\n\\nSusunod na email, kung meron pa, pagkatapos ng 3 hours.',\n} }];"
+      }
+    },
+    {
+      "id": "nr-14",
+      "name": "Email Kate and David (error)",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2660,
+        300
+      ],
+      "parameters": {
+        "sendTo": "kate@tararosesalon.com, david@tararosesalon.com",
+        "subject": "={{ $json.subject }}",
+        "emailType": "text",
+        "message": "={{ $json.text }}",
+        "options": {
+          "appendAttribution": false
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Every 10 minutes": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Two searches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Two searches": {
+      "main": [
+        [
+          {
+            "node": "Find contacts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find contacts": {
+      "main": [
+        [
+          {
+            "node": "Open chats",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Open chats": {
+      "main": [
+        [
+          {
+            "node": "Read messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read messages": {
+      "main": [
+        [
+          {
+            "node": "Decide",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Describe error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decide": {
+      "main": [
+        [
+          {
+            "node": "Changes switched on?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Changes switched on?": {
+      "main": [
+        [
+          {
+            "node": "Add or remove?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add or remove?": {
+      "main": [
+        [
+          {
+            "node": "Add needs-reply",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Remove needs-reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add needs-reply": {
+      "main": [
+        [
+          {
+            "node": "Describe error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove needs-reply": {
+      "main": [
+        [
+          {
+            "node": "Describe error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When the flow fails": {
+      "main": [
+        [
+          {
+            "node": "Describe error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Describe error": {
+      "main": [
+        [
+          {
+            "node": "Email Kate and David (error)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "active": false
+}
