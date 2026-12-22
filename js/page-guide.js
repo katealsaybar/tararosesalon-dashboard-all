@@ -142,7 +142,7 @@
           return 'The same seven numbers side by side' + (n.length ? ': read across to compare ' + orList(n) : '') + '. Tap any figure here to open the list behind it too.';
         } },
       { id: 'qr-reflect', find: function (v) { return first(v, '.qr-reflect'); },
-        title: 'Before you decide anything', text: 'Answer What did you notice? in your own words, then write one sentence on what you know now that you did not know last quarter. Your commitment comes last.' },
+        title: 'Before you decide anything', text: 'Answer What did you notice? in your own words, then write one sentence on what you know now that you did not know last quarter.' },
       { id: 'qr-tools', find: function (v) { return first(v, '.qr-tools'); },
         title: 'Take it with you', text: 'Save this report as a PDF, or download it as XLSX or CSV.' }
     ],

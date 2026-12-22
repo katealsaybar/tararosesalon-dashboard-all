@@ -14,7 +14,7 @@
 //   Same quarter last year: the same dates a year earlier, read the same way.
 // Not in this first version: Bahrain (BHD), whose rows are read through the Bahrain view and not this feed. It says so on the page.
 //
-// WHAT IS KEPT. Only what is typed on the page (the Think line and the commitment) and, when Kate locks a closed quarter, a copy of the headline
+// WHAT IS KEPT. Only what is typed on the page (the Think line) and, when Kate locks a closed quarter, a copy of the headline
 // figures; the page then says how many of today's figures differ from the lock. migrations/quarter_reports.sql, read and written only through
 // quarter_report_get / _save / _lock / _unlock.
 //
@@ -137,14 +137,11 @@ function qrCss() {
   .qrp .qr-reflect li{margin:5px 0}
   .qrp label.qr-l{display:block;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted2);margin:14px 0 4px}
   .qrp input.qr-in{width:100%;font:inherit;font-size:15px;padding:9px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text)}
-  .qrp .qr-commit{margin-top:20px;padding:18px 20px;border-left:5px solid var(--good,#3E7A5E);background:rgba(62,122,94,.1);border-radius:12px}
-  .qrp .qr-commit .row{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px}
-  .qrp .qr-commit label.qr-l{margin-top:8px}
   .qrp .qr-saved{margin-top:10px;font-size:12.5px;color:var(--muted)}
   .qrp .qr-foot{margin-top:22px;padding-top:12px;border-top:1px solid var(--border);font-size:12.5px;color:var(--muted2);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
   .qrp .qr-err{padding:14px 16px;border-radius:10px;background:rgba(160,60,60,.12);color:var(--bad,#A03C3C)}
   .qrp .qr-lock{margin-top:6px;font-size:13px;color:var(--muted)}
-  @media (max-width:860px){.qrp .qr-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.qrp .qr-wall,.qrp .qr-commit .row{grid-template-columns:1fr}}
+  @media (max-width:860px){.qrp .qr-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.qrp .qr-wall{grid-template-columns:1fr}}
   @media (max-width:480px){.qrp .qr-tiles{grid-template-columns:1fr}}
   @media print{
     body.qr-printing .sidebar,body.qr-printing #sidebar,body.qr-printing #topbar,body.qr-printing #topbarSpacer,body.qr-printing .qr-noprint,body.qr-printing #trs-ask,body.qr-printing .totop{display:none!important}
@@ -318,7 +315,7 @@ function qrPartNote(m, codes, idx) { const f = qrMany(m, codes, idx); return qrP
 const qrDn = (html, m, codes, idx) => { const sp = qrSpec(m, codes, idx); return sp ? TRSD.num(html, sp) : html; };
 
 // ── Draw ────────────────────────────────────────────────────
-const QR_JUMPS = [['qrTiles', 'The seven numbers'], ['qrBranch', 'Branch by branch'], ['qrReflect', 'What did you notice?'], ['qrTry', 'Your commitment']];
+const QR_JUMPS = [['qrTiles', 'The seven numbers'], ['qrBranch', 'Branch by branch'], ['qrReflect', 'What did you notice?']];
 function qrShown() { const C = QR.C; return QR.scope !== 'all' && C.codes.includes(QR.scope) ? [QR.scope] : C.codes; }
 // One tile, the same shape for all eight: name, figure, a meter (the figure against its target, the dashed line is 100%), last year, and the months from zero.
 // Average bill is two tiles, Hair and Beauty, so the seventh number reads as a pair and nothing wraps.
@@ -408,15 +405,9 @@ function qrDraw(host) {
       <li>What did one branch do well that another could try this week?</li></ol>
       <label class="qr-l" for="qrThink">Think: in one sentence, what do we know now that we did not know last quarter?</label>
       <input type="text" class="qr-in" id="qrThink" maxlength="400" value="${qrEsc(r.think || '')}" placeholder="Type it here, together">
+      <div class="qr-saved" id="qrSaved">${QR.recErr === 'setup' ? 'Not saved yet: the quarter_reports table has not been set up in Supabase (migrations/quarter_reports.sql).' : QR.recErr ? 'Could not read what was typed: ' + qrEsc(QR.recErr) : r.updated_by ? 'Last saved by ' + qrEsc(r.updated_by) + '.' : 'Typed here and saved with this quarter.'}</div>
     </div>
-    </div></section>
-    <section class="qr-jt" id="qrTry"><div class="qr-commit"><div class="qr-eb" style="color:var(--good,#3E7A5E)">Try · one action, one owner, one deadline</div>
-      <div class="row"><div><label class="qr-l" for="qrAct">My commitment this quarter is</label><input type="text" class="qr-in" id="qrAct" maxlength="200" value="${qrEsc(r.c_action || '')}"></div>
-      <div><label class="qr-l" for="qrOwn">I will teach it to</label><input type="text" class="qr-in" id="qrOwn" maxlength="120" value="${qrEsc(r.c_owner || '')}"></div>
-      <div><label class="qr-l" for="qrBy">By</label><input type="text" class="qr-in" id="qrBy" maxlength="60" value="${qrEsc(r.c_by || '')}"></div></div>
-      <div class="qr-saved" id="qrSaved">${QR.recErr === 'setup' ? 'Not saved yet: the quarter_reports table has not been set up in Supabase (migrations/quarter_reports.sql).' : QR.recErr ? 'Could not read what was typed: ' + qrEsc(QR.recErr) : r.updated_by ? 'Last saved by ' + qrEsc(r.updated_by) + '. It is shown first next quarter, so we check it before we set a new one.' : 'Typed here, saved with this quarter, and shown first next quarter.'}</div>
-    </div>
-    </div></section>
+    </section>
     </div></div>
     <div class="qr-foot"><span>Figures are the total of the days Daily Performance shows, from the ledgers and Phorest, ex VAT. Targets are the Target Calculator's, spread over each branch's trading days. Clients are the handled (ledger) count.</span><span>Tara, Coach Emma and Kate only</span></div>
   </div>`;
@@ -427,14 +418,14 @@ function qrWire(host) {
   host.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { QR.q = b.dataset.q; QR.saved = ''; renderQuarterReport(); });
   host.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { QR.scope = b.dataset.s; try { localStorage.setItem(QR_STORE, JSON.stringify({ scope: QR.scope })); } catch (e) { /* fine */ } qrDraw(host); });
   host.querySelectorAll('[data-qr]').forEach(b => b.onclick = () => qrAct(b.dataset.qr, host));
-  ['qrThink', 'qrAct', 'qrOwn', 'qrBy'].forEach(id => { const el = host.querySelector('#' + id); if (el) el.onchange = () => qrSave(host); });
+  ['qrThink'].forEach(id => { const el = host.querySelector('#' + id); if (el) el.onchange = () => qrSave(host); });
 }
 async function qrSave(host) {
   const g = id => (host.querySelector('#' + id) || {}).value || '', note = host.querySelector('#qrSaved');
-  const rec = Object.assign({}, QR.rec || { quarter: QR.q }, { think: g('qrThink'), c_action: g('qrAct'), c_owner: g('qrOwn'), c_by: g('qrBy') });
+  const rec = Object.assign({}, QR.rec || { quarter: QR.q }, { think: g('qrThink') });
   if (QR.recErr) { if (note) note.textContent = QR.recErr === 'setup' ? 'Not saved: the quarter_reports table has not been set up in Supabase yet.' : 'Not saved: ' + QR.recErr; return; }
   try {
-    const { error } = await sb.rpc('quarter_report_save', { p_q: QR.q, p_think: rec.think, p_action: rec.c_action, p_owner: rec.c_owner, p_by: rec.c_by });
+    const { error } = await sb.rpc('quarter_report_save', { p_q: QR.q, p_think: rec.think, p_action: rec.c_action || '', p_owner: rec.c_owner || '', p_by: rec.c_by || '' });
     if (error) throw error;
     QR.rec = rec; if (note) note.textContent = 'Saved just now.';
   } catch (e) { if (note) note.textContent = 'Not saved: ' + ((e && e.message) || e); }
