@@ -2740,6 +2740,7 @@ function repHow(){
   return '<div class="hw"><p class="hw-lead"><b>One rule for the whole page:</b> a number counts clients who paid for a visit they booked after a blast reached them.</p><div class="hw-gs">'+
    G('Who is counted',[
     R('Clients paid','Paid at the till for a visit booked after the blast. Failed messages are left out.'),
+    R('Who she is','Matched by the phone number the blast was sent to, not by name.'),
     R('Window','From each blast’s first message to now. Dubai time.'),
     R('Which blast gets a sale','The last blast that reached her before she booked. One sale is never in two blasts.'),
     R('Already booked','A day she had booked before the blast never counts.'),
@@ -2900,7 +2901,7 @@ function moneySec(c){
 }
 /* 3. results by blast: a card per blast that opens, closes and hides (Kate, 19 Dec 2026) */
 var BUY={smoothing:'Smoothing',blowdry:'a blow-dry',lost2:'colour',lapsed1:'colour',c499:'a Mix and Match service',gifting:'a gift voucher'};
-var BUYRULE={smoothing:'a smoothing, keratin smoothing, straightening or defrizz service',blowdry:'any blow-dry line, including the AED 2,500 package',lost2:'a colour service (the AED 999 colour offer)',lapsed1:'a colour service (the AED 999 colour offer)',c499:'a beauty service from the Mix and Match list',gifting:'a gift voucher'};
+var BUYRULE={smoothing:'a smoothing, keratin smoothing, straightening or defrizz service',blowdry:'any blow-dry line, including the AED 2,500 package',lost2:'a colour service (the AED 999 colour offer)',lapsed1:'a colour service (the AED 999 colour offer)',c499:'a beauty service such as a facial, massage, LVL, brows, nails, gel polish or waxing',gifting:'a gift voucher'};
 function sentOn(r){var d=LIVE[r.b.id],i=d&&d.first_send;if(!i)return '';return new Date(i).toLocaleDateString('en-GB',{timeZone:'Asia/Dubai',day:'numeric',month:'short'})}
 function cardBody(r,c){
   var id=r.b.id,bu=BUY[id]||'the blast’s service';

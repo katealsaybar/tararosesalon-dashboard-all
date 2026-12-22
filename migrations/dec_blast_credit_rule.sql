@@ -7,7 +7,8 @@
 --   3. a day with a sale and no appointment (walk in, retail) counts from the day AFTER the send, because a till sale has no time of day;
 --   4. the day belongs to ONE blast: the last one that reached her before she booked. So the blasts can be added up.
 -- Any service and retail still count, as before. What a client is worth (staff, vouchers, SKIP lines) is unchanged.
--- Limits: clients are matched by name key; a next visit she booked at the desk while in the salon looks the same as a booking the blast brought in.
+-- Clients were matched by name key here; dec_blast_credit_by_phone.sql replaced that with the phone number the same day.
+-- Limits: a next visit she booked at the desk while in the salon looks the same as a booking the blast brought in.
 -- Not changed: nl_results_core (the email newsletter), which still has the per client rule.
 -- APPLIED on Supabase gvijxenafoowajqktqvd, 21 Dec 2026 23:09 UTC.
 -- Old versions are saved in dec_sender_backup batch dec_blast_credit_22dec. Undo: dec_blast_credit_rule_ROLLBACK.sql.
