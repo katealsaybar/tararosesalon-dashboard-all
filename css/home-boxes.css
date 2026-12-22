@@ -1,6 +1,6 @@
 /* All pages: the box landing (js/home-boxes.js). Kate, 22 Dec 2026. */
 #view-home{padding:6px 0 40px}
-.hbx-h1{font:500 32px/1.2 'Playfair Display',Georgia,serif;margin:6px 0 4px}
+.hbx-h1{font:600 22px/1.3 Inter,sans-serif;margin:6px 0 4px}
 .hbx-lede{color:var(--muted);font-size:14px;margin:0 0 16px}
 .hbx-tools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 24px}
 .hbx-tools button{font:600 12px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
@@ -9,12 +9,12 @@
 .hbx-g>summary,.hbx-s>summary{list-style:none;cursor:pointer;scroll-margin-top:calc(var(--topbar-cond-h,104px) + 12px)}
 .hbx-g>summary::-webkit-details-marker,.hbx-s>summary::-webkit-details-marker{display:none}
 .hbx-g>summary{border-bottom:2px solid var(--border);padding:0 0 8px;margin:0 0 16px}
-.hbx-g>summary h2{display:inline-flex;align-items:center;gap:14px;margin:0;font:600 38px/1.2 'Playfair Display',Georgia,serif}
-.hbx-g>summary h2::after,.hbx-s>summary h3::after{content:"\203A";font:600 24px Inter,sans-serif;color:var(--muted);transition:transform .15s}
+.hbx-g>summary h2{display:inline-flex;align-items:center;gap:10px;margin:0;font:700 20px/1.3 Inter,sans-serif}
+.hbx-g>summary h2::after,.hbx-s>summary h3::after{content:"\203A";font:600 18px Inter,sans-serif;color:var(--muted);transition:transform .15s}
 .hbx-g[open]>summary h2::after,.hbx-s[open]>summary h3::after{transform:rotate(90deg)}
 .hbx-gbody{padding-left:20px}
 .hbx-s{margin:0 0 24px}
-.hbx-s>summary h3{display:flex;align-items:center;gap:10px;margin:0;font:500 24px/1.3 'Playfair Display',Georgia,serif;min-height:32px}
+.hbx-s>summary h3{display:flex;align-items:center;gap:10px;margin:0;font:600 16px/1.3 Inter,sans-serif;min-height:32px}
 .hbx-s>summary h3::before{content:"";width:22px;height:3px;background:var(--c)}
 .hbx-s>summary h3 small{font:500 12px Inter,sans-serif;color:var(--muted)}
 .hbx-desc{margin:2px 0 14px;color:var(--muted);font-size:13px}
@@ -39,10 +39,10 @@
 #sidebar .nav-group.folded>.hbx-all{display:none!important}
 
 @media(max-width:760px){
-  .hbx-h1{font-size:26px}
-  .hbx-g>summary h2{font-size:30px}
+  .hbx-h1{font-size:20px}
+  .hbx-g>summary h2{font-size:19px}
   .hbx-gbody{padding-left:2px}
-  .hbx-s>summary h3{font-size:21px;flex-wrap:wrap}
+  .hbx-s>summary h3{font-size:15px;flex-wrap:wrap}
   .hbx-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .hbx-body{padding:10px}
   .hbx-body b{font-size:14px}

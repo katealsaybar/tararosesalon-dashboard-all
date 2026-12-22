@@ -19,7 +19,7 @@
   try { folds = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function label(el) { var c = el.cloneNode(true); c.querySelectorAll('*').forEach(function (n) { n.remove(); }); return c.textContent.replace(/\s+/g, ' ').trim(); }
+  function label(el) { var nm = el.querySelector(':scope > .nav-name'); var c = (nm || el).cloneNode(true); c.querySelectorAll('*').forEach(function (n) { n.remove(); }); return c.textContent.replace(/\s+/g, ' ').trim(); }
   function off(el) { return el.hidden || el.style.display === 'none'; }
   function viewOf(el) { var m = /showView\('([^']+)'/.exec(el.getAttribute('onclick') || ''); return m ? m[1] : ''; }
 
