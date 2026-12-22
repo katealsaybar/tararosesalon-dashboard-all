@@ -92,7 +92,7 @@
         300
       ],
       "parameters": {
-        "jsCode": "const only = Number($('Settings').first().json.onlyContactId) || 0;\nconst seen = new Map();\nfor (const page of $input.all()) {\n  for (const c of page.json.items || []) {\n    if (c.status !== 'open') continue;\n    if (only && c.id !== only) continue;\n    seen.set(c.id, { id: c.id, hasTag: (c.tags || []).includes('needs-reply') });\n  }\n}\nreturn [...seen.values()].map((json) => ({ json }));"
+        "jsCode": "const only = Number($('Settings').first().json.onlyContactId) || 0;\nconst seen = new Map();\nfor (const page of $input.all()) {\n  for (const c of page.json.items || []) {\n    if (c.status === 'closed') continue;\n    if (only && c.id !== only) continue;\n    seen.set(c.id, { id: c.id, hasTag: (c.tags || []).includes('needs-reply') });\n  }\n}\nreturn [...seen.values()].map((json) => ({ json }));"
       }
     },
     {
