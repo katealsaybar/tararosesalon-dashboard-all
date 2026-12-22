@@ -22,7 +22,7 @@
 <link rel="apple-touch-icon" href="assets/favicon-96x96.png">
 <!-- The list of dashboard pages (names, levels, address slugs, flags): read by the address handling just below and by everything after. -->
 <script src="js/pages.js?v=b92379d1"></script>
-<script src="js/page-dates.js?v=55649b47"></script>
+<script src="js/page-dates.js?v=6841aa15"></script>
 <script src="js/page-status.js?v=55d520d8"></script>
 <!-- Kate, 19 Nov 2026: offers a refresh when the page someone is on was edited and pushed while it was open (js/page-refresh.js, page-versions.json). -->
 <script src="js/page-refresh.js?v=449920b0"></script>
@@ -3623,6 +3623,7 @@ table.tp-cmp td.bad{color:var(--bad)}
 <link rel="stylesheet" href="css/scrollbars.css?v=a903788b">
 <link rel="stylesheet" href="css/team-performance.css?v=c23a9f7a">
 <link rel="stylesheet" href="css/nav-collapse.css?v=7809b314">
+<link rel="stylesheet" href="css/home-boxes.css?v=a4363c22">
 <!-- Phones (≤ 760px) only; see its header. Last, so it wins ties. -->
 <link rel="stylesheet" href="css/mobile.css?v=246bf989">
 <link rel="stylesheet" href="css/search.css?v=ad896c51">
@@ -3678,7 +3679,7 @@ table.tp-cmp td.bad{color:var(--bad)}
 <script src="/assets/theme-fade.js"></script>
 <script src="/assets/pill-select.js?v=759948a4"></script>
 <!-- Kate, 18 Nov 2026: the first-time guide on every report (page-guide.js, page_guide_* in Supabase). showView() calls TRSGuide.maybe(view). -->
-<script src="/js/page-guide.js?v=ad4fdbf4"></script>
+<script src="/js/page-guide.js?v=159baed6"></script>
 <script src="js/site-track.js?v=78714a3b" defer></script>
 </head>
 <body>
@@ -3939,6 +3940,8 @@ table.tp-cmp td.bad{color:var(--bad)}
        enterDashboard() and applyScope(); tidyNav() then hides any subhead or group left
        with nothing open. Upload Data left the sidebar: it is Team Home's Upload Portal.
        Podium Race (navTeamRace) is still the Team Performance page. -->
+  <a class="nav-home nav-search" href="/?view=home" onclick="if(trsPlain(event)){event.preventDefault();showView('home', null)}">All pages</a>
+
   <div class="nav-group">
     <div class="nav-title">Numbers</div>
     <div class="nav-subhead">Business</div>
@@ -4243,6 +4246,9 @@ table.tp-cmp td.bad{color:var(--bad)}
   <div id="mainScrollArea">
 
   <!-- DASHBOARD -->
+  <!-- Kate, 22 Dec 2026: the box landing (js/home-boxes.js). -->
+  <div id="view-home" style="display:none"></div>
+
   <div id="view-dashboard">
 
     <!-- ══ HERO: the cover. Every line here is written by renderDashboard(). ══ -->
@@ -5319,6 +5325,8 @@ table.tp-cmp td.bad{color:var(--bad)}
 })();
 </script>
 <script src="js/jump-nav.js?v=29e81e84"></script>
+<script src="js/home-previews.js?v=c60f6552"></script>
+<script src="js/home-boxes.js?v=00215f04"></script>
 <script src="js/bar-hover.js?v=0a18a154"></script>
 <!-- The line that opens How a Target Is Made and the Target Calculator beside every target on the dashboard; Level 3 and 5 only (Kate, 23 Oct 2026). -->
 <script src="js/target-links.js?v=72e70df1"></script>
@@ -5500,6 +5508,11 @@ async function enterIfAllowed(fresh){
 }
 
 let DASHBOARD_OPEN = false;
+// Kate, 22 Dec 2026: no page in the address opens the boxes. A link with a branch or period and no page is an older Organisation Pulse link.
+function trsLanding(){
+  const q = new URLSearchParams(location.search);
+  return ['branch', 'period', 'from', 'to', 'r'].some(k => q.has(k)) ? 'dashboard' : 'home';
+}
 // A branch scope from dashboard_users.scope (Kate, 30 Sep 2026): Bahrain's team
 // (scope 'BAH') see Bahrain only, on the four pages built for it. Row-level
 // security returns them BAH rows only; this is the page's half, so nothing UAE is
@@ -5610,6 +5623,7 @@ async function enterDashboard(role, meAsk){
   // Kate, 3 Nov 2026: the Under construction / Hidden tags in the menu (page-status.js; the status itself loads with trsAccessLoad above).
   if (typeof trsStatusNav === 'function') trsStatusNav();
   tidyNav();
+  if (window.trsHome) trsHome.wireMenu();
   {
     const first = ((me && me.name) || '').split(/[\s(]/)[0].replace(/[<>&"]/g, '');
     if (first) document.getElementById('mastHello').innerHTML = `Hello, <b>${first}</b>`;
@@ -5627,7 +5641,7 @@ async function enterDashboard(role, meAsk){
   const perfKey = TRSAuth.perfKey();
   // Opened on Lost Clients (Kate, 2 Oct 2026): the page needs none of loadData, so it
   // opens now and its own two calls run beside loadData instead of after it.
-  const viewQ = new URLSearchParams(location.search).get('view') || (!TRS_SCOPE && trsHomePage(TRS_LEVEL) !== 'dashboard' ? trsHomePage(TRS_LEVEL) : null);
+  const viewQ = new URLSearchParams(location.search).get('view') || trsLanding();
   // A link to a page whose script loads on demand starts that download now, beside loadData, instead of after it.
   { const lzq = typeof trsLazyOf === 'function' ? trsLazyOf(viewQ) : null; if (lzq) trsLazy(lzq).catch(() => {}); }
   const earlyLost = viewQ === 'lostclients' && trsPageOpen('lostclients', TRS_LEVEL, TRS_EXTRA) && typeof trsLazyOf === 'function' && !!trsLazyOf('lostclients');
@@ -5665,9 +5679,9 @@ async function enterDashboard(role, meAsk){
   const params = new URLSearchParams(window.location.search);
   // Audit 17 Oct 2026 (P1-03): a ?view= with a quote mark in it threw inside querySelector and left the loader up for 25 s with no page.
   // A page name is letters, digits, hyphen and underscore; anything else opens the Pulse.
-  const viewParam = params.get('view') || trsHomePage(TRS_LEVEL);
+  const viewParam = params.get('view') || trsLanding();
   const activeView = /^[A-Za-z0-9_-]{1,40}$/.test(viewParam) ? viewParam : 'dashboard';
-  const btn = document.querySelector(`[onclick*="${activeView}"]`);
+  const btn = activeView === 'home' ? null : document.querySelector(`[onclick*="${activeView}"]`);
   // Already open early: leave that page as drawn; a page picked meanwhile redraws with the data.
   if (!earlyView) showView(activeView, btn || null);
   else if (CURRENT_VIEW !== earlyName) showView(CURRENT_VIEW, document.querySelector(`#sidebar [onclick*="'${CURRENT_VIEW}'"]`));
@@ -5967,6 +5981,9 @@ function showView(view, el){
     const node=document.getElementById('view-'+v);
     if(node) node.style.display='none';
   });
+  const homeNode=document.getElementById('view-home');
+  if(homeNode) homeNode.style.display='none';
+  if(view === 'home' && window.trsHome) trsHome.draw();
 
   const target=document.getElementById('view-'+view);
   if(!target){ showView('dashboard', document.querySelector('[onclick*="dashboard"]')); return; }
@@ -6198,7 +6215,7 @@ function showView(view, el){
   document.body.classList.toggle('stafflevels-chrome', view === 'stafflevels');
   document.body.classList.toggle('one2ones-chrome', view === 'one2ones');
   document.body.classList.toggle('staffweeks-chrome', view === 'staffweeks');
-  document.body.classList.toggle('lostclients-chrome', view === 'lostclients' || view === 'lostlists' || view === 'wvblast' || view === 'glowclub' || view === 'pkdir' || view === 'landingreview' || view === 'recruitment' || view === 'novblasts' || view === 'decnewsletter' || view === 'decsmoothing' || DEC_FRAMES[view] || view === 'hairrhythm' || view === 'clients' || view === 'clientbook' || view === 'segmentation' || view === 'employeerecords' || view === 'complaints' || view === 'complaintlog' || view === 'complaintchats' || view === 'complaintsdetail' || view === 'attrition');   // clientmix left it on 29 Oct 2026 (global Branch and Period filter); overyears left this list on 14 Oct 2026: it shows the global Branch filter now. dailyperf left it on 16 Oct 2026: it follows the Branch and Period filters since 15 Oct, and this class hid them while the Hide filters button stayed
+  document.body.classList.toggle('lostclients-chrome', view === 'home' || view === 'lostclients' || view === 'lostlists' || view === 'wvblast' || view === 'glowclub' || view === 'pkdir' || view === 'landingreview' || view === 'recruitment' || view === 'novblasts' || view === 'decnewsletter' || view === 'decsmoothing' || DEC_FRAMES[view] || view === 'hairrhythm' || view === 'clients' || view === 'clientbook' || view === 'segmentation' || view === 'employeerecords' || view === 'complaints' || view === 'complaintlog' || view === 'complaintchats' || view === 'complaintsdetail' || view === 'attrition');   // clientmix left it on 29 Oct 2026 (global Branch and Period filter); overyears left this list on 14 Oct 2026: it shows the global Branch filter now. dailyperf left it on 16 Oct 2026: it follows the Branch and Period filters since 15 Oct, and this class hid them while the Hide filters button stayed
   document.body.classList.toggle('lastvisit-chrome', view === 'lostclients');
   document.body.classList.toggle('svc-chrome', view === 'servicecal');
   document.body.classList.toggle('nvb-chrome', view === 'novblasts' || view === 'hairrhythm');   // Database Blasts keeps its usual left edge and grows to the right (css/nov-blasts.css), Kate 20 Nov 2026
@@ -6321,7 +6338,7 @@ function showView(view, el){
   if (window.TRSGuide) TRSGuide.maybe(view);
 
   window.scrollTo(0, 0);
-  setHeaderSectionLabel(VIEW_SECTION_LABELS[view] || 'Organisation Pulse');
+  setHeaderSectionLabel(VIEW_SECTION_LABELS[view] || (view === 'home' ? 'All pages' : 'Organisation Pulse'));
   sizeTopbar();
   // The view first, so the slug is right even on a page with no rail; spy() then
   // adds the section it just lit. This is also where the address bar is handed
@@ -6641,9 +6658,8 @@ let TR_URL_READY = false;
 function trSyncUrl(sectionId){
   if (!TR_URL_READY) return;
   const parts = [];
-  // The Pulse is the default view, so it stays a bare path — same URL the load
-  // path builds when ?view= is absent.
-  if (CURRENT_VIEW && CURRENT_VIEW !== 'dashboard') parts.push('view=' + trsSlugOf(CURRENT_VIEW));
+  // The box landing is the default view, so it stays a bare path; the Pulse writes ?view=dashboard.
+  if (CURRENT_VIEW && CURRENT_VIEW !== 'home') parts.push('view=' + trsSlugOf(CURRENT_VIEW));
   // Kate, 18 Dec 2026: the December blast pages are frames, so the frame reports which view, Money or Steps and section it is on (DEC_URL), after ?view=.
   if (typeof DEC_FRAMES !== 'undefined' && (DEC_FRAMES[CURRENT_VIEW] || CURRENT_VIEW === 'deccheatsheet') && DEC_URL[CURRENT_VIEW]) {
     parts.push(...DEC_URL[CURRENT_VIEW].parts);

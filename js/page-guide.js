@@ -50,8 +50,8 @@
       title: 'Your reports live here',
       text: function (el, c) {
         var where = c.where ? c.label + ' is in ' + c.where + '. ' : '';
-        return where + (el.id === 'sidebar' ? 'This list has every report. Tap a name to open it, or a group heading to fold or open the group.'
-          : (window.innerWidth <= 760 ? 'Tap Menu to open the list of every report, then a name to open it.' : 'Tap Sections to open the list of every report, then a name to open it.'));
+        return where + (el.id === 'sidebar' ? 'This menu lists the sections. Tap one to see its pages as boxes, then tap a box to open it.'
+          : (window.innerWidth <= 760 ? 'Tap Menu, then a section, to see its pages as boxes.' : 'Tap Sections, then a section, to see its pages as boxes.'));
       } },
     { id: 'search', nav: 1, find: function (v) { var b = document.getElementById('gsTrig'); return vis(b) ? b : null; },
       title: 'Find anything fast', text: function (el, c) { return 'Looking for something that is not on ' + c.label + '? Type a report, a name or a question and jump straight to it. Press the / key to start typing from anywhere.'; } },

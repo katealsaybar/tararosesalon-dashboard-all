@@ -82,6 +82,8 @@ SPECIAL = {'dashboard.js', 'branch-ledger.js', 'team-performance.js'}
 # Scripts that draw no page text of their own, and why. A new script has to land in
 # FILE_VIEWS, SPECIAL or here, or the build fails.
 NOT_PAGES = {
+    'home-boxes.js': 'the All pages box landing: page names from the menu and one line each, no figures',
+    'home-previews.js': 'tiny unreadable preview pictures for the All pages boxes, no text',
     'dec-qa.js': 'the Quality assurance tab and the enquiry sections inside the hub page Database Blasts, December: Smoothing (counts, chat ratings and, for Levels 3 and 5, client names)',
     'dec-blasts-msgs.js': 'the message wording and artwork shown in the phone on the December blast pages (Database Blasts, December: overview, Blow-dry, Lapsed 999 part 1, Lost 999 part 2, 499 Mix and Match, Gifting); typed text, no figures',
     'blast-checks.js': 'the one tick for the checklists on the December blast pages (kept in this browser only; the checklist wording is in the pages)',
