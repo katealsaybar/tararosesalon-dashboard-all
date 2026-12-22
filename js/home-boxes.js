@@ -71,7 +71,8 @@
       g.subs.forEach(function (s) {
         var name = s.name || (named ? 'More ' + g.name.toLowerCase() : '');
         var meta = SUB[s.name] || SUB[g.name] || ['#c3a8ff', ''];
-        var grid = '<div class="hbx-grid">' + s.items.map(function (el) { rows.push(el); return box(el, rows.length - 1); }).join('') + '</div>';
+        var grid = '<div class="hbx-row"><div class="hbx-nav" hidden><button type="button" data-step="-1" aria-label="Previous pages">&#8249;</button><span class="hbx-count" aria-live="polite"></span><button type="button" data-step="1" aria-label="Next pages">&#8250;</button></div>' +
+          '<div class="hbx-grid">' + s.items.map(function (el) { rows.push(el); return box(el, rows.length - 1); }).join('') + '</div></div>';
         if (!name) { html += '<div class="hbx-s" style="--c:' + meta[0] + '"><p class="hbx-desc">' + esc(meta[1]) + '</p>' + grid + '</div>'; return; }
         var k = 's:' + g.name + '/' + name;
         html += '<details class="hbx-s" style="--c:' + meta[0] + '" data-k="' + esc(k) + '"' + (folds[k] ? '' : ' open') + '><summary><h3>' + esc(name) + ' <small>' + s.items.length + (s.items.length > 1 ? ' pages' : ' page') + '</small></h3></summary>' +
@@ -80,13 +81,41 @@
       html += '</div></details>';
     });
     root.innerHTML = html;
+    root.querySelectorAll('.hbx-grid').forEach(function (grid) {
+      grid.addEventListener('scroll', function () { count(grid); }, { passive: true });
+      // Also fires when a folded section opens or the screen turns.
+      if (window.ResizeObserver) new ResizeObserver(function () { count(grid); }).observe(grid); else count(grid);
+    });
     root.querySelectorAll('details').forEach(function (d) {
       d.addEventListener('toggle', function () { if (d.open) delete folds[d.dataset.k]; else folds[d.dataset.k] = 1; try { localStorage.setItem(KEY, JSON.stringify(folds)); } catch (e) {} });
     });
   }
 
+  // "1 of 7" (or "1–4 of 7") for the boxes in view; the arrows hide when they all fit.
+  function count(grid) {
+    var nav = grid.parentNode.querySelector('.hbx-nav'), n = grid.children.length;
+    if (!grid.clientWidth || !n) return;
+    var max = grid.scrollWidth - grid.clientWidth;
+    nav.hidden = max <= 4;
+    if (nav.hidden) return;
+    var box = grid.getBoundingClientRect(), first = 0, last = 0;
+    Array.prototype.forEach.call(grid.children, function (c, i) {
+      var r = c.getBoundingClientRect(), mid = r.left + r.width / 2;
+      if (mid >= box.left && mid <= box.right) { if (!first) first = i + 1; last = i + 1; }
+    });
+    nav.querySelector('.hbx-count').textContent = (last > first ? first + '–' + last : first) + ' of ' + n;
+    nav.querySelector('[data-step="-1"]').disabled = grid.scrollLeft <= 4;
+    nav.querySelector('[data-step="1"]').disabled = grid.scrollLeft >= max - 4;
+  }
+
   // A box does exactly what its menu row does. Ctrl, Cmd, Shift and middle click stay with the browser.
   document.addEventListener('click', function (e) {
+    var step = e.target.closest('#view-home [data-step]');
+    if (step) {
+      var grid = step.closest('.hbx-row').querySelector('.hbx-grid'), card = grid.firstElementChild.offsetWidth + (parseFloat(getComputedStyle(grid).columnGap) || 0);
+      grid.scrollBy({ left: +step.dataset.step * card * Math.max(1, Math.floor(grid.clientWidth / card)), behavior: window.matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+      return;
+    }
     var all = e.target.closest('[data-hbx]');
     if (all) {
       var open = all.dataset.hbx === 'open';

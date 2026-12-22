@@ -19,8 +19,15 @@
 .hbx-s>summary h3 small{font:500 12px Inter,sans-serif;color:var(--muted)}
 .hbx-desc{margin:2px 0 14px;color:var(--muted);font-size:13px}
 
-.hbx-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));padding:4px 0}
-.hbx-box{display:flex;flex-direction:column;position:relative;overflow:hidden;background:var(--surface);border:1px solid var(--border);border-radius:14px;color:inherit;text-decoration:none;transition:transform .15s,box-shadow .15s,border-color .15s}
+.hbx-nav{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin:0 0 6px}
+.hbx-nav[hidden]{display:none}
+.hbx-nav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--border);background:var(--surface);color:var(--text);font:500 22px/1 Inter,sans-serif;cursor:pointer}
+.hbx-nav button:disabled{opacity:.35;cursor:default}
+.hbx-count{font:600 12px Inter,sans-serif;color:var(--muted);min-width:64px;text-align:center}
+/* One row per sub section: swipe, scroll or press the arrows. The padding keeps the lifted card from being cut. */
+.hbx-grid{display:grid;grid-auto-flow:column;grid-auto-columns:260px;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;padding:6px;margin:0 -6px;scroll-padding:0 6px}
+.hbx-grid::-webkit-scrollbar{display:none}
+.hbx-box{scroll-snap-align:start;display:flex;flex-direction:column;position:relative;overflow:hidden;background:var(--surface);border:1px solid var(--border);border-radius:14px;color:inherit;text-decoration:none;transition:transform .15s,box-shadow .15s,border-color .15s}
 @media(hover:hover){.hbx-box:hover,.hbx-box:focus-visible{transform:translateY(-3px);border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 8px 20px -8px var(--c)}}
 @media(prefers-reduced-motion:reduce){.hbx-box{transition:none}.hbx-box:hover{transform:none}}
 .hbx-thumb{display:block;aspect-ratio:112/49;background:var(--surface2)}
@@ -43,7 +50,7 @@
   .hbx-g>summary h2{font-size:19px}
   .hbx-gbody{padding-left:2px}
   .hbx-s>summary h3{font-size:15px;flex-wrap:wrap}
-  .hbx-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .hbx-grid{grid-auto-columns:86%;gap:10px}
   .hbx-body{padding:10px}
   .hbx-body b{font-size:14px}
   .hbx-body span{font-size:12px}
