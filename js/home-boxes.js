@@ -162,6 +162,8 @@
     });
     function press(e) {
       if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+      // Only a real press. nav-collapse.js calls title.click() to unfold the section holding the page just opened; taking that as a press sent the person straight back here.
+      if (e.type === 'click' && !e.isTrusted) return;
       var head = e.target.closest('.nav-subhead'), title = e.target.closest('.nav-title.hbx-direct');
       var t = head || title;
       if (!t) return;
