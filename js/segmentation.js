@@ -97,7 +97,7 @@
   const S = { win: 12, never: 'in', booked: true, on: {}, val: {}, open: {}, ov: null, run: null, ostate: 'loading', rstate: 'loading', emsg: '', oseq: 0, rseq: 0, tab: 'Last visit', built: false, loadedAt: 0, T: null, TL: null, list: null, listBr: 'all', lseq: 0 };
   P.forEach(p => { S.on[p.id] = false; S.val[p.id] = clone(p.def); });
   GROUPS.forEach(g => { S.open[g] = g === 'Visits' || (typeof innerWidth !== 'undefined' && innerWidth >= 900); });
-  S.open.__later = false; S.open.__std = typeof innerWidth !== 'undefined' && innerWidth >= 900;
+  S.open.__later = true; S.showLater = false; S.open.__std = typeof innerWidth !== 'undefined' && innerWidth >= 900;
   let RT = 0, UT = 0, TT = 0;
 
   function perr(p, v) {
@@ -475,7 +475,7 @@
         <div class="sgm-gb"${open ? '' : ' hidden'}>${ps.map(p => `<div class="sgm-prow${S.on[p.id] ? ' on' : ''}" id="sgmrow-${p.id}">
           <div class="sgm-ptop"><input type="checkbox" class="sgm-sw" role="switch" id="sgmsw-${p.id}" data-sw="${p.id}"${S.on[p.id] ? ' checked' : ''}><label for="sgmsw-${p.id}"><span class="nm">${esc(p.label)}${p.win ? '<span class="sgm-tag">Uses the window</span>' : ''}</span><span class="hw">${esc(p.how)}</span></label><span class="sgm-st" aria-hidden="true">${S.on[p.id] ? 'On' : 'Off'}</span></div>
           <div class="sgm-pc" id="sgmpc-${p.id}"${S.on[p.id] ? '' : ' hidden'}>${ctl(p)}<div class="sgm-err" id="sgmerr-${p.id}" role="alert">${S.on[p.id] ? esc(perr(p, S.val[p.id])) : ''}</div></div></div>`).join('')}</div></div>`;
-    }).join('') + `<div class="sgm-card"><button type="button" class="sgm-gh" data-fold="__later" aria-expanded="${S.open.__later}"><span class="t">Not live yet</span><span class="c">${LATER.length} switches</span><span class="chev" aria-hidden="true">⌄</span></button>
+    }).join('') + `<button type="button" class="sgm-btn sm" data-later aria-expanded="${S.showLater}" style="margin-top:14px">${S.showLater ? 'Hide' : 'Show'} switches that are not live yet (${LATER.length})</button><div class="sgm-card"${S.showLater ? '' : ' hidden'} style="margin-top:8px"><button type="button" class="sgm-gh" data-fold="__later" aria-expanded="${S.open.__later}"><span class="t">Not live yet</span><span class="c">${LATER.length} switches</span><span class="chev" aria-hidden="true">⌄</span></button>
       <div class="sgm-gb"${S.open.__later ? '' : ' hidden'}>${LATER.map(([n, why]) => `<div class="sgm-xrow"><div><b>${esc(n)}</b><span class="hw">${esc(why)}</span></div><span class="sgm-lock">Not live yet</span></div>`).join('')}</div></div>`;
     const keep = document.activeElement && document.activeElement.id;
     el.innerHTML = html;
@@ -708,6 +708,7 @@
     root.addEventListener('click', e => {
       const t = e.target, q = s => t.closest && t.closest(s);
       let b;
+      if ((b = q('[data-later]'))) { S.showLater = !S.showLater; b.setAttribute('aria-expanded', S.showLater); b.textContent = (S.showLater ? 'Hide' : 'Show') + ' switches that are not live yet (' + LATER.length + ')'; b.nextElementSibling.hidden = !S.showLater; return; }
       if ((b = q('[data-fold]'))) { const k = b.dataset.fold; S.open[k] = !S.open[k]; b.setAttribute('aria-expanded', S.open[k]); const body = b.nextElementSibling; if (body) body.hidden = !S.open[k]; return; }
       if ((b = q('[data-mc]'))) { const id = b.dataset.mc, v = b.dataset.v, a = S.val[id], i = a.indexOf(v); if (i >= 0) a.splice(i, 1); else a.push(v); b.setAttribute('aria-pressed', i < 0); const er = $('sgmerr-' + id); if (er) er.textContent = perr(PBY[id], a); schedule(); return; }
       if ((b = q('[data-sc]'))) { const id = b.dataset.sc; S.val[id] = b.dataset.v; b.parentNode.querySelectorAll('[data-sc]').forEach(x => x.setAttribute('aria-pressed', x === b)); schedule(); return; }
