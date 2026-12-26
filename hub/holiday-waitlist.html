@@ -178,6 +178,17 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
   #wlTbl td:has(.nil){display:none}
   #wlApp .mon{margin:0}
 }
+/* Kate, 26 Dec 2026: approved mockup holiday-waiting-list-desktop-v2: bigger filter buttons, hidden headings for screen readers, year pills and "As of" on one row. */
+#wlApp .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0;padding:0}
+#wlApp .how summary h2{margin:0;font:inherit}
+#wlTbl .sx-fb{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;margin:0 -7px 0 -3px}
+#wlTbl .sx-fb svg{width:14px;height:14px}
+#wlTbl th{padding:6px 8px}
+@media (min-width:761px){
+  #wlApp .headline{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px}
+  #wlApp .headline .asof{order:2;margin:0;padding:0 6px}
+  #wlApp .headline .years{margin:0}
+}
 @media print{#wlApp .bar,#wlApp .acts,#wlApp .tiles,#wlApp .sx-pg{display:none}}
 </style>
 </head>
@@ -266,11 +277,11 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
 
   function shell() {
     if (!W.length) { $('#wlBody').innerHTML = '<div class="msg">No requests yet. They appear here as soon as someone sends the Waitlist form on tararosesalon.com.' + (SHEET ? '<br>' + sheetBtn() : '') + '</div>'; return; }
-    $('#wlBody').innerHTML = '<p class="asof" id="wlAsof"></p><div class="years" id="wlYears" role="group" aria-label="Year received"></div><div class="tiles" id="wlTiles"></div><div id="wlDet"></div>' +
-      '<div class="bar"><input class="inp" id="wlQ" type="search" placeholder="Search name, phone or service" aria-label="Search requests" value="' + esc(Q) + '"><div class="phf"><select id="wlSalon" aria-label="Salon">' + salonOpts() + '</select><select id="wlOrder" aria-label="Sort"><option value="new">Newest first</option><option value="want"' + (ORDER === 'want' ? ' selected' : '') + '>Wanted date first</option></select></div><button class="btn" type="button" id="wlClear" hidden>Clear all filters</button><span class="sp"></span>' +
+    $('#wlBody').innerHTML = '<div class="headline"><p class="asof" id="wlAsof"></p><div class="years" id="wlYears" role="group" aria-label="Year received"></div></div><h2 class="sr">Requests by status</h2><div class="tiles" id="wlTiles"></div><div id="wlDet"></div>' +
+      '<h2 class="sr">Waiting list</h2><div class="bar"><input class="inp" id="wlQ" type="search" placeholder="Search name, phone or service" aria-label="Search requests" value="' + esc(Q) + '"><div class="phf"><select id="wlSalon" aria-label="Salon">' + salonOpts() + '</select><select id="wlOrder" aria-label="Sort"><option value="new">Newest first</option><option value="want"' + (ORDER === 'want' ? ' selected' : '') + '>Wanted date first</option></select></div><button class="btn" type="button" id="wlClear" hidden>Clear all filters</button><span class="sp"></span>' +
       '<div class="exp"><button class="btn" type="button" id="wlRefresh">Refresh</button>' + sheetBtn() + '<button class="btn" type="button" id="wlCsv">Download CSV</button><button class="btn" type="button" id="wlXlsx">Download XLSX</button></div></div>' +
       '<div class="sx-box"><table id="wlTbl"></table></div><div class="sx-pg" id="wlPg"></div>' +
-      '<details class="how" open><summary>How this is counted</summary><div class="grid">' +
+      '<details class="how" open><summary><h2>How this is counted</h2></summary><div class="grid">' +
       '<div class="card"><span class="st s-todo">To call</span><p>Nobody has marked her yet.</p></div>' +
       '<div class="card"><span class="st s-called">Called</span><p>We rang. Waiting for her to <b>confirm</b>.</p></div>' +
       '<div class="card"><span class="st s-booked">Booked</span><p>The call centre <b>booked</b> her.</p></div>' +
