@@ -247,7 +247,9 @@
   .sgm-cols{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
   @media(min-width:900px){.sgm-cols{grid-template-columns:minmax(0,1fr) 400px;align-items:start}
     .sgm-res{position:sticky;top:calc(var(--topbar-cond-h,104px) + 14px);max-height:calc(100dvh - var(--topbar-cond-h,104px) - 28px);overflow:auto}}
-  .sgm-presets{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
+  .sgm-presets{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;align-items:center;margin:0 0 14px}
+  .sgm-presets>*{flex:none;white-space:nowrap}
+  .sgm-presets .sgm-chip{padding:0 10px;font-size:13px}
   .sgm-presets>span{font-size:13px;color:var(--muted);font-weight:600}
   .sgm-chip{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:0 14px;min-height:44px;font:inherit;font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
   .sgm-chip[aria-pressed="true"]{background:var(--accent,var(--text));color:var(--bg);border-color:var(--accent,var(--text));font-weight:600}
@@ -327,9 +329,9 @@
   .sgm-how div{border-top:1px solid var(--border);padding-top:8px;font-size:14.5px;line-height:1.5}
   .sgm-how b{display:block}
   .sgm-how span{color:var(--muted);font-size:13.5px}
-  .sgm-dlg{margin:auto;border:1px solid var(--border);border-radius:16px;background:var(--surface);color:var(--text);padding:16px;width:min(1000px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}
+  .sgm-dlg{margin:auto;border:1px solid var(--border);border-radius:16px;background:var(--surface);color:var(--text);padding:0 16px 16px;--sx-top:0px;width:min(1000px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}
   .sgm-dlg::backdrop{background:rgba(0,0,0,.5)}
-  .sgm-dh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px}
+  .sgm-dh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px;padding-top:16px}
   .sgm-x{min-width:44px;min-height:44px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:50%;font-size:22px;line-height:1;cursor:pointer}
   @media(max-width:700px){.sgm-dlg{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border-radius:0;border:0}}
   .sgm-fbar{display:none}
