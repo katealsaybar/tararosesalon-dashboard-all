@@ -55,6 +55,10 @@ html.mx-embed #wlApp h1,html.mx-embed #wlApp .sub{display:none}
 html.mx-embed #wlApp .btn.pri{background:var(--text);color:var(--bg);border-color:var(--text)}
 #wlApp .btn[disabled]{opacity:.5;cursor:default}
 #wlApp .st{display:inline-block;border-radius:999px;padding:3px 11px;font-size:13px;font-weight:700;white-space:nowrap}
+#wlApp .st.stw{position:relative;padding:0}
+#wlApp .stw select{-webkit-appearance:none;appearance:none;border:0;background:transparent;color:inherit;font:inherit;border-radius:999px;min-height:44px;padding:0 30px 0 14px;cursor:pointer}
+#wlApp .stw::after{content:"";position:absolute;right:13px;top:50%;width:6px;height:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-70%) rotate(45deg);pointer-events:none}
+#wlApp .stw option{background:var(--bg);color:var(--text)}
 #wlApp .st.s-todo{background:var(--warn-bg);color:var(--warn)}
 #wlApp .st.s-again{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
 #wlApp .st.s-booked{background:var(--good-bg);color:var(--good)}
@@ -69,6 +73,8 @@ html.mx-embed #wlApp .btn.pri{background:var(--text);color:var(--bg);border-colo
 #wlTbl tbody tr:has(.st.s-called) td{background-image:linear-gradient(var(--called-bg),var(--called-bg))}
 #wlApp .namebtn{background:none;border:0;padding:0;min-height:30px;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-align:left}
 @media (max-width:760px){#wlApp .namebtn{min-height:44px}}
+/* On a phone each row is a card and the shared table clears the cell backgrounds, so the card itself takes the colour. */
+@media (max-width:760px){#wlTbl tbody tr:has(.st.s-booked){background:var(--good-bg)}#wlTbl tbody tr:has(.st.s-noans){background:var(--noans-bg)}#wlTbl tbody tr:has(.st.s-called){background:var(--called-bg)}}
 #wlApp .sx-pg{margin-top:12px}
 /* Kate, 26 Dec 2026: the Rows picker and the counting notes in the brand look, short enough to scan. */
 #wlApp .sx-pgr{position:relative;font-weight:600}
@@ -197,7 +203,7 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
         tx('sty', 'Stylist', function (w) { return w.stylist || 'Any'; }),
         tx('want', 'Wants', function (w) { return w.wants || 'Not said'; }),
         tx('note', 'Notes', function (w) { return w.notes || ''; }, function (w) { return esc(w.notes || '-'); }),
-        tx('st', 'Status', function (w) { return STT[w.status]; }, function (w) { return '<span class="st s-' + w.status + '">' + STT[w.status] + '</span>'; }),
+        tx('st', 'Status', function (w) { return STT[w.status]; }, function (w) { return '<span class="st stw s-' + w.status + '"><select data-st="' + w.id + '" aria-label="Status for ' + esc(w.name) + '">' + Object.keys(STT).map(function (k) { return '<option value="' + k + '"' + (k === w.status ? ' selected' : '') + '>' + STT[k] + '</option>'; }).join('') + '</select></span>'; }),
         tx('by', 'Changed by', function (w) { return w.status_by || ''; }, function (w) { return esc(w.status_by || '-'); }),
         tx('em', 'Email', function (w) { return w.email || ''; }, function (w) { return esc(w.email || '-'); }, true)
       ]});
@@ -220,12 +226,12 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
       '<dt>Last change</dt><dd>' + (w.status_by ? esc(STT[w.status] + ' by ' + w.status_by + ', ' + fdtY(w.status_at)) : 'Nobody has marked it yet') + '</dd></dl>' +
       '<div class="acts"><button class="btn" type="button" data-do="called">Mark called</button><button class="btn pri" type="button" data-do="booked">Mark booked</button><button class="btn" type="button" data-do="noans">No answer</button><button class="btn" type="button" data-do="todo">Back to To call</button><span style="flex:1"></span><button class="btn" type="button" data-do="close">Close</button></div></section>';
   }
-  async function setStatus(st) {
+  async function setStatus(st, id) {
     try {
-      var r = await sb().rpc('waitlist_set_status', {p_id: OPEN, p_status: st});
+      var r = await sb().rpc('waitlist_set_status', {p_id: id || OPEN, p_status: st});
       if (r.error) throw new Error(r.error.message);
       await load(true); toast('Marked as ' + STT[st].toLowerCase());
-    } catch (e) { toast(/Front Desk/.test(String(e.message)) ? 'Front Desk, Call Centre and Leadership only' : 'Not saved. Try again.'); }
+    } catch (e) { toast(/Front Desk/.test(String(e.message)) ? 'Front Desk, Call Centre and Leadership only' : 'Not saved. Try again.'); if (T) T.draw(); }
   }
 
   // Downloads: exactly the rows on screen (the search, the tiles and the heading filters), in the order shown.
@@ -283,6 +289,8 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
     if (t.id === 'wlCsv') csv();
     if (t.id === 'wlXlsx') xlsx();
   });
+  // Kate, 26 Dec 2026: the status is changed from the table too, saved as soon as it is picked.
+  document.addEventListener('change', function (e) { var st = e.target.dataset && e.target.dataset.st; if (st) { e.target.disabled = true; setStatus(e.target.value, +st); } });
   document.addEventListener('input', function (e) { if (e.target.id === 'wlQ') { Q = e.target.value; draw(); } });
   document.addEventListener('visibilitychange', function () { if (!document.hidden && LOADED && new Date() - LOADED > 120000) load(true); });
   try { if (window.TRSAuth && TRSAuth.guard) TRSAuth.guard(); } catch (e) {}
