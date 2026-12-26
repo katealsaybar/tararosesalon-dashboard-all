@@ -61,7 +61,13 @@ html.mx-embed #wlApp .btn.pri{background:var(--text);color:var(--bg);border-colo
 #wlApp .st.s-noans{background:var(--bad-bg);color:var(--bad)}
 #wlApp .namebtn{background:none;border:0;padding:0;min-height:30px;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-align:left}
 @media (max-width:760px){#wlApp .namebtn{min-height:44px}}
-#wlApp .sx-pg{margin-top:10px}
+#wlApp .sx-pg{margin-top:12px}
+/* Kate, 26 Dec 2026: the Rows picker and the counting notes in the brand look, short enough to scan. */
+#wlApp .sx-pgr{position:relative;font-weight:600}
+#wlApp .sx-pgr select{-webkit-appearance:none;appearance:none;min-height:44px;border:1px solid var(--border);border-radius:999px;padding:0 36px 0 16px;background:var(--surface);color:var(--text);font-size:16px;font-weight:600;cursor:pointer}
+#wlApp .sx-pgr::after{content:"";position:absolute;right:15px;top:50%;width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-70%) rotate(45deg);pointer-events:none}
+#wlApp .sx-pgr select option{background:var(--bg);color:var(--text)}
+@media (hover:hover){#wlApp .sx-pgr select:hover{border-color:var(--accent)}}
 #wlApp .msg{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:22px 18px;text-align:center;font-size:16px;line-height:1.5}
 #wlApp .msg.err{border-color:var(--bad)}
 #wlApp .det{background:var(--surface);border:1px solid var(--ring);border-radius:10px;padding:16px 18px;margin:0 0 16px;box-shadow:var(--shadow);scroll-margin-top:130px}
@@ -71,9 +77,19 @@ html.mx-embed #wlApp .btn.pri{background:var(--text);color:var(--bg);border-colo
 #wlApp .det dd{margin:0;overflow-wrap:anywhere}
 #wlApp .det dd a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
 #wlApp .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
-#wlApp .how{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px;font-size:15px;margin-top:18px}
-#wlApp .how b.h{display:block;margin-bottom:4px}
-#wlApp .how ul{margin:6px 0 0;padding-left:20px}
+#wlApp .how{background:var(--surface);border:1px solid var(--border);border-top:4px solid var(--accent-mint,#99F6E4);border-radius:14px;padding:6px 16px 14px;margin-top:18px}
+#wlApp .how summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;cursor:pointer;list-style:none;font-family:'Playfair Display',Georgia,serif;font-size:21px;font-weight:500}
+#wlApp .how summary::-webkit-details-marker{display:none}
+#wlApp .how summary::after{content:"Show";font:600 13px 'Inter',system-ui,sans-serif;color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:5px 13px}
+#wlApp .how[open] summary::after{content:"Hide"}
+#wlApp .how .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:6px 0}
+#wlApp .how .card{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.45;transition:transform .15s,box-shadow .15s,border-color .15s}
+#wlApp .how .card p{margin:8px 0 0}
+#wlApp .how .facts{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 0;padding:0;list-style:none}
+#wlApp .how .facts li{border:1px solid var(--border);border-radius:999px;padding:7px 14px;font-size:14px;line-height:1.35}
+@media (hover:hover){#wlApp .how .card:hover{transform:translateY(-3px);border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 8px 20px -8px var(--accent)}}
+@media (prefers-reduced-motion:reduce){#wlApp .how .card{transition:none}#wlApp .how .card:hover{transform:none}}
+@media (max-width:760px){#wlApp .how .grid{grid-template-columns:1fr}#wlApp .how .facts li{border-radius:12px;width:100%}}
 #wlApp .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2D2E37;color:#fff;border-radius:999px;padding:12px 20px;font-size:14px;font-weight:600;z-index:60}
 html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
 @media (max-width:760px){
@@ -151,10 +167,13 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
       '<div class="bar"><input class="inp" id="wlQ" type="search" placeholder="Search name, phone or service" aria-label="Search requests" value="' + esc(Q) + '"><button class="btn" type="button" id="wlClear" hidden>Clear all filters</button><span class="sp"></span>' +
       '<button class="btn" type="button" id="wlRefresh">Refresh</button>' + sheetBtn() + '<button class="btn" type="button" id="wlCsv">Download CSV</button><button class="btn" type="button" id="wlXlsx">Download XLSX</button></div>' +
       '<div class="sx-box"><table id="wlTbl"></table></div><div class="sx-pg" id="wlPg"></div>' +
-      '<div class="how"><b class="h">How this is counted</b><ul>' +
-      '<li><b>Requests</b> is every client who sent the form. Someone who sends it twice with the same phone number is one request: the newest details are kept and she is marked with how many times she sent it.</li>' +
-      '<li><b>To call</b> is a request nobody has marked yet. <b>Called</b> means someone rang and is waiting for her to confirm. <b>Booked</b> means the call centre booked her. <b>No answer</b> is set after two tries. If she sends the form again after No answer, she goes back to To call.</li>' +
-      '<li>Each tile also shows its share, for example "12 of 48". Times are Dubai time. Anything you filter or search also changes the tiles and the downloads.</li></ul></div>';
+      '<details class="how" open><summary>How this is counted</summary><div class="grid">' +
+      '<div class="card"><span class="st s-todo">To call</span><p>Nobody has marked her yet.</p></div>' +
+      '<div class="card"><span class="st s-called">Called</span><p>We rang. Waiting for her to <b>confirm</b>.</p></div>' +
+      '<div class="card"><span class="st s-booked">Booked</span><p>The call centre <b>booked</b> her.</p></div>' +
+      '<div class="card"><span class="st s-noans">No answer</span><p>After <b>two tries</b>. If she sends the form again, she goes back to To call.</p></div>' +
+      '</div><ul class="facts"><li><b>1 phone number = 1 request.</b> Sent twice? We keep the newest details and tag it, like "sent 2x".</li>' +
+      '<li><b>Tiles</b> show their share, like "12 of 48".</li><li><b>Filter or search</b> changes the tiles and downloads too.</li><li><b>Times</b> are Dubai time.</li></ul></details>';
     table(); draw();
   }
   function table() {
