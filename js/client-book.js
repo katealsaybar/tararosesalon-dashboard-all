@@ -49,7 +49,7 @@ const cbKey = (b, i) => b + '|' + i;
 // Phorest note text is free typing: keep the line breaks, escape everything else.
 const cbText = s => cbEsc(s).replace(/\r?\n/g, '<br>');
 // Kate, 26 Dec 2026: Level 2 and up, view only. CB_CAN is set by hub/client-book for Reception and Call Centre; the database decides (client_book_can_read).
-const cbLevelOk = () => window.CB_CAN === true || (typeof TRS_LEVEL !== 'undefined' && TRS_LEVEL >= 2);
+const cbLevelOk = () => window.CB_CAN === true || (typeof TRS_LEVEL !== 'undefined' && (TRS_LEVEL >= 2 || (TRS_LEVEL === 1 && window.TRS_STAFF_FD === true)));
 
 function cbShell() {
   const opts = CB_TOGGLE.map(([k, l]) => `<option value="${k}"${CB.branch === k ? ' selected' : ''}>${cbEsc(l)}</option>`).join('');

@@ -55,7 +55,7 @@ window.TRS_PAGES = /*PAGES*/[
   {"id": "clients", "label": "Top Clients", "group": "Numbers", "sub": "Clients", "lazy": "cl", "words": "top clients customers", "lv": []},
   {"id": "clientmix", "label": "Client Mix", "group": "Numbers", "sub": "Clients", "filtered": 1, "nopulse": 1, "lazy": "cl", "words": "client mix colour units new returning mix of clients", "lv": []},
   {"id": "retention", "label": "Retention", "group": "Numbers", "sub": "Clients", "filtered": 1, "nopulse": 1, "lazy": "rt", "min": 3, "words": "retention retain return came back repeat loyalty rebooking new clients known clients stylist beautician hair beauty resigned", "lv": []},
-  {"id": "clientbook", "label": "Client Book", "group": "Numbers", "sub": "Clients", "lazy": "cb", "nopulse": 1, "min": 2, "words": "client book clients phone number email contact details notes client notes visit notes appointment history allergies formulas search directory records", "lv": [2, 4]},
+  {"id": "clientbook", "label": "Client Book", "group": "Numbers", "sub": "Clients", "lazy": "cb", "nopulse": 1, "min": 2, "fd": 1, "words": "client book clients phone number email contact details notes client notes visit notes appointment history allergies formulas search directory records", "lv": [2, 4]},
   {"id": "segmentation", "label": "Segmentation", "group": "Numbers", "sub": "Clients", "lazy": "seg", "nopulse": 1, "min": 2, "slug": "segmentation", "words": "segmentation segments segment builder client base overview new active lapsed lost no visit on file can be messaged blast list audience who to message toggle switches parameters last visit spend service family branch standard rules dnc opt out whatsapp counts", "lv": [2]},
   {"id": "complaints", "label": "Client Complaints", "group": "Numbers", "sub": "Clients", "lazy": "cp", "nopulse": 1, "filtered": 1, "min": 2, "slug": "client-complaints", "words": "client complaints complaint unhappy not happy redo free redo refund resolved resolution dissatisfied feedback problems per branch notes phorest", "lv": [2]},
   {"id": "complaintchats", "label": "Chat complaints review", "group": "Numbers", "sub": "Clients", "lazy": "cp", "nopulse": 1, "min": 2, "slug": "chat-complaints-review", "words": "chat complaints review whatsapp instagram facebook respond.io messages candidates confirm not a complaint already in dashboard unsure coach emma traceback found chats", "lv": [2]},
@@ -192,6 +192,8 @@ window.TRS_PAGES = /*PAGES*/[
     // saved under 'fd:<page>'; TRS_STAFF_FD says this person is one of them (set at sign-in by hub.js and index.html).
     var ov = window.TRS_ACCESS && window.TRS_ACCESS[(bah ? 'bh:' : '') + (level === 1 && window.TRS_STAFF_FD ? 'fd:' : '') + p.id];
     if (ov && ov[level] !== undefined && ov[level] !== null) return !!ov[level];
+    // Kate, 26 Dec 2026: a page marked "fd": 1 is open to Front Desk too (level 1 inside, shown as Level 2) and still shut to stylists and beauticians.
+    if (level === 1 && window.TRS_STAFF_FD && p.fd && !bah) return true;
     if (bah && !p.scope) return false;
     return window.trsPageDefault(p.id, level);
   };

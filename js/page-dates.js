@@ -102,7 +102,7 @@ window.TRS_PAGE_VERS = /*VERS*/{
   "clients": "6ca049d468",
   "clientmix": "f202781510",
   "retention": "62a5751a03",
-  "clientbook": "3574787a3a",
+  "clientbook": "a6aeb1cee0",
   "segmentation": "16445ec6f7",
   "complaints": "2306966d87",
   "complaintchats": "c5d081ddf6",
