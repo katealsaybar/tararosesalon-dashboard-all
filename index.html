@@ -5597,7 +5597,12 @@ async function enterDashboard(role, meAsk){
   const viewAs = role === 'owner' ? trsViewAs() : null;
   // Kate, 22 Oct 2026: a Level 1 staff view (Hair, Beauty, Call Centre) does not open the dashboard at all, so it is not drawn:
   // View as sends it to Team Home, where its own bar is. Front Desk is a dashboard login, so it keeps the dashboard.
-  if (viewAs && viewAs.level === 1 && viewAs.dept && viewAs.dept !== 'Front Desk') { location.replace('/hub/'); return; }
+  if (viewAs && viewAs.level === 1 && viewAs.dept && viewAs.dept !== 'Front Desk') {
+    // Kate, 26 Dec 2026: the two pages Reception & Call Centre reach by a ?view= link open here too, as they do for them (enterIfAllowed).
+    const u = new URLSearchParams(location.search), v = u.get('view'), q = u.get('cbq');
+    location.replace(viewAs.dept === 'Call Centre' && v === 'waitlist' ? '/hub/holiday-waitlist' : viewAs.dept === 'Call Centre' && v === 'clientbook' ? '/hub/client-book' + (q ? '?cbq=' + encodeURIComponent(q) : '') : '/hub/');
+    return;
+  }
   if (viewAs) { role = viewAs.level === 4 ? 'payroll' : 'team'; trsViewAsBar(viewAs); }
   applyRole(role);
   // Awaited now, not just for the greeting: the scope has to be set before the
