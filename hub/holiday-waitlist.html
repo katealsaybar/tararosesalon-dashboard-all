@@ -17,6 +17,7 @@
 <meta name="theme-color" content="#2D2E37" media="(prefers-color-scheme: dark)">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/hub/hub.css">
+<link rel="stylesheet" href="/css/scrollbars.css?v=a903788b">
 <link rel="stylesheet" href="/css/sheet-table.css">
 <style>
 /* HOLIDAY WAITING LIST (Kate, 21 Dec 2026). Every entry of the Waitlist form on tararosesalon.com, with a status the call centre sets. Scoped to #wlApp. */
@@ -63,7 +64,8 @@ html.mx-embed #wlApp .btn.pri{background:var(--text);color:var(--bg);border-colo
 #wlApp .btn[disabled]{opacity:.5;cursor:default}
 #wlApp .st{display:inline-block;border-radius:999px;padding:3px 11px;font-size:13px;font-weight:700;white-space:nowrap}
 #wlApp .st.stw{position:relative;padding:0}
-#wlApp .stw select{-webkit-appearance:none;appearance:none;border:0;background:transparent;color:inherit;font:inherit;border-radius:999px;min-height:44px;padding:0 30px 0 14px;cursor:pointer}
+#wlApp .stw select{-webkit-appearance:none;appearance:none;border:0;background:transparent;color:inherit;font:inherit;border-radius:999px;min-height:28px;padding:0 28px 0 12px;cursor:pointer}
+@media (max-width:760px){#wlApp .stw select{min-height:44px}}
 #wlApp .stw::after{content:"";position:absolute;right:13px;top:50%;width:6px;height:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-70%) rotate(45deg);pointer-events:none}
 #wlApp .stw option{background:var(--bg);color:var(--text)}
 #wlApp .st.s-todo{background:var(--warn-bg);color:var(--warn)}
@@ -82,6 +84,20 @@ html.mx-embed #wlApp .btn.pri{background:var(--text);color:var(--bg);border-colo
 @media (max-width:760px){#wlApp .namebtn{min-height:44px}}
 /* On a phone each row is a card and the shared table clears the cell backgrounds, so the card itself takes the colour. */
 @media (max-width:760px){#wlTbl tbody tr:has(.st.s-booked){background:var(--good-bg)}#wlTbl tbody tr:has(.st.s-noans){background:var(--noans-bg)}#wlTbl tbody tr:has(.st.s-called){background:var(--called-bg)}}
+/* Client Book match: blue matched, yellow check, gray not found. A row still To call takes the match colour; once marked, the status colour takes over. */
+#wlApp{--myes:#1D4ED8;--myes-bg:rgba(37,99,235,.14);--mun:#7A5C00;--mun-bg:rgba(234,179,8,.22);--mno:#565660;--mno-bg:rgba(120,120,135,.16)}
+:root[data-theme="dark"] #wlApp{--myes:#bcd3ff;--myes-bg:rgba(59,130,246,.30);--mun:#fde68a;--mun-bg:rgba(234,179,8,.24);--mno:#d4d4dc;--mno-bg:rgba(161,161,175,.24)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #wlApp{--myes:#bcd3ff;--myes-bg:rgba(59,130,246,.30);--mun:#fde68a;--mun-bg:rgba(234,179,8,.24);--mno:#d4d4dc;--mno-bg:rgba(161,161,175,.24)}}
+#wlApp .st.m-yes{background:var(--myes-bg);color:var(--myes)}
+#wlApp .st.m-unsure{background:var(--mun-bg);color:var(--mun)}
+#wlApp .st.m-no{background:var(--mno-bg);color:var(--mno)}
+#wlApp .mon{display:block;font-size:12px;color:var(--muted);margin-top:3px}
+#wlApp .cbl{display:block;font-size:13px;font-weight:600;color:inherit;text-underline-offset:3px}
+@media (max-width:760px){#wlApp .cbl{min-height:44px;line-height:44px}}
+#wlTbl tbody tr:has(.st.m-yes):has(.st.s-todo) td{background-image:linear-gradient(var(--myes-bg),var(--myes-bg))}
+#wlTbl tbody tr:has(.st.m-unsure):has(.st.s-todo) td{background-image:linear-gradient(var(--mun-bg),var(--mun-bg))}
+#wlTbl tbody tr:has(.st.m-no):has(.st.s-todo) td{background-image:linear-gradient(var(--mno-bg),var(--mno-bg))}
+@media (max-width:760px){#wlTbl tbody tr:has(.st.m-yes):has(.st.s-todo){background:var(--myes-bg)}#wlTbl tbody tr:has(.st.m-unsure):has(.st.s-todo){background:var(--mun-bg)}#wlTbl tbody tr:has(.st.m-no):has(.st.s-todo){background:var(--mno-bg)}}
 #wlApp .sx-pg{margin-top:12px}
 /* Kate, 26 Dec 2026: the Rows picker and the counting notes in the brand look, short enough to scan. */
 #wlApp .sx-pgr{position:relative;font-weight:600}
@@ -138,6 +154,17 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); };
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   var STT = {todo: 'To call', called: 'Called', booked: 'Booked', noans: 'No answer'};
+  // Kate, 26 Dec 2026: the Client Book match (waitlist_list sends yes, unsure or no; migrations/holiday_waitlist_match.sql).
+  var MT = {yes: 'Matched', unsure: 'Check', no: 'Not found'};
+  function mtText(w) { return MT[w.match] || 'Not read'; }
+  function mtCell(w) {
+    if (!MT[w.match]) return '-';
+    var h = '<span class="st m-' + w.match + '">' + MT[w.match] + '</span>';
+    if (w.match_on) h += '<small class="mon">same ' + esc(w.match_on) + '</small>';
+    // The Client Book name arrives for Level 5 only; it opens her Client Book in its own window.
+    if (w.cb_name) h += '<a class="cbl" href="/?view=clientbook&amp;cbq=' + encodeURIComponent(w.cb_phone || w.cb_name) + '" target="trsClientBook" rel="noopener">' + esc(w.cb_name) + '</a>';
+    return h;
+  }
   var W = [], FILT = 'all', Q = '', OPEN = null, T = null, LOADED = null, SHEET = null, YEAR = 'all';
   function dubai(d) { var o = {}; new Intl.DateTimeFormat('en-GB', {timeZone: 'Asia/Dubai', year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).formatToParts(d).forEach(function (x) { o[x.type] = x.value; }); return o; }
   function isoD(d) { var o = dubai(d); return o.year + '-' + ('0' + o.month).slice(-2) + '-' + ('0' + o.day).slice(-2); }
@@ -200,7 +227,7 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
       '<div class="card"><span class="st s-booked">Booked</span><p>The call centre <b>booked</b> her.</p></div>' +
       '<div class="card"><span class="st s-noans">No answer</span><p>After <b>two tries</b>. If she sends the form again, she goes back to To call.</p></div>' +
       '</div><ul class="facts"><li><b>1 phone number = 1 request.</b> Sent twice? We keep the newest details and tag it, like "sent 2x".</li>' +
-      '<li><b>Tiles</b> show their share, like "12 of 48".</li><li><b>Year, filter or search</b> changes the tiles and downloads too.</li><li><b>Times</b> are Dubai time.</li></ul></details>';
+      '<li><b>Tiles</b> show their share, like "12 of 48".</li><li><b>Year, filter or search</b> changes the tiles and downloads too.</li><li><b>Times</b> are Dubai time.</li><li><b>Client Book:</b> <span class="st m-yes">Matched</span> two of name, phone, email agree. <span class="st m-unsure">Check</span> only one agrees. <span class="st m-no">Not found</span> none.</li></ul></details>';
     table(); draw();
   }
   function table() {
@@ -209,6 +236,7 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
       after: function (TT, rs) { TRSheet.pager('#wlPg', TT, rs, 'requests'); var c = $('#wlClear'); if (c) c.hidden = !(TT.active() || FILT !== 'all' || Q || YEAR !== 'all'); },
       cols: [
         {k: 'name', l: 'Name', t: 'txt', raw: function (w) { return w.name; }, disp: function (w) { return w.name; }, cell: function (w) { return '<button type="button" class="namebtn" data-open="' + w.id + '">' + esc(w.name) + '</button>' + (w.times_sent > 1 ? ' <span class="st s-again" title="Sent the form ' + w.times_sent + ' times">sent ' + w.times_sent + 'x</span>' : ''); }},
+        tx('cb', 'Client Book', mtText, mtCell),
         {k: 'rec', l: 'Received', t: 'date', raw: function (w) { return isoD(new Date(w.received_at)); }, disp: function (w) { return fdt(w.received_at); }, cell: function (w) { return esc(fdt(w.received_at)); }},
         tx('ph', 'Phone', function (w) { return w.phone || ''; }),
         tx('salon', 'Salon', function (w) { return w.salon || 'Not said'; }),
@@ -249,8 +277,8 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
   }
 
   // Downloads: exactly the rows on screen (the search, the tiles and the heading filters), in the order shown.
-  var HEAD = ['Name', 'Received', 'Phone', 'Email', 'Salon', 'Service', 'Stylist', 'Wants', 'Notes', 'Status', 'Changed by', 'Times sent'];
-  function table2d() { return [HEAD].concat(T.rows().map(function (w) { return [w.name, fdtY(w.received_at), w.phone, w.email || '', w.salon || '', w.service || '', w.stylist || '', w.wants || '', w.notes || '', STT[w.status], w.status_by || '', w.times_sent]; })); }
+  var HEAD = ['Name', 'Client Book', 'Received', 'Phone', 'Email', 'Salon', 'Service', 'Stylist', 'Wants', 'Notes', 'Status', 'Changed by', 'Times sent'];
+  function table2d() { return [HEAD].concat(T.rows().map(function (w) { return [w.name, mtText(w) + (w.match_on ? ' (same ' + w.match_on + ')' : ''), fdtY(w.received_at), w.phone, w.email || '', w.salon || '', w.service || '', w.stylist || '', w.wants || '', w.notes || '', STT[w.status], w.status_by || '', w.times_sent]; })); }
   function fname(ext) { return 'holiday-waiting-list-' + isoD(new Date()) + '.' + ext; }
   function save(blob, name) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); }
   function csvq(v) { v = String(v == null ? '' : v); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
@@ -277,7 +305,7 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
   function xmlq(v) { return String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function xlsx() {
     var data = table2d();
-    var sheet = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="12" width="22" customWidth="1"/></cols><sheetData>' +
+    var sheet = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="13" width="22" customWidth="1"/></cols><sheetData>' +
       data.map(function (row, r) { return '<row r="' + (r + 1) + '">' + row.map(function (v, c) { var ref = colName(c) + (r + 1); return typeof v === 'number' ? '<c r="' + ref + '"><v>' + v + '</v></c>' : '<c r="' + ref + '" t="inlineStr"' + (r === 0 ? ' s="1"' : '') + '><is><t xml:space="preserve">' + xmlq(v) + '</t></is></c>'; }).join('') + '</row>'; }).join('') + '</sheetData></worksheet>';
     var parts = [
       ['[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
