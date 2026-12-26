@@ -34,6 +34,13 @@ html.mx-embed #wlApp h1,html.mx-embed #wlApp .sub{display:none}
 #wlApp h1{font-family:'Playfair Display',Georgia,serif;font-weight:500;font-size:28px;line-height:1.2;margin:2px 0 2px}
 #wlApp .sub{color:var(--muted);margin:0 0 6px;font-size:16px;line-height:1.4}
 #wlApp .asof{font-size:13px;color:var(--muted);margin:0 0 12px}
+/* The year pills copy the dashboard's top bar buttons (Sections, Team Home): pill, spaced capitals, mint when on. */
+#wlApp .years{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 6px;padding:0 6px}
+#wlApp .years span,#wlApp .years button{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+#wlApp .years span{color:var(--muted);margin-right:4px}
+#wlApp .years button{min-height:44px;border:1px solid var(--border);border-radius:999px;padding:0 18px;background:var(--surface);cursor:pointer}
+#wlApp .years button[aria-pressed="true"]{background:var(--accent-mint,#99F6E4);border-color:var(--accent-mint,#99F6E4);color:#1A1A1A}
+@media (hover:hover){#wlApp .years button:hover{border-color:var(--accent)}}
 #wlApp .tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0 0 14px;padding:6px 6px 0}
 #wlApp .tile{display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:80px;text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 14px;cursor:pointer;
   transition:transform .15s,box-shadow .15s,border-color .15s}
@@ -131,7 +138,7 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); };
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   var STT = {todo: 'To call', called: 'Called', booked: 'Booked', noans: 'No answer'};
-  var W = [], FILT = 'all', Q = '', OPEN = null, T = null, LOADED = null, SHEET = null;
+  var W = [], FILT = 'all', Q = '', OPEN = null, T = null, LOADED = null, SHEET = null, YEAR = 'all';
   function dubai(d) { var o = {}; new Intl.DateTimeFormat('en-GB', {timeZone: 'Asia/Dubai', year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).formatToParts(d).forEach(function (x) { o[x.type] = x.value; }); return o; }
   function isoD(d) { var o = dubai(d); return o.year + '-' + ('0' + o.month).slice(-2) + '-' + ('0' + o.day).slice(-2); }
   function fdt(ts) { if (!ts) return ''; var o = dubai(new Date(ts)); return +o.day + ' ' + MON[+o.month - 1] + ' ' + o.hour + ':' + o.minute; }
@@ -168,7 +175,13 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
 
   function byId(id) { return W.filter(function (w) { return w.id === id; })[0]; }
   function match(w) { var q = Q.trim().toLowerCase(); return !q || (w.name + ' ' + w.phone + ' ' + (w.service || '') + ' ' + (w.salon || '')).toLowerCase().indexOf(q) >= 0; }
-  function base() { return W.filter(match); }
+  // Kate, 26 Dec 2026: the year filter goes by the year the request was received, Dubai time.
+  function yearOf(w) { return String(dubai(new Date(w.received_at)).year); }
+  function base() { return W.filter(function (w) { return match(w) && (YEAR === 'all' || yearOf(w) === YEAR); }); }
+  function years() {
+    var ys = []; W.forEach(function (w) { var y = yearOf(w); if (ys.indexOf(y) < 0) ys.push(y); }); ys.sort().reverse();
+    return '<span>Year received</span>' + ['all'].concat(ys).map(function (y) { return '<button type="button" data-year="' + y + '" aria-pressed="' + (YEAR === y) + '">' + (y === 'all' ? 'All years' : y) + '</button>'; }).join('');
+  }
   function rows() { return base().filter(function (w) { return FILT === 'all' || w.status === FILT; }); }
   function tile(k, n, label, of, hot) { return '<button type="button" class="tile' + (hot && n ? ' hot' : '') + '" data-f="' + k + '" aria-pressed="' + (FILT === k) + '"><b>' + n0(n) + '</b><span>' + label + '</span><small>' + of + '</small></button>'; }
 
@@ -177,7 +190,7 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
 
   function shell() {
     if (!W.length) { $('#wlBody').innerHTML = '<div class="msg">No requests yet. They appear here as soon as someone sends the Waitlist form on tararosesalon.com.' + (SHEET ? '<br>' + sheetBtn() : '') + '</div>'; return; }
-    $('#wlBody').innerHTML = '<p class="asof" id="wlAsof"></p><div class="tiles" id="wlTiles"></div><div id="wlDet"></div>' +
+    $('#wlBody').innerHTML = '<p class="asof" id="wlAsof"></p><div class="years" id="wlYears" role="group" aria-label="Year received"></div><div class="tiles" id="wlTiles"></div><div id="wlDet"></div>' +
       '<div class="bar"><input class="inp" id="wlQ" type="search" placeholder="Search name, phone or service" aria-label="Search requests" value="' + esc(Q) + '"><button class="btn" type="button" id="wlClear" hidden>Clear all filters</button><span class="sp"></span>' +
       '<button class="btn" type="button" id="wlRefresh">Refresh</button>' + sheetBtn() + '<button class="btn" type="button" id="wlCsv">Download CSV</button><button class="btn" type="button" id="wlXlsx">Download XLSX</button></div>' +
       '<div class="sx-box"><table id="wlTbl"></table></div><div class="sx-pg" id="wlPg"></div>' +
@@ -187,13 +200,13 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
       '<div class="card"><span class="st s-booked">Booked</span><p>The call centre <b>booked</b> her.</p></div>' +
       '<div class="card"><span class="st s-noans">No answer</span><p>After <b>two tries</b>. If she sends the form again, she goes back to To call.</p></div>' +
       '</div><ul class="facts"><li><b>1 phone number = 1 request.</b> Sent twice? We keep the newest details and tag it, like "sent 2x".</li>' +
-      '<li><b>Tiles</b> show their share, like "12 of 48".</li><li><b>Filter or search</b> changes the tiles and downloads too.</li><li><b>Times</b> are Dubai time.</li></ul></details>';
+      '<li><b>Tiles</b> show their share, like "12 of 48".</li><li><b>Year, filter or search</b> changes the tiles and downloads too.</li><li><b>Times</b> are Dubai time.</li></ul></details>';
     table(); draw();
   }
   function table() {
     var tx = function (k, l, get, cell, x) { return {k: k, l: l, t: 'txt', x: x, raw: get, disp: get, cell: cell || function (w) { return esc(get(w)); }}; };
     T = TRSheet.table({id: 'waitlist', el: '#wlTbl', limit: 10, rows: rows,
-      after: function (TT, rs) { TRSheet.pager('#wlPg', TT, rs, 'requests'); var c = $('#wlClear'); if (c) c.hidden = !(TT.active() || FILT !== 'all' || Q); },
+      after: function (TT, rs) { TRSheet.pager('#wlPg', TT, rs, 'requests'); var c = $('#wlClear'); if (c) c.hidden = !(TT.active() || FILT !== 'all' || Q || YEAR !== 'all'); },
       cols: [
         {k: 'name', l: 'Name', t: 'txt', raw: function (w) { return w.name; }, disp: function (w) { return w.name; }, cell: function (w) { return '<button type="button" class="namebtn" data-open="' + w.id + '">' + esc(w.name) + '</button>' + (w.times_sent > 1 ? ' <span class="st s-again" title="Sent the form ' + w.times_sent + ' times">sent ' + w.times_sent + 'x</span>' : ''); }},
         {k: 'rec', l: 'Received', t: 'date', raw: function (w) { return isoD(new Date(w.received_at)); }, disp: function (w) { return fdt(w.received_at); }, cell: function (w) { return esc(fdt(w.received_at)); }},
@@ -211,8 +224,9 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
   function draw() {
     var b = base(), n = b.length, c = {todo: 0, called: 0, booked: 0, noans: 0};
     b.forEach(function (w) { c[w.status]++; });
-    $('#wlTiles').innerHTML = tile('todo', c.todo, 'To call', c.todo + ' of ' + n, true) + tile('called', c.called, 'Called', c.called + ' of ' + n, false) + tile('booked', c.booked, 'Booked', c.booked + ' of ' + n, false) + tile('noans', c.noans, 'No answer', c.noans + ' of ' + n, false) + tile('all', n, 'All requests', Q ? 'matching your search' : 'everyone who sent the form', false);
+    $('#wlTiles').innerHTML = tile('todo', c.todo, 'To call', c.todo + ' of ' + n, true) + tile('called', c.called, 'Called', c.called + ' of ' + n, false) + tile('booked', c.booked, 'Booked', c.booked + ' of ' + n, false) + tile('noans', c.noans, 'No answer', c.noans + ' of ' + n, false) + tile('all', n, 'All requests', Q ? 'matching your search' : YEAR !== 'all' ? 'received in ' + YEAR : 'everyone who sent the form', false);
     var a = $('#wlAsof'); if (a) a.textContent = 'As of ' + fdtY(LOADED) + ' (Dubai time). Newest request received ' + (W.length ? fdtY(W[0].received_at) : 'none') + '.';
+    $('#wlYears').innerHTML = years();
     T.page = 0; T.draw(); det();
   }
   function det() {
@@ -283,7 +297,8 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
     if (o) { OPEN = +o.dataset.open; det(); embSync(); var c = $('#wlCard'); if (c) c.scrollIntoView({behavior: 'smooth', block: 'start'}); return; }
     var d = t.closest && t.closest('[data-do]');
     if (d) { var k = d.dataset.do; if (k === 'close') { OPEN = null; det(); } else setStatus(k); return; }
-    if (t.id === 'wlClear') { T.clear(); FILT = 'all'; Q = ''; var qi = $('#wlQ'); if (qi) qi.value = ''; draw(); return; }
+    if (t.dataset && t.dataset.year) { YEAR = t.dataset.year; draw(); return; }
+    if (t.id === 'wlClear') { T.clear(); FILT = 'all'; YEAR = 'all'; Q = ''; var qi = $('#wlQ'); if (qi) qi.value = ''; draw(); return; }
     if (t.id === 'wlRefresh') { load(true).then(function (ok) { if (ok) toast('Refreshed'); }); return; }
     if (t.id === 'wlRetry') { load(false); return; }
     if (t.id === 'wlCsv') csv();
