@@ -64,6 +64,8 @@ html.mx-embed #wlApp h1,html.mx-embed #wlApp .sub{display:none}
 :root[data-theme="dark"] #wlApp .btn.pri{background:#99F6E4;color:#1a1a1a;border-color:#99F6E4}
 html.mx-embed #wlApp .btn.pri{background:var(--text);color:var(--bg);border-color:var(--text)}
 #wlApp .btn[disabled]{opacity:.5;cursor:default}
+/* Kate, 26 Dec 2026: "paki nipisan din to, same button height ng years". The search row is 32px on a computer; a phone keeps 44px. */
+@media (min-width:761px){#wlApp .bar .btn,#wlApp .bar input{box-sizing:border-box;min-height:32px;height:32px;padding-top:0;padding-bottom:0}}
 #wlApp .st{display:inline-block;border-radius:999px;padding:3px 11px;font-size:13px;font-weight:700;white-space:nowrap}
 #wlApp .st.stw{position:relative;padding:0}
 #wlApp .stw select{-webkit-appearance:none;appearance:none;border:0;background:transparent;color:inherit;font:inherit;border-radius:999px;min-height:28px;padding:0 28px 0 12px;cursor:pointer}
@@ -191,6 +193,19 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
   #wlApp .headline .asof{order:2;margin:0;padding:0 6px}
   #wlApp .headline .years{margin:0}
 }
+/* Kate, 26 Dec 2026: team notes with their history (migrations/holiday_waitlist_notes.sql). */
+#wlApp .tn{display:block;margin-top:6px;padding-left:8px;border-left:3px solid var(--accent-mint,#99F6E4);overflow-wrap:anywhere}
+#wlApp .tn small{display:block;font-size:12px;color:var(--muted)}
+#wlApp .nb{display:inline-block;min-height:30px;margin-top:4px;padding:0 12px;border:1px solid var(--border);border-radius:999px;background:var(--surface);font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+@media (max-width:760px){#wlApp .nb{min-height:44px;padding:0 16px}}
+#wlApp .tns{border-top:1px solid var(--border);margin-top:14px;padding-top:12px}
+#wlApp .tns h3{margin:0 0 6px;font-size:16px}
+#wlApp .tns ul{list-style:none;margin:0 0 10px;padding:0}
+#wlApp .tns li{margin:0 0 10px;font-size:15px;overflow-wrap:anywhere;white-space:pre-wrap}
+#wlApp .tns li small{display:block;font-size:12.5px;color:var(--muted)}
+#wlApp .tns textarea{box-sizing:border-box;display:block;width:100%;min-height:80px;margin:0 0 8px;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--surface2);color:var(--text);font:16px/1.4 'Inter',system-ui,sans-serif}
+#wlApp .tns .lk{min-height:44px;border:0;background:none;padding:0 10px 0 0;font-size:13.5px;font-weight:600;text-decoration:underline;cursor:pointer}
+#wlApp .tns summary{min-height:44px;line-height:44px;cursor:pointer;font-weight:600}
 @media print{#wlApp .bar,#wlApp .acts,#wlApp .tiles,#wlApp .sx-pg{display:none}}
 </style>
 </head>
@@ -221,6 +236,7 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
     if (w.cb_name) h += '<a class="cbl" href="/?view=clientbook&amp;cbq=' + encodeURIComponent(w.cb_phone || w.cb_name) + '" target="trsClientBook" rel="noopener">' + esc(w.cb_name) + '</a>';
     return h;
   }
+  var NOTES = [], DRAFT = '', EDIT = null, RM = null;
   var W = [], FILT = 'all', Q = '', OPEN = null, T = null, LOADED = null, SHEET = null, YEAR = 'all', SALON = 'all', ORDER = 'new';
   function dubai(d) { var o = {}; new Intl.DateTimeFormat('en-GB', {timeZone: 'Asia/Dubai', year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).formatToParts(d).forEach(function (x) { o[x.type] = x.value; }); return o; }
   function isoD(d) { var o = dubai(d); return o.year + '-' + ('0' + o.month).slice(-2) + '-' + ('0' + o.day).slice(-2); }
@@ -250,6 +266,7 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
       if (r.error) throw new Error(r.error.message);
       W = Array.isArray(r.data) ? r.data : [];
       LOADED = new Date();
+      try { var nt = await sb().rpc('waitlist_notes'); if (!nt.error && Array.isArray(nt.data)) NOTES = nt.data; } catch (e3) {}
       try { var u = await sb().rpc('waitlist_sheet_url'); SHEET = /^https:\/\/docs\.google\.com\//.test(u.data || '') ? u.data : null; } catch (e2) { SHEET = null; }
     } catch (e) {
       var f = friendly(e.message);
@@ -289,7 +306,7 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
       '<div class="card"><span class="st s-booked">Booked</span><p>The call centre <b>booked</b> her.</p></div>' +
       '<div class="card"><span class="st s-noans">No answer</span><p>After <b>two tries</b>. If she sends the form again, she goes back to To call.</p></div>' +
       '</div><ul class="facts"><li><b>1 phone number = 1 request.</b> Sent twice? We keep the newest details and tag it, like "sent 2x".</li>' +
-      '<li><b>Tiles</b> show their share, like "12 of 48".</li><li><b>Year, filter or search</b> changes the tiles and downloads too.</li><li><b>Times</b> are Dubai time.</li><li><b>Client Book:</b> <span class="st m-yes">Matched</span> two of name, phone, email agree. <span class="st m-unsure">Check</span> only one agrees. <span class="st m-no">Not found</span> none.</li></ul></details>';
+      '<li><b>Tiles</b> show their share, like "12 of 48".</li><li><b>Year, filter or search</b> changes the tiles and downloads too.</li><li><b>Times</b> are Dubai time.</li><li><b>Team notes:</b> add, edit or remove. Every change is kept with name and time.</li><li><b>Client Book:</b> <span class="st m-yes">Matched</span> two of name, phone, email agree. <span class="st m-unsure">Check</span> only one agrees. <span class="st m-no">Not found</span> none.</li></ul></details>';
     table(); draw();
   }
   function table() {
@@ -305,7 +322,7 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
         tx('svc', 'Service', function (w) { return w.service || 'Not said'; }),
         tx('sty', 'Stylist', function (w) { return w.stylist || 'Any'; }),
         tx('want', 'Wants', function (w) { return w.wants || 'Not said'; }),
-        tx('note', 'Notes', function (w) { return w.notes || ''; }, function (w) { return w.notes ? esc(w.notes) : '<span class="nil">-</span>'; }),
+        tx('note', 'Notes', function (w) { return w.notes || ''; }, noteCell),
         tx('st', 'Status', function (w) { return STT[w.status]; }, function (w) { return '<span class="st stw s-' + w.status + '"><select data-st="' + w.id + '" aria-label="Status for ' + esc(w.name) + '">' + Object.keys(STT).map(function (k) { return '<option value="' + k + '"' + (k === w.status ? ' selected' : '') + '>' + STT[k] + '</option>'; }).join('') + '</select></span>'; }),
         tx('by', 'Changed by', function (w) { return w.status_by || ''; }, function (w) { return w.status_by ? esc(w.status_by) : '<span class="nil">-</span>'; }),
         tx('em', 'Email', function (w) { return w.email || ''; }, function (w) { return esc(w.email || '-'); }, true)
@@ -319,6 +336,31 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
     $('#wlYears').innerHTML = years(); $('#wlYears').classList.toggle('one', $('#wlYears').querySelectorAll('button').length < 3);
     T.page = 0; T.draw(); det();
   }
+  // A note is every log row with the same note_id; the newest row is how it reads now.
+  function notesOf(id) { var m = {}; NOTES.forEach(function (l) { if (l.request_id === id) m[l.note_id] = l; }); return Object.keys(m).map(function (k) { return m[k]; }).filter(function (l) { return l.action !== 'removed'; }).sort(function (a, b) { return a.note_id - b.note_id; }); }
+  function teamText(w) { return notesOf(w.id).map(function (n) { return n.body + ' (' + n.by + ', ' + fdtY(n.at) + ')'; }).join(' | '); }
+  function noteCell(w) {
+    var ns = notesOf(w.id), any = NOTES.some(function (l) { return l.request_id === w.id; });
+    return (w.notes ? esc(w.notes) : '') + ns.slice(-2).map(function (n) { return '<span class="tn">' + esc(n.body.length > 90 ? n.body.slice(0, 90) + '...' : n.body) + '<small>' + esc(n.by + ', ' + fdt(n.at)) + '</small></span>'; }).join('') +
+      '<br><button type="button" class="nb" data-open="' + w.id + '" data-notes="1" aria-label="Team notes for ' + esc(w.name) + '">' + (any ? 'Notes and history (' + ns.length + ')' : '+ Add note') + '</button>';
+  }
+  function notesBox(w) {
+    var ns = notesOf(w.id), log = NOTES.filter(function (l) { return l.request_id === w.id; }).slice().reverse();
+    return '<div class="tns"><h3>Team notes</h3><ul>' + (ns.length ? ns.map(function (n) {
+      return '<li>' + esc(n.body) + '<small>' + esc(n.by + ', ' + fdtY(n.at) + (n.action === 'edited' ? ' (edited)' : '')) + '</small><button type="button" class="lk" data-edit="' + n.note_id + '">Edit</button><button type="button" class="lk" data-rm="' + n.note_id + '">' + (RM === n.note_id ? 'Press again to remove' : 'Remove') + '</button></li>';
+    }).join('') : '<li>No team notes yet.</li>') + '</ul>' +
+      '<textarea id="wlNote" maxlength="1000" aria-label="' + (EDIT ? 'Edit the note' : 'New note') + '" placeholder="Write a note for the team">' + esc(DRAFT) + '</textarea>' +
+      '<div class="acts"><button class="btn pri" type="button" id="wlNoteSave">' + (EDIT ? 'Save change' : 'Add note') + '</button>' + (EDIT ? '<button class="btn" type="button" id="wlNoteCancel">Cancel</button>' : '') + '</div>' +
+      (log.length ? '<details' + (log.length < 4 ? ' open' : '') + '><summary>History (' + log.length + ')</summary><ul>' + log.map(function (l) { return '<li>' + esc(l.body) + '<small>' + esc(l.by + ' ' + l.action + ' this, ' + fdtY(l.at)) + '</small></li>'; }).join('') + '</ul></details>' : '') + '</div>';
+  }
+  async function saveNote(note, body, remove) {
+    try {
+      var r = await sb().rpc('waitlist_note_save', {p_request: OPEN, p_note: note, p_body: body, p_remove: !!remove});
+      if (r.error) throw new Error(r.error.message);
+      if (!remove) { DRAFT = ''; EDIT = null; } else if (EDIT === note) { DRAFT = ''; EDIT = null; }
+      RM = null; await load(true); toast(remove ? 'Note removed' : 'Note saved');
+    } catch (e) { toast(/Front Desk/.test(String(e.message)) ? 'Front Desk, Call Centre and Leadership only' : 'Not saved. Try again.'); }
+  }
   function det() {
     var el = $('#wlDet'); if (!el) return;
     var w = OPEN && byId(OPEN);
@@ -328,7 +370,7 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
       '<dt>Service</dt><dd>' + esc(w.service || 'Not said') + ' with ' + esc(w.stylist || 'any stylist') + '</dd><dt>Wants</dt><dd>' + esc(w.wants || 'Not said') + '</dd><dt>Notes</dt><dd>' + esc(w.notes || 'None') + '</dd>' +
       '<dt>Received</dt><dd>' + esc(fdtY(w.received_at)) + (w.times_sent > 1 ? ' (sent ' + w.times_sent + ' times, first on ' + esc(fdtY(w.first_at)) + ')' : '') + '</dd>' +
       '<dt>Last change</dt><dd>' + (w.status_by ? esc(STT[w.status] + ' by ' + w.status_by + ', ' + fdtY(w.status_at)) : 'Nobody has marked it yet') + '</dd></dl>' +
-      '<div class="acts"><button class="btn" type="button" data-do="called">Mark called</button><button class="btn pri" type="button" data-do="booked">Mark booked</button><button class="btn" type="button" data-do="noans">No answer</button><button class="btn" type="button" data-do="todo">Back to To call</button><span style="flex:1"></span><button class="btn" type="button" data-do="close">Close</button></div></section>';
+      '<div class="acts"><button class="btn" type="button" data-do="called">Mark called</button><button class="btn pri" type="button" data-do="booked">Mark booked</button><button class="btn" type="button" data-do="noans">No answer</button><button class="btn" type="button" data-do="todo">Back to To call</button><span style="flex:1"></span><button class="btn" type="button" data-do="close">Close</button></div>' + notesBox(w) + '</section>';
   }
   async function setStatus(st, id) {
     try {
@@ -339,8 +381,8 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
   }
 
   // Downloads: exactly the rows on screen (the search, the tiles and the heading filters), in the order shown.
-  var HEAD = ['Name', 'Client Book', 'Received', 'Phone', 'Email', 'Salon', 'Service', 'Stylist', 'Wants', 'Notes', 'Status', 'Changed by', 'Times sent'];
-  function table2d() { return [HEAD].concat(T.rows().map(function (w) { return [w.name, mtText(w) + (w.match_on ? ' (same ' + w.match_on + ')' : ''), fdtY(w.received_at), w.phone, w.email || '', w.salon || '', w.service || '', w.stylist || '', w.wants || '', w.notes || '', STT[w.status], w.status_by || '', w.times_sent]; })); }
+  var HEAD = ['Name', 'Client Book', 'Received', 'Phone', 'Email', 'Salon', 'Service', 'Stylist', 'Wants', 'Notes', 'Status', 'Changed by', 'Times sent', 'Team notes'];
+  function table2d() { return [HEAD].concat(T.rows().map(function (w) { return [w.name, mtText(w) + (w.match_on ? ' (same ' + w.match_on + ')' : ''), fdtY(w.received_at), w.phone, w.email || '', w.salon || '', w.service || '', w.stylist || '', w.wants || '', w.notes || '', STT[w.status], w.status_by || '', w.times_sent, teamText(w)]; })); }
   function fname(ext) { return 'holiday-waiting-list-' + isoD(new Date()) + '.' + ext; }
   function save(blob, name) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); }
   function csvq(v) { v = String(v == null ? '' : v); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
@@ -367,7 +409,7 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
   function xmlq(v) { return String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function xlsx() {
     var data = table2d();
-    var sheet = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="13" width="22" customWidth="1"/></cols><sheetData>' +
+    var sheet = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="14" width="22" customWidth="1"/></cols><sheetData>' +
       data.map(function (row, r) { return '<row r="' + (r + 1) + '">' + row.map(function (v, c) { var ref = colName(c) + (r + 1); return typeof v === 'number' ? '<c r="' + ref + '"><v>' + v + '</v></c>' : '<c r="' + ref + '" t="inlineStr"' + (r === 0 ? ' s="1"' : '') + '><is><t xml:space="preserve">' + xmlq(v) + '</t></is></c>'; }).join('') + '</row>'; }).join('') + '</sheetData></worksheet>';
     var parts = [
       ['[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
@@ -384,7 +426,11 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
     var t = e.target, f = t.closest && t.closest('[data-f]');
     if (f) { FILT = FILT === f.dataset.f && f.dataset.f !== 'all' ? 'all' : f.dataset.f; draw(); return; }
     var o = t.closest && t.closest('[data-open]');
-    if (o) { OPEN = +o.dataset.open; det(); embSync(); var c = $('#wlCard'); if (c) c.scrollIntoView({behavior: 'smooth', block: 'start'}); return; }
+    if (o) { if (OPEN !== +o.dataset.open) { DRAFT = ''; EDIT = null; RM = null; } OPEN = +o.dataset.open; det(); embSync(); var c = $('#wlCard'), box = c && $('.tns', c); if (c) (o.dataset.notes && box ? box : c).scrollIntoView({behavior: 'smooth', block: o.dataset.notes ? 'center' : 'start'}); if (o.dataset.notes && box) $('#wlNote').focus({preventScroll: true}); return; }
+    if (t.id === 'wlNoteSave') { if (DRAFT.trim()) { t.disabled = true; saveNote(EDIT, DRAFT, false); } return; }
+    if (t.id === 'wlNoteCancel') { EDIT = null; DRAFT = ''; det(); return; }
+    if (t.dataset && t.dataset.edit) { EDIT = +t.dataset.edit; RM = null; var n = notesOf(OPEN).filter(function (x) { return x.note_id === EDIT; })[0]; DRAFT = n ? n.body : ''; det(); $('#wlNote').focus(); return; }
+    if (t.dataset && t.dataset.rm) { if (RM === +t.dataset.rm) saveNote(RM, null, true); else { RM = +t.dataset.rm; det(); } return; }
     var d = t.closest && t.closest('[data-do]');
     if (d) { var k = d.dataset.do; if (k === 'close') { OPEN = null; det(); } else setStatus(k); return; }
     if (t.dataset && t.dataset.year) { YEAR = t.dataset.year; draw(); return; }
@@ -396,7 +442,7 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
   });
   // Kate, 26 Dec 2026: the status is changed from the table too, saved as soon as it is picked.
   document.addEventListener('change', function (e) { var st = e.target.dataset && e.target.dataset.st; if (st) { e.target.disabled = true; setStatus(e.target.value, +st); } });
-  document.addEventListener('input', function (e) { if (e.target.id === 'wlQ') { Q = e.target.value; draw(); } });
+  document.addEventListener('input', function (e) { if (e.target.id === 'wlQ') { Q = e.target.value; draw(); } else if (e.target.id === 'wlNote') DRAFT = e.target.value; });
   document.addEventListener('change', function (e) { if (e.target.id === 'wlSalon') { SALON = e.target.value; draw(); } else if (e.target.id === 'wlOrder') { ORDER = e.target.value; draw(); } });
   document.addEventListener('visibilitychange', function () { if (!document.hidden && LOADED && new Date() - LOADED > 120000) load(true); });
   // Signed in is enough here; the database decides who may read. Not TRSAuth.guard(): it lets in the dashboard list only, and would loop Reception and Call Centre.
