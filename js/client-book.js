@@ -108,7 +108,7 @@ function cbShell() {
     .cbk-tile .k{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted2)}
     .cbk-tile .v{font-family:'Playfair Display',Georgia,serif;font-size:24px;line-height:1.15;margin-top:2px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
     .cbk-tile .s{font-size:12.5px;color:var(--muted)}
-    .cbk-tabs{position:sticky;top:0;z-index:5;background:var(--surface);display:flex;gap:4px;padding:6px 20px 0;border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none}
+    .cbk-tabs{position:sticky;top:0;z-index:8;background:var(--surface);display:flex;gap:4px;padding:6px 20px 0;border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none}
     .cbk-tabs button{border:0;background:none;font:inherit;padding:10px 14px;min-height:44px;font-size:14.5px;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap}
     .cbk-tabs button[aria-selected="true"]{color:var(--text);font-weight:600;border-bottom-color:var(--accent)}
     .cbk-tabs .n{display:inline-block;margin-left:6px;font-size:12px;background:var(--surface2);border-radius:999px;padding:0 8px;color:var(--muted)}
@@ -439,9 +439,16 @@ function cbkDraw(full) {
   const x = document.querySelector('#cbkDlg [data-close]'); if (x && full && !CBK.keepFocus) x.focus();
 }
 
+// The table's heading row sticks just under the tabs, not at the top of the card where it slid over them (Kate, 26 Dec 2026). The tabs wrap on a phone, so their height is read.
+function cbkFitHead() {
+  const dlg = document.getElementById('cbkDlg'), tabs = document.getElementById('cbkTabs');
+  if (dlg && tabs && tabs.offsetHeight) dlg.style.setProperty('--sx-top', tabs.offsetHeight + 'px');
+}
+window.addEventListener('resize', cbkFitHead);
 function cbkTab() {
   const c = CBK.data, p = document.getElementById('cbkBody'); if (!c || !p) return;
   document.querySelectorAll('#cbkTabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === CBK.tab)));
+  cbkFitHead();
   if (CBK.tab === 'visits') {
     const vs = CBK.visits.slice().sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0) * (CBK.sort === 'new' ? -1 : 1));
     const paidOn = CBK.visits.filter(v => v.lines.length).length, L = CBK.lines;
