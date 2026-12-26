@@ -61,7 +61,13 @@ function cbShell() {
     .cb-sel{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:7px 12px;font:inherit;font-size:13px}
     .cb-meta{color:var(--muted);font-size:12px;margin:0 0 8px;min-height:16px}
     .cb-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-card);padding:6px 14px 10px;margin-bottom:14px}
-    .cb{--sx-top:var(--topbar-cond-h,104px)}
+    .cb{--sx-top:var(--topbar-cond-h,104px);--bh:45px}
+    .cb-az{position:sticky;top:var(--sx-top);z-index:6;display:flex;gap:2px;align-items:center;height:45px;overflow-x:auto;scrollbar-width:none;background:var(--surface);border-bottom:1px solid var(--border)}
+    .cb-az::-webkit-scrollbar{display:none}
+    .cb-az[hidden]{display:none}
+    .cb-az button{flex:1 0 32px;height:32px;border:0;background:none;color:var(--text);border-radius:999px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:0 4px}
+    .cb-az button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
+    @media (hover:hover){.cb-az button:not([aria-pressed="true"]):hover{background:var(--surface2)}}
     #cbTbl{width:100%;border-collapse:collapse;font-size:13px}
     #cbTbl td{padding:9px 8px;border-bottom:1px solid var(--border2);vertical-align:top}
     #cbTbl tr.cb-row{cursor:pointer}
@@ -183,6 +189,7 @@ function cbShell() {
       .cb-fig{display:inline-flex;align-items:center;justify-content:flex-start;min-height:44px;min-width:44px}
       .cb-seg button{min-height:44px}
     }
+    @media (max-width:760px){.cb{--bh:53px}.cb-az{height:53px}.cb-az button{flex-basis:44px;height:44px;font-size:15px}}
     @media (max-width:760px){.cb-phone{display:inline-block}.cb-in,.cb-sel{min-height:44px}.cb-meta,.cb-foot,.cb-pill{font-size:13px}.cb h1{font-size:24px}.cb-btn{min-height:44px}}
   </style>
   <div class="cb">
@@ -202,8 +209,8 @@ function cbShell() {
       ${typeof rexButtons === 'function' ? rexButtons('cbExport') : ''}
     </div>
     <p class="cb-meta" id="cbMeta" aria-live="polite"></p>
-    <div class="cb-card"><div id="cbBody"><p class="cb-meta">Loading…</p></div></div>
-    <div class="cb-foot"><div class="cb-foot-h">Good to know</div><ul><li>One client can show two branches.</li><li>Marasy and Fratelli are closed.</li><li>Branch names are matched from the data, not named by Phorest.</li><li>The card lists every visit with a till line or a note.</li><li>Till prices start on 23 May 2021.</li><li>Photos, reviews, forms and patch tests were copied from Phorest on 3 Dec 2026.</li><li>They show as tabs on the card when she has any.</li><li>Email shows only when it is a real one.</li><li>DNC: her number is on an opt-out list, or marked do not contact.</li><li>Phorest marketing: Said no means Phorest asked her and she opted out of marketing SMS. Never answered means she was not asked, so Phorest's own opt-out says nothing. It is separate from DNC.</li></ul></div>
+    <div class="cb-card"><div class="cb-az" id="cbAz" role="group" aria-label="First name starts with">${['', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(l => `<button type="button" data-az="${l}" aria-pressed="${!l}">${l || 'All'}</button>`).join('')}</div><div id="cbBody"><p class="cb-meta">Loading…</p></div></div>
+    <div class="cb-foot"><div class="cb-foot-h">Good to know</div><ul><li>One client can show two branches.</li><li>A to Z shows the clients whose first name starts with that letter. All brings everyone back.</li><li>Marasy and Fratelli are closed.</li><li>Branch names are matched from the data, not named by Phorest.</li><li>The card lists every visit with a till line or a note.</li><li>Till prices start on 23 May 2021.</li><li>Photos, reviews, forms and patch tests were copied from Phorest on 3 Dec 2026.</li><li>They show as tabs on the card when she has any.</li><li>Email shows only when it is a real one.</li><li>DNC: her number is on an opt-out list, or marked do not contact.</li><li>Phorest marketing: Said no means Phorest asked her and she opted out of marketing SMS. Never answered means she was not asked, so Phorest's own opt-out says nothing. It is separate from DNC.</li></ul></div>
   </div>`;
 }
 
@@ -227,6 +234,8 @@ function cbWire() {
   }
   const clr = document.getElementById('cbClear');
   if (clr && !clr.dataset.w) { clr.dataset.w = '1'; clr.addEventListener('click', () => { if (cbT) { cbT.clear(); cbOpen = ''; cbT.apply(); } }); }
+  const az = document.getElementById('cbAz');
+  if (az && !az.dataset.w) { az.dataset.w = '1'; az.addEventListener('click', e => { const b = e.target.closest('[data-az]'); if (b) cbLetter(b.dataset.az); }); }
   if (body && !body.dataset.w) {
     body.dataset.w = '1';
     body.addEventListener('click', cbClick);
@@ -234,6 +243,23 @@ function cbWire() {
       if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('cb-row')) { e.preventDefault(); cbClick(e); }
     });
   }
+}
+
+// A to Z above the heading row (Kate, 26 Dec 2026): a letter is the Name heading's own "starts with" filter, so the server applies it to every client, not only the page on screen.
+function cbLetter(l) {
+  if (!cbT) return;
+  if (l && l !== cbAzOn()) cbT.f.name = { op: 'sw', a: l }; else delete cbT.f.name;   // tapping the lit letter again shows everyone
+  cbOpen = ''; cbAzPaint();
+  const card = document.getElementById('cbAz').parentElement, top = parseFloat(getComputedStyle(document.getElementById('cbAz')).top) || 0;
+  if (card.getBoundingClientRect().top < top) window.scrollBy(0, card.getBoundingClientRect().top - top);   // from deep in the list, back to the first row
+  cbT.apply();
+}
+const cbAzOn = () => { const f = cbT && cbT.f.name; return f && f.op === 'sw' && !f.vals && /^[A-Z]$/.test(f.a) ? f.a : ''; };
+function cbAzPaint() {
+  const az = document.getElementById('cbAz'); if (!az) return;
+  az.hidden = CB.legacy;   // without the server filter a letter would only search the page on screen
+  const on = cbAzOn(), any = !!(cbT && cbT.f.name);
+  az.querySelectorAll('[data-az]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.az ? b.dataset.az === on : !any)));
 }
 
 function cbClick(e) {
@@ -648,6 +674,7 @@ function cbPaint() {
   const rows = cbData.rows || [], total = Number(cbData.total || 0);
   const to = CB.page * CB.size + rows.length;
   if (meta) meta.textContent = cbMetaTxt(total, rows);
+  cbAzPaint();
   const filtered = cbFiltersOn();
   const clr = document.getElementById('cbClear'); if (clr) clr.hidden = !filtered;
   if (!rows.length && !filtered) { body.innerHTML = `<p class="cb-meta" style="padding:10px 4px">${CB.q ? 'No client matches that.' : 'No clients in this branch.'}</p>`; return; }

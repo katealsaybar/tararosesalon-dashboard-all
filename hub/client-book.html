@@ -22,6 +22,7 @@
   .rex-btn{min-height:44px;border:1px solid var(--border);border-radius:999px;padding:0 18px;background:var(--surface);color:var(--text);font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
   body{font-family:'Inter',system-ui,sans-serif}
   #clientBookContent{max-width:1100px;margin:0 auto;padding:10px 16px 48px}
+  #clientBookContent .cb{--sx-top:0px}   /* no header here, so the A to Z bar and heading row stick at the very top */
   .cbh-home{display:inline-flex;align-items:center;min-height:44px;margin:8px 16px 0;padding:0 18px;border:1px solid var(--border);border-radius:999px;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;color:var(--text)}
 </style>
 </head>
@@ -34,7 +35,7 @@
 <script src="/js/report-export.js?v=d7b73ae8"></script>
 <script src="/js/sheet-table.js?v=ed51ca42"></script>
 <script src="/js/why-wall.js?v=9cbdcbd9"></script>
-<script src="/js/client-book.js?v=364c0db0"></script>
+<script src="/js/client-book.js?v=195d091c"></script>
 <script>
 (async function () {
   var el = document.getElementById('clientBookContent');
