@@ -5492,6 +5492,9 @@ async function enterIfAllowed(fresh){
     // would otherwise bounce between here and Team Home.
     const kb = await sb.rpc('kb_access');
     if (!kb.error && kb.data && kb.data.level === 1) {
+      // Kate, 26 Dec 2026: ?view=waitlist opens for Level 2 (Reception & Call Centre). They do not sign in to the dashboard, so the link goes to the
+      // waiting list page itself; its data is still refused to anyone outside Front Desk, Call Centre and Leadership (waitlist_can_read).
+      if (new URLSearchParams(location.search).get('view') === 'waitlist') { location.replace('/hub/holiday-waitlist'); return; }
       location.replace(safeNext && (safeNext.startsWith('/hub/') || safeNext.startsWith('/search/') || safeNext.startsWith('/performance/') || safeNext.startsWith('/me/')) ? safeNext : '/search/');
       return;
     }
