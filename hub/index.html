@@ -213,7 +213,7 @@ KB.ready.then(async function () {
       return '<a class="kb-gtile" href="' + esc(href) + '">' + KB.icon(ic, color) +
         '<span class="kb-gt-tx"><b>' + esc(title) + '</b><span>' + n + (n === 1 ? ' item' : ' items') + '</span></span></a>';
     }
-    var dashN = shown.filter(function (x) { return ['Numbers', 'Clients', 'Targets', 'Campaigns', 'Content', 'People'].indexOf(x.dept) >= 0; }).length;
+    var dashN = shown.filter(function (x) { return ['Numbers', 'Clients', 'Targets', 'Campaigns', 'Content', 'People'].indexOf(x.dept) >= 0 || x.key === 'holiday-waitlist' || x.key === 'client-book'; }).length;
     var kbN = countDoor(DOORS.kb), toolsN = countDoor(DOORS.tools);
     var tiles = (dashN ? doorTile('/hub/?door=dashboard', 'Dashboard', dashN, 'dashboards', 'var(--accent-lavender)') : '') +
       (kbN ? doorTile('/hub/?door=kb', 'Knowledge Base', kbN, 'full-loop', 'var(--accent-mint)') : '') +
@@ -278,13 +278,16 @@ KB.ready.then(async function () {
   }
   // Kate, 9 Nov 2026: the Dashboard door. Its lists are the dashboard's own menu (every group but Tools, which has its own door): each group is a list, each sub-section its own list,
   // in Kate's saved order if she has one, and a row shows only when that person may open the page (trsPageOpen). Everyone can go back to the full dashboard from the top of the page.
+  // Kate, 26 Dec 2026: "holiday waiting list should be accessible from dashboard > operations > tools. same with client book ... dashboard > clients".
+  var WAIT = { title: 'Operations · Tools', keys: ['holiday-waitlist'] };
   async function dashDoor() {
     if (!door || door.title !== 'Dashboard' || !window.trsNav) return;
     var lists = [], COL = { Numbers: 'var(--accent-lavender)', Campaigns: 'var(--accent-coral)', Content: 'var(--accent-coral)', People: 'var(--accent-mint)' };
     try {
       // Kate, 26 Dec 2026: "dashboard ndi rin". Reception and Call Centre have no dashboard menu, but Team Home counts their own report cards in this box,
       // so the door lists those same cards instead of saying there is nothing here.
-      if (KB.allowed.indexOf('dashboards') < 0) { door.lists = ['Numbers', 'Clients', 'Targets', 'Campaigns', 'Content', 'People'].map(function (d) { return { title: d, dept: d }; }); return; }
+      if (KB.allowed.indexOf('dashboards') < 0) { door.lists = [WAIT, { title: 'Clients', keys: ['client-book'].concat(shown.filter(function (s) { return s.dept === 'Clients'; }).map(function (s) { return s.key; })) }]
+        .concat(['Numbers', 'Targets', 'Campaigns', 'Content', 'People'].map(function (d) { return { title: d, dept: d }; })); return; }
       var side = new DOMParser().parseFromString(await (await fetch('/', { credentials: 'same-origin' })).text(), 'text/html').querySelector('aside.sidebar');
       if (!side) throw new Error('menu');
       var ext = window.trsNav.extract(side), tree = ext.tree;
@@ -314,7 +317,7 @@ KB.ready.then(async function () {
       });
     } catch (e) { lists = []; }
     if (!lists.length) lists = ['Numbers', 'Clients', 'Targets', 'Campaigns', 'Content', 'People'].map(function (d) { return { title: d, dept: d }; });
-    door.lists = lists;
+    door.lists = [WAIT].concat(lists);   // the menu's Tools section is skipped above, so the waiting list is added by hand
   }
   await menuDoor();
   await dashDoor();
