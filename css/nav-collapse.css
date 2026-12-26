@@ -27,3 +27,6 @@
 .nav-subhead.nav-sh.sh-folded::after{transform:rotate(-45deg)}
 .nav-subhead.nav-sh:focus-visible{outline:2px solid var(--accent-lavender);outline-offset:2px}
 .nav-group .nav-sub.nav-sh-hidden{display:none!important}
+
+/* Kate, 26 Dec 2026: the section or sub section holding the open page. */
+#sidebar .nav-group>.nav-here{background:color-mix(in srgb,var(--accent) 16%,transparent);box-shadow:inset 3px 0 0 var(--accent);border-radius:8px}
