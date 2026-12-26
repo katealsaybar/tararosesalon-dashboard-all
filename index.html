@@ -462,6 +462,8 @@ body.staffperf-chrome #mastRange{display:none}
    range would describe neither. Kate, 24 Sep 2026: the freshness line goes
    too, the page carries its own filters, so the whole row is hidden. */
 body.compare-chrome .mast-rule{display:none}
+/* Kate, 26 Dec 2026: on a phone the waiting list starts higher: the branch, date range and feed dates describe nothing on it. */
+@media (max-width:760px){body.waitlist-chrome .mast-rule{display:none}}
 body.orgchart-chrome .mast-rule,
 body.orgchart-chrome .filters-wrap{display:none}
 /* Kate, 24 Sep 2026: Google Reviews carries its own pull date, so the masthead's
@@ -4819,7 +4821,7 @@ table.tp-cmp td.bad{color:var(--bad)}
   </div>
   <!-- HOLIDAY WAITING LIST (Kate, 21 Dec 2026): hub/holiday-waitlist in a same-origin frame with ?embed=1, loaded on first open. -->
   <div id="view-waitlist" style="display:none">
-    <iframe id="waitlistFrame" title="Holiday waiting list" scrolling="no" data-src="/hub/holiday-waitlist?embed=1&v=bdb391fa"
+    <iframe id="waitlistFrame" title="Holiday waiting list" scrolling="no" data-src="/hub/holiday-waitlist?embed=1&v=2f32c68a"
       style="width:100%;height:calc(100vh - 160px);min-height:560px;border:none;display:block;background:transparent"></iframe>
   </div>
   <!-- DECEMBER CHEAT SHEET (Kate, 15 Dec 2026): hub/dec-cheat-sheet in a same-origin frame with ?embed=1, loaded on first open. The sheet itself is in the private bucket team-sheets and is fetched signed in. The page keeps its own height (it fills the frame), so the frame has a fixed height and follows only the dashboard's light or dark. -->
@@ -6198,6 +6200,7 @@ function showView(view, el){
   // The cover is the KPI page's own device. Every other view is just a page, so
   // the "back to top" button and the reveal state travel with the dashboard only.
   document.body.classList.toggle('kpi-view', view === 'dashboard');
+  document.body.classList.toggle('waitlist-chrome', view === 'waitlist');
   const wrap = document.getElementById('wrap');
   if (wrap) wrap.classList.toggle('cover-only', view === 'dashboard');
 

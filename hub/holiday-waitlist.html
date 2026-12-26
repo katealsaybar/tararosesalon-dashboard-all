@@ -141,6 +141,43 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
   #wlApp .det dl{grid-template-columns:1fr;gap:0}
   #wlApp .det dt{margin-top:8px}
 }
+/* Kate, 26 Dec 2026: "ayusin mo na rin yung phone view". Shorter tiles and cards, a salon filter and a sort (a phone has no heading row to press), downloads after the list. */
+#wlApp .phf{display:none}
+#wlApp .exp{display:contents}
+@media (max-width:760px){
+  #wlBody{display:flex;flex-direction:column}
+  #wlApp .bar{display:contents}
+  #wlApp .bar .sp{display:none}
+  #wlApp .years.one{display:none}
+  #wlApp .tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 8px}
+  #wlApp .tiles .tile:last-child{grid-column:span 2}
+  #wlApp .tile{min-height:60px;padding:6px 10px;gap:0}
+  #wlApp .tile b{font-size:21px}
+  #wlApp .inp{flex:none;max-width:none;width:100%;min-height:44px;margin:0 0 8px}
+  #wlApp .phf{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px}
+  #wlApp .phf select{min-width:0;min-height:44px;border:1px solid var(--border);border-radius:999px;padding:0 14px;background:var(--surface);color:var(--text);font:600 16px 'Inter',system-ui,sans-serif}
+  #wlApp #wlClear{margin:0 0 8px}
+  #wlApp .exp{display:flex;flex-wrap:wrap;gap:8px;order:1;margin-top:12px}
+  #wlApp .exp .btn{flex:1 1 40%}
+  #wlApp .how{order:2}
+  #wlTbl tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:2px;align-items:center;padding:10px 12px;grid-template-areas:"name st" "ph want" "salon salon" "svc svc" "sty sty" "note note" "cb cb" "rec rec" "by by"}
+  #wlTbl td{width:auto;min-width:0;padding:0;font-size:14.5px;line-height:1.4}
+  #wlTbl td:not([data-l]){grid-column:1/-1}
+  #wlTbl td[data-l="Name"]{grid-area:name;font-size:17px}
+  #wlTbl td[data-l="Status"]{grid-area:st;justify-self:end}
+  #wlTbl td[data-l="Phone"]{grid-area:ph}
+  #wlTbl td[data-l="Wants"]{grid-area:want;justify-self:end;font-weight:600}
+  #wlTbl td[data-l="Salon"]{grid-area:salon}
+  #wlTbl td[data-l="Service"]{grid-area:svc}
+  #wlTbl td[data-l="Stylist"]{grid-area:sty}
+  #wlTbl td[data-l="Notes"]{grid-area:note}
+  #wlTbl td[data-l="Client Book"]{grid-area:cb;display:flex;flex-wrap:wrap;align-items:center;column-gap:8px}
+  #wlTbl td[data-l="Received"]{grid-area:rec;font-size:13px;color:var(--muted)}
+  #wlTbl td[data-l="Changed by"]{grid-area:by;font-size:13px;color:var(--muted)}
+  #wlTbl td[data-l="Name"]::before,#wlTbl td[data-l="Status"]::before,#wlTbl td[data-l="Phone"]::before,#wlTbl td[data-l="Salon"]::before,#wlTbl td[data-l="Service"]::before,#wlTbl td[data-l="Notes"]::before,#wlTbl td[data-l="Client Book"]::before{content:none}
+  #wlTbl td:has(.nil){display:none}
+  #wlApp .mon{margin:0}
+}
 @media print{#wlApp .bar,#wlApp .acts,#wlApp .tiles,#wlApp .sx-pg{display:none}}
 </style>
 </head>
@@ -171,7 +208,7 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
     if (w.cb_name) h += '<a class="cbl" href="/?view=clientbook&amp;cbq=' + encodeURIComponent(w.cb_phone || w.cb_name) + '" target="trsClientBook" rel="noopener">' + esc(w.cb_name) + '</a>';
     return h;
   }
-  var W = [], FILT = 'all', Q = '', OPEN = null, T = null, LOADED = null, SHEET = null, YEAR = 'all';
+  var W = [], FILT = 'all', Q = '', OPEN = null, T = null, LOADED = null, SHEET = null, YEAR = 'all', SALON = 'all', ORDER = 'new';
   function dubai(d) { var o = {}; new Intl.DateTimeFormat('en-GB', {timeZone: 'Asia/Dubai', year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).formatToParts(d).forEach(function (x) { o[x.type] = x.value; }); return o; }
   function isoD(d) { var o = dubai(d); return o.year + '-' + ('0' + o.month).slice(-2) + '-' + ('0' + o.day).slice(-2); }
   function fdt(ts) { if (!ts) return ''; var o = dubai(new Date(ts)); return +o.day + ' ' + MON[+o.month - 1] + ' ' + o.hour + ':' + o.minute; }
@@ -214,12 +251,14 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
   function match(w) { var q = Q.trim().toLowerCase(); return !q || (w.name + ' ' + w.phone + ' ' + (w.service || '') + ' ' + (w.salon || '')).toLowerCase().indexOf(q) >= 0; }
   // Kate, 26 Dec 2026: the year filter goes by the year the request was received, Dubai time.
   function yearOf(w) { return String(dubai(new Date(w.received_at)).year); }
-  function base() { return W.filter(function (w) { return match(w) && (YEAR === 'all' || yearOf(w) === YEAR); }); }
+  function base() { return W.filter(function (w) { return match(w) && (YEAR === 'all' || yearOf(w) === YEAR) && (SALON === 'all' || (w.salon || 'Not said') === SALON); }); }
+  // The phone's salon filter and sort (a computer uses the heading menus). The list arrives newest first.
+  function salonOpts() { var s = []; W.forEach(function (w) { var n = w.salon || 'Not said'; if (s.indexOf(n) < 0) s.push(n); }); s.sort(); return ['all'].concat(s).map(function (n) { return '<option value="' + esc(n) + '"' + (SALON === n ? ' selected' : '') + '>' + (n === 'all' ? 'All salons' : esc(n)) + '</option>'; }).join(''); }
   function years() {
     var ys = []; W.forEach(function (w) { var y = yearOf(w); if (ys.indexOf(y) < 0) ys.push(y); }); ys.sort().reverse();
     return '<span>Year received</span>' + ['all'].concat(ys).map(function (y) { return '<button type="button" data-year="' + y + '" aria-pressed="' + (YEAR === y) + '">' + (y === 'all' ? 'All years' : y) + '</button>'; }).join('');
   }
-  function rows() { return base().filter(function (w) { return FILT === 'all' || w.status === FILT; }); }
+  function rows() { var r = base().filter(function (w) { return FILT === 'all' || w.status === FILT; }); if (ORDER === 'want') r.sort(function (a, b) { return String(a.wants || '9').localeCompare(String(b.wants || '9')); }); return r; }
   function tile(k, n, label, of, hot) { return '<button type="button" class="tile' + (hot && n ? ' hot' : '') + '" data-f="' + k + '" aria-pressed="' + (FILT === k) + '"><b>' + n0(n) + '</b><span>' + label + '</span><small>' + of + '</small></button>'; }
 
   // Kate, 22 Dec 2026: the Google Sheet that fills itself from this list (migrations/holiday_waitlist_sheet.sql). No address, no button.
@@ -228,8 +267,8 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
   function shell() {
     if (!W.length) { $('#wlBody').innerHTML = '<div class="msg">No requests yet. They appear here as soon as someone sends the Waitlist form on tararosesalon.com.' + (SHEET ? '<br>' + sheetBtn() : '') + '</div>'; return; }
     $('#wlBody').innerHTML = '<p class="asof" id="wlAsof"></p><div class="years" id="wlYears" role="group" aria-label="Year received"></div><div class="tiles" id="wlTiles"></div><div id="wlDet"></div>' +
-      '<div class="bar"><input class="inp" id="wlQ" type="search" placeholder="Search name, phone or service" aria-label="Search requests" value="' + esc(Q) + '"><button class="btn" type="button" id="wlClear" hidden>Clear all filters</button><span class="sp"></span>' +
-      '<button class="btn" type="button" id="wlRefresh">Refresh</button>' + sheetBtn() + '<button class="btn" type="button" id="wlCsv">Download CSV</button><button class="btn" type="button" id="wlXlsx">Download XLSX</button></div>' +
+      '<div class="bar"><input class="inp" id="wlQ" type="search" placeholder="Search name, phone or service" aria-label="Search requests" value="' + esc(Q) + '"><div class="phf"><select id="wlSalon" aria-label="Salon">' + salonOpts() + '</select><select id="wlOrder" aria-label="Sort"><option value="new">Newest first</option><option value="want"' + (ORDER === 'want' ? ' selected' : '') + '>Wanted date first</option></select></div><button class="btn" type="button" id="wlClear" hidden>Clear all filters</button><span class="sp"></span>' +
+      '<div class="exp"><button class="btn" type="button" id="wlRefresh">Refresh</button>' + sheetBtn() + '<button class="btn" type="button" id="wlCsv">Download CSV</button><button class="btn" type="button" id="wlXlsx">Download XLSX</button></div></div>' +
       '<div class="sx-box"><table id="wlTbl"></table></div><div class="sx-pg" id="wlPg"></div>' +
       '<details class="how" open><summary>How this is counted</summary><div class="grid">' +
       '<div class="card"><span class="st s-todo">To call</span><p>Nobody has marked her yet.</p></div>' +
@@ -243,7 +282,7 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
   function table() {
     var tx = function (k, l, get, cell, x) { return {k: k, l: l, t: 'txt', x: x, raw: get, disp: get, cell: cell || function (w) { return esc(get(w)); }}; };
     T = TRSheet.table({id: 'waitlist', el: '#wlTbl', limit: 10, rows: rows,
-      after: function (TT, rs) { TRSheet.pager('#wlPg', TT, rs, 'requests'); var c = $('#wlClear'); if (c) c.hidden = !(TT.active() || FILT !== 'all' || Q || YEAR !== 'all'); embSync(); },
+      after: function (TT, rs) { TRSheet.pager('#wlPg', TT, rs, 'requests'); var c = $('#wlClear'); if (c) c.hidden = !(TT.active() || FILT !== 'all' || Q || YEAR !== 'all' || SALON !== 'all' || ORDER !== 'new'); embSync(); },
       cols: [
         {k: 'name', l: 'Name', t: 'txt', raw: function (w) { return w.name; }, disp: function (w) { return w.name; }, cell: function (w) { return '<button type="button" class="namebtn" data-open="' + w.id + '">' + esc(w.name) + '</button>' + (w.times_sent > 1 ? ' <span class="st s-again" title="Sent the form ' + w.times_sent + ' times">sent ' + w.times_sent + 'x</span>' : ''); }},
         tx('cb', 'Client Book', mtText, mtCell),
@@ -253,9 +292,9 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
         tx('svc', 'Service', function (w) { return w.service || 'Not said'; }),
         tx('sty', 'Stylist', function (w) { return w.stylist || 'Any'; }),
         tx('want', 'Wants', function (w) { return w.wants || 'Not said'; }),
-        tx('note', 'Notes', function (w) { return w.notes || ''; }, function (w) { return esc(w.notes || '-'); }),
+        tx('note', 'Notes', function (w) { return w.notes || ''; }, function (w) { return w.notes ? esc(w.notes) : '<span class="nil">-</span>'; }),
         tx('st', 'Status', function (w) { return STT[w.status]; }, function (w) { return '<span class="st stw s-' + w.status + '"><select data-st="' + w.id + '" aria-label="Status for ' + esc(w.name) + '">' + Object.keys(STT).map(function (k) { return '<option value="' + k + '"' + (k === w.status ? ' selected' : '') + '>' + STT[k] + '</option>'; }).join('') + '</select></span>'; }),
-        tx('by', 'Changed by', function (w) { return w.status_by || ''; }, function (w) { return esc(w.status_by || '-'); }),
+        tx('by', 'Changed by', function (w) { return w.status_by || ''; }, function (w) { return w.status_by ? esc(w.status_by) : '<span class="nil">-</span>'; }),
         tx('em', 'Email', function (w) { return w.email || ''; }, function (w) { return esc(w.email || '-'); }, true)
       ]});
   }
@@ -264,7 +303,7 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
     b.forEach(function (w) { c[w.status]++; });
     $('#wlTiles').innerHTML = tile('todo', c.todo, 'To call', c.todo + ' of ' + n, true) + tile('called', c.called, 'Called', c.called + ' of ' + n, false) + tile('booked', c.booked, 'Booked', c.booked + ' of ' + n, false) + tile('noans', c.noans, 'No answer', c.noans + ' of ' + n, false) + tile('all', n, 'All requests', Q ? 'matching your search' : YEAR !== 'all' ? 'received in ' + YEAR : 'everyone who sent the form', false);
     var a = $('#wlAsof'); if (a) a.textContent = 'As of ' + fdtY(LOADED) + ' (Dubai time). Newest request received ' + (W.length ? fdtY(W[0].received_at) : 'none') + '.';
-    $('#wlYears').innerHTML = years();
+    $('#wlYears').innerHTML = years(); $('#wlYears').classList.toggle('one', $('#wlYears').querySelectorAll('button').length < 3);
     T.page = 0; T.draw(); det();
   }
   function det() {
@@ -336,7 +375,7 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
     var d = t.closest && t.closest('[data-do]');
     if (d) { var k = d.dataset.do; if (k === 'close') { OPEN = null; det(); } else setStatus(k); return; }
     if (t.dataset && t.dataset.year) { YEAR = t.dataset.year; draw(); return; }
-    if (t.id === 'wlClear') { T.clear(); FILT = 'all'; YEAR = 'all'; Q = ''; var qi = $('#wlQ'); if (qi) qi.value = ''; draw(); return; }
+    if (t.id === 'wlClear') { T.clear(); FILT = 'all'; YEAR = 'all'; SALON = 'all'; ORDER = 'new'; var sl = $('#wlSalon'); if (sl) sl.value = 'all'; var so = $('#wlOrder'); if (so) so.value = 'new'; Q = ''; var qi = $('#wlQ'); if (qi) qi.value = ''; draw(); return; }
     if (t.id === 'wlRefresh') { load(true).then(function (ok) { if (ok) toast('Refreshed'); }); return; }
     if (t.id === 'wlRetry') { load(false); return; }
     if (t.id === 'wlCsv') csv();
@@ -345,6 +384,7 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
   // Kate, 26 Dec 2026: the status is changed from the table too, saved as soon as it is picked.
   document.addEventListener('change', function (e) { var st = e.target.dataset && e.target.dataset.st; if (st) { e.target.disabled = true; setStatus(e.target.value, +st); } });
   document.addEventListener('input', function (e) { if (e.target.id === 'wlQ') { Q = e.target.value; draw(); } });
+  document.addEventListener('change', function (e) { if (e.target.id === 'wlSalon') { SALON = e.target.value; draw(); } else if (e.target.id === 'wlOrder') { ORDER = e.target.value; draw(); } });
   document.addEventListener('visibilitychange', function () { if (!document.hidden && LOADED && new Date() - LOADED > 120000) load(true); });
   // Signed in is enough here; the database decides who may read. Not TRSAuth.guard(): it lets in the dashboard list only, and would loop Reception and Call Centre.
   TRSAuth.client().auth.getSession().then(function (r) {
