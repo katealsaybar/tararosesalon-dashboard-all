@@ -120,6 +120,15 @@
     { key: 'gift-tracker', dept: 'Campaigns', title: 'Gift tracker', href: '/hub/gift-tracker', live: true, rule: 'var(--accent-coral)',
       words: 'gift tracker gifting gift voucher december sent redeemed used code receiver giver',
       blurb: 'Every gift sold: sent, redeemed or still waiting. Add a new gift here.' },
+    // Kate, 26 Dec 2026: the holiday waiting list and Client Book, so Team Home's search finds them for Reception and Call Centre
+    // (migrations/waitlist_clientbook_team_home_doors.sql). `view` stops the automatic Tools card below from adding the waiting list twice.
+    { key: 'holiday-waitlist', view: 'waitlist', dept: 'Tools', ic: 'campaigns', title: 'Holiday waiting list', href: '/hub/holiday-waitlist', live: true, rule: 'var(--accent-coral)',
+      words: 'holiday waiting list waitlist january bookings closed salons call back',
+      blurb: 'Who asked to book while we are closed, and who still needs a call.' },
+    // Client Book holds every branch, so not for a one-branch sign-in (noScope).
+    { key: 'client-book', view: 'clientbook', noScope: true, dept: 'Tools', ic: 'people', title: 'Client Book', href: '/hub/client-book', live: true, rule: 'var(--accent-lavender)',
+      words: 'client book clients phone number email notes history search phorest',
+      blurb: 'Look up a client: phone, email, notes and visits. View only.' },
     // Kate, 14 Dec 2026: the December offers cheat sheet for the call centre and reception, one internal page in the private bucket team-sheets (migrations/dec_cheat_sheet.sql).
     // Level 1 Front Desk and Call Centre ('Reception'), and database levels 2 and up.
     { key: 'dec-cheat-sheet', dept: 'Campaigns', title: 'December Offers Cheat Sheet', href: '/hub/dec-cheat-sheet', live: true, rule: 'var(--accent-coral)',
@@ -231,7 +240,7 @@
   (function () {
     if (!window.TRS_PAGES) return;
     var have = {};
-    KB.SECTIONS.forEach(function (x) { var m = /[?&]view=([A-Za-z0-9_-]+)/.exec(x.href || ''); if (m) have[m[1]] = 1; });
+    KB.SECTIONS.forEach(function (x) { var m = /[?&]view=([A-Za-z0-9_-]+)/.exec(x.href || ''); if (m) have[m[1]] = 1; if (x.view) have[x.view] = 1; });
     window.TRS_PAGES.forEach(function (p) {
       if (p.group !== 'Tools' || p.retired || have[p.id]) return;
       KB.SECTIONS.push({ key: 'auto-' + p.id, via: 'dashboards', min: p.min || 1, ic: p.ic || 'dashboards', dept: 'Tools', title: p.label, href: '/?view=' + p.id,
@@ -242,6 +251,7 @@
   // its `min` level; every other row when kb_access() opened its own key.
   KB.opens = function (s) {
     if (s.only && s.only.indexOf(KB.level) < 0) return false;
+    if (s.noScope && KB.level < 5 && KB.access && KB.access.scope) return false;
     // Kate, 18 Nov 2026: the Service Calendar showed twice on Tools (the HR row from the dashboard menu and this card under More). The card is only the door for people who are
     // not on the dashboard list (Reception and Call Centre), so anyone who gets the HR row does not get this one.
     if (s.key === 'servicecal' && KB.allowed.indexOf('dashboards') >= 0 && typeof trsPageOpen === 'function' && trsPageOpen('servicecal', KB.level, KB.extra)) return false;
