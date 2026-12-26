@@ -22,7 +22,7 @@
 <link rel="apple-touch-icon" href="assets/favicon-96x96.png">
 <!-- The list of dashboard pages (names, levels, address slugs, flags): read by the address handling just below and by everything after. -->
 <script src="js/pages.js?v=7f80549d"></script>
-<script src="js/page-dates.js?v=f7b80d37"></script>
+<script src="js/page-dates.js?v=4fe1572f"></script>
 <script src="js/page-status.js?v=ce6056cd"></script>
 <!-- Kate, 19 Nov 2026: offers a refresh when the page someone is on was edited and pushed while it was open (js/page-refresh.js, page-versions.json). -->
 <script src="js/page-refresh.js?v=449920b0"></script>
@@ -3877,6 +3877,7 @@ table.tp-cmp td.bad{color:var(--bad)}
          save and fill the email and password; Enter submits it, doLogin() does the rest. -->
     <form id="loginForm" action="#" method="post" onsubmit="event.preventDefault();doLogin()" style="display:contents">
     <input type="email" id="loginEmail" name="email" class="login-input login-email" placeholder="Email" autocomplete="username email">
+    <input type="text" id="loginCode" name="one-time-code" class="login-input login-email" placeholder="Code from the email" inputmode="numeric" autocomplete="one-time-code" maxlength="12" style="display:none">
     <div class="login-input-wrap" id="loginPwWrap">
       <input type="password" id="loginInput" name="password" class="login-input" placeholder="Password" autocomplete="current-password">
       <button type="button" class="login-eye" onclick="toggleLoginEye()" id="loginEyeBtn" title="Show/hide password">
@@ -5361,10 +5362,13 @@ const GATE_BACK = location.origin + location.pathname;
 
 const GATE_MODES = {
   signin: { title:'Sign in', btn:'Sign in', google:true, email:true, pw:true,
-            links:[['Email me a sign-in link','link'],['Forgot password?','forgot'],['First time? Create a password','signup']] },
-  // Kate, 18 Oct 2026: staff without a Google account sign in once with a link sent to their own email (My Numbers lock, P7-01).
-  link:   { title:'Email me a sign-in link', btn:'Send the link', google:false, email:true, pw:false,
+            links:[['No Google account? Email me a code','link'],['Forgot password?','forgot'],['First time? Create a password','signup']] },
+  // Kate, 18 Oct 2026: staff without a Google account sign in with an email to their own address (My Numbers lock, P7-01).
+  // Kate, 26 Dec 2026: that email now carries a one-time code to type here; the button in it still works too.
+  link:   { title:'Email me a sign-in code', btn:'Send the code', google:false, email:true, pw:false,
             links:[['Back to sign in','signin']] },
+  code:   { title:'Type the code from your email', btn:'Sign in', google:false, email:false, pw:false, code:true,
+            links:[['Send a new code','resend'],['Back to sign in','cancelcode']] },
   signup: { title:'Create your password', btn:'Create account', google:true, email:true, pw:true,
             links:[['Back to sign in','signin']] },
   forgot: { title:'Reset your password', btn:'Send reset link', google:false, email:true, pw:false,
@@ -5385,13 +5389,15 @@ function gateMode(mode, info){
   document.getElementById('loginOr').style.display = (m.google && m.email) ? '' : 'none';
   document.getElementById('loginEmail').style.display = m.email ? '' : 'none';
   document.getElementById('loginPwWrap').style.display = m.pw ? '' : 'none';
+  document.getElementById('loginCode').style.display = m.code ? '' : 'none';
+  if (!m.code) document.getElementById('loginCode').value = '';
   document.getElementById('loginInput').placeholder = mode === 'signin' ? 'Password' : 'New password (8+ characters)';
   document.getElementById('loginInput').autocomplete = mode === 'signin' ? 'current-password' : 'new-password';
   document.getElementById('loginBtn').textContent = m.btn;
   document.getElementById('loginLinks').innerHTML = m.links
-    .map(([label, to]) => `<a onclick="${to === 'skip' ? 'enterIfAllowed(true)' : `gateMode('${to}')`}">${label}</a>`).join('');
+    .map(([label, to]) => `<a onclick="${to === 'skip' ? 'enterIfAllowed(true)' : to === 'resend' ? 'sendCode()' : to === 'cancelcode' ? 'cancelCode()' : `gateMode('${to}')`}">${label}</a>`).join('');
   gateMsg('', 'error'); gateMsg(info || '', 'info');
-  const first = m.email ? 'loginEmail' : (m.pw ? 'loginInput' : null);
+  const first = m.email ? 'loginEmail' : (m.pw ? 'loginInput' : (m.code ? 'loginCode' : null));
   if (first) document.getElementById(first).focus();
 }
 
@@ -5418,6 +5424,40 @@ async function doGoogleLogin(){
   if (error) gateMsg('Google sign-in is not switched on yet. Use email and password for now.', 'error');
 }
 
+// The address a code is waiting for is kept for an hour, so a phone that reloads this
+// tab while she reads her email still shows the box to type it in.
+function codeWaiting(email){
+  try {
+    if (email !== undefined) {
+      if (email) localStorage.setItem('trs-login-code', JSON.stringify({ email, at: Date.now() }));
+      else localStorage.removeItem('trs-login-code');
+      return email;
+    }
+    const w = JSON.parse(localStorage.getItem('trs-login-code'));
+    return w && Date.now() - w.at < 3600000 ? w.email : null;
+  } catch (e) { return null; }
+}
+
+function cancelCode(){ codeWaiting(null); gateMode('signin'); }
+
+// Only an email on the team list, the same check as Create account. The button in the
+// email brings her back to the page she came from (?next=), for staff that is My Numbers.
+async function sendCode(){
+  const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+  gateMsg('', 'error'); gateMsg('', 'info');
+  if (!email) { gateMsg('Enter your email.', 'error'); return; }
+  gateBusy(true);
+  try {
+    const ok = await sb.rpc('kb_email_allowed', { p_email: email });
+    if (ok.data !== true) { gateMsg('That email isn’t on the team list. Ask Kate to add you.', 'error'); return; }
+    const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: GATE_BACK + gateNextQuery() } });
+    if (error) { gateMsg('Couldn’t send the code just now. Try again in a minute.', 'error'); return; }
+    codeWaiting(email);
+    document.getElementById('loginCode').value = '';
+    gateMode('code', `We emailed a code to ${email}. Type it here, or press the button in that email. Check spam too.`);
+  } finally { gateBusy(false); }
+}
+
 async function doLogin(){
   const email = document.getElementById('loginEmail').value.trim().toLowerCase();
   const pw = document.getElementById('loginInput').value;
@@ -5425,6 +5465,20 @@ async function doLogin(){
 
   if (GATE_MODE === 'denied') { await sb.auth.signOut(); gateMode('signin'); return; }
   const setPw = GATE_MODE === 'reset' || GATE_MODE === 'welcome';
+  if (GATE_MODE === 'link') { await sendCode(); return; }
+  if (GATE_MODE === 'code') {
+    const token = document.getElementById('loginCode').value.replace(/\D/g, '');
+    if (token.length < 6) { gateMsg('Type all the numbers in the code.', 'error'); return; }
+    gateBusy(true);
+    try {
+      const { error } = await sb.auth.verifyOtp({ email, token, type: 'email' });
+      if (error) { gateMsg('That code didn’t work. It works once and expires after 1 hour. Check the newest email, or send a new code.', 'error'); return; }
+      codeWaiting(null);
+      try { localStorage.setItem('trs-login-email', email); } catch (e) {}
+      await enterIfAllowed(true);
+    } finally { gateBusy(false); }
+    return;
+  }
   if (!setPw && !email) { gateMsg('Enter your email.', 'error'); return; }
   if ((GATE_MODE === 'signup' || setPw) && pw.length < 8) {
     gateMsg('Use at least 8 characters.', 'error'); return;
@@ -5452,14 +5506,6 @@ async function doLogin(){
       if (data.session) { await enterIfAllowed(true); return; }
       gateMode('signin', 'Check your inbox for a confirmation link, then sign in here. If you already have an account, use Forgot password.');
       document.getElementById('loginEmail').value = email;
-    } else if (GATE_MODE === 'link') {
-      // A sign-in link by email (no password). Only an email on the team list, the same check as Create account; the link brings her back to
-      // the page she came from (?next=), for staff that is her My Numbers page.
-      const ok = await sb.rpc('kb_email_allowed', { p_email: email });
-      if (ok.data !== true) { gateMsg('That email isn’t on the team list. Ask Kate to add you.', 'error'); return; }
-      const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: GATE_BACK + gateNextQuery() } });
-      if (error) { gateMsg('Couldn’t send the link just now. Try again in a minute.', 'error'); return; }
-      gateMsg('The link is on its way. Open it on this phone or computer, and check spam too.', 'info');
     } else if (GATE_MODE === 'forgot') {
       const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: GATE_BACK });
       if (error) { gateMsg('Couldn’t send the email just now. Try again in a minute.', 'error'); return; }
@@ -5747,7 +5793,12 @@ sb.auth.onAuthStateChange((event) => {
   const err = window.TRS_AUTH_ERROR || new URLSearchParams((window.TRS_AUTH_HASH || '').slice(1)).get('error_description');
   if (err) gateMsg(err.replace(/\+/g, ' '), 'error');
   const { data } = await sb.auth.getSession();
-  if (!data.session) { trsBootDone(); return; }
+  if (!data.session) {
+    const waiting = codeWaiting();
+    if (waiting && !err) { document.getElementById('loginEmail').value = waiting; gateMode('code', `Type the code we emailed to ${waiting}.`); }
+    trsBootDone(); return;
+  }
+  codeWaiting(null);
   if (GATE_RECOVERY) { gateMode('reset'); trsBootDone(); return; }
   if (GATE_INVITE) { gateMode('welcome', 'You’re in. Pick a password so you can sign in next time.'); trsBootDone(); return; }
   await enterIfAllowed();

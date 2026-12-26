@@ -5,5 +5,5 @@ Paste each into Supabase → Authentication → Emails → Templates. Subject go
 - **1-invite-user.html**  Subject: `You’re invited to Tara Rose Salons`
 - **2-reset-password.html**  Subject: `Reset your Tara Rose Salons password`
 - **3-confirm-signup.html**  Subject: `Confirm your email for Tara Rose Salons`
-- **4-magic-link.html**  Subject: `Your Tara Rose Salons sign-in link`
+- **4-magic-link.html**  Subject: `Your Tara Rose Salons sign-in code`
 - **5-change-email.html**  Subject: `Confirm your new email for Tara Rose Salons`
