@@ -98,7 +98,7 @@ function cbShell() {
     .cbk-ib{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;min-width:44px;min-height:44px;cursor:pointer;font:inherit;font-size:18px;line-height:1;display:inline-flex;align-items:center;justify-content:center;padding:0 12px}
     .cbk-ib:disabled{opacity:.35;cursor:default}
     .cbk-ib.lbl{font-size:13px;gap:6px}
-    .cbk-sc{overflow:auto;flex:1;min-height:0;scrollbar-width:thin}
+    .cbk-sc{overflow:auto;flex:1;min-height:0}
     .cbk-contact{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 18px;padding:14px 20px 4px}
     .cbk-contact div{min-width:0;font-size:14px;overflow-wrap:anywhere}
     .cbk-contact div>span:first-child{display:block;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted2);margin-bottom:2px}
