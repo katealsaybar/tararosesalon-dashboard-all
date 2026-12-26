@@ -65,7 +65,7 @@ function cbShell() {
     .cb-az{position:sticky;top:var(--sx-top);z-index:7;display:flex;gap:2px;align-items:center;height:45px;overflow-x:auto;scrollbar-width:none;background:var(--surface);border-bottom:1px solid var(--border)}
     .cb-az::-webkit-scrollbar{display:none}
     .cb-az[hidden]{display:none}
-    .cb-az button{flex:1 0 32px;height:32px;border:0;background:none;color:var(--text);border-radius:999px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:0 4px}
+    .cb-az button{flex:1 0 32px;white-space:nowrap;height:32px;border:0;background:none;color:var(--text);border-radius:999px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:0 4px}
     .cb-az button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
     @media (hover:hover){.cb-az button:not([aria-pressed="true"]):hover{background:var(--surface2)}}
     #cbTbl{width:100%;border-collapse:collapse;font-size:13px}
@@ -209,8 +209,8 @@ function cbShell() {
       ${typeof rexButtons === 'function' ? rexButtons('cbExport') : ''}
     </div>
     <p class="cb-meta" id="cbMeta" aria-live="polite"></p>
-    <div class="cb-card"><div class="cb-az" id="cbAz" role="group" aria-label="First name starts with">${['', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(l => `<button type="button" data-az="${l}" aria-pressed="${!l}">${l || 'All'}</button>`).join('')}</div><div id="cbBody"><p class="cb-meta">Loading…</p></div></div>
-    <div class="cb-foot"><div class="cb-foot-h">Good to know</div><ul><li>One client can show two branches.</li><li>A to Z shows the clients whose first name starts with that letter. All brings everyone back.</li><li>Marasy and Fratelli are closed.</li><li>Branch names are matched from the data, not named by Phorest.</li><li>The card lists every visit with a till line or a note.</li><li>Till prices start on 23 May 2021.</li><li>Photos, reviews, forms and patch tests were copied from Phorest on 3 Dec 2026.</li><li>They show as tabs on the card when she has any.</li><li>Email shows only when it is a real one.</li><li>DNC: her number is on an opt-out list, or marked do not contact.</li><li>Phorest marketing: Said no means Phorest asked her and she opted out of marketing SMS. Never answered means she was not asked, so Phorest's own opt-out says nothing. It is separate from DNC.</li></ul></div>
+    <div class="cb-card"><div class="cb-az" id="cbAz" role="group" aria-label="First name starts with">${['', 'AZ', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(l => `<button type="button" data-az="${l}" aria-pressed="${!l}"${!l ? ' aria-label="All, newest visit first"' : l === 'AZ' ? ' aria-label="All, in alphabetical order"' : ''}>${l === 'AZ' ? 'A–Z' : l || 'All'}</button>`).join('')}</div><div id="cbBody"><p class="cb-meta">Loading…</p></div></div>
+    <div class="cb-foot"><div class="cb-foot-h">Good to know</div><ul><li>One client can show two branches.</li><li>All shows everyone, newest visit first.</li><li>A–Z shows everyone in alphabetical order.</li><li>A letter shows the clients whose first name starts with it.</li><li>Marasy and Fratelli are closed.</li><li>Branch names are matched from the data, not named by Phorest.</li><li>The card lists every visit with a till line or a note.</li><li>Till prices start on 23 May 2021.</li><li>Photos, reviews, forms and patch tests were copied from Phorest on 3 Dec 2026.</li><li>They show as tabs on the card when she has any.</li><li>Email shows only when it is a real one.</li><li>DNC: her number is on an opt-out list, or marked do not contact.</li><li>Phorest marketing: Said no means Phorest asked her and she opted out of marketing SMS. Never answered means she was not asked, so Phorest's own opt-out says nothing. It is separate from DNC.</li></ul></div>
   </div>`;
 }
 
@@ -248,18 +248,27 @@ function cbWire() {
 // A to Z above the heading row (Kate, 26 Dec 2026): a letter is the Name heading's own "starts with" filter, so the server applies it to every client, not only the page on screen.
 function cbLetter(l) {
   if (!cbT) return;
-  if (l && l !== cbAzOn()) cbT.f.name = { op: 'sw', a: l }; else delete cbT.f.name;   // tapping the lit letter again shows everyone
-  cbOpen = ''; cbAzPaint();
+  const off = l && l === cbAzOn();   // tapping the lit button again goes back to All
+  delete cbT.f.name;
+  cbT.sort = null;
+  if (!off && l === 'AZ') cbT.sort = { k: 'name', dir: 1 };
+  else if (!off && l) cbT.f.name = { op: 'sw', a: l };
+  cbOpen = ''; CB.page = 0; cbAzPaint();
   const card = document.getElementById('cbAz').parentElement, top = parseFloat(getComputedStyle(document.getElementById('cbAz')).top) || 0;
   if (card.getBoundingClientRect().top < top) window.scrollBy(0, card.getBoundingClientRect().top - top);   // from deep in the list, back to the first row
   cbT.apply();
 }
-const cbAzOn = () => { const f = cbT && cbT.f.name; return f && f.op === 'sw' && !f.vals && /^[A-Z]$/.test(f.a) ? f.a : ''; };
+// Which button is lit: a letter, A–Z (everyone by name), or '' for All.
+const cbAzOn = () => {
+  const f = cbT && cbT.f.name;
+  if (f) return f.op === 'sw' && !f.vals && /^[A-Z]$/.test(f.a) ? f.a : '?';
+  return cbT && cbT.sort && cbT.sort.k === 'name' && cbT.sort.dir > 0 ? 'AZ' : '';
+};
 function cbAzPaint() {
   const az = document.getElementById('cbAz'); if (!az) return;
   az.hidden = CB.legacy;   // without the server filter a letter would only search the page on screen
-  const on = cbAzOn(), any = !!(cbT && cbT.f.name);
-  az.querySelectorAll('[data-az]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.az ? b.dataset.az === on : !any)));
+  const on = cbAzOn();
+  az.querySelectorAll('[data-az]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.az === on)));
 }
 
 function cbClick(e) {
@@ -625,7 +634,9 @@ function cbFilters(skip) {
   });
   return o;
 }
-const cbSort = () => cbT && cbT.sort ? { k: cbT.sort.k, dir: cbT.sort.dir } : null;
+// No sort picked: All opens newest visit first, not alphabetical (Kate, 26 Dec 2026). A letter stays by name (the server's own order).
+const cbNewest = () => !(cbT && (cbT.sort || cbT.f.name));
+const cbSort = () => cbT && cbT.sort ? { k: cbT.sort.k, dir: cbT.sort.dir } : cbNewest() ? { k: 'lv', dir: -1 } : null;
 const cbListArgs = (q, br, limit, offset) => ({ p_q: q, p_branch: br, p_limit: limit, p_offset: offset, p_sort: cbSort(), p_filters: cbFilters() });
 const cbNoFn = e => !!e && (e.code === 'PGRST202' || e.code === '42883' || /could not find the function|does not exist/i.test(String(e.message || '')));
 const cbRemote = {
@@ -642,7 +653,7 @@ const cbPgTxt = (total, rows) => total
   : '';
 const cbFiltersOn = () => !!(cbT && Object.keys(cbT.f).length);
 const cbMetaTxt = (total, rows) => total
-  ? `${cbNum(CB.page * CB.size + 1)} to ${cbNum(CB.page * CB.size + rows.length)} of ${cbNum(total)} client${total === 1 ? '' : 's'}${CB.legacy ? `. Sort and filters work on the ${cbNum(rows.length)} on this page.` : (cbFiltersOn() ? ', after the heading filters' : '')}`
+  ? `${cbNum(CB.page * CB.size + 1)} to ${cbNum(CB.page * CB.size + rows.length)} of ${cbNum(total)} client${total === 1 ? '' : 's'}${CB.legacy ? `. Sort and filters work on the ${cbNum(rows.length)} on this page.` : (cbFiltersOn() ? ', after the heading filters' : '')}${!CB.legacy && cbNewest() ? ', newest visit first' : ''}`
   : (cbFiltersOn() ? 'No client matches the heading filters.' : '');
 function cbCols() {
   return [
