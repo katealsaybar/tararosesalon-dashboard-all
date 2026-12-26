@@ -39,7 +39,9 @@ html.mx-embed #wlApp h1,html.mx-embed #wlApp .sub{display:none}
 #wlApp .years{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 6px;padding:0 6px}
 #wlApp .years span,#wlApp .years button{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
 #wlApp .years span{color:var(--muted);margin-right:4px}
-#wlApp .years button{min-height:44px;border:1px solid var(--border);border-radius:999px;padding:0 18px;background:var(--surface);cursor:pointer}
+#wlApp .years button{min-height:32px;border:1px solid var(--border);border-radius:999px;padding:0 14px;background:var(--surface);cursor:pointer}
+/* Kate, 26 Dec 2026: "paki nipisan po yung button". Thinner on a computer; a phone keeps the 44px tap area. */
+@media (max-width:760px){#wlApp .years button{min-height:44px}}
 #wlApp .years button[aria-pressed="true"]{background:var(--accent-mint,#99F6E4);border-color:var(--accent-mint,#99F6E4);color:#1A1A1A}
 @media (hover:hover){#wlApp .years button:hover{border-color:var(--accent)}}
 #wlApp .tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0 0 14px;padding:6px 6px 0}
