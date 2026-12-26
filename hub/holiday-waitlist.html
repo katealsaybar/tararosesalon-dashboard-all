@@ -56,9 +56,17 @@ html.mx-embed #wlApp .btn.pri{background:var(--text);color:var(--bg);border-colo
 #wlApp .btn[disabled]{opacity:.5;cursor:default}
 #wlApp .st{display:inline-block;border-radius:999px;padding:3px 11px;font-size:13px;font-weight:700;white-space:nowrap}
 #wlApp .st.s-todo{background:var(--warn-bg);color:var(--warn)}
-#wlApp .st.s-called{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+#wlApp .st.s-again{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
 #wlApp .st.s-booked{background:var(--good-bg);color:var(--good)}
-#wlApp .st.s-noans{background:var(--bad-bg);color:var(--bad)}
+/* Kate, 26 Dec 2026: status colours. Booked green, No answer violet, Called pink (chip and row). To call keeps its amber chip and a plain row, so it never looks already handled. */
+#wlApp{--called:#A3245F;--called-bg:rgba(219,39,119,.13);--noans:#5B3FB5;--noans-bg:rgba(124,58,237,.13)}
+:root[data-theme="dark"] #wlApp{--called:#f9a8d4;--called-bg:rgba(244,114,182,.22);--noans:#d3c6fe;--noans-bg:rgba(167,139,250,.24)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #wlApp{--called:#f9a8d4;--called-bg:rgba(244,114,182,.22);--noans:#d3c6fe;--noans-bg:rgba(167,139,250,.24)}}
+#wlApp .st.s-called{background:var(--called-bg);color:var(--called)}
+#wlApp .st.s-noans{background:var(--noans-bg);color:var(--noans)}
+#wlTbl tbody tr:has(.st.s-booked) td{background-image:linear-gradient(var(--good-bg),var(--good-bg))}
+#wlTbl tbody tr:has(td .st.s-noans) td{background-image:linear-gradient(var(--noans-bg),var(--noans-bg))}
+#wlTbl tbody tr:has(.st.s-called) td{background-image:linear-gradient(var(--called-bg),var(--called-bg))}
 #wlApp .namebtn{background:none;border:0;padding:0;min-height:30px;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-align:left}
 @media (max-width:760px){#wlApp .namebtn{min-height:44px}}
 #wlApp .sx-pg{margin-top:12px}
@@ -181,7 +189,7 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
     T = TRSheet.table({id: 'waitlist', el: '#wlTbl', limit: 10, rows: rows,
       after: function (TT, rs) { TRSheet.pager('#wlPg', TT, rs, 'requests'); var c = $('#wlClear'); if (c) c.hidden = !(TT.active() || FILT !== 'all' || Q); },
       cols: [
-        {k: 'name', l: 'Name', t: 'txt', raw: function (w) { return w.name; }, disp: function (w) { return w.name; }, cell: function (w) { return '<button type="button" class="namebtn" data-open="' + w.id + '">' + esc(w.name) + '</button>' + (w.times_sent > 1 ? ' <span class="st s-called" title="Sent the form ' + w.times_sent + ' times">sent ' + w.times_sent + 'x</span>' : ''); }},
+        {k: 'name', l: 'Name', t: 'txt', raw: function (w) { return w.name; }, disp: function (w) { return w.name; }, cell: function (w) { return '<button type="button" class="namebtn" data-open="' + w.id + '">' + esc(w.name) + '</button>' + (w.times_sent > 1 ? ' <span class="st s-again" title="Sent the form ' + w.times_sent + ' times">sent ' + w.times_sent + 'x</span>' : ''); }},
         {k: 'rec', l: 'Received', t: 'date', raw: function (w) { return isoD(new Date(w.received_at)); }, disp: function (w) { return fdt(w.received_at); }, cell: function (w) { return esc(fdt(w.received_at)); }},
         tx('ph', 'Phone', function (w) { return w.phone || ''; }),
         tx('salon', 'Salon', function (w) { return w.salon || 'Not said'; }),
