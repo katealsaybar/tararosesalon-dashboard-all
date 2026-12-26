@@ -115,6 +115,8 @@ html.mx-embed #wlTbl thead th{transform:translateY(var(--wl-pin,0px))}
 #wlApp .sx-pgr::after{content:"";position:absolute;right:15px;top:50%;width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-70%) rotate(45deg);pointer-events:none}
 #wlApp .sx-pgr select option{background:var(--bg);color:var(--text)}
 @media (hover:hover){#wlApp .sx-pgr select:hover{border-color:var(--accent)}}
+/* Kate, 26 Dec 2026: "pati tong row 10". Rows and Previous/Next are 32px on a computer too. */
+@media (min-width:761px){#wlApp .sx-pgr select,#wlApp .sx-pgb{box-sizing:border-box;min-height:32px;height:32px;padding-top:0;padding-bottom:0;font-size:14px}}
 #wlApp .msg{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:22px 18px;text-align:center;font-size:16px;line-height:1.5}
 #wlApp .msg.err{border-color:var(--bad)}
 #wlApp .det{background:var(--surface);border:1px solid var(--ring);border-radius:10px;padding:16px 18px;margin:0 0 16px;box-shadow:var(--shadow);scroll-margin-top:130px}
