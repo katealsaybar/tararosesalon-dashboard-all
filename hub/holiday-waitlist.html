@@ -166,7 +166,8 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
   #wlApp .exp{display:flex;flex-wrap:wrap;gap:8px;order:1;margin-top:12px}
   #wlApp .exp .btn{flex:1 1 40%}
   #wlApp .how{order:2}
-  #wlTbl tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:2px;align-items:center;padding:10px 12px;grid-template-areas:"name st" "ph want" "salon salon" "svc svc" "sty sty" "note note" "cb cb" "rec rec" "by by"}
+  /* Kate, 26 Dec 2026: shorter cards. Salon and stylist share a line, the client note stops at two lines (the whole note is in the card that opens), and the note button sits beside Received. */
+  #wlTbl tbody tr{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:0;align-items:center;padding:8px 12px;grid-template-areas:"name st" "ph want" "salon sty" "svc svc" "note note" "cb cb" "rec rec" "by by"}
   #wlTbl td{width:auto;min-width:0;padding:0;font-size:14.5px;line-height:1.4}
   #wlTbl td:not([data-l]){grid-column:1/-1}
   #wlTbl td[data-l="Name"]{grid-area:name;font-size:17px}
@@ -175,11 +176,15 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
   #wlTbl td[data-l="Wants"]{grid-area:want;justify-self:end;font-weight:600}
   #wlTbl td[data-l="Salon"]{grid-area:salon}
   #wlTbl td[data-l="Service"]{grid-area:svc}
-  #wlTbl td[data-l="Stylist"]{grid-area:sty}
+  #wlTbl td[data-l="Stylist"]{grid-area:sty;justify-self:end;text-align:right}
   #wlTbl td[data-l="Notes"]{grid-area:note}
   #wlTbl td[data-l="Client Book"]{grid-area:cb;display:flex;flex-wrap:wrap;align-items:center;column-gap:8px}
-  #wlTbl td[data-l="Received"]{grid-area:rec;font-size:13px;color:var(--muted)}
+  #wlTbl td[data-l="Received"]{grid-area:rec;display:flex;align-items:center;gap:4px;min-height:44px;padding-right:170px;font-size:13px;color:var(--muted)}
+  #wlTbl td[data-l="Notes"] br{display:none}
+  #wlApp .cn{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  #wlTbl td .nb{position:absolute;right:12px;bottom:8px;margin:0}
   #wlTbl td[data-l="Changed by"]{grid-area:by;font-size:13px;color:var(--muted)}
+  #wlTbl tbody tr:has(td[data-l="Changed by"]:not(:has(.nil))) td .nb{bottom:28px}
   #wlTbl td[data-l="Name"]::before,#wlTbl td[data-l="Status"]::before,#wlTbl td[data-l="Phone"]::before,#wlTbl td[data-l="Salon"]::before,#wlTbl td[data-l="Service"]::before,#wlTbl td[data-l="Notes"]::before,#wlTbl td[data-l="Client Book"]::before{content:none}
   #wlTbl td:has(.nil){display:none}
   #wlApp .mon{margin:0}
@@ -238,6 +243,7 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
     if (w.cb_name) h += '<a class="cbl" href="/?view=clientbook&amp;cbq=' + encodeURIComponent(w.cb_phone || w.cb_name) + '" target="trsClientBook" rel="noopener">' + esc(w.cb_name) + '</a>';
     return h;
   }
+  var AT = 0, VIA = '.namebtn';
   var NOTES = [], DRAFT = '', EDIT = null, RM = null;
   var W = [], FILT = 'all', Q = '', OPEN = null, T = null, LOADED = null, SHEET = null, YEAR = 'all', SALON = 'all', ORDER = 'new';
   function dubai(d) { var o = {}; new Intl.DateTimeFormat('en-GB', {timeZone: 'Asia/Dubai', year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).formatToParts(d).forEach(function (x) { o[x.type] = x.value; }); return o; }
@@ -343,7 +349,7 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
   function teamText(w) { return notesOf(w.id).map(function (n) { return n.body + ' (' + n.by + ', ' + fdtY(n.at) + ')'; }).join(' | '); }
   function noteCell(w) {
     var ns = notesOf(w.id), any = NOTES.some(function (l) { return l.request_id === w.id; });
-    return (w.notes ? esc(w.notes) : '') + ns.slice(-2).map(function (n) { return '<span class="tn">' + esc(n.body.length > 90 ? n.body.slice(0, 90) + '...' : n.body) + '<small>' + esc(n.by + ', ' + fdt(n.at)) + '</small></span>'; }).join('') +
+    return (w.notes ? '<span class="cn">' + esc(w.notes) + '</span>' : '') + ns.slice(-2).map(function (n) { return '<span class="tn">' + esc(n.body.length > 90 ? n.body.slice(0, 90) + '...' : n.body) + '<small>' + esc(n.by + ', ' + fdt(n.at)) + '</small></span>'; }).join('') +
       '<br><button type="button" class="nb" data-open="' + w.id + '" data-notes="1" aria-label="Team notes for ' + esc(w.name) + '">' + (any ? 'Notes and history (' + ns.length + ')' : '+ Add note') + '</button>';
   }
   function notesBox(w) {
@@ -362,6 +368,12 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
       if (!remove) { DRAFT = ''; EDIT = null; } else if (EDIT === note) { DRAFT = ''; EDIT = null; }
       RM = null; await load(true); toast(remove ? 'Note removed' : 'Note saved');
     } catch (e) { toast(/Front Desk/.test(String(e.message)) ? 'Front Desk, Call Centre and Leadership only' : 'Not saved. Try again.'); }
+  }
+  // Kate, 26 Dec 2026: Close goes back to the row she came from. If that row has left the list (marked, or filtered out), to the one now in its place.
+  function closeCard() {
+    var id = OPEN; OPEN = null; det(); embSync();
+    var rows = document.querySelectorAll('#wlTbl tbody tr'), b = $('#wlTbl ' + VIA + '[data-open="' + id + '"]') || (rows.length && rows[Math.min(AT, rows.length - 1)].querySelector(VIA));
+    if (b) { b.scrollIntoView({block: 'center'}); b.focus({preventScroll: true}); }
   }
   function det() {
     var el = $('#wlDet'); if (!el) return;
@@ -428,13 +440,13 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
     var t = e.target, f = t.closest && t.closest('[data-f]');
     if (f) { FILT = FILT === f.dataset.f && f.dataset.f !== 'all' ? 'all' : f.dataset.f; draw(); return; }
     var o = t.closest && t.closest('[data-open]');
-    if (o) { if (OPEN !== +o.dataset.open) { DRAFT = ''; EDIT = null; RM = null; } OPEN = +o.dataset.open; det(); embSync(); var c = $('#wlCard'), box = c && $('.tns', c); if (c) (o.dataset.notes && box ? box : c).scrollIntoView({behavior: 'smooth', block: o.dataset.notes ? 'center' : 'start'}); if (o.dataset.notes && box) $('#wlNote').focus({preventScroll: true}); return; }
+    if (o) { var tr = o.closest('tr'); if (tr) { AT = Array.prototype.indexOf.call(tr.parentNode.children, tr); VIA = o.dataset.notes ? '.nb' : '.namebtn'; } if (OPEN !== +o.dataset.open) { DRAFT = ''; EDIT = null; RM = null; } OPEN = +o.dataset.open; det(); embSync(); var c = $('#wlCard'), box = c && $('.tns', c); if (c) (o.dataset.notes && box ? box : c).scrollIntoView({behavior: 'smooth', block: o.dataset.notes ? 'center' : 'start'}); if (o.dataset.notes && box) $('#wlNote').focus({preventScroll: true}); return; }
     if (t.id === 'wlNoteSave') { if (DRAFT.trim()) { t.disabled = true; saveNote(EDIT, DRAFT, false); } return; }
     if (t.id === 'wlNoteCancel') { EDIT = null; DRAFT = ''; det(); return; }
     if (t.dataset && t.dataset.edit) { EDIT = +t.dataset.edit; RM = null; var n = notesOf(OPEN).filter(function (x) { return x.note_id === EDIT; })[0]; DRAFT = n ? n.body : ''; det(); $('#wlNote').focus(); return; }
     if (t.dataset && t.dataset.rm) { if (RM === +t.dataset.rm) saveNote(RM, null, true); else { RM = +t.dataset.rm; det(); } return; }
     var d = t.closest && t.closest('[data-do]');
-    if (d) { var k = d.dataset.do; if (k === 'close') { OPEN = null; det(); } else setStatus(k); return; }
+    if (d) { var k = d.dataset.do; if (k === 'close') closeCard(); else setStatus(k); return; }
     if (t.dataset && t.dataset.year) { YEAR = t.dataset.year; draw(); return; }
     if (t.id === 'wlClear') { T.clear(); FILT = 'all'; YEAR = 'all'; SALON = 'all'; ORDER = 'new'; var sl = $('#wlSalon'); if (sl) sl.value = 'all'; var so = $('#wlOrder'); if (so) so.value = 'new'; Q = ''; var qi = $('#wlQ'); if (qi) qi.value = ''; draw(); return; }
     if (t.id === 'wlRefresh') { load(true).then(function (ok) { if (ok) toast('Refreshed'); }); return; }
