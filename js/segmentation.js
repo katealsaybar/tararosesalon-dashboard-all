@@ -9,7 +9,8 @@
 // Nothing here sends, queues or saves a message. If the database part is not applied yet, the page says so in one line and draws nothing.
 //
 // Five segments, every client in exactly one (Kate, 18 Dec 2026): New, Active, Lapsed, Lost, and "No visit on file" (the 5th segment: no sale on file for her).
-// Not live yet (needs data the base does not hold): voucher balance, specific service, recent service, stylist, birthday, loyalty, complaint, booked after a blast, replied.
+// Second version (26 Dec 2026, migrations/segmentation_v2.sql and segmentation_v2_families.sql): seven more switches, Client Mix families, more windows.
+// Not live yet: voucher balance (no client on a voucher) and replied to a blast.
 // Phase 2 and 3, later: how the base moves month by month, past blast results, the value of a segment if it is messaged, saved segments.
 // Needs from dashboard.js (shared script scope): sb; from sheet-table.js TRSheet; TRS_LEVEL from index.html.
 (function () {
@@ -43,7 +44,10 @@
     lost: 'No visit for more than 12 months.',
     none: 'No sale on file for her, so there is no visit date.'
   };
-  const FAMS = ['Colour', 'Treatments', 'Cut', 'Nails', 'Beauty', 'Retail', 'Extensions'];
+  const FAMS = ['Colour', 'Hair treatments', 'Keratin & Smoothing', 'Cut & style', 'Nails', 'Beauty', 'Retail', 'Hair extensions', 'Consultations'];   // the Client Mix families
+  const OLDFAM = { Treatments: ['Hair treatments', 'Keratin & Smoothing'], Cut: ['Cut & style'], Extensions: ['Hair extensions'] };   // links copied before 26 Dec 2026
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const WINS = ['6w', 3, 6, 12, 24, 'custom'];
   const BRN = { SAA: 'Saadiyat', KCA: 'Khalifa City A', MC: 'Motor City', AQ: 'Al Quoz', FRA: 'Fratelli (closed)', MRY: 'Marasy (closed)', UAE: 'No salon on file' };
   const BORD = ['KCA', 'SAA', 'MC', 'AQ', 'FRA', 'MRY', 'UAE'];
   const BOPEN = ['SAA', 'KCA', 'MC', 'AQ'];
@@ -57,7 +61,7 @@
     ['meta', 'Meta refused an earlier message', 'An earlier blast to her number failed with Meta error 131049 or 130472, or was undeliverable.'],
     ['dup', 'Same phone as another client', 'One message per phone (a family). The client seen most recently gets it.']
   ];
-  const STEPS = ['segment', 'recency', 'freq', 'ctype', 'tenure', 'spend', 'ticket', 'family', 'branch', 'email', 'quiet'];
+  const STEPS = ['segment', 'recency', 'freq', 'ctype', 'tenure', 'spend', 'ticket', 'family', 'branch', 'email', 'quiet', 'service', 'recent', 'stylist', 'birthday', 'loyalty', 'complaint', 'blastbk'];
 
   // The switches that work today. ctl: multi (several chips), single (one chip), between (two numbers), atleast (one number), family (mode and chips).
   const P = [
@@ -68,23 +72,23 @@
     { g: 'Visits', id: 'tenure', label: 'Client since', how: 'How long ago her first visit was.', ctl: 'atleast', unit: 'years or more', def: 2, min: 0, max: 15 },
     { g: 'Spend', id: 'spend', label: 'Total spend', how: 'Everything she paid in the window, in AED. Refunds, deposits and vouchers are left out.', ctl: 'atleast', unit: 'AED or more', def: 1500, min: 0, max: 200000, step: 100, win: 1 },
     { g: 'Spend', id: 'ticket', label: 'Average ticket', how: 'Her total spend divided by her visit days in the window.', ctl: 'atleast', unit: 'AED or more', def: 400, min: 0, max: 50000, step: 50, win: 1 },
-    { g: 'Services', id: 'family', label: 'Service family', how: 'Colour, Treatments (treatments and keratin), Cut, Nails, Beauty, Retail, Extensions. “Had none” leaves out everyone who had any of the ones you pick.', ctl: 'family', def: { mode: 'had', sel: ['Colour'] }, win: 1 },
+    { g: 'Services', id: 'family', label: 'Service family', how: 'The same families as Client Mix. Pick a family to see Phorest’s categories under it; a picked category is matched instead of the families. “Had none” leaves out everyone who had any of them.', ctl: 'family', def: { mode: 'had', sel: ['Colour'], cats: [] }, win: 1 },
+    { g: 'Services', id: 'service', label: 'Specific service', how: 'Part of the service name on the till, for example balayage or gel.', ctl: 'text', def: '', win: 1 },
+    { g: 'Services', id: 'recent', label: 'Had a service recently', how: 'She had one of these families in the last few days. The window does not change this one.', ctl: 'recent', def: { sel: ['Colour'], days: 42 } },
+    { g: 'Services', id: 'stylist', label: 'Preferred stylist', how: 'The team member she saw on the most visit days in the last 24 months.', ctl: 'multi', opts: [], def: [] },
     { g: 'Branch and contact', id: 'branch', label: 'Branch', how: 'The salon on her Phorest record. She counts once, even if she is on more than one.', ctl: 'multi', opts: BOPEN, def: ['SAA', 'KCA'], names: BRN },
     { g: 'Branch and contact', id: 'email', label: 'Has an email', how: 'A real email on her Phorest card.', ctl: 'single', opts: ['Yes', 'No'], def: 'Yes' },
-    { g: 'Blast history', id: 'quiet', label: 'Not messaged lately', how: 'No blast or outgoing WhatsApp reached her in this many days.', ctl: 'atleast', unit: 'days or more', def: 14, min: 1, max: 365 }
+    { g: 'Branch and contact', id: 'birthday', label: 'Birthday month', how: 'From her Phorest date of birth. Most clients have none on file.', ctl: 'multi', opts: MONTHS, def: ['Jan'] },
+    { g: 'Branch and contact', id: 'loyalty', label: 'Loyalty points', how: 'Points on her Phorest loyalty card at the last pull.', ctl: 'atleast', unit: 'points or more', def: 500, min: 1, max: 1000000, step: 50 },
+    { g: 'Branch and contact', id: 'complaint', label: 'Has had a complaint', how: 'A complaint on Client Complaints linked to her Phorest file.', ctl: 'single', opts: ['Has had one', 'Never'], def: 'Never' },
+    { g: 'Blast history', id: 'quiet', label: 'Not messaged lately', how: 'No blast or outgoing WhatsApp reached her in this many days.', ctl: 'atleast', unit: 'days or more', def: 14, min: 1, max: 365 },
+    { g: 'Blast history', id: 'blastbk', label: 'Booked after a blast', how: 'Of clients sent a November, December or lost-client blast: booked or came in after the first one, or did neither.', ctl: 'single', opts: ['Booked', 'Did not book'], def: 'Booked' }
   ];
   const PBY = Object.fromEntries(P.map(p => [p.id, p]));
   const GROUPS = [...new Set(P.map(p => p.g))];
   const LATER = [
-    ['Gift voucher or prepaid balance', 'The balance is not held per client in the segmentation table yet.'],
-    ['Specific service', 'Services are grouped into families for now, not matched by name.'],
-    ['Had a service recently', 'Needs the day of her last service per family.'],
-    ['Preferred stylist', 'Not held per client yet.'],
-    ['Birthday month', 'Phorest birthdays are not copied in yet.'],
-    ['Loyalty points', 'Phorest loyalty points are not copied in yet.'],
-    ['Has had a complaint', 'Complaints are not linked to the Phorest client yet.'],
-    ['Booked after a blast', 'Needs the blast history joined per client (Phase 2).'],
-    ['Replied to a blast', 'Needs the chat history joined per client (Phase 2).']
+    ['Gift voucher or prepaid balance', 'Vouchers are copied from Phorest without the client, so a balance cannot be matched to her yet.'],
+    ['Replied to a blast', 'Replies are not held for every blast yet.']
   ];
   const PRESETS = [
     ['Last visit 6 to 12 months ago', { recency: [6, 12] }],
@@ -94,7 +98,7 @@
   ];
 
   // ── STATE ────────────────────────────────────────────────────────────────────────────
-  const S = { win: 12, never: 'in', booked: true, on: {}, val: {}, open: {}, ov: null, run: null, ostate: 'loading', rstate: 'loading', emsg: '', oseq: 0, rseq: 0, tab: 'Last visit', built: false, loadedAt: 0, T: null, TL: null, list: null, listBr: 'all', lseq: 0 };
+  const S = { win: 12, from: '', to: '', never: 'in', booked: true, on: {}, val: {}, open: {}, ov: null, run: null, ostate: 'loading', rstate: 'loading', emsg: '', oseq: 0, rseq: 0, tab: 'Last visit', built: false, loadedAt: 0, T: null, TL: null, list: null, listBr: 'all', lseq: 0 };
   P.forEach(p => { S.on[p.id] = false; S.val[p.id] = clone(p.def); });
   GROUPS.forEach(g => { S.open[g] = g === 'Visits' || (typeof innerWidth !== 'undefined' && innerWidth >= 900); });
   S.open.__later = true; S.showLater = false; S.showGroups = null; S.open.__std = typeof innerWidth !== 'undefined' && innerWidth >= 900;
@@ -109,9 +113,15 @@
     }
     if (p.ctl === 'atleast') { if (!isFinite(v)) return 'Enter a number'; if (v < p.min || v > p.max) return 'Use a number from ' + n0(p.min) + ' to ' + n0(p.max); return ''; }
     if (p.ctl === 'multi') return v.length ? '' : 'Pick at least one';
+    if (p.ctl === 'text') return String(v).trim().length >= 2 ? '' : 'Type at least 2 letters';
+    if (p.ctl === 'recent') { if (!v.sel.length) return 'Pick at least one family'; return v.days >= 1 && v.days <= 730 ? '' : 'Use 1 to 730 days'; }
     return '';
   }
-  const stdSpec = () => ({ win: S.win, never: S.never, booked: S.booked });
+  const stdSpec = () => Object.assign({ win: S.win, never: S.never, booked: S.booked }, S.win === 'custom' ? { from: S.from, to: S.to } : {});
+  // the window in words: "last 6 weeks", "last 12 months", "1 Jan 2026 to 31 Jan 2026"
+  const winWords = () => S.win === 'custom' ? fd(S.from) + ' to ' + fd(S.to) : 'last ' + (S.win === '6w' ? '6 weeks' : S.win + ' months');
+  const isoDay = back => new Date(Date.now() - back * 864e5).toLocaleDateString('en-CA', { timeZone: 'Asia/Dubai' });
+  const isDay = v => typeof v === 'string' && /^20\d\d-\d\d-\d\d$/.test(v);
   const bad = () => P.filter(p => S.on[p.id] && perr(p, S.val[p.id]));
   function fullSpec() {
     const on = {};
@@ -137,7 +147,7 @@
     try {
       const d = await rpc('seg_overview', { p_spec: stdSpec() });
       if (my !== S.oseq) return;
-      S.ov = d; S.ostate = 'ok'; S.loadedAt = Date.now();
+      S.ov = d; S.ostate = 'ok'; S.loadedAt = Date.now(); paintBuilder();
     } catch (e) {
       if (my !== S.oseq) return;
       S.ostate = e.denied ? 'denied' : e.missing ? 'missing' : 'error'; S.emsg = e.message || '';
@@ -168,26 +178,32 @@
         const u = new URL(location.href), on = {};
         P.forEach(p => { if (S.on[p.id]) on[p.id] = S.val[p.id]; });
         const dirty = Object.keys(on).length || S.win !== 12 || S.never !== 'in' || !S.booked;
-        if (dirty) u.searchParams.set('sg', JSON.stringify({ w: S.win, n: S.never, b: S.booked ? 1 : 0, on })); else u.searchParams.delete('sg');
+        if (dirty) u.searchParams.set('sg', linkState(on)); else u.searchParams.delete('sg');
         history.replaceState(history.state, '', u.pathname + u.search + u.hash);
       } catch (e) { /* the address is only a convenience */ }
     }, 250);
   }
+  const linkState = on => JSON.stringify(Object.assign({ w: S.win, n: S.never, b: S.booked ? 1 : 0, on }, S.win === 'custom' ? { f: S.from, t: S.to } : {}));
   function readUrl() {
     try {
       const raw = new URL(location.href).searchParams.get('sg'); if (!raw) return;
       const o = JSON.parse(raw); if (!o || typeof o !== 'object') return;
-      if ([6, 12, 24].includes(o.w)) S.win = o.w;
+      if (o.w === 'custom') { if (isDay(o.f) && isDay(o.t) && o.f <= o.t) { S.win = 'custom'; S.from = o.f; S.to = o.t; } } else if (WINS.includes(o.w)) S.win = o.w;
       if (o.n === 'out') S.never = 'out';
       if (o.b === 0) S.booked = false;
       if (o.on && typeof o.on === 'object') P.forEach(p => {
         if (!(p.id in o.on)) return;
         const v = o.on[p.id];
-        if (p.ctl === 'multi' && Array.isArray(v)) { const ok = v.filter(x => p.opts.includes(x)); if (ok.length) { S.on[p.id] = true; S.val[p.id] = ok; } }
+        if (p.ctl === 'multi' && Array.isArray(v)) { const ok = v.filter(x => typeof x === 'string' && (p.id === 'stylist' || p.opts.includes(x))); if (ok.length) { S.on[p.id] = true; S.val[p.id] = ok; } }
         else if (p.ctl === 'single' && p.opts.includes(v)) { S.on[p.id] = true; S.val[p.id] = v; }
         else if (p.ctl === 'between' && Array.isArray(v) && v.length === 2 && v.every(x => typeof x === 'number')) { S.on[p.id] = true; S.val[p.id] = v; }
         else if (p.ctl === 'atleast' && typeof v === 'number') { S.on[p.id] = true; S.val[p.id] = v; }
-        else if (p.ctl === 'family' && v && typeof v === 'object' && (v.mode === 'had' || v.mode === 'none') && Array.isArray(v.sel)) { S.on[p.id] = true; S.val[p.id] = { mode: v.mode, sel: v.sel.filter(x => FAMS.includes(x)) }; }
+        else if (p.ctl === 'text' && typeof v === 'string') { S.on[p.id] = true; S.val[p.id] = v.slice(0, 60); }
+        else if (p.ctl === 'recent' && v && Array.isArray(v.sel) && typeof v.days === 'number') { S.on[p.id] = true; S.val[p.id] = { sel: v.sel.filter(x => FAMS.includes(x)), days: v.days }; }
+        else if (p.ctl === 'family' && v && typeof v === 'object' && (v.mode === 'had' || v.mode === 'none') && Array.isArray(v.sel)) {
+          S.on[p.id] = true;
+          S.val[p.id] = { mode: v.mode, sel: [].concat(...v.sel.map(x => OLDFAM[x] || [x])).filter(x => FAMS.includes(x)), cats: Array.isArray(v.cats) ? v.cats.filter(x => typeof x === 'string') : [] };
+        }
       });
     } catch (e) { /* a bad link is ignored */ }
   }
@@ -205,7 +221,7 @@
   .sgm-head{display:flex;gap:10px 24px;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;margin-bottom:6px}
   .sgm-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   .sgm-tools label{font-size:13px;font-weight:600;color:var(--muted)}
-  .sgm select,.sgm input[type=number]{height:44px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:12px;padding:0 12px;font:inherit;font-size:16px}
+  .sgm select,.sgm input[type=text],.sgm input[type=number]{height:44px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:12px;padding:0 12px;font:inherit;font-size:16px}
   .sgm select{border-radius:999px;padding:0 14px}
   .sgm-btn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:0 16px;min-height:44px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
   .sgm-btn.pri{background:var(--accent,var(--text));color:var(--bg);border-color:var(--accent,var(--text))}
@@ -353,8 +369,6 @@
           <p class="sgm-asof" id="sgmAsof" aria-live="polite"></p>
         </div>
         <div class="sgm-tools">
-          <label for="sgmWin">Window</label>
-          <select id="sgmWin" aria-label="Window for visits, spend and services"><option value="6">Last 6 months</option><option value="12">Last 12 months</option><option value="24">Last 24 months</option></select>
           <button type="button" class="sgm-btn" data-clear aria-label="Clear all switches">Clear</button>
           <button type="button" class="sgm-btn" data-copylink>Copy link</button>
         </div>
@@ -416,7 +430,7 @@
 
   function paintHead() {
     const a = $('sgmAsof'); if (!a) return;
-    const w = $('sgmWin'); if (w) w.value = String(S.win);
+    paintWin();
     if (S.ostate === 'ok' && S.ov) {
       const age = Date.now() - new Date(S.ov.asof).getTime();
       a.textContent = 'As of ' + fdt(S.ov.asof) + '. Refreshed every hour.' + (age > 3 * 3600 * 1000 ? ' The hourly refresh is late, so these numbers may be a few hours old.' : '');
@@ -430,15 +444,15 @@
     if (isFatal()) { el.innerHTML = errBox(fatalMsg(), false); return; }
     if (S.ostate === 'error') { el.innerHTML = errBox('The overview could not be read. ' + S.emsg, true); return; }
     const o = S.ov, base = o.base, segs = o.segs || [];
-    const win = S.win + ' months';
+    const win = winWords();
     const kpi = (k, v, s) => `<div class="sgm-kpi"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
     const sumSeg = segs.reduce((a, s) => a + s.n, 0);
     el.innerHTML = `<div class="sgm-kpis">
       ${kpi('Clients on file', n0(base), 'UAE salons, Phorest, not archived')}
       ${kpi('Can be messaged', n0(o.can), pct(o.can, base) + ' (' + n0(o.can) + ' of ' + n0(base) + ') after the standard rules')}
       ${kpi('Not checked on WhatsApp yet', n0(o.wa_unchecked), n0(o.wa_unchecked) + ' of ' + n0(o.can) + ' who can be messaged. They stay in until respond.io checks them.')}
-      ${kpi('Spent, last ' + win, aedM(o.spend), aed(o.spend) + ', all clients on file, sales only')}
-      ${kpi('Top clients', n0(o.top), 'Spent AED 4,000 or more in ' + win + '. ' + n0(o.top_can) + ' of them can be messaged.')}
+      ${kpi('Spent, ' + win, aedM(o.spend), aed(o.spend) + ', all clients on file, sales only')}
+      ${kpi('Top clients', n0(o.top), 'Spent AED 4,000 or more, ' + win + '. ' + n0(o.top_can) + ' of them can be messaged.')}
     </div>
     <div class="sgm-card">
       <div class="sgm-bar1" role="img" tabindex="0" data-bh data-bh-multi aria-label="${esc(segs.map(s => SEGNAME[s.seg] + ' ' + n0(s.n)).join(', '))}" data-tip="${esc(segs.map(s => SEGNAME[s.seg] + ' ' + n0(s.n)).join(', ') + ', of ' + n0(base) + ' clients on file.')}">${segs.map(s => `<i class="sgm-c-${s.seg}" data-bh-fill style="flex:${Math.max(s.n, 1)}" data-t="${esc(SEGNAME[s.seg] + ': ' + n0(s.n) + ' of ' + n0(base) + ' clients (' + pct(s.n, base) + ')')}"></i>`).join('')}</div>
@@ -450,7 +464,7 @@
       <div class="n">${n0(s.n)}</div>
       <div class="df">${pct(s.n, base)} (${n0(s.n)} of ${n0(base)}). ${esc(SEGDEF[s.seg])}</div>
       <div class="ln"><span>Can be messaged</span><b>${n0(s.can)}</b></div>
-      <div class="ln"><span>Spent, last ${win}</span><b>${aed(s.spend)}</b></div>
+      <div class="ln"><span>Spent, ${win}</span><b>${aed(s.spend)}</b></div>
       <div class="ln"><span>Top clients</span><b>${n0(s.top)}</b></div>
       <button type="button" class="sgm-btn" data-seg="${esc(SEGNAME[s.seg])}">Build a segment from this</button>
     </div>`).join('')}</div>`;
@@ -460,12 +474,23 @@
   function ctl(p) {
     const v = S.val[p.id], id = p.id;
     const chip = (attr, text, on) => `<button type="button" class="sgm-chip" aria-pressed="${on ? 'true' : 'false'}" ${attr}>${esc(text)}</button>`;
+    if (p.id === 'stylist') p.opts = [...new Set(((S.ov && S.ov.stylists) || []).concat(v))];
+    if (p.id === 'stylist' && !p.opts.length) return '<span class="u">Loading the names…</span>';
+    if (p.ctl === 'text') return `<input type="text" aria-label="${esc(p.label)}" data-in="${id}" data-k="s" value="${esc(v)}" maxlength="60" placeholder="balayage">`;
+    if (p.ctl === 'recent') return `<div class="sgm-chips" role="group" aria-label="Service families">${FAMS.map(f => chip(`data-rf="${esc(f)}"`, f, v.sel.includes(f))).join('')}</div><span class="u">in the last</span><input type="number" inputmode="numeric" aria-label="Days" data-in="${id}" data-k="d" value="${esc(v.days)}" min="1" max="730"><span class="u">days</span>`;
     if (p.ctl === 'multi') return `<div class="sgm-chips" role="group" aria-label="${esc(p.label)}">${p.opts.map(o => chip(`data-mc="${id}" data-v="${esc(o)}"`, (p.names && p.names[o]) || o, v.includes(o))).join('')}</div>`;
     if (p.ctl === 'single') return `<div class="sgm-chips" role="group" aria-label="${esc(p.label)}">${p.opts.map(o => chip(`data-sc="${id}" data-v="${esc(o)}"`, o, v === o)).join('')}</div>`;
     if (p.ctl === 'between') return `<input type="number" inputmode="numeric" aria-label="${esc(p.label)} from" data-in="${id}" data-k="0" value="${esc(v[0])}" min="${p.min}" max="${p.max}"><span class="u">to</span><input type="number" inputmode="numeric" aria-label="${esc(p.label)} to" data-in="${id}" data-k="1" value="${esc(v[1])}" min="${p.min}" max="${p.max}"><span class="u">${esc(p.unit)}</span>`;
     if (p.ctl === 'atleast') return `<input type="number" inputmode="numeric" aria-label="${esc(p.label)}" data-in="${id}" data-k="n" value="${esc(v)}" min="${p.min}" max="${p.max}"${p.step ? ` step="${p.step}"` : ''}><span class="u">${esc(p.unit)}</span>`;
-    if (p.ctl === 'family') return `<div class="sgm-chips" role="group" aria-label="Had or had none">${chip(`data-fm="had"`, 'Had', v.mode === 'had')}${chip(`data-fm="none"`, 'Had none', v.mode === 'none')}</div><div class="sgm-chips" role="group" aria-label="Service families">${FAMS.map(f => chip(`data-ff="${f}"`, f, v.sel.includes(f))).join('')}</div>`;
+    if (p.ctl === 'family') return `<div class="sgm-chips" role="group" aria-label="Had or had none">${chip(`data-fm="had"`, 'Had', v.mode === 'had')}${chip(`data-fm="none"`, 'Had none', v.mode === 'none')}</div><div class="sgm-chips" role="group" aria-label="Service families">${FAMS.map(f => chip(`data-ff="${esc(f)}"`, f, v.sel.includes(f))).join('')}</div>${catChips(v)}`;
     return '';
+  }
+  // Phorest's categories under the picked families (seg_overview cats)
+  function catChips(v) {
+    const list = ((S.ov && S.ov.cats) || []).filter(c => v.sel.includes(c.f) || (v.cats || []).includes(c.c));
+    if (!list.length) return '';
+    const name = c => c.toLowerCase().replace(/(^|[\s\-(\/])([a-z])/g, (m, a, b) => a + b.toUpperCase());
+    return `<div class="sgm-chips" role="group" aria-label="Phorest categories" style="flex-basis:100%">${list.map(c => `<button type="button" class="sgm-chip" aria-pressed="${(v.cats || []).includes(c.c)}" data-fc="${esc(c.c)}">${esc(name(c.c))}</button>`).join('')}</div>`;
   }
   function paintBuilder() {
     const el = $('sgmBuilder'); if (!el) return;
@@ -520,7 +545,7 @@
     if (S.rstate === 'error') { el.innerHTML = errBox('The count could not be read. ' + S.emsg, true); return; }
     const r = S.run, st = r.steps, base = st.base;
     setBar(n0(r.can));
-    const on = P.filter(p => S.on[p.id]);
+    const on = P.filter(p => S.on[p.id]).sort((a, b) => STEPS.indexOf(a.id) - STEPS.indexOf(b.id));   // the order the database narrows in
     const step = (cls, label, n, of) => `<li class="${cls}"><div class="l"><span>${label}</span><span>${n0(n)}</span></div><div class="b"><i style="width:${base ? Math.max(0.6, (n / base) * 100).toFixed(1) : 0}%"></i></div></li>`;
     const outs = STD.filter(([k]) => r.out[k] != null).map(([k, n]) => [k, n, r.out[k]]).concat(S.booked ? [['booked', 'Already booked', r.out.booked]] : [], S.never === 'out' ? [['never', 'Never answered Phorest', r.out.never]] : []);
     const left = outs.filter(x => x[2] > 0);
@@ -538,7 +563,7 @@
       <p class="sgm-note">The red lines are clients the standard rules take out of the segment. ${n0(r.match)} in the segment − ${n0(left.reduce((a, x) => a + x[2], 0))} left out = ${n0(r.can)}.</p>
       <div class="sgm-mini">
         <div><span>Not checked on WhatsApp yet</span><b>${n0(r.wa_unchecked)} of ${n0(r.can)}</b></div>
-        <div><span>Spent, last ${S.win} months</span><b>${aed(r.worth.spend)}</b></div>
+        <div><span>Spent, ${winWords()}</span><b>${aed(r.worth.spend)}</b></div>
         <div><span>Top clients (AED 4,000+)</span><b>${n0(r.worth.top)}</b></div>
       </div>
       <div class="sgm-rb">${LV5() ? `<button type="button" class="sgm-btn pri" data-list="all"${r.can ? '' : ' disabled'}>Show clients</button>` : ''}<button type="button" class="sgm-btn" data-copylink>Copy link to this view</button></div>`;
@@ -562,7 +587,7 @@
     const tot = rows.reduce((a, r) => a + r[1], 0);
     el.innerHTML = `<div class="sgm-tabs" role="group" aria-label="Split by">${TABS.map(t => `<button type="button" class="sgm-chip" aria-pressed="${S.tab === t}" data-tab="${esc(t)}">${esc(t)}</button>`).join('')}</div>
       <div class="sgm-who">${rows.map(([l, n]) => `<div class="sgm-wr"><span>${esc(l)}</span><span class="bar"><i style="width:${can ? Math.max(n ? 0.6 : 0, (n / can) * 100).toFixed(1) : 0}%"></i></span><span class="r">${n0(n)} <small>${pct(n, can)} (${n0(n)} of ${n0(can)})</small></span></div>`).join('')}
-        ${add ? `<div class="sgm-wr tot"><span>Total</span><span></span><span class="r">${n0(tot)} <small>${tot === can ? 'equals Can be messaged' : 'does not equal ' + n0(can) + ': tell Kate'}</small></span></div>` : '<p class="sgm-note">A client can have more than one family, so these do not add up to Can be messaged. Families are counted in the last ' + S.win + ' months.</p>'}
+        ${add ? `<div class="sgm-wr tot"><span>Total</span><span></span><span class="r">${n0(tot)} <small>${tot === can ? 'equals Can be messaged' : 'does not equal ' + n0(can) + ': tell Kate'}</small></span></div>` : '<p class="sgm-note">A client can have more than one family, so these do not add up to Can be messaged. Families are counted, ' + winWords() + '.</p>'}
       </div>`;
   }
 
@@ -610,12 +635,11 @@
 
   function paintHow() {
     const el = $('sgmHow'); if (!el) return;
-    const w = S.win;
     const rows = [
       ['Segments', 'Every client on file is in exactly one. New: first ever visit in the last 3 months. Active: last visit within 18 weeks (126 days), not new. Lapsed: last visit 18 weeks to 12 months ago. Lost: no visit for more than 12 months. No visit on file: no sale on file for her (' + (S.ov ? n0((S.ov.segs.find(s => s.seg === 'none') || {}).n) + ' clients' : 'these clients') + ').'],
       ['A visit', 'A day she has a sale line that is not a deposit or a voucher. Two services on one day are one visit.'],
-      ['Spend', 'The total of those sale lines in the window, in AED, with refund lines left out. The window is ' + w + ' months and ends on the refresh day.'],
-      ['Service families', 'Taken from the till line names: Colour, Treatments (treatments and keratin), Cut, Nails, Beauty, Retail, Extensions. A client can have several.'],
+      ['Spend', 'The total of those sale lines in the window, in AED, with refund lines left out. The window is ' + winWords() + '.'],
+      ['Service families', 'The Client Mix families and Phorest’s own categories. A client can have several.'],
       ['Clients on file', 'Phorest UAE clients who are not archived, one row per Phorest client. Bahrain is not in at all. Fratelli and Marasy clients are on file but always left out of “Can be messaged”.'],
       ['Salon', 'The salon of her latest sale; if she has none, the first salon on her Phorest record. In “Branch”, the salons on her record.'],
       ['The standard rules', 'Applied in this order to every segment: Fratelli or Marasy client (both closed), no usable mobile, not on WhatsApp, opted out or STOP or Do not contact, said no to Phorest marketing, Meta refused an earlier message, same phone as another client, then (your choice) already booked from today and “Never answered”. A client is counted under the first rule that takes her out, so the left-out lines add up.'],
@@ -674,7 +698,7 @@
     clearTimeout(UT);
     const u = new URL(location.href), on = {};
     P.forEach(p => { if (S.on[p.id]) on[p.id] = S.val[p.id]; });
-    u.searchParams.set('view', 'segmentation'); u.searchParams.set('sg', JSON.stringify({ w: S.win, n: S.never, b: S.booked ? 1 : 0, on }));
+    u.searchParams.set('view', 'segmentation'); u.searchParams.set('sg', linkState(on));
     const text = u.href;
     const done = () => toast('Link copied. It opens the same switches.');
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, () => toast('Could not copy. Copy the address from the browser bar.'));
@@ -716,7 +740,12 @@
       if ((b = q('[data-mc]'))) { const id = b.dataset.mc, v = b.dataset.v, a = S.val[id], i = a.indexOf(v); if (i >= 0) a.splice(i, 1); else a.push(v); b.setAttribute('aria-pressed', i < 0); const er = $('sgmerr-' + id); if (er) er.textContent = perr(PBY[id], a); schedule(); return; }
       if ((b = q('[data-sc]'))) { const id = b.dataset.sc; S.val[id] = b.dataset.v; b.parentNode.querySelectorAll('[data-sc]').forEach(x => x.setAttribute('aria-pressed', x === b)); schedule(); return; }
       if ((b = q('[data-fm]'))) { S.val.family.mode = b.dataset.fm; b.parentNode.querySelectorAll('[data-fm]').forEach(x => x.setAttribute('aria-pressed', x === b)); schedule(); return; }
-      if ((b = q('[data-ff]'))) { const a = S.val.family.sel, f = b.dataset.ff, i = a.indexOf(f); if (i >= 0) a.splice(i, 1); else a.push(f); b.setAttribute('aria-pressed', i < 0); schedule(); return; }
+      if ((b = q('[data-ff]'))) {
+        const v = S.val.family, a = v.sel, f = b.dataset.ff, i = a.indexOf(f); if (i >= 0) a.splice(i, 1); else a.push(f);
+        const have = (S.ov && S.ov.cats) || []; v.cats = (v.cats || []).filter(c => have.some(h => h.c === c && a.includes(h.f)));   // a category leaves with its family
+        paintBuilder(); schedule(); return; }
+      if ((b = q('[data-fc]'))) { const a = S.val.family.cats || (S.val.family.cats = []), c = b.dataset.fc, i = a.indexOf(c); if (i >= 0) a.splice(i, 1); else a.push(c); b.setAttribute('aria-pressed', i < 0); schedule(); return; }
+      if ((b = q('[data-rf]'))) { const a = S.val.recent.sel, f = b.dataset.rf, i = a.indexOf(f); if (i >= 0) a.splice(i, 1); else a.push(f); b.setAttribute('aria-pressed', i < 0); const er = $('sgmerr-recent'); if (er) er.textContent = perr(PBY.recent, S.val.recent); schedule(); return; }
       if ((b = q('[data-seg]'))) { buildFrom(b.dataset.seg); return; }
       if ((b = q('[data-preset]'))) { applyPreset(+b.dataset.preset); return; }
       if ((b = q('[data-tab]'))) { S.tab = b.dataset.tab; paintWho(); return; }
@@ -733,18 +762,41 @@
     root.addEventListener('change', e => {
       const t = e.target;
       if (t.matches && t.matches('[data-sw]')) { setOn(t.dataset.sw, t.checked); schedule(); return; }
-      if (t.id === 'sgmWin') { S.win = +t.value; loadOver(); schedule(); return; }
       if (t.id === 'sgmDbr') { S.listBr = t.value; loadList(); return; }
     });
     root.addEventListener('input', e => {
       const t = e.target; if (!t.matches || !t.matches('[data-in]')) return;
       const id = t.dataset.in, p = PBY[id], k = t.dataset.k, x = t.value === '' ? NaN : +t.value;
-      if (k === 'n') S.val[id] = x; else S.val[id][+k] = x;
+      if (k === 'n') S.val[id] = x; else if (k === 's') S.val[id] = t.value; else if (k === 'd') S.val[id].days = x; else S.val[id][+k] = x;
       const er = $('sgmerr-' + id), v = S.val[id], m = perr(p, v);
       if (er) er.textContent = m;
       root.querySelectorAll(`[data-in="${id}"]`).forEach(i => i.setAttribute('aria-invalid', m ? 'true' : 'false'));
       schedule();
     });
+  }
+
+  // ── THE WINDOW, in the pinned header (index.html #sgmWinBox) ──────────────────────────
+  function paintWin() {
+    const w = $('sgmWin'); if (w) w.value = String(S.win);
+    const box = $('sgmWinDates'); if (!box) return;
+    if (S.win !== 'custom') box.hidden = true;
+    const f = $('sgmFrom'), t = $('sgmTo'); if (f && S.from) f.value = S.from; if (t && S.to) t.value = S.to;
+    const ed = w && w.querySelector('[value="dates"]'); if (ed) ed.hidden = ed.disabled = S.win !== 'custom';
+  }
+  function wireWin() {
+    const w = $('sgmWin'), box = $('sgmWinDates'); if (!w || !box) return;
+    const reload = () => { paintWin(); paintBuilder(); paintHow(); loadOver(); schedule(); };
+    w.addEventListener('change', () => {
+      if (w.value === 'dates') { w.value = 'custom'; box.hidden = false; return; }
+      if (w.value === 'custom') { if (!S.from) { S.from = isoDay(90); S.to = isoDay(0); } S.win = 'custom'; reload(); box.hidden = false; return; }
+      S.win = w.value === '6w' ? '6w' : +w.value; reload();
+    });
+    $('sgmWinApply').addEventListener('click', () => {
+      const f = $('sgmFrom').value, t = $('sgmTo').value;
+      if (!isDay(f) || !isDay(t) || f > t) { toast('Pick a From date on or before the To date.'); return; }
+      S.from = f; S.to = t; box.hidden = true; reload();
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') box.hidden = true; });
   }
 
   function watchBar() {
@@ -760,7 +812,7 @@
       host.innerHTML = shell();
       wire(host);
       paintBuilder(); paintStd(); paintHow(); watchBar();
-      const w = $('sgmWin'); if (w) w.value = String(S.win);
+      wireWin(); paintWin();
       loadOver(); loadRun();
       return;
     }

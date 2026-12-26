@@ -3683,6 +3683,16 @@ table.tp-cmp td.bad{color:var(--bad)}
 <!-- Kate, 18 Nov 2026: the first-time guide on every report (page-guide.js, page_guide_* in Supabase). showView() calls TRSGuide.maybe(view). -->
 <script src="/js/page-guide.js?v=159baed6"></script>
 <script src="js/site-track.js?v=78714a3b" defer></script>
+<style>
+/* Segmentation's Window in the masthead (Kate, 26 Dec 2026) */
+.sgm-winbox{display:inline-flex;align-items:center;gap:8px;position:relative;font-size:13px}
+.sgm-winbox[hidden],.sgm-windates[hidden],.sgm-winbox [hidden]{display:none}
+.sgm-winbox select,.sgm-windates input{min-height:44px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:0 12px;font:inherit;font-size:16px}
+.sgm-windates{position:absolute;top:calc(100% + 8px);right:0;z-index:70;display:flex;flex-direction:column;gap:8px;padding:12px;background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+.sgm-windates label{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sgm-windates .tglr{min-height:44px}
+@media(max-width:760px){.sgm-winbox>label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.sgm-winbox select{width:112px;padding:0 8px}}
+</style>
 </head>
 <body>
 <div id="bootLoader" role="status" aria-live="polite">
@@ -3770,7 +3780,7 @@ table.tp-cmp td.bad{color:var(--bad)}
       at:  ['js/attrition.js?v=a65f8b49'],
       cb:  ['js/report-export.js?v=d7b73ae8', 'js/sheet-table.js?v=ed51ca42', 'js/client-book.js?v=a24b75eb'],
       // Segmentation (Kate, 18 Dec 2026): one file and the shared Sheets table. Its counts come from seg_overview and seg_run (migrations/segmentation_functions.sql).
-      seg: ['js/sheet-table.js?v=ed51ca42', 'js/segmentation.js?v=39d08470'],
+      seg: ['js/sheet-table.js?v=ed51ca42', 'js/segmentation.js?v=a406a0b0'],
       // Employee Records (Kate, 3 Dec 2026): the Phorest staff list for the Zenoti move.
       er:  ['js/report-export.js?v=d7b73ae8', 'js/sheet-table.js?v=ed51ca42', 'js/employee-records.js?v=28621784'],
       // Complaint triage batch 2 (29 Oct 2026): cmp-people.js is the people list and picker shared with Team Home's complaint ticket.
@@ -4125,6 +4135,12 @@ table.tp-cmp td.bad{color:var(--bad)}
       </div>
       <div class="mast-right">
       <div class="mast-acts">
+        <!-- Kate, 26 Dec 2026: Segmentation's Window lives in the pinned header. Shown on that page only; segmentation.js reads it. -->
+        <span class="sgm-winbox" id="sgmWinBox" hidden>
+          <label for="sgmWin">Window</label>
+          <select id="sgmWin" aria-label="Window for visits, spend and services"><option value="6w">6 weeks</option><option value="3">3 months</option><option value="6">6 months</option><option value="12" selected>12 months</option><option value="24">24 months</option><option value="custom">Custom</option><option value="dates" hidden disabled>Change dates…</option></select>
+          <span class="sgm-windates" id="sgmWinDates" hidden><label>From <input type="date" id="sgmFrom"></label><label>To <input type="date" id="sgmTo"></label><button type="button" class="tglr" id="sgmWinApply">Apply</button></span>
+        </span>
         <!-- Kate, 1 Oct 2026: back to Team Home (the hub), first in the row and in mint so it's easy to find. -->
         <a class="tglr" id="homeBtn" href="/hub/" title="Team Home"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg><span class="hb-txt">Team Home</span></a>
         <button class="tglr navbtn" id="navBtn" onclick="toggleNav()" aria-expanded="false" aria-controls="sidebar">Sections</button>
@@ -6280,6 +6296,7 @@ function showView(view, el){
   document.body.classList.toggle('one2ones-chrome', view === 'one2ones');
   document.body.classList.toggle('staffweeks-chrome', view === 'staffweeks');
   document.body.classList.toggle('lostclients-chrome', view === 'home' || view === 'lostclients' || view === 'lostlists' || view === 'wvblast' || view === 'glowclub' || view === 'pkdir' || view === 'landingreview' || view === 'recruitment' || view === 'novblasts' || view === 'decnewsletter' || view === 'decsmoothing' || DEC_FRAMES[view] || view === 'hairrhythm' || view === 'clients' || view === 'clientbook' || view === 'segmentation' || view === 'employeerecords' || view === 'complaints' || view === 'complaintlog' || view === 'complaintchats' || view === 'complaintsdetail' || view === 'attrition');   // clientmix left it on 29 Oct 2026 (global Branch and Period filter); overyears left this list on 14 Oct 2026: it shows the global Branch filter now. dailyperf left it on 16 Oct 2026: it follows the Branch and Period filters since 15 Oct, and this class hid them while the Hide filters button stayed
+  document.getElementById('sgmWinBox').hidden = view !== 'segmentation';
   document.body.classList.toggle('lastvisit-chrome', view === 'lostclients');
   document.body.classList.toggle('svc-chrome', view === 'servicecal');
   document.body.classList.toggle('nvb-chrome', view === 'novblasts' || view === 'hairrhythm');   // Database Blasts keeps its usual left edge and grows to the right (css/nov-blasts.css), Kate 20 Nov 2026
