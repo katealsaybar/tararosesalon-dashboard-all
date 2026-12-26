@@ -62,7 +62,7 @@ function cbShell() {
     .cb-meta{color:var(--muted);font-size:12px;margin:0 0 8px;min-height:16px}
     .cb-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-card);padding:6px 14px 10px;margin-bottom:14px}
     .cb{--sx-top:var(--topbar-cond-h,104px);--bh:45px}
-    .cb-az{position:sticky;top:var(--sx-top);z-index:6;display:flex;gap:2px;align-items:center;height:45px;overflow-x:auto;scrollbar-width:none;background:var(--surface);border-bottom:1px solid var(--border)}
+    .cb-az{position:sticky;top:var(--sx-top);z-index:7;display:flex;gap:2px;align-items:center;height:45px;overflow-x:auto;scrollbar-width:none;background:var(--surface);border-bottom:1px solid var(--border)}
     .cb-az::-webkit-scrollbar{display:none}
     .cb-az[hidden]{display:none}
     .cb-az button{flex:1 0 32px;height:32px;border:0;background:none;color:var(--text);border-radius:999px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:0 4px}
