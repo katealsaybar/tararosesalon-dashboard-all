@@ -346,8 +346,11 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
   document.addEventListener('change', function (e) { var st = e.target.dataset && e.target.dataset.st; if (st) { e.target.disabled = true; setStatus(e.target.value, +st); } });
   document.addEventListener('input', function (e) { if (e.target.id === 'wlQ') { Q = e.target.value; draw(); } });
   document.addEventListener('visibilitychange', function () { if (!document.hidden && LOADED && new Date() - LOADED > 120000) load(true); });
-  try { if (window.TRSAuth && TRSAuth.guard) TRSAuth.guard(); } catch (e) {}
-  load(false);
+  // Signed in is enough here; the database decides who may read. Not TRSAuth.guard(): it lets in the dashboard list only, and would loop Reception and Call Centre.
+  TRSAuth.client().auth.getSession().then(function (r) {
+    if (!r.data.session) { location.replace('/?next=' + encodeURIComponent(location.pathname)); return; }
+    load(false);
+  }, function () { load(false); });
 })();
 </script>
 </body>

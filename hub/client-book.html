@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- kit: hub-page. Client Book for Reception and Call Centre, who do not sign in to the dashboard (Kate, 26 Dec 2026). Same script as the dashboard page
+     (js/client-book.js), view only; the database decides who may read (client_book_can_read). -->
+<title>Client Book · Team Home</title>
+<script>
+  try { var t = localStorage.getItem('trs-theme'); if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+</script>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-96x96.png" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="/assets/favicon-96x96.png">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/hub/hub.css?v=137ef180">
+<link rel="stylesheet" href="/css/scrollbars.css?v=a903788b">
+<link rel="stylesheet" href="/css/sheet-table.css?v=3b9bd282">
+<link rel="stylesheet" href="/css/why-wall.css?v=00ecc413">
+<style>
+  .rex-btn{min-height:44px;border:1px solid var(--border);border-radius:999px;padding:0 18px;background:var(--surface);color:var(--text);font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
+  body{font-family:'Inter',system-ui,sans-serif}
+  #clientBookContent{max-width:1100px;margin:0 auto;padding:10px 16px 48px}
+  .cbh-home{display:inline-flex;align-items:center;min-height:44px;margin:8px 16px 0;padding:0 18px;border:1px solid var(--border);border-radius:999px;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;color:var(--text)}
+</style>
+</head>
+<body>
+<a class="cbh-home" href="/search/">Team Home</a>
+<main id="clientBookContent"><p>Loading the Client Book...</p></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0"></script>
+<script src="/js/auth.js?v=3823f956"></script>
+<script src="/js/ledger-export.js?v=67737bd9"></script>
+<script src="/js/report-export.js?v=d7b73ae8"></script>
+<script src="/js/sheet-table.js?v=ed51ca42"></script>
+<script src="/js/why-wall.js?v=9cbdcbd9"></script>
+<script src="/js/client-book.js?v=481f3976"></script>
+<script>
+(async function () {
+  var el = document.getElementById('clientBookContent');
+  try {
+    window.sb = TRSAuth.client();
+    // Signed in is enough here; the database decides who may read. Not TRSAuth.guard(): it lets in the dashboard list only, and would loop Reception and Call Centre.
+    var s = await window.sb.auth.getSession();
+    if (!s.data.session) { location.replace('/?next=' + encodeURIComponent(location.pathname + location.search)); return; }
+    var r = await window.sb.rpc('client_book_can_read');
+    if (r.error) throw new Error(r.error.message);
+    if (r.data !== true) { el.innerHTML = '<p>The Client Book is for Reception, the Call Centre and Leadership.</p>'; return; }
+    window.CB_CAN = true;
+    renderClientBook();
+  } catch (e) {
+    el.innerHTML = /JWT|not authenticated|permission denied/i.test(String(e.message)) ? '<p><a href="/?next=/hub/client-book">Sign in</a> to open the Client Book.</p>' : '<p>The Client Book did not load. Check your connection and refresh.</p>';
+  }
+})();
+</script>
+</body>
+</html>

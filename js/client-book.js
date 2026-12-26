@@ -48,7 +48,8 @@ const cbBranches = list => (list || []).map(c => cbEsc(CB_BRANCH[c] || c)).join(
 const cbKey = (b, i) => b + '|' + i;
 // Phorest note text is free typing: keep the line breaks, escape everything else.
 const cbText = s => cbEsc(s).replace(/\r?\n/g, '<br>');
-const cbLevelOk = () => typeof TRS_LEVEL !== 'undefined' && TRS_LEVEL >= 5;
+// Kate, 26 Dec 2026: Level 2 and up, view only. CB_CAN is set by hub/client-book for Reception and Call Centre; the database decides (client_book_can_read).
+const cbLevelOk = () => window.CB_CAN === true || (typeof TRS_LEVEL !== 'undefined' && TRS_LEVEL >= 2);
 
 function cbShell() {
   const opts = CB_TOGGLE.map(([k, l]) => `<option value="${k}"${CB.branch === k ? ' selected' : ''}>${cbEsc(l)}</option>`).join('');
@@ -186,7 +187,7 @@ function cbShell() {
   </style>
   <div class="cb">
     <h1>Client Book</h1>
-    <p class="cb-sub">Every Phorest client with their phone, email, client note and the notes on their visits. Search by name, phone number or email, then tap a client to open the card. Level 6 only. This is a copy taken from Phorest on 21 Oct 2026, so anything typed in Phorest after that is not here.</p>
+    <p class="cb-sub">Every Phorest client with their phone, email, client note and the notes on their visits. Search by name, phone number or email, then tap a client to open the card. View only. This is a copy taken from Phorest on 21 Oct 2026, so anything typed in Phorest after that is not here.</p>
     ${whyWall([
       ['Why this page', 'It is where a client\'s contact details, her client note and the notes written on her visits sit together, so you know who she is before you reach out.'],
       ['Why now', 'The list is a copy taken on 21 Oct 2026, so it shows how each client stood on that date and nothing newer.'],
@@ -728,7 +729,7 @@ function cbPaint_meta() {   // put the "1 to 10 of N" line back after the export
 function renderClientBook() {
   const el = document.getElementById('clientBookContent');
   if (!el) return;
-  if (!cbLevelOk()) { el.innerHTML = '<div class="cb"><p class="cb-meta" style="padding:20px 0">The Client Book is for Level 6 only.</p></div>'; return; }
+  if (!cbLevelOk()) { el.innerHTML = '<div class="cb"><p class="cb-meta" style="padding:20px 0">The Client Book is for Level 2 and up.</p></div>'; return; }
   try {   // a link from another page (Stripe vs Phorest) arrives as ?view=clientbook&cbq=Name: search that name in all branches, once
     const u = new URL(location.href), n = u.searchParams.get('cbq');
     if (n) { CB.q = n.slice(0, 80); CB.branch = 'all'; CB.page = 0; u.searchParams.delete('cbq'); history.replaceState(null, '', u.pathname + (u.search || '') + u.hash); }

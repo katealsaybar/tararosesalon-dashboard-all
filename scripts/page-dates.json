@@ -6,8 +6,8 @@
  },
  "clientbook": {
   "created": "2026-10-22",
-  "fp": "3accdeda6597",
-  "modified": "2026-12-11"
+  "fp": "3574787a3adc",
+  "modified": "2026-12-26"
  },
  "clientmix": {
   "created": "2026-10-08",
@@ -46,7 +46,7 @@
  },
  "contentcalendar": {
   "created": "2026-11-11",
-  "fp": "e31c68c2bbcf",
+  "fp": "d26de8be7cfd",
   "modified": "2026-11-18"
  },
  "coursesperf": {
@@ -389,7 +389,7 @@
  },
  "waitlist": {
   "created": "2026-12-21",
-  "fp": "23192e04fe17",
+  "fp": "7872b0a2682d",
   "modified": "2026-12-26"
  },
  "website": {

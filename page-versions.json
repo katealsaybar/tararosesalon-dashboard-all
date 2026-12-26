@@ -1,7 +1,7 @@
 {
  "v": {
   "attrition": "cab909d5d8",
-  "clientbook": "3accdeda65",
+  "clientbook": "3574787a3a",
   "clientmix": "f202781510",
   "clients": "6ca049d468",
   "compare": "de2e9a8fe7",
@@ -9,7 +9,7 @@
   "complaintlog": "7aba24dac2",
   "complaints": "2306966d87",
   "complaintsdetail": "6918ad9f45",
-  "contentcalendar": "e31c68c2bb",
+  "contentcalendar": "d26de8be7c",
   "coursesperf": "62524836bc",
   "dailyperf": "e4241bc958",
   "dailyreports": "30ae6dd73c",
@@ -77,7 +77,7 @@
   "team": "8239399563",
   "teamquad": "cac0736a95",
   "toolspend": "4f00e523c0",
-  "waitlist": "23192e04fe",
+  "waitlist": "7872b0a268",
   "website": "9bca0ce79f",
   "wvperf": "42fb0ed83f"
  }
