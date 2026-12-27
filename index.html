@@ -21,9 +21,9 @@
 <link rel="shortcut icon" href="assets/favicon.ico">
 <link rel="apple-touch-icon" href="assets/favicon-96x96.png">
 <!-- The list of dashboard pages (names, levels, address slugs, flags): read by the address handling just below and by everything after. -->
-<script src="js/pages.js?v=b92379d1"></script>
-<script src="js/page-dates.js?v=75c58253"></script>
-<script src="js/page-status.js?v=55d520d8"></script>
+<script src="js/pages.js?v=7f80549d"></script>
+<script src="js/page-dates.js?v=72b09400"></script>
+<script src="js/page-status.js?v=ce6056cd"></script>
 <!-- Kate, 19 Nov 2026: offers a refresh when the page someone is on was edited and pushed while it was open (js/page-refresh.js, page-versions.json). -->
 <script src="js/page-refresh.js?v=449920b0"></script>
 <!-- Kate, 18 Nov 2026: the XLSX and CSV buttons for the WHOLE page, drawn in the masthead (js/page-export.js; showView calls TRSExport.sync). -->
@@ -462,6 +462,8 @@ body.staffperf-chrome #mastRange{display:none}
    range would describe neither. Kate, 24 Sep 2026: the freshness line goes
    too, the page carries its own filters, so the whole row is hidden. */
 body.compare-chrome .mast-rule{display:none}
+/* Kate, 26 Dec 2026: the waiting list starts higher: the branch, date range and feed dates describe nothing on it. */
+body.waitlist-chrome .mast-rule{display:none}
 body.orgchart-chrome .mast-rule,
 body.orgchart-chrome .filters-wrap{display:none}
 /* Kate, 24 Sep 2026: Google Reviews carries its own pull date, so the masthead's
@@ -3622,9 +3624,10 @@ table.tp-cmp td.bad{color:var(--bad)}
 </style>
 <link rel="stylesheet" href="css/scrollbars.css?v=a903788b">
 <link rel="stylesheet" href="css/team-performance.css?v=c23a9f7a">
-<link rel="stylesheet" href="css/nav-collapse.css?v=7809b314">
+<link rel="stylesheet" href="css/nav-collapse.css?v=82c6610e">
+<link rel="stylesheet" href="css/home-boxes.css?v=e8dca371">
 <!-- Phones (≤ 760px) only; see its header. Last, so it wins ties. -->
-<link rel="stylesheet" href="css/mobile.css?v=246bf989">
+<link rel="stylesheet" href="css/mobile.css?v=56d7db0b">
 <link rel="stylesheet" href="css/search.css?v=ad896c51">
 <link rel="stylesheet" href="css/client-mix.css?v=1dc5b877">
 <link rel="stylesheet" href="css/sheet-table.css?v=3b9bd282">   <!-- the table with Google Sheets heading menus (sheet-table.js) -->
@@ -3670,16 +3673,26 @@ table.tp-cmp td.bad{color:var(--bad)}
 <link rel="stylesheet" href="css/tool-spend.css?v=d72f64aa">
 <link rel="stylesheet" href="css/marketing-spend.css?v=3af355da">
 <link rel="stylesheet" href="css/daily-reports.css?v=c53fb127">
-<link rel="stylesheet" href="css/mobile-late.css?v=fd95ed84">   <!-- phone rules for the pages whose sheets load after mobile.css -->
-<link rel="stylesheet" href="css/nav-style.css?v=2c884cca">
+<link rel="stylesheet" href="css/mobile-late.css?v=ceebeb5b">   <!-- phone rules for the pages whose sheets load after mobile.css -->
+<link rel="stylesheet" href="css/nav-style.css?v=e7d3c743">
 <link rel="stylesheet" href="css/account-menu.css?v=47fdee74">
 <link rel="stylesheet" href="css/drill.css?v=dbe1797a">   <!-- the figure that opens the list behind it (drill.js) -->
 <!-- Kate, 3 Oct 2026: every dropdown drawn as the site's pill menu. -->
 <script src="/assets/theme-fade.js"></script>
 <script src="/assets/pill-select.js?v=759948a4"></script>
 <!-- Kate, 18 Nov 2026: the first-time guide on every report (page-guide.js, page_guide_* in Supabase). showView() calls TRSGuide.maybe(view). -->
-<script src="/js/page-guide.js?v=abc6a33c"></script>
+<script src="/js/page-guide.js?v=159baed6"></script>
 <script src="js/site-track.js?v=78714a3b" defer></script>
+<style>
+/* Segmentation's Window in the masthead (Kate, 26 Dec 2026) */
+.sgm-winbox{display:inline-flex;align-items:center;gap:8px;position:relative;font-size:13px}
+.sgm-winbox[hidden],.sgm-windates[hidden],.sgm-winbox [hidden]{display:none}
+.sgm-winbox select,.sgm-windates input{min-height:44px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:0 12px;font:inherit;font-size:16px}
+.sgm-windates{position:absolute;top:calc(100% + 8px);right:0;z-index:70;display:flex;flex-direction:column;gap:8px;padding:12px;background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+.sgm-windates label{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sgm-windates .tglr{min-height:44px}
+@media(max-width:760px){.sgm-winbox>label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.sgm-winbox select{width:112px;padding:0 8px}}
+</style>
 </head>
 <body>
 <div id="bootLoader" role="status" aria-live="polite">
@@ -3712,7 +3725,7 @@ table.tp-cmp td.bad{color:var(--bad)}
       oty: ['js/report-export.js?v=d7b73ae8', 'js/over-the-years.js?v=870d452f'],
       dp:  ['js/report-export.js?v=d7b73ae8', 'js/daily-performance.js?v=5f754609', 'js/daily-addons.js?v=feaba0f0'],
       // Quarterly Report (11 Nov 2026): borrows Daily Performance's loader, day cells and drill lists, so it loads those files too (a file is fetched once however many groups name it).
-      qr:  ['js/report-export.js?v=d7b73ae8', 'js/daily-performance.js?v=5f754609', 'js/daily-addons.js?v=feaba0f0', 'js/quarterly-report.js?v=2baf4a67'],
+      qr:  ['js/report-export.js?v=d7b73ae8', 'js/daily-performance.js?v=5f754609', 'js/daily-addons.js?v=feaba0f0', 'js/quarterly-report.js?v=6b91ab9f'],
       // Spreadsheet export: the four Ledgers pages draw their toolbar from it, and every Lost Clients / Wellness Voucher export calls it.
       lgx: [LGX],
       // Clients, Lost Clients, Wellness Voucher Blast, Client Mix, Service Rankings: 13 files, in their old order, plus the export.
@@ -3739,7 +3752,7 @@ table.tp-cmp td.bad{color:var(--bad)}
       // Stripe vs Phorest (9 Nov 2026): one file, reads stripe_vs_phorest(); the header's Branch and Period drive it.
       spv: ['js/stripe-phorest.js?v=a458b008'],
       // Daily reports (17 Nov 2026): one file, reads sync_runs, sync_squares and sync_latest and presses the sync-now button (Level 5 only).
-      drp: ['js/daily-reports.js?v=3470daae'],
+      drp: ['js/daily-reports.js?v=f79b5732'],
       // Site Traffic (25 Nov 2026): Level 6 only; the page, the shared Sheets table and the report buttons.
       st:  ['js/report-export.js?v=d7b73ae8', 'js/sheet-table.js?v=ed51ca42', 'js/site-traffic.js?v=80b90f40'],
       // Deposit Checking (17 Nov 2026): its own page, one file, reads open_deposits(); the header's Branch and Period drive it.
@@ -3760,18 +3773,18 @@ table.tp-cmp td.bad{color:var(--bad)}
       pkbs: [LGX, 'js/sheet-table.js?v=ed51ca42', 'js/pk-back-to-school.js?v=ddba0ddb'],
       pkdir: [LGX, 'js/sheet-table.js?v=ed51ca42', 'js/courses-perf.js?v=cf7430e5', 'js/active-deals.js?v=2b14256f', 'js/pk-directory.js?v=ef49fc67'],
       // Newsletter, December 2026 (Kate, 10 Dec 2026): one file, a snapshot from OneSignal; its tables are Sheets tables and its XLSX and CSV buttons use the spreadsheet writer.
-      dnl: [LGX, 'js/report-export.js?v=d7b73ae8', 'js/sheet-table.js?v=ed51ca42', 'js/newsletter-dec.js?v=28878bf9'],
+      dnl: [LGX, 'js/report-export.js?v=d7b73ae8', 'js/sheet-table.js?v=ed51ca42', 'js/newsletter-dec.js?v=d3970c92'],
       // Discounts and Vouchers (23 Oct 2026): one file, and the spreadsheet export its Save as xlsx button uses.
       dv:  [LGX, 'js/discounts-vouchers.js?v=10c65973'],
       o2:  ['js/one2ones.js?v=f764e8cc'],
       at:  ['js/attrition.js?v=a65f8b49'],
-      cb:  ['js/report-export.js?v=d7b73ae8', 'js/sheet-table.js?v=ed51ca42', 'js/client-book.js?v=30b25d7b'],
+      cb:  ['js/report-export.js?v=d7b73ae8', 'js/sheet-table.js?v=ed51ca42', 'js/client-book.js?v=a24b75eb'],
       // Segmentation (Kate, 18 Dec 2026): one file and the shared Sheets table. Its counts come from seg_overview and seg_run (migrations/segmentation_functions.sql).
-      seg: ['js/sheet-table.js?v=ed51ca42', 'js/segmentation.js?v=0d6c5f6c'],
+      seg: ['js/sheet-table.js?v=ed51ca42', 'js/segmentation.js?v=a406a0b0'],
       // Employee Records (Kate, 3 Dec 2026): the Phorest staff list for the Zenoti move.
       er:  ['js/report-export.js?v=d7b73ae8', 'js/sheet-table.js?v=ed51ca42', 'js/employee-records.js?v=28621784'],
       // Complaint triage batch 2 (29 Oct 2026): cmp-people.js is the people list and picker shared with Team Home's complaint ticket.
-      cp:  ['js/report-export.js?v=d7b73ae8', 'js/complaints.js?v=118595a6', 'js/complaint-chats.js?v=b7e5edc7', 'js/complaints-detail.js?v=8f2511a9', 'js/cmp-people.js?v=5925547b', 'js/complaint-log.js?v=33607687'],
+      cp:  ['js/report-export.js?v=d7b73ae8', 'js/complaints.js?v=6b66a795', 'js/complaint-chats.js?v=b7e5edc7', 'js/complaints-detail.js?v=8f2511a9', 'js/cmp-people.js?v=5925547b', 'js/complaint-log.js?v=33607687'],
       // Audit 18 Oct 2026 (P1-07, step 4): Products; the Staff Cards words; the Org Chart (search reads ORG_CHART, so search asks for this group);
       // Podium Race and Staff Quadrant. Staff's 13 Week reads tpLoadLevels(), so its group brings team-performance.js too.
       pr:  ['js/report-export.js?v=d7b73ae8', 'js/sheet-table.js?v=ed51ca42', 'js/products.js?v=4e27009d', 'js/product-spend.js?v=095cef82', 'js/products-catalog.js?v=6bdd2473'],
@@ -3874,6 +3887,7 @@ table.tp-cmp td.bad{color:var(--bad)}
          save and fill the email and password; Enter submits it, doLogin() does the rest. -->
     <form id="loginForm" action="#" method="post" onsubmit="event.preventDefault();doLogin()" style="display:contents">
     <input type="email" id="loginEmail" name="email" class="login-input login-email" placeholder="Email" autocomplete="username email">
+    <input type="text" id="loginCode" name="one-time-code" class="login-input login-email" placeholder="Code from the email" inputmode="numeric" autocomplete="one-time-code" maxlength="12" style="display:none">
     <div class="login-input-wrap" id="loginPwWrap">
       <input type="password" id="loginInput" name="password" class="login-input" placeholder="Password" autocomplete="current-password">
       <button type="button" class="login-eye" onclick="toggleLoginEye()" id="loginEyeBtn" title="Show/hide password">
@@ -3939,6 +3953,8 @@ table.tp-cmp td.bad{color:var(--bad)}
        enterDashboard() and applyScope(); tidyNav() then hides any subhead or group left
        with nothing open. Upload Data left the sidebar: it is Team Home's Upload Portal.
        Podium Race (navTeamRace) is still the Team Performance page. -->
+  <a class="nav-home nav-search" href="/?view=home" onclick="if(trsPlain(event)){event.preventDefault();showView('home', null)}">All pages</a>
+
   <div class="nav-group">
     <div class="nav-title">Numbers</div>
     <div class="nav-subhead">Business</div>
@@ -4119,6 +4135,12 @@ table.tp-cmp td.bad{color:var(--bad)}
       </div>
       <div class="mast-right">
       <div class="mast-acts">
+        <!-- Kate, 26 Dec 2026: Segmentation's Window lives in the pinned header. Shown on that page only; segmentation.js reads it. -->
+        <span class="sgm-winbox" id="sgmWinBox" hidden>
+          <label for="sgmWin">Window</label>
+          <select id="sgmWin" aria-label="Window for visits, spend and services"><option value="6w">6 weeks</option><option value="3">3 months</option><option value="6">6 months</option><option value="12" selected>12 months</option><option value="24">24 months</option><option value="custom">Custom</option><option value="dates" hidden disabled>Change dates…</option></select>
+          <span class="sgm-windates" id="sgmWinDates" hidden><label>From <input type="date" id="sgmFrom"></label><label>To <input type="date" id="sgmTo"></label><button type="button" class="tglr" id="sgmWinApply">Apply</button></span>
+        </span>
         <!-- Kate, 1 Oct 2026: back to Team Home (the hub), first in the row and in mint so it's easy to find. -->
         <a class="tglr" id="homeBtn" href="/hub/" title="Team Home"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg><span class="hb-txt">Team Home</span></a>
         <button class="tglr navbtn" id="navBtn" onclick="toggleNav()" aria-expanded="false" aria-controls="sidebar">Sections</button>
@@ -4243,6 +4265,9 @@ table.tp-cmp td.bad{color:var(--bad)}
   <div id="mainScrollArea">
 
   <!-- DASHBOARD -->
+  <!-- Kate, 22 Dec 2026: the box landing (js/home-boxes.js). -->
+  <div id="view-home" style="display:none"></div>
+
   <div id="view-dashboard">
 
     <!-- ══ HERO: the cover. Every line here is written by renderDashboard(). ══ -->
@@ -4813,7 +4838,7 @@ table.tp-cmp td.bad{color:var(--bad)}
   </div>
   <!-- HOLIDAY WAITING LIST (Kate, 21 Dec 2026): hub/holiday-waitlist in a same-origin frame with ?embed=1, loaded on first open. -->
   <div id="view-waitlist" style="display:none">
-    <iframe id="waitlistFrame" title="Holiday waiting list" scrolling="no" data-src="/hub/holiday-waitlist?embed=1"
+    <iframe id="waitlistFrame" title="Holiday waiting list" scrolling="no" data-src="/hub/holiday-waitlist?embed=1&v=bcc3cd09"
       style="width:100%;height:calc(100vh - 160px);min-height:560px;border:none;display:block;background:transparent"></iframe>
   </div>
   <!-- DECEMBER CHEAT SHEET (Kate, 15 Dec 2026): hub/dec-cheat-sheet in a same-origin frame with ?embed=1, loaded on first open. The sheet itself is in the private bucket team-sheets and is fetched signed in. The page keeps its own height (it fills the frame), so the frame has a fixed height and follows only the dashboard's light or dark. -->
@@ -5319,6 +5344,8 @@ table.tp-cmp td.bad{color:var(--bad)}
 })();
 </script>
 <script src="js/jump-nav.js?v=29e81e84"></script>
+<script src="js/home-previews.js?v=02d0e278"></script>
+<script src="js/home-boxes.js?v=6d9a672a"></script>
 <script src="js/bar-hover.js?v=0a18a154"></script>
 <!-- The line that opens How a Target Is Made and the Target Calculator beside every target on the dashboard; Level 3 and 5 only (Kate, 23 Oct 2026). -->
 <script src="js/target-links.js?v=72e70df1"></script>
@@ -5330,7 +5357,7 @@ table.tp-cmp td.bad{color:var(--bad)}
 <!-- Who is on the site now (29 Oct 2026): joins the Realtime Presence channel and says it is open, for the green dot in the complaint pickers. -->
 <script src="js/site-presence.js?v=b7e5ccac"></script>
 <!-- After dashboard.js: reuses its aggregators, formatters and section chrome. -->
-<script src="js/branch-ledger.js?v=bc378b17"></script>
+<script src="js/branch-ledger.js?v=197b59df"></script>
 <!-- over-the-years.js and daily-performance.js + daily-addons.js load on first use (trsLazy, in the boot script above). So do compare.js, the Marketing pages (marketing-chart, google-ads, website, social), staff-weeks.js and stylist-levels.js. -->
 <!-- ledger-export.js (spreadsheet export, built from branch-ledger.js's series and target helpers) loads on first use too: trsLazy. -->
 <!-- After the three renderers it decorates: the hover menu on every staff name. -->
@@ -5351,10 +5378,13 @@ const GATE_BACK = location.origin + location.pathname;
 
 const GATE_MODES = {
   signin: { title:'Sign in', btn:'Sign in', google:true, email:true, pw:true,
-            links:[['Email me a sign-in link','link'],['Forgot password?','forgot'],['First time? Create a password','signup']] },
-  // Kate, 18 Oct 2026: staff without a Google account sign in once with a link sent to their own email (My Numbers lock, P7-01).
-  link:   { title:'Email me a sign-in link', btn:'Send the link', google:false, email:true, pw:false,
+            links:[['No Google account? Email me a code','link'],['Forgot password?','forgot'],['First time? Create a password','signup']] },
+  // Kate, 18 Oct 2026: staff without a Google account sign in with an email to their own address (My Numbers lock, P7-01).
+  // Kate, 26 Dec 2026: that email now carries a one-time code to type here; the button in it still works too.
+  link:   { title:'Email me a sign-in code', btn:'Send the code', google:false, email:true, pw:false,
             links:[['Back to sign in','signin']] },
+  code:   { title:'Type the code from your email', btn:'Sign in', google:false, email:false, pw:false, code:true,
+            links:[['Send a new code','resend'],['Back to sign in','cancelcode']] },
   signup: { title:'Create your password', btn:'Create account', google:true, email:true, pw:true,
             links:[['Back to sign in','signin']] },
   forgot: { title:'Reset your password', btn:'Send reset link', google:false, email:true, pw:false,
@@ -5375,13 +5405,15 @@ function gateMode(mode, info){
   document.getElementById('loginOr').style.display = (m.google && m.email) ? '' : 'none';
   document.getElementById('loginEmail').style.display = m.email ? '' : 'none';
   document.getElementById('loginPwWrap').style.display = m.pw ? '' : 'none';
+  document.getElementById('loginCode').style.display = m.code ? '' : 'none';
+  if (!m.code) document.getElementById('loginCode').value = '';
   document.getElementById('loginInput').placeholder = mode === 'signin' ? 'Password' : 'New password (8+ characters)';
   document.getElementById('loginInput').autocomplete = mode === 'signin' ? 'current-password' : 'new-password';
   document.getElementById('loginBtn').textContent = m.btn;
   document.getElementById('loginLinks').innerHTML = m.links
-    .map(([label, to]) => `<a onclick="${to === 'skip' ? 'enterIfAllowed(true)' : `gateMode('${to}')`}">${label}</a>`).join('');
+    .map(([label, to]) => `<a onclick="${to === 'skip' ? 'enterIfAllowed(true)' : to === 'resend' ? 'sendCode()' : to === 'cancelcode' ? 'cancelCode()' : `gateMode('${to}')`}">${label}</a>`).join('');
   gateMsg('', 'error'); gateMsg(info || '', 'info');
-  const first = m.email ? 'loginEmail' : (m.pw ? 'loginInput' : null);
+  const first = m.email ? 'loginEmail' : (m.pw ? 'loginInput' : (m.code ? 'loginCode' : null));
   if (first) document.getElementById(first).focus();
 }
 
@@ -5408,6 +5440,40 @@ async function doGoogleLogin(){
   if (error) gateMsg('Google sign-in is not switched on yet. Use email and password for now.', 'error');
 }
 
+// The address a code is waiting for is kept for an hour, so a phone that reloads this
+// tab while she reads her email still shows the box to type it in.
+function codeWaiting(email){
+  try {
+    if (email !== undefined) {
+      if (email) localStorage.setItem('trs-login-code', JSON.stringify({ email, at: Date.now() }));
+      else localStorage.removeItem('trs-login-code');
+      return email;
+    }
+    const w = JSON.parse(localStorage.getItem('trs-login-code'));
+    return w && Date.now() - w.at < 3600000 ? w.email : null;
+  } catch (e) { return null; }
+}
+
+function cancelCode(){ codeWaiting(null); gateMode('signin'); }
+
+// Only an email on the team list, the same check as Create account. The button in the
+// email brings her back to the page she came from (?next=), for staff that is My Numbers.
+async function sendCode(){
+  const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+  gateMsg('', 'error'); gateMsg('', 'info');
+  if (!email) { gateMsg('Enter your email.', 'error'); return; }
+  gateBusy(true);
+  try {
+    const ok = await sb.rpc('kb_email_allowed', { p_email: email });
+    if (ok.data !== true) { gateMsg('That email isn’t on the team list. Ask Kate to add you.', 'error'); return; }
+    const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: GATE_BACK + gateNextQuery() } });
+    if (error) { gateMsg('Couldn’t send the code just now. Try again in a minute.', 'error'); return; }
+    codeWaiting(email);
+    document.getElementById('loginCode').value = '';
+    gateMode('code', `We emailed a code to ${email}. Type it here, or press the button in that email. Check spam too.`);
+  } finally { gateBusy(false); }
+}
+
 async function doLogin(){
   const email = document.getElementById('loginEmail').value.trim().toLowerCase();
   const pw = document.getElementById('loginInput').value;
@@ -5415,6 +5481,20 @@ async function doLogin(){
 
   if (GATE_MODE === 'denied') { await sb.auth.signOut(); gateMode('signin'); return; }
   const setPw = GATE_MODE === 'reset' || GATE_MODE === 'welcome';
+  if (GATE_MODE === 'link') { await sendCode(); return; }
+  if (GATE_MODE === 'code') {
+    const token = document.getElementById('loginCode').value.replace(/\D/g, '');
+    if (token.length < 6) { gateMsg('Type all the numbers in the code.', 'error'); return; }
+    gateBusy(true);
+    try {
+      const { error } = await sb.auth.verifyOtp({ email, token, type: 'email' });
+      if (error) { gateMsg('That code didn’t work. It works once and expires after 1 hour. Check the newest email, or send a new code.', 'error'); return; }
+      codeWaiting(null);
+      try { localStorage.setItem('trs-login-email', email); } catch (e) {}
+      await enterIfAllowed(true);
+    } finally { gateBusy(false); }
+    return;
+  }
   if (!setPw && !email) { gateMsg('Enter your email.', 'error'); return; }
   if ((GATE_MODE === 'signup' || setPw) && pw.length < 8) {
     gateMsg('Use at least 8 characters.', 'error'); return;
@@ -5442,14 +5522,6 @@ async function doLogin(){
       if (data.session) { await enterIfAllowed(true); return; }
       gateMode('signin', 'Check your inbox for a confirmation link, then sign in here. If you already have an account, use Forgot password.');
       document.getElementById('loginEmail').value = email;
-    } else if (GATE_MODE === 'link') {
-      // A sign-in link by email (no password). Only an email on the team list, the same check as Create account; the link brings her back to
-      // the page she came from (?next=), for staff that is her My Numbers page.
-      const ok = await sb.rpc('kb_email_allowed', { p_email: email });
-      if (ok.data !== true) { gateMsg('That email isn’t on the team list. Ask Kate to add you.', 'error'); return; }
-      const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: GATE_BACK + gateNextQuery() } });
-      if (error) { gateMsg('Couldn’t send the link just now. Try again in a minute.', 'error'); return; }
-      gateMsg('The link is on its way. Open it on this phone or computer, and check spam too.', 'info');
     } else if (GATE_MODE === 'forgot') {
       const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: GATE_BACK });
       if (error) { gateMsg('Couldn’t send the email just now. Try again in a minute.', 'error'); return; }
@@ -5484,6 +5556,11 @@ async function enterIfAllowed(fresh){
     // would otherwise bounce between here and Team Home.
     const kb = await sb.rpc('kb_access');
     if (!kb.error && kb.data && kb.data.level === 1) {
+      // Kate, 26 Dec 2026: ?view=waitlist opens for Level 2 (Reception & Call Centre). They do not sign in to the dashboard, so the link goes to the
+      // waiting list page itself; its data is still refused to anyone outside Front Desk, Call Centre and Leadership (waitlist_can_read).
+      if (new URLSearchParams(location.search).get('view') === 'waitlist') { location.replace('/hub/holiday-waitlist'); return; }
+      // Kate, 26 Dec 2026: Client Book the same way, keeping the name or number being looked up (?cbq=).
+      if (new URLSearchParams(location.search).get('view') === 'clientbook') { const q = new URLSearchParams(location.search).get('cbq'); location.replace('/hub/client-book' + (q ? '?cbq=' + encodeURIComponent(q) : '')); return; }
       location.replace(safeNext && (safeNext.startsWith('/hub/') || safeNext.startsWith('/search/') || safeNext.startsWith('/performance/') || safeNext.startsWith('/me/')) ? safeNext : '/search/');
       return;
     }
@@ -5500,6 +5577,11 @@ async function enterIfAllowed(fresh){
 }
 
 let DASHBOARD_OPEN = false;
+// Kate, 22 Dec 2026: no page in the address opens the boxes. A link with a branch or period and no page is an older Organisation Pulse link.
+function trsLanding(){
+  const q = new URLSearchParams(location.search);
+  return ['branch', 'period', 'from', 'to', 'r'].some(k => q.has(k)) ? 'dashboard' : 'home';
+}
 // A branch scope from dashboard_users.scope (Kate, 30 Sep 2026): Bahrain's team
 // (scope 'BAH') see Bahrain only, on the four pages built for it. Row-level
 // security returns them BAH rows only; this is the page's half, so nothing UAE is
@@ -5577,7 +5659,12 @@ async function enterDashboard(role, meAsk){
   const viewAs = role === 'owner' ? trsViewAs() : null;
   // Kate, 22 Oct 2026: a Level 1 staff view (Hair, Beauty, Call Centre) does not open the dashboard at all, so it is not drawn:
   // View as sends it to Team Home, where its own bar is. Front Desk is a dashboard login, so it keeps the dashboard.
-  if (viewAs && viewAs.level === 1 && viewAs.dept && viewAs.dept !== 'Front Desk') { location.replace('/hub/'); return; }
+  if (viewAs && viewAs.level === 1 && viewAs.dept && viewAs.dept !== 'Front Desk') {
+    // Kate, 26 Dec 2026: the two pages Reception & Call Centre reach by a ?view= link open here too, as they do for them (enterIfAllowed).
+    const u = new URLSearchParams(location.search), v = u.get('view'), q = u.get('cbq');
+    location.replace(viewAs.dept === 'Call Centre' && v === 'waitlist' ? '/hub/holiday-waitlist' : viewAs.dept === 'Call Centre' && v === 'clientbook' ? '/hub/client-book' + (q ? '?cbq=' + encodeURIComponent(q) : '') : '/hub/');
+    return;
+  }
   if (viewAs) { role = viewAs.level === 4 ? 'payroll' : 'team'; trsViewAsBar(viewAs); }
   applyRole(role);
   // Awaited now, not just for the greeting: the scope has to be set before the
@@ -5610,6 +5697,7 @@ async function enterDashboard(role, meAsk){
   // Kate, 3 Nov 2026: the Under construction / Hidden tags in the menu (page-status.js; the status itself loads with trsAccessLoad above).
   if (typeof trsStatusNav === 'function') trsStatusNav();
   tidyNav();
+  if (window.trsHome) trsHome.wireMenu();
   {
     const first = ((me && me.name) || '').split(/[\s(]/)[0].replace(/[<>&"]/g, '');
     if (first) document.getElementById('mastHello').innerHTML = `Hello, <b>${first}</b>`;
@@ -5627,7 +5715,7 @@ async function enterDashboard(role, meAsk){
   const perfKey = TRSAuth.perfKey();
   // Opened on Lost Clients (Kate, 2 Oct 2026): the page needs none of loadData, so it
   // opens now and its own two calls run beside loadData instead of after it.
-  const viewQ = new URLSearchParams(location.search).get('view') || (!TRS_SCOPE && trsHomePage(TRS_LEVEL) !== 'dashboard' ? trsHomePage(TRS_LEVEL) : null);
+  const viewQ = new URLSearchParams(location.search).get('view') || trsLanding();
   // A link to a page whose script loads on demand starts that download now, beside loadData, instead of after it.
   { const lzq = typeof trsLazyOf === 'function' ? trsLazyOf(viewQ) : null; if (lzq) trsLazy(lzq).catch(() => {}); }
   const earlyLost = viewQ === 'lostclients' && trsPageOpen('lostclients', TRS_LEVEL, TRS_EXTRA) && typeof trsLazyOf === 'function' && !!trsLazyOf('lostclients');
@@ -5665,9 +5753,9 @@ async function enterDashboard(role, meAsk){
   const params = new URLSearchParams(window.location.search);
   // Audit 17 Oct 2026 (P1-03): a ?view= with a quote mark in it threw inside querySelector and left the loader up for 25 s with no page.
   // A page name is letters, digits, hyphen and underscore; anything else opens the Pulse.
-  const viewParam = params.get('view') || trsHomePage(TRS_LEVEL);
+  const viewParam = params.get('view') || trsLanding();
   const activeView = /^[A-Za-z0-9_-]{1,40}$/.test(viewParam) ? viewParam : 'dashboard';
-  const btn = document.querySelector(`[onclick*="${activeView}"]`);
+  const btn = activeView === 'home' ? null : document.querySelector(`[onclick*="${activeView}"]`);
   // Already open early: leave that page as drawn; a page picked meanwhile redraws with the data.
   if (!earlyView) showView(activeView, btn || null);
   else if (CURRENT_VIEW !== earlyName) showView(CURRENT_VIEW, document.querySelector(`#sidebar [onclick*="'${CURRENT_VIEW}'"]`));
@@ -5721,7 +5809,12 @@ sb.auth.onAuthStateChange((event) => {
   const err = window.TRS_AUTH_ERROR || new URLSearchParams((window.TRS_AUTH_HASH || '').slice(1)).get('error_description');
   if (err) gateMsg(err.replace(/\+/g, ' '), 'error');
   const { data } = await sb.auth.getSession();
-  if (!data.session) { trsBootDone(); return; }
+  if (!data.session) {
+    const waiting = codeWaiting();
+    if (waiting && !err) { document.getElementById('loginEmail').value = waiting; gateMode('code', `Type the code we emailed to ${waiting}.`); }
+    trsBootDone(); return;
+  }
+  codeWaiting(null);
   if (GATE_RECOVERY) { gateMode('reset'); trsBootDone(); return; }
   if (GATE_INVITE) { gateMode('welcome', 'You’re in. Pick a password so you can sign in next time.'); trsBootDone(); return; }
   await enterIfAllowed();
@@ -5967,6 +6060,9 @@ function showView(view, el){
     const node=document.getElementById('view-'+v);
     if(node) node.style.display='none';
   });
+  const homeNode=document.getElementById('view-home');
+  if(homeNode) homeNode.style.display='none';
+  if(view === 'home' && window.trsHome) trsHome.draw();
 
   const target=document.getElementById('view-'+view);
   if(!target){ showView('dashboard', document.querySelector('[onclick*="dashboard"]')); return; }
@@ -6176,6 +6272,7 @@ function showView(view, el){
   // The cover is the KPI page's own device. Every other view is just a page, so
   // the "back to top" button and the reveal state travel with the dashboard only.
   document.body.classList.toggle('kpi-view', view === 'dashboard');
+  document.body.classList.toggle('waitlist-chrome', view === 'waitlist');
   const wrap = document.getElementById('wrap');
   if (wrap) wrap.classList.toggle('cover-only', view === 'dashboard');
 
@@ -6198,7 +6295,8 @@ function showView(view, el){
   document.body.classList.toggle('stafflevels-chrome', view === 'stafflevels');
   document.body.classList.toggle('one2ones-chrome', view === 'one2ones');
   document.body.classList.toggle('staffweeks-chrome', view === 'staffweeks');
-  document.body.classList.toggle('lostclients-chrome', view === 'lostclients' || view === 'lostlists' || view === 'wvblast' || view === 'glowclub' || view === 'pkdir' || view === 'landingreview' || view === 'recruitment' || view === 'novblasts' || view === 'decnewsletter' || view === 'decsmoothing' || DEC_FRAMES[view] || view === 'hairrhythm' || view === 'clients' || view === 'clientbook' || view === 'segmentation' || view === 'employeerecords' || view === 'complaints' || view === 'complaintlog' || view === 'complaintchats' || view === 'complaintsdetail' || view === 'attrition');   // clientmix left it on 29 Oct 2026 (global Branch and Period filter); overyears left this list on 14 Oct 2026: it shows the global Branch filter now. dailyperf left it on 16 Oct 2026: it follows the Branch and Period filters since 15 Oct, and this class hid them while the Hide filters button stayed
+  document.body.classList.toggle('lostclients-chrome', view === 'home' || view === 'lostclients' || view === 'lostlists' || view === 'wvblast' || view === 'glowclub' || view === 'pkdir' || view === 'landingreview' || view === 'recruitment' || view === 'novblasts' || view === 'decnewsletter' || view === 'decsmoothing' || DEC_FRAMES[view] || view === 'hairrhythm' || view === 'clients' || view === 'clientbook' || view === 'segmentation' || view === 'employeerecords' || view === 'complaints' || view === 'complaintlog' || view === 'complaintchats' || view === 'complaintsdetail' || view === 'attrition');   // clientmix left it on 29 Oct 2026 (global Branch and Period filter); overyears left this list on 14 Oct 2026: it shows the global Branch filter now. dailyperf left it on 16 Oct 2026: it follows the Branch and Period filters since 15 Oct, and this class hid them while the Hide filters button stayed
+  document.getElementById('sgmWinBox').hidden = view !== 'segmentation';
   document.body.classList.toggle('lastvisit-chrome', view === 'lostclients');
   document.body.classList.toggle('svc-chrome', view === 'servicecal');
   document.body.classList.toggle('nvb-chrome', view === 'novblasts' || view === 'hairrhythm');   // Database Blasts keeps its usual left edge and grows to the right (css/nov-blasts.css), Kate 20 Nov 2026
@@ -6321,7 +6419,7 @@ function showView(view, el){
   if (window.TRSGuide) TRSGuide.maybe(view);
 
   window.scrollTo(0, 0);
-  setHeaderSectionLabel(VIEW_SECTION_LABELS[view] || 'Organisation Pulse');
+  setHeaderSectionLabel(VIEW_SECTION_LABELS[view] || (view === 'home' ? 'All pages' : 'Organisation Pulse'));
   sizeTopbar();
   // The view first, so the slug is right even on a page with no rail; spy() then
   // adds the section it just lit. This is also where the address bar is handed
@@ -6641,9 +6739,8 @@ let TR_URL_READY = false;
 function trSyncUrl(sectionId){
   if (!TR_URL_READY) return;
   const parts = [];
-  // The Pulse is the default view, so it stays a bare path — same URL the load
-  // path builds when ?view= is absent.
-  if (CURRENT_VIEW && CURRENT_VIEW !== 'dashboard') parts.push('view=' + trsSlugOf(CURRENT_VIEW));
+  // The box landing is the default view, so it stays a bare path; the Pulse writes ?view=dashboard.
+  if (CURRENT_VIEW && CURRENT_VIEW !== 'home') parts.push('view=' + trsSlugOf(CURRENT_VIEW));
   // Kate, 18 Dec 2026: the December blast pages are frames, so the frame reports which view, Money or Steps and section it is on (DEC_URL), after ?view=.
   if (typeof DEC_FRAMES !== 'undefined' && (DEC_FRAMES[CURRENT_VIEW] || CURRENT_VIEW === 'deccheatsheet') && DEC_URL[CURRENT_VIEW]) {
     parts.push(...DEC_URL[CURRENT_VIEW].parts);
@@ -6906,10 +7003,9 @@ addEventListener('load', sizeTopbar);
 <!-- Kate, 9 Nov 2026: Rearrange Menu. Puts the rows in her own saved order BEFORE nav-collapse.js builds the folds from them (nav-layout.js). -->
 <script src="js/nav-layout.js?v=e9844a41"></script>
 <!-- Collapsible sidebar sections. After the inline script: it wraps showView(). -->
-<script src="js/nav-collapse.js?v=def15ed1"></script>
+<script src="js/nav-collapse.js?v=5ea94ee7"></script>
 <script src="js/nav-stars.js?v=c575eba8"></script>
 <script src="js/scroll-edges.js?v=95c16c04"></script>
-<script src="js/count-up.js?v=f80eaa82"></script>
 <script src="js/mobile.js?v=564f8312"></script>
 <script src="js/phone-fold.js?v=0eea4012"></script>
 <script src="js/voice-mic.js?v=62fac83a"></script>

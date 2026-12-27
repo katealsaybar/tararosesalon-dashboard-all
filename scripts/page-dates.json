@@ -6,8 +6,8 @@
  },
  "clientbook": {
   "created": "2026-10-22",
-  "fp": "3accdeda6597",
-  "modified": "2026-12-11"
+  "fp": "5ec4392b4360",
+  "modified": "2026-12-26"
  },
  "clientmix": {
   "created": "2026-10-08",
@@ -36,8 +36,8 @@
  },
  "complaints": {
   "created": "2026-10-22",
-  "fp": "63b1408e1098",
-  "modified": "2026-11-23"
+  "fp": "2306966d871f",
+  "modified": "2026-12-22"
  },
  "complaintsdetail": {
   "created": "2026-11-12",
@@ -46,7 +46,7 @@
  },
  "contentcalendar": {
   "created": "2026-11-11",
-  "fp": "2d16901d5cce",
+  "fp": "341dfe22da4d",
   "modified": "2026-11-18"
  },
  "coursesperf": {
@@ -76,18 +76,18 @@
  },
  "dec499": {
   "created": "2026-12-14",
-  "fp": "b70fde841c64",
-  "modified": "2026-12-21"
+  "fp": "05210e604440",
+  "modified": "2026-12-27"
  },
  "decblasts": {
   "created": "2026-12-14",
-  "fp": "8c3df1557c58",
-  "modified": "2026-12-22"
+  "fp": "af5483df1af6",
+  "modified": "2026-12-27"
  },
  "decblowdry": {
   "created": "2026-12-14",
-  "fp": "1abd877b613a",
-  "modified": "2026-12-21"
+  "fp": "6a53c0459ead",
+  "modified": "2026-12-27"
  },
  "deccheat": {
   "created": "2026-12-14",
@@ -101,33 +101,33 @@
  },
  "decgifting": {
   "created": "2026-12-14",
-  "fp": "d331d9a0550c",
-  "modified": "2026-12-21"
+  "fp": "0d8e59865b8f",
+  "modified": "2026-12-27"
  },
  "declapsed": {
   "created": "2026-12-14",
-  "fp": "d312ac1ef954",
-  "modified": "2026-12-21"
+  "fp": "d2def476de61",
+  "modified": "2026-12-27"
  },
  "declost": {
   "created": "2026-12-14",
-  "fp": "a9af46cdefc6",
-  "modified": "2026-12-21"
+  "fp": "7f31cb07b7a1",
+  "modified": "2026-12-27"
  },
  "decnewsletter": {
   "created": "2026-12-10",
-  "fp": "d193692cf491",
-  "modified": "2026-12-17"
+  "fp": "ecb1b3ebc357",
+  "modified": "2026-12-23"
  },
  "decsending": {
   "created": "2026-12-15",
-  "fp": "da23e21520d8",
-  "modified": "2026-12-21"
+  "fp": "7f0e663076b7",
+  "modified": "2026-12-27"
  },
  "decsmoothing": {
   "created": "2026-12-10",
-  "fp": "016d07a65a81",
-  "modified": "2026-12-21"
+  "fp": "1af8a82dd4a7",
+  "modified": "2026-12-27"
  },
  "depositcheck": {
   "created": "2026-11-17",
@@ -187,23 +187,23 @@
  },
  "ledgerActuals": {
   "created": "2026-08-14",
-  "fp": "41419c7008e0",
-  "modified": "2026-11-18"
+  "fp": "ddc83a45bb8e",
+  "modified": "2026-12-22"
  },
  "ledgerFinancials": {
   "created": "2026-08-14",
-  "fp": "329c0c8c719a",
-  "modified": "2026-11-18"
+  "fp": "3ca5d4a39a1e",
+  "modified": "2026-12-22"
  },
  "ledgerStylist": {
   "created": "2026-08-14",
-  "fp": "61261f7ba80b",
-  "modified": "2026-11-18"
+  "fp": "c2e952ccd2db",
+  "modified": "2026-12-22"
  },
  "ledgerTargets": {
   "created": "2026-08-14",
-  "fp": "505dce1e40d2",
-  "modified": "2026-11-18"
+  "fp": "1985bee367d4",
+  "modified": "2026-12-22"
  },
  "lostclients": {
   "created": "2026-10-02",
@@ -283,8 +283,8 @@
  },
  "quarterreport": {
   "created": "2026-11-11",
-  "fp": "a172ac70bd68",
-  "modified": "2026-11-20"
+  "fp": "a46f30648b96",
+  "modified": "2026-12-22"
  },
  "recruitment": {
   "created": "2026-11-09",
@@ -389,8 +389,8 @@
  },
  "waitlist": {
   "created": "2026-12-21",
-  "fp": "62cddaf24a86",
-  "modified": "2026-12-21"
+  "fp": "06b04274a927",
+  "modified": "2026-12-27"
  },
  "website": {
   "created": "2026-10-06",

@@ -14,7 +14,7 @@
   // First reply (Kate, 17 Dec 2026: "update ng workflow automations sa respond.io"): a second, separate respond.io workflow "December 2026 newsletter - button replies" tags the chat
   // by button group (nl-gift, nl-book, nl-stylist, nl-recommend) and sends one short first reply, in opening hours only. Built as a Draft on 17 Dec 2026 and published the same day
   // (Kate: "i-publish na natin"); the tag workflow above is untouched. REPLY_LIVE is true while it is published: set it back to false if it is stopped in respond.io.
-  var REPLY_LIVE = true;
+  var REPLY_LIVE = false;   // stopped 23 Dec 2026 (Kate: "Oo, stop na ngayon"): it had no holiday check
   // Replies to the email itself (Kate, 11 Dec 2026: "who replied to the marketing email itself", then "connected naman sya sa info email, it should show up"). Replies go to
   // info@tararosesalon.com. The edge function nl-reply-count reads that inbox (Gmail, read only) and returns counts only: people who replied, and automatic replies apart. It needs a
   // one-time sign-in as info@ (scripts/get-info-gmail-read-token.py). Until that is done the tile shows RP_SNAP, a count typed by hand from the inbox, and says so.
@@ -200,7 +200,7 @@
     ['Check the 13 who unsubscribed', 'Kate', '4 from Main, 1 from Booked ahead, 8 from Lapsed. None reported spam. Lapsed is 1.18%, the highest rate.'],
     ['Fix 23 addresses in Phorest', 'Reception', 'A list with the likely correct address is ready. 6 of them said yes.'],
     ['Test the WhatsApp buttons', 'Kate', 'One test per button type on a phone. The chats land on the call centre number in respond.io, and the count on this page comes from a respond.io tag (nl-dec-2026) plus a daily read of the chats after 4 pm.'],
-    ['Test the first reply', 'Kate', 'The workflow “December 2026 newsletter - button replies” was published on 17 Dec 2026 and has not been tested on a phone yet. Tap one button from each of the four groups (gift, book, named stylist or beautician, recommend) inside opening hours and check the tag and the reply. To pause it, press Stop in respond.io and set REPLY_LIVE back to false on this page.']
+    ['First reply is stopped', 'Kate', 'The workflow “December 2026 newsletter - button replies” was stopped on 23 Dec 2026 because it had no holiday check. To use it again after 1 Jan, publish it in respond.io, test one button from each group, and set REPLY_LIVE back to true on this page.']
   ];
 
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -264,8 +264,8 @@
     open: ['Open rate', 'Opened is people, counted once, as a share of delivered.', function () { return n0(tot.op) + ' of ' + n0(tot.dl) + ' is ' + pf(tot.op, tot.dl); }, 'Some mail apps open an email before she does, so this reads high.'],
     clk: ['Clicks', 'OneSignal counts a person once for Clicked, and every tap for Clicks.', function () { return n0(tot.cu) + ' people, ' + n0(tot.ct) + ' clicks'; }, 'OneSignal counts per message, not per button. A WhatsApp chat is what shows the button.'],
     rep: ['After she taps a button', 'The chat opens on the call centre number with her message typed. respond.io tags it nl-dec-2026 (that is what the chat count reads). Then a second workflow adds a group tag and sends one short first reply, once, inside opening hours only.',
-      function () { return REPLY_LIVE ? 'Live' : 'Built, not live yet'; },
-      'Groups: gift (nl-gift), book or chat to the team (nl-book), a named stylist or beautician (nl-stylist), recommend me one (nl-recommend). Opening hours are 8:55 am to 8 pm, Dubai, every day. Outside them the away message already answers, so she never gets two. ' + (REPLY_LIVE ? '' : 'The reply workflow is a Draft until Kate has tested the wording, so no reply is sent yet. ') + 'The group tags are not added to the 1,987 who got the email, only to chats that open from a button.']
+      function () { return REPLY_LIVE ? 'Live' : 'Stopped 23 Dec'; },
+      'Groups: gift (nl-gift), book or chat to the team (nl-book), a named stylist or beautician (nl-stylist), recommend me one (nl-recommend). Opening hours are 8:55 am to 8 pm, Dubai, every day. Outside them the away message already answers, so she never gets two. ' + (REPLY_LIVE ? '' : 'The reply workflow was stopped on 23 Dec 2026, before the holiday closure, so this first reply is no longer sent. The nl-dec-2026 tag still goes on. ') + 'The group tags are not added to the 1,987 who got the email, only to chats that open from a button.']
   };
   var ABOUT = {
     what: ['What it is', 'The December on rhythm newsletter, sent from OneSignal in stages: clients who said yes first, then four waves of clients who never answered.', 'Nothing on this page sends an email.'],
@@ -393,7 +393,7 @@
     h += section('dn-res', '4b What it led to', 'Everyone the email was sent to, matched to the salon’s own records: who wrote to us in respond.io, who booked and who paid after it arrived.',
       '<span id="dnResLine">Reading the salon records.</span>', '<div id="dnResBody">' + rsBody() + '</div>');
     h += section('dn-5', '5 What they clicked and asked about', 'Every button and link in the email. A WhatsApp button opens a chat that already says what she wants, so the chat shows what she inquired on.',
-      '21 different WhatsApp buttons, each with its own first message, so a chat that starts “I’d like to buy a gift voucher” is one inquiry on that button. OneSignal counts clicks per message, not per link, so only the chats can say which button was tapped. ' + (REPLY_LIVE ? 'Each chat gets one short first reply in opening hours.' : 'A first reply per button group is built in respond.io but not live yet.') + ' <span id="dnWaLine">Counting the chats.</span>',
+      '21 different WhatsApp buttons, each with its own first message, so a chat that starts “I’d like to buy a gift voucher” is one inquiry on that button. OneSignal counts clicks per message, not per link, so only the chats can say which button was tapped. ' + (REPLY_LIVE ? 'Each chat gets one short first reply in opening hours.' : 'The first reply per button group was stopped on 23 Dec 2026, before the holiday closure.') + ' <span id="dnWaLine">Counting the chats.</span>',
       tbl('dnClk', 'dnlExportLinks', true, visClk()));
     h += section('dn-6', '6 Before the next send', 'One line each, with who owns it. Dates are not set yet.', 'Nothing is booked yet. The 182 held and the click question come first.',
       '<ul class="dn-tasks">' + TASKS.map(function (t) { return '<li><b>' + esc(t[0]) + '</b><span>Owner ' + esc(t[1]) + '. ' + esc(t[2]) + '</span></li>'; }).join('') + '</ul>');

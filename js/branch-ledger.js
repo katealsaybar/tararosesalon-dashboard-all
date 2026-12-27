@@ -380,11 +380,8 @@ function lgLedgerContext(series) {
       applies: false,
       label: w.month.label,
       rangeLabel: `${shortD(w.prev.from)} – ${shortD(w.month.to)}`,
-      note: `Actuals only for ${w.month.label}. `
-        + (sheetMonth
-            ? `The one target sheet keyed in is ${sheetMonth}, so Target, Variance, % done and Remaining are hidden rather than compared against the wrong month. `
-            : `No target sheet is loaded, so the target columns are hidden. `)
-        + `Benchmarks still stand — a ratio is a ratio in any month. Switch Month back to ${sheetMonth || 'the sheet\'s month'} for the pacing columns.`,
+      note: `No ${w.month.label} targets yet, so this shows actuals only. `
+        + (sheetMonth ? `The last target sheet keyed in is ${sheetMonth}.` : `No target sheet is loaded.`),
     };
   }
   return {

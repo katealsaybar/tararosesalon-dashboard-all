@@ -48,7 +48,8 @@ const cbBranches = list => (list || []).map(c => cbEsc(CB_BRANCH[c] || c)).join(
 const cbKey = (b, i) => b + '|' + i;
 // Phorest note text is free typing: keep the line breaks, escape everything else.
 const cbText = s => cbEsc(s).replace(/\r?\n/g, '<br>');
-const cbLevelOk = () => typeof TRS_LEVEL !== 'undefined' && TRS_LEVEL >= 5;
+// Kate, 26 Dec 2026: Level 2 and up, view only. CB_CAN is set by hub/client-book for Reception and Call Centre; the database decides (client_book_can_read).
+const cbLevelOk = () => window.CB_CAN === true || (typeof TRS_LEVEL !== 'undefined' && (TRS_LEVEL >= 2 || (TRS_LEVEL === 1 && window.TRS_STAFF_FD === true)));
 
 function cbShell() {
   const opts = CB_TOGGLE.map(([k, l]) => `<option value="${k}"${CB.branch === k ? ' selected' : ''}>${cbEsc(l)}</option>`).join('');
@@ -60,7 +61,13 @@ function cbShell() {
     .cb-sel{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:7px 12px;font:inherit;font-size:13px}
     .cb-meta{color:var(--muted);font-size:12px;margin:0 0 8px;min-height:16px}
     .cb-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-card);padding:6px 14px 10px;margin-bottom:14px}
-    .cb{--sx-top:var(--topbar-cond-h,104px)}
+    .cb{--sx-top:var(--topbar-cond-h,104px);--bh:45px}
+    .cb-az{position:sticky;top:var(--sx-top);z-index:7;display:flex;gap:2px;align-items:center;height:45px;overflow-x:auto;scrollbar-width:none;background:var(--surface);border-bottom:1px solid var(--border)}
+    .cb-az::-webkit-scrollbar{display:none}
+    .cb-az[hidden]{display:none}
+    .cb-az button{flex:1 0 32px;white-space:nowrap;height:32px;border:0;background:none;color:var(--text);border-radius:999px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:0 4px}
+    .cb-az button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
+    @media (hover:hover){.cb-az button:not([aria-pressed="true"]):hover{background:var(--surface2)}}
     #cbTbl{width:100%;border-collapse:collapse;font-size:13px}
     #cbTbl td{padding:9px 8px;border-bottom:1px solid var(--border2);vertical-align:top}
     #cbTbl tr.cb-row{cursor:pointer}
@@ -91,7 +98,7 @@ function cbShell() {
     .cbk-ib{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;min-width:44px;min-height:44px;cursor:pointer;font:inherit;font-size:18px;line-height:1;display:inline-flex;align-items:center;justify-content:center;padding:0 12px}
     .cbk-ib:disabled{opacity:.35;cursor:default}
     .cbk-ib.lbl{font-size:13px;gap:6px}
-    .cbk-sc{overflow:auto;flex:1;min-height:0;scrollbar-width:thin}
+    .cbk-sc{overflow:auto;flex:1;min-height:0}
     .cbk-contact{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 18px;padding:14px 20px 4px}
     .cbk-contact div{min-width:0;font-size:14px;overflow-wrap:anywhere}
     .cbk-contact div>span:first-child{display:block;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted2);margin-bottom:2px}
@@ -101,7 +108,7 @@ function cbShell() {
     .cbk-tile .k{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted2)}
     .cbk-tile .v{font-family:'Playfair Display',Georgia,serif;font-size:24px;line-height:1.15;margin-top:2px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
     .cbk-tile .s{font-size:12.5px;color:var(--muted)}
-    .cbk-tabs{position:sticky;top:0;z-index:5;background:var(--surface);display:flex;gap:4px;padding:6px 20px 0;border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none}
+    .cbk-tabs{position:sticky;top:0;z-index:8;background:var(--surface);display:flex;gap:4px;padding:6px 20px 0;border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none}
     .cbk-tabs button{border:0;background:none;font:inherit;padding:10px 14px;min-height:44px;font-size:14.5px;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap}
     .cbk-tabs button[aria-selected="true"]{color:var(--text);font-weight:600;border-bottom-color:var(--accent)}
     .cbk-tabs .n{display:inline-block;margin-left:6px;font-size:12px;background:var(--surface2);border-radius:999px;padding:0 8px;color:var(--muted)}
@@ -182,11 +189,12 @@ function cbShell() {
       .cb-fig{display:inline-flex;align-items:center;justify-content:flex-start;min-height:44px;min-width:44px}
       .cb-seg button{min-height:44px}
     }
+    @media (max-width:760px){.cb{--bh:53px}.cb-az{height:53px}.cb-az button{flex-basis:44px;height:44px;font-size:15px}}
     @media (max-width:760px){.cb-phone{display:inline-block}.cb-in,.cb-sel{min-height:44px}.cb-meta,.cb-foot,.cb-pill{font-size:13px}.cb h1{font-size:24px}.cb-btn{min-height:44px}}
   </style>
   <div class="cb">
     <h1>Client Book</h1>
-    <p class="cb-sub">Every Phorest client with their phone, email, client note and the notes on their visits. Search by name, phone number or email, then tap a client to open the card. Level 6 only. This is a copy taken from Phorest on 21 Oct 2026, so anything typed in Phorest after that is not here.</p>
+    <p class="cb-sub">Every Phorest client with their phone, email, client note and the notes on their visits. Search by name, phone number or email, then tap a client to open the card. View only. This is a copy taken from Phorest on 21 Oct 2026, so anything typed in Phorest after that is not here.</p>
     ${whyWall([
       ['Why this page', 'It is where a client\'s contact details, her client note and the notes written on her visits sit together, so you know who she is before you reach out.'],
       ['Why now', 'The list is a copy taken on 21 Oct 2026, so it shows how each client stood on that date and nothing newer.'],
@@ -201,8 +209,8 @@ function cbShell() {
       ${typeof rexButtons === 'function' ? rexButtons('cbExport') : ''}
     </div>
     <p class="cb-meta" id="cbMeta" aria-live="polite"></p>
-    <div class="cb-card"><div id="cbBody"><p class="cb-meta">Loading…</p></div></div>
-    <div class="cb-foot"><div class="cb-foot-h">Good to know</div><ul><li>One client can show two branches.</li><li>Marasy and Fratelli are closed.</li><li>Branch names are matched from the data, not named by Phorest.</li><li>The card lists every visit with a till line or a note.</li><li>Till prices start on 23 May 2021.</li><li>Photos, reviews, forms and patch tests were copied from Phorest on 3 Dec 2026.</li><li>They show as tabs on the card when she has any.</li><li>Email shows only when it is a real one.</li><li>DNC: her number is on an opt-out list, or marked do not contact.</li><li>Phorest marketing: Said no means Phorest asked her and she opted out of marketing SMS. Never answered means she was not asked, so Phorest's own opt-out says nothing. It is separate from DNC.</li></ul></div>
+    <div class="cb-card"><div class="cb-az" id="cbAz" role="group" aria-label="First name starts with">${['', 'AZ', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(l => `<button type="button" data-az="${l}" aria-pressed="${!l}"${!l ? ' aria-label="All, newest visit first"' : l === 'AZ' ? ' aria-label="All, in alphabetical order"' : ''}>${l === 'AZ' ? 'A–Z' : l || 'All'}</button>`).join('')}</div><div id="cbBody"><p class="cb-meta">Loading…</p></div></div>
+    <div class="cb-foot"><div class="cb-foot-h">Good to know</div><ul><li>One client can show two branches.</li><li>All shows everyone, newest visit first.</li><li>A–Z shows everyone in alphabetical order.</li><li>A letter shows the clients whose first name starts with it.</li><li>Marasy and Fratelli are closed.</li><li>Branch names are matched from the data, not named by Phorest.</li><li>The card lists every visit with a till line or a note.</li><li>Till prices start on 23 May 2021.</li><li>Photos, reviews, forms and patch tests were copied from Phorest on 3 Dec 2026.</li><li>They show as tabs on the card when she has any.</li><li>Email shows only when it is a real one.</li><li>DNC: her number is on an opt-out list, or marked do not contact.</li><li>Phorest marketing: Said no means Phorest asked her and she opted out of marketing SMS. Never answered means she was not asked, so Phorest's own opt-out says nothing. It is separate from DNC.</li></ul></div>
   </div>`;
 }
 
@@ -226,6 +234,8 @@ function cbWire() {
   }
   const clr = document.getElementById('cbClear');
   if (clr && !clr.dataset.w) { clr.dataset.w = '1'; clr.addEventListener('click', () => { if (cbT) { cbT.clear(); cbOpen = ''; cbT.apply(); } }); }
+  const az = document.getElementById('cbAz');
+  if (az && !az.dataset.w) { az.dataset.w = '1'; az.addEventListener('click', e => { const b = e.target.closest('[data-az]'); if (b) cbLetter(b.dataset.az); }); }
   if (body && !body.dataset.w) {
     body.dataset.w = '1';
     body.addEventListener('click', cbClick);
@@ -233,6 +243,32 @@ function cbWire() {
       if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('cb-row')) { e.preventDefault(); cbClick(e); }
     });
   }
+}
+
+// A to Z above the heading row (Kate, 26 Dec 2026): a letter is the Name heading's own "starts with" filter, so the server applies it to every client, not only the page on screen.
+function cbLetter(l) {
+  if (!cbT) return;
+  const off = l && l === cbAzOn();   // tapping the lit button again goes back to All
+  delete cbT.f.name;
+  cbT.sort = null;
+  if (!off && l === 'AZ') cbT.sort = { k: 'name', dir: 1 };
+  else if (!off && l) cbT.f.name = { op: 'sw', a: l };
+  cbOpen = ''; CB.page = 0; cbAzPaint();
+  const card = document.getElementById('cbAz').parentElement, top = parseFloat(getComputedStyle(document.getElementById('cbAz')).top) || 0;
+  if (card.getBoundingClientRect().top < top) window.scrollBy(0, card.getBoundingClientRect().top - top);   // from deep in the list, back to the first row
+  cbT.apply();
+}
+// Which button is lit: a letter, A–Z (everyone by name), or '' for All.
+const cbAzOn = () => {
+  const f = cbT && cbT.f.name;
+  if (f) return f.op === 'sw' && !f.vals && /^[A-Z]$/.test(f.a) ? f.a : '?';
+  return cbT && cbT.sort && cbT.sort.k === 'name' && cbT.sort.dir > 0 ? 'AZ' : '';
+};
+function cbAzPaint() {
+  const az = document.getElementById('cbAz'); if (!az) return;
+  az.hidden = CB.legacy;   // without the server filter a letter would only search the page on screen
+  const on = cbAzOn();
+  az.querySelectorAll('[data-az]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.az === on)));
 }
 
 function cbClick(e) {
@@ -412,9 +448,16 @@ function cbkDraw(full) {
   const x = document.querySelector('#cbkDlg [data-close]'); if (x && full && !CBK.keepFocus) x.focus();
 }
 
+// The table's heading row sticks just under the tabs, not at the top of the card where it slid over them (Kate, 26 Dec 2026). The tabs wrap on a phone, so their height is read.
+function cbkFitHead() {
+  const dlg = document.getElementById('cbkDlg'), tabs = document.getElementById('cbkTabs');
+  if (dlg && tabs && tabs.offsetHeight) dlg.style.setProperty('--sx-top', tabs.offsetHeight + 'px');
+}
+window.addEventListener('resize', cbkFitHead);
 function cbkTab() {
   const c = CBK.data, p = document.getElementById('cbkBody'); if (!c || !p) return;
   document.querySelectorAll('#cbkTabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === CBK.tab)));
+  cbkFitHead();
   if (CBK.tab === 'visits') {
     const vs = CBK.visits.slice().sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0) * (CBK.sort === 'new' ? -1 : 1));
     const paidOn = CBK.visits.filter(v => v.lines.length).length, L = CBK.lines;
@@ -591,7 +634,9 @@ function cbFilters(skip) {
   });
   return o;
 }
-const cbSort = () => cbT && cbT.sort ? { k: cbT.sort.k, dir: cbT.sort.dir } : null;
+// No sort picked: All opens newest visit first, not alphabetical (Kate, 26 Dec 2026). A letter stays by name (the server's own order).
+const cbNewest = () => !(cbT && (cbT.sort || cbT.f.name));
+const cbSort = () => cbT && cbT.sort ? { k: cbT.sort.k, dir: cbT.sort.dir } : cbNewest() ? { k: 'lv', dir: -1 } : null;
 const cbListArgs = (q, br, limit, offset) => ({ p_q: q, p_branch: br, p_limit: limit, p_offset: offset, p_sort: cbSort(), p_filters: cbFilters() });
 const cbNoFn = e => !!e && (e.code === 'PGRST202' || e.code === '42883' || /could not find the function|does not exist/i.test(String(e.message || '')));
 const cbRemote = {
@@ -608,7 +653,7 @@ const cbPgTxt = (total, rows) => total
   : '';
 const cbFiltersOn = () => !!(cbT && Object.keys(cbT.f).length);
 const cbMetaTxt = (total, rows) => total
-  ? `${cbNum(CB.page * CB.size + 1)} to ${cbNum(CB.page * CB.size + rows.length)} of ${cbNum(total)} client${total === 1 ? '' : 's'}${CB.legacy ? `. Sort and filters work on the ${cbNum(rows.length)} on this page.` : (cbFiltersOn() ? ', after the heading filters' : '')}`
+  ? `${cbNum(CB.page * CB.size + 1)} to ${cbNum(CB.page * CB.size + rows.length)} of ${cbNum(total)} client${total === 1 ? '' : 's'}${CB.legacy ? `. Sort and filters work on the ${cbNum(rows.length)} on this page.` : (cbFiltersOn() ? ', after the heading filters' : '')}${!CB.legacy && cbNewest() ? ', newest visit first' : ''}`
   : (cbFiltersOn() ? 'No client matches the heading filters.' : '');
 function cbCols() {
   return [
@@ -647,6 +692,7 @@ function cbPaint() {
   const rows = cbData.rows || [], total = Number(cbData.total || 0);
   const to = CB.page * CB.size + rows.length;
   if (meta) meta.textContent = cbMetaTxt(total, rows);
+  cbAzPaint();
   const filtered = cbFiltersOn();
   const clr = document.getElementById('cbClear'); if (clr) clr.hidden = !filtered;
   if (!rows.length && !filtered) { body.innerHTML = `<p class="cb-meta" style="padding:10px 4px">${CB.q ? 'No client matches that.' : 'No clients in this branch.'}</p>`; return; }
@@ -728,7 +774,7 @@ function cbPaint_meta() {   // put the "1 to 10 of N" line back after the export
 function renderClientBook() {
   const el = document.getElementById('clientBookContent');
   if (!el) return;
-  if (!cbLevelOk()) { el.innerHTML = '<div class="cb"><p class="cb-meta" style="padding:20px 0">The Client Book is for Level 6 only.</p></div>'; return; }
+  if (!cbLevelOk()) { el.innerHTML = '<div class="cb"><p class="cb-meta" style="padding:20px 0">The Client Book is for Level 2 and up.</p></div>'; return; }
   try {   // a link from another page (Stripe vs Phorest) arrives as ?view=clientbook&cbq=Name: search that name in all branches, once
     const u = new URL(location.href), n = u.searchParams.get('cbq');
     if (n) { CB.q = n.slice(0, 80); CB.branch = 'all'; CB.page = 0; u.searchParams.delete('cbq'); history.replaceState(null, '', u.pathname + (u.search || '') + u.hash); }

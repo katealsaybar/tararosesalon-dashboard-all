@@ -232,6 +232,13 @@
   [id$="Content"]{padding-left:0!important;padding-right:0!important}
 }
 
+/* The December blast pages sit 2px from the screen edge on a phone (Kate, 22 Dec 2026: "the container is too narrow ... 2 pixels lang across all phone screens").
+   They are frames (hub/dec-*.html), so the frame is pulled out to the screen edges (past the shell's --gut), and the page inside keeps 2px of its own, so the
+   cards start 2px in at every phone width. Only these frames; every other page keeps --gut. */
+@media(max-width:760px){
+  iframe[id^="decFrame-"]{width:calc(100% + 2 * var(--gut))!important;margin-left:calc(0px - var(--gut));margin-right:calc(0px - var(--gut))}
+}
+
 /* Filter chips are toggles too: the same 32px as the segmented switches and the Refine button, with a 44px tap area (Kate, 23 Oct 2026). */
 @media(max-width:760px){
   :root .ll-fchip{min-height:32px!important;padding-top:0;padding-bottom:0;position:relative}

@@ -124,14 +124,14 @@ function drSyncedAt(day) {
   let m = ''; DR.latest.forEach(r => { if (r.date === day && r.synced_at > m) m = r.synced_at; });
   return m;
 }
-function drEffMode(c) { return DR.mode || (c.missing ? 'missing' : 'all'); }
+function drEffMode() { return DR.mode || 'missing'; }   // never pre-pick the choice that saves again (Kate, 22 Dec 2026)
 
 // ── PAINT ────────────────────────────────────────────────────────────────────────────
 function drPaint() {
   const el = document.getElementById('dailyReportsContent'); if (!el) return;
   const keepToast = el.querySelector('.dr-toast');   // a repaint must not throw away the message that is being read
   if (DR.err) { el.innerHTML = '<div class="dr-ask"><h4>' + drEsc(DR.err) + '</h4></div>'; return; }
-  const day = drDay(), sal = drSalons(), c = drCounts(), F = drFull(day), reps = drExpect(day), m = drEffMode(c);
+  const day = drDay(), sal = drSalons(), c = drCounts(), F = drFull(day), reps = drExpect(day), m = drEffMode();
   const overridden = !!DR.day && DR.day !== drHeaderDay();
   // the answer
   let a;
@@ -197,10 +197,10 @@ function drPaint() {
   const bahOff = !sal.includes('BAH');
   const hdr = overridden ? `<p class="dr-sub">Showing <b>${F}</b>, picked from the last 14 days. <button class="dr-lnk" type="button" data-header>Use the header's date instead</button></p>` : '';
   el.innerHTML = `<div class="dr-eyebrow">Tools · Data</div><h2 class="dr-h" style="font-size:30px;margin:4px 0 8px">Daily reports</h2><p class="dr-sub">The daily Phorest numbers, fetched, checked and saved for you. In the cloud, every night, weekends too. ${hdr ? '' : 'Showing <b>' + F + '</b>, the last day of the header\'s Period.'}${bahOff ? ' Bahrain is dimmed: choose All in the header to include it.' : ''}</p>${hdr}
+    <div class="dr-sec"><div class="dr-eyebrow">The answer</div><div class="dr-answer">${a}</div><div class="dr-stats">${stats}</div><div class="dr-pic">${pic}</div></div>
     <div class="dr-why"><div class="dr-why-i"><div class="dr-why-n">01</div><div class="dr-why-t">Why this page</div><div class="dr-why-b">Every page on the dashboard reads yesterday's numbers. They only appear once someone has fetched them from Phorest, checked them and saved them.</div></div>
       <div class="dr-why-i"><div class="dr-why-n">02</div><div class="dr-why-t">Why now</div><div class="dr-why-b">That used to need you at your laptop, every day, weekends included. It now runs in the cloud five times a day, and you step in only when a number needs a second look.</div></div>
       <div class="dr-why-i"><div class="dr-why-n">03</div><div class="dr-why-t">What it changes</div><div class="dr-why-b">The pages never freeze on an old day. In October, Top Clients showed "No data" because the client lines had stopped at 30 Sep.</div></div></div>
-    <div class="dr-sec"><div class="dr-eyebrow">The answer</div><div class="dr-answer">${a}</div><div class="dr-stats">${stats}</div><div class="dr-pic">${pic}</div></div>
     <div class="dr-sec"><div class="dr-eyebrow">Try it</div><h3 class="dr-h">What should the cloud do?</h3><p class="dr-sub">Pick one and press the button. A practice run does everything except save, so it is safe to try.</p><div class="dr-ladder" role="radiogroup" aria-label="What should the cloud do">${ladder}</div>
       <div class="dr-run"><button class="dr-btn big" type="button" id="drGo"${goOff ? ' disabled' : ''}>${goText}</button><span class="dr-notice">${notice}</span></div></div>
     <div class="dr-sec"><div class="dr-eyebrow">How it is worked out</div><h3 class="dr-h">Five steps, with this day's numbers</h3><div class="dr-steps">${stepsHtml}</div></div>

@@ -107,8 +107,13 @@ button:disabled{cursor:default}
 .why-wall-i{display:grid;grid-template-columns:22px minmax(0,1fr);column-gap:6px;padding:7px 0 6px}
 .why-wall-n{grid-row:1/3;font-size:14px;line-height:1.3}
 .why-wall-t{margin:0 0 1px;line-height:1.3}
-.wrap{padding:0 10px 72px}
+.wrap{padding:0 2px 72px}
 .hrb-btnmap .r{grid-template-columns:1fr;gap:2px}}
+/* Kate, 22 Dec 2026: on a phone the side margin is 2px, one number for every phone width (it was 10px here on top of the dashboard's 10px, so cards started about 24px in).
+   The dashboard pulls the frame out to the screen edges, so this 2px is the only margin (css/mobile-late.css). */
+@media (min-width:641px) and (max-width:760px){.wrap{padding-left:2px;padding-right:2px}}
+/* Cards and chips sit at the 2px edge; the plain text lines above them get 8px so they are not cut by the phone's rounded corner. */
+@media (max-width:760px){.nvb-head .eyebrow,.nvb-head h1,.nvb-head .nvb-small,.jn .lbl{padding-left:8px;padding-right:8px}}
 @media (min-width:1100px) and (max-width:1499.98px){
   .hrb{display:grid;grid-template-columns:150px minmax(0,1fr);column-gap:14px}
   .hrb>*{grid-column:2;min-width:0}
@@ -2976,6 +2981,15 @@ function embSync(){
       var r=sc.getBoundingClientRect(),box=sc.parentElement.getBoundingClientRect(),d=Math.max(0,EOFF+14-r.top);
       d=Math.min(d,Math.max(0,box.bottom-r.bottom));
       sc.style.transform=d?'translateY('+Math.round(d)+'px)':'none';
+    }
+    /* Kate, 22 Dec 2026: the On this page row and its buttons stay pinned under the dashboard's bar while the page scrolls. In this frame the dashboard scrolls, not the page,
+       so position:sticky has nothing to stick to; the row is moved the same way as the side list above, and stops where its section ends. */
+    var jr=document.getElementById('jnrail');
+    if(jr&&getComputedStyle(jr).display!=='none'){
+      jr.style.transform='none';
+      var jq=jr.getBoundingClientRect(),jb=jr.parentElement.getBoundingClientRect(),jd=Math.max(0,EOFF-jq.top);
+      jd=Math.min(jd,Math.max(0,jb.bottom-jq.bottom));
+      jr.style.transform=jd?'translateY('+Math.round(jd)+'px)':'none';
     }
   }catch(e){}
 }

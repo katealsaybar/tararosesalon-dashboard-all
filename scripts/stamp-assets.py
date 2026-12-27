@@ -62,9 +62,14 @@ def sources():
                 yield os.path.join(base, name)
 
 
-def frame_stamp():
-    """Stamp the iframe address in the dashboard's index.html from performance/index.html as it stands now. Returns the stale entry, or None."""
-    host, page = os.path.join(ROOT, FRAME_HOST), os.path.join(ROOT, FRAME_PAGE)
+# Kate, 26 Dec 2026: the holiday waiting list frame too. Her browser kept showing the old table for minutes after a deploy (the host caches a page for 10 minutes).
+FRAMES = [(FRAME_HOST, FRAME_PAGE, FRAME_REF),
+          ('index.html', 'hub/holiday-waitlist.html', re.compile(r"(hub/holiday-waitlist\?embed=1&v=)([A-Za-z0-9_.-]+)"))]
+
+
+def frame_stamp(host_rel, page_rel, ref):
+    """Stamp a frame's address in its host page from the framed page as it stands now. Returns the stale entry, or None."""
+    host, page = os.path.join(ROOT, host_rel), os.path.join(ROOT, page_rel)
     if not (os.path.isfile(host) and os.path.isfile(page)):
         return None
     with open(page, 'rb') as f:
@@ -72,13 +77,13 @@ def frame_stamp():
     with open(host, 'rb') as f:
         raw = f.read()
     text = raw.decode('utf-8', 'replace')
-    m = FRAME_REF.search(text)
+    m = ref.search(text)
     if not m or m.group(2) == want:
         return None
     if '--check' not in sys.argv:
         with open(host, 'wb') as f:
-            f.write(FRAME_REF.sub(lambda x: x.group(1) + want, text).encode('utf-8'))
-    return f"{FRAME_HOST}: {FRAME_PAGE} {m.group(2)} -> {want}"
+            f.write(ref.sub(lambda x: x.group(1) + want, text).encode('utf-8'))
+    return f"{host_rel}: {page_rel} {m.group(2)} -> {want}"
 
 
 def main():
@@ -109,10 +114,11 @@ def main():
             with open(src, 'wb') as f:
                 f.write(new.encode('utf-8'))
             changed_files += 1
-    fs = frame_stamp()
-    if fs:
-        stale.append(fs)
-        changed_files += 0 if check else 1
+    for frame in FRAMES:
+        fs = frame_stamp(*frame)
+        if fs:
+            stale.append(fs)
+            changed_files += 0 if check else 1
     if check:
         if stale:
             print(f"STAMP CHECK FAILED ({len(stale)} stale): run  python scripts/stamp-assets.py  and commit it")

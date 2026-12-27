@@ -183,6 +183,15 @@
     revealing = true;
     try { revealPath(act); } finally { revealing = false; try { opened = JSON.parse(snap); } catch (e) {} }
   }
+  // Kate, 26 Dec 2026: the menu lists sections and sub sections only (the pages are the boxes), so light the one that holds the open page.
+  function markHere() {
+    aside.querySelectorAll('.nav-here').forEach(el => { el.classList.remove('nav-here'); el.removeAttribute('aria-current'); });
+    const act = aside.querySelector('.nav-sub.active');
+    if (!act) return;
+    const p = act._navParent, group = act.closest('.nav-group');
+    const here = act._navSubhead || (p && p._navSubhead) || (group && group.querySelector(':scope > .nav-title'));
+    if (here) { here.classList.add('nav-here'); here.setAttribute('aria-current', 'true'); }
+  }
   function revealPath(act) {
     const group = act.closest('.nav-group');
     const title = group && group.querySelector(':scope > .nav-title');
@@ -197,8 +206,10 @@
     window.showView = function () {
       const r = orig.apply(this, arguments);
       revealActive();
+      markHere();
       return r;
     };
   }
   revealActive();
+  markHere();
 })();

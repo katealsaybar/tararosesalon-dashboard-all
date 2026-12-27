@@ -12,12 +12,10 @@ aside.sidebar{padding:28px 18px 18px;gap:0}
 .nav-brand{align-self:center;align-items:center;padding:4px 0 22px}   /* Kate, 6 Oct 2026: centred, as on Team Home */
 .nav-brand .mark{width:140px}
 
-/* ‹ Team Home: the way back out, as text. */
+/* Team Home, Search page, Card view and All pages: plain text links. No back arrow, they are not all "back" (Kate, 22 Dec 2026). */
 aside.sidebar .nav-home{justify-content:flex-start;gap:8px;margin:0 0 24px;padding:4px 0;border-radius:0;
   background:none;box-shadow:none;color:var(--muted);font-size:14.5px;font-weight:400;letter-spacing:0;text-transform:none}
 aside.sidebar .nav-home svg{display:none}
-aside.sidebar .nav-home::before{content:'';width:6px;height:6px;margin-left:2px;border-left:1.6px solid currentColor;
-  border-bottom:1.6px solid currentColor;transform:rotate(45deg)}
 @media(hover:hover){aside.sidebar .nav-home:hover{color:var(--text);box-shadow:none}}
 [data-theme="dark"] aside.sidebar .nav-home{background:none;color:var(--muted)}
 

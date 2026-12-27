@@ -82,6 +82,8 @@ SPECIAL = {'dashboard.js', 'branch-ledger.js', 'team-performance.js'}
 # Scripts that draw no page text of their own, and why. A new script has to land in
 # FILE_VIEWS, SPECIAL or here, or the build fails.
 NOT_PAGES = {
+    'home-boxes.js': 'the All pages box landing: page names from the menu and one line each, no figures',
+    'home-previews.js': 'paths of the sample-data preview pictures for the All pages boxes, no text',
     'dec-qa.js': 'the Quality assurance tab and the enquiry sections inside the hub page Database Blasts, December: Smoothing (counts, chat ratings and, for Levels 3 and 5, client names)',
     'dec-blasts-msgs.js': 'the message wording and artwork shown in the phone on the December blast pages (Database Blasts, December: overview, Blow-dry, Lapsed 999 part 1, Lost 999 part 2, 499 Mix and Match, Gifting); typed text, no figures',
     'blast-checks.js': 'the one tick for the checklists on the December blast pages (kept in this browser only; the checklist wording is in the pages)',
@@ -104,7 +106,7 @@ NOT_PAGES = {
     'sheet-table.js': 'the shared table with Google Sheets heading menus (TRSheet); the words sit in each page file',
     'target-links.js': 'the line that opens How a Target Is Made and the Target Calculator beside every target (Level 3 and 5)',
     'scroll-edges.js': 'edge fade and swipe hint on sideways tables (phone)',
-    'count-up.js': 'headline numbers count up when a section opens',
+    'count-up.js': 'headline numbers count up when a section opens (not loaded since 22 Dec 2026)',
     'drill.js': 'the window that opens the list behind a figure, on every page', 'pulse-drill.js': 'what each Pulse figure opens (staff, day and branch lists, the clients through the door)',
     'pages.js': 'the list of dashboard pages: names, levels, slugs; read by the check below',
     'page-status.js': 'the Under construction / Hidden tag and notice (Hide Pages & Under Construction, Kate 3 Nov 2026)',

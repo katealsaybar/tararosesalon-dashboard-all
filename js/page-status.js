@@ -95,7 +95,9 @@
     var target = document.getElementById('view-' + view), el = target && target.parentNode ? window.trsDatesLine(view) : null;
     if (!el) return;
     // Called after trsStatusBanner, so inserting just before the page's block puts it after the status notice: the notice stays first under the header.
-    target.parentNode.insertBefore(el, target);
+    // Kate, 26 Dec 2026: on a computer the waiting list shows its dates under the list, so the list starts higher.
+    var below = view === 'waitlist' && window.matchMedia && matchMedia('(min-width:761px)').matches;
+    target.parentNode.insertBefore(el, below ? target.nextSibling : target);
   };
   // The notice itself, for a page that is not a dashboard view (the Complaints Pipeline page puts it above its own content); null when the id is live.
   window.trsStatusNotice = function (id) {

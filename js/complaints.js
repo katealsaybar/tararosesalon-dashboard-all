@@ -159,6 +159,7 @@ function cqCss() {
     .cq-intro b{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
     .cq-link{background:none;border:0;padding:0;font:inherit;font-weight:600;text-decoration:underline;color:inherit;cursor:pointer}
     @media (max-width:900px){.cq-intro{grid-template-columns:minmax(0,1fr)}}
+    @media (max-width:760px){.cq-intro p:not(:last-child){display:none}}   /* a phone shows what to do; the two explaining lines are in Why this page (Kate, 22 Dec 2026) */
     /* The archive rows (Kate, 12 Nov 2026): three columns only. */
     .cq-t.cq-arc td:first-child{border-left:5px solid transparent}
     .cq-t.cq-arc tr.cq-row.p-high td:first-child{border-left-color:#E0674F}

@@ -247,9 +247,9 @@
     </div>
   </form>
   <nav class="sr-day" id="srDay" aria-label="Your day"></nav>
-  <div class="sr-allrow hide" id="srAll"><a class="sr-btn" href="/hub/">All pages</a></div>
+  <div class="sr-allrow hide" id="srAll"><a class="sr-btn" href="/hub/">Team Home</a></div>
   <nav class="sr-doors" id="srDoors" aria-label="Where to go">
-    <a class="sr-door hide" data-d="dash" href="/?view=dashboard"><span class="sr-di" style="--c:var(--accent-lavender)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><b>Dashboard</b><span class="sr-dt">Read the numbers</span></a>
+    <a class="sr-door hide" data-d="dash" href="/?view=home"><span class="sr-di" style="--c:var(--accent-lavender)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><b>Dashboard</b><span class="sr-dt">Read the numbers</span></a>
     <a class="sr-door hide" data-d="kb" href="/hub/"><span class="sr-di" style="--c:var(--accent-butter)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 8h7"/></svg></span><b>Knowledge Base</b><span class="sr-dt">Read and learn</span></a>
     <a class="sr-door hide" data-d="tools" href="/hub/"><span class="sr-di" style="--c:var(--accent-coral)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></span><b>Tools</b><span class="sr-dt">Approve, send, record</span></a>
     <a class="sr-door" data-d="hub" href="/hub/"><span class="sr-di" style="--c:var(--accent-mint)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><b>Team Home</b><span class="sr-dt">Favourites and every shortcut</span></a>
@@ -295,10 +295,10 @@ document.getElementById('srForm').addEventListener('submit', function (e) { e.pr
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0"></script>
 <script src="/js/auth.js?v=3823f956"></script>
 <!-- The list of dashboard pages: names, levels, icons. The same list the dashboard reads. -->
-<script src="/js/pages.js?v=b92379d1"></script>
+<script src="/js/pages.js?v=7f80549d"></script>
 <!-- Team Home's own script: the sign-in check, the icons and the stars. It draws no header here (no #kbHead). -->
 <script src="/js/voice-mic.js?v=62fac83a"></script>
-<script src="/hub/hub.js?v=78e9be43"></script>
+<script src="/hub/hub.js?v=f5de966d"></script>
 <script>
 (async function () {
   // Signed in and on a list, as Team Home checks it; anyone else is sent to the sign-in card
@@ -386,9 +386,9 @@ document.getElementById('srForm').addEventListener('submit', function (e) { e.pr
       prices:  { t: 'Price list', d: 'Every service and price.', i: 'tag', c: 'butter', k: 'price-list' },
       desk:    { t: 'Front desk manual', d: 'Booking, deposits and cancellations.', i: 'book', c: 'butter', k: 'front-desk' },
       calls:   { t: 'Call scripts', d: 'What to say on a call or WhatsApp.', i: 'phone', c: 'lavender', k: 'call-centre' },
-      today:   { t: 'Today’s numbers', d: 'How is the day going?', i: 'clock', c: 'butter', v: 'dailyperf' },
-      actuals: { t: 'Targets', d: 'Are we on target this month?', i: 'target', c: 'lavender', k: 'today-actuals' },
-      complaints: { t: 'Complaints', d: 'What still needs a reply.', i: 'note', c: 'coral', k: 'clients-complaints' },
+      today:   { t: 'Daily numbers', d: 'Each salon, day by day.', i: 'clock', c: 'butter', v: 'dailyperf' },
+      actuals: { t: 'Targets', d: 'This month so far, by salon.', i: 'target', c: 'lavender', k: 'today-actuals' },
+      complaints: { t: 'Complaints', d: 'Open ones and past notes.', i: 'note', c: 'coral', k: 'clients-complaints' },
       lost:    { t: 'Lost clients', d: 'Who to win back.', i: 'back', c: 'mint', v: 'lostclients' },
       team:    { t: 'Team performance', d: 'Podium race and staff pages.', i: 'trophy', c: 'butter', k: 'numbers-team' },
       pulse:   { t: 'Organisation Pulse', d: 'How the group is doing.', i: 'chart', c: 'lavender', k: 'dashboards' },
