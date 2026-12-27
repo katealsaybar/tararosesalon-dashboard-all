@@ -44,7 +44,7 @@ html.mx-embed #wlApp h1,html.mx-embed #wlApp .sub{display:none}
 @media (max-width:760px){#wlApp .years button{min-height:44px}}
 #wlApp .years button[aria-pressed="true"]{background:var(--accent-mint,#99F6E4);border-color:var(--accent-mint,#99F6E4);color:#1A1A1A}
 @media (hover:hover){#wlApp .years button:hover{border-color:var(--accent)}}
-#wlApp .tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0 0 14px;padding:6px 6px 0}
+#wlApp .tiles{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin:0 0 14px;padding:6px 6px 0}
 #wlApp .tile{display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:80px;text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 14px;cursor:pointer;
   transition:transform .15s,box-shadow .15s,border-color .15s}
 #wlApp .tile b{font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
@@ -213,6 +213,18 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
 #wlApp .tns textarea{box-sizing:border-box;display:block;width:100%;min-height:80px;margin:0 0 8px;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--surface2);color:var(--text);font:16px/1.4 'Inter',system-ui,sans-serif}
 #wlApp .tns .lk{min-height:44px;border:0;background:none;padding:0 10px 0 0;font-size:13.5px;font-weight:600;text-decoration:underline;cursor:pointer}
 #wlApp .tns summary{min-height:44px;line-height:44px;cursor:pointer;font-weight:600}
+/* Kate, 27 Dec 2026: two more statuses, Ongoing convo (teal) and Waiting for reply (orange), chip and row like the others (migrations/holiday_waitlist_statuses.sql). */
+#wlApp{--convo:#0B5F6B;--convo-bg:rgba(8,145,178,.15);--wait:#9A3412;--wait-bg:rgba(234,88,12,.15)}
+:root[data-theme="dark"] #wlApp{--convo:#7fe3f2;--convo-bg:rgba(34,211,238,.20);--wait:#fdba8c;--wait-bg:rgba(249,115,22,.24)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #wlApp{--convo:#7fe3f2;--convo-bg:rgba(34,211,238,.20);--wait:#fdba8c;--wait-bg:rgba(249,115,22,.24)}}
+#wlApp .st.s-convo{background:var(--convo-bg);color:var(--convo)}
+#wlApp .st.s-waiting{background:var(--wait-bg);color:var(--wait)}
+#wlTbl tbody tr:has(.st.s-convo) td{background-image:linear-gradient(var(--convo-bg),var(--convo-bg))}
+#wlTbl tbody tr:has(.st.s-waiting) td{background-image:linear-gradient(var(--wait-bg),var(--wait-bg))}
+@media (max-width:760px){#wlTbl tbody tr:has(.st.s-convo){background:var(--convo-bg)}#wlTbl tbody tr:has(.st.s-waiting){background:var(--wait-bg)}}
+@media (min-width:761px){#wlApp .how .grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:761px) and (max-width:1080px){#wlApp .tiles{grid-template-columns:repeat(4,minmax(0,1fr))}#wlApp .tiles .tile:last-child{grid-column:span 2}}
+@media (max-width:760px){#wlApp .tiles .tile:last-child{grid-column:1/-1}}
 @media print{#wlApp .bar,#wlApp .acts,#wlApp .tiles,#wlApp .sx-pg{display:none}}
 </style>
 </head>
@@ -231,7 +243,7 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); };
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  var STT = {todo: 'To call', called: 'Called', booked: 'Booked', noans: 'No answer'};
+  var STT = {todo: 'To call', called: 'Called', convo: 'Ongoing convo', waiting: 'Waiting for reply', booked: 'Booked', noans: 'No answer'};
   // Kate, 26 Dec 2026: the Client Book match (waitlist_list sends yes, unsure or no; migrations/holiday_waitlist_match.sql).
   var MT = {yes: 'Matched', unsure: 'Check', no: 'Not found'};
   function mtText(w) { return MT[w.match] || 'Not read'; }
@@ -311,6 +323,8 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
       '<details class="how" open><summary><h2>How this is counted</h2></summary><div class="grid">' +
       '<div class="card"><span class="st s-todo">To call</span><p>Nobody has marked her yet.</p></div>' +
       '<div class="card"><span class="st s-called">Called</span><p>We rang. Waiting for her to <b>confirm</b>.</p></div>' +
+      '<div class="card"><span class="st s-convo">Ongoing convo</span><p>We are <b>talking</b> with her now. Not booked yet.</p></div>' +
+      '<div class="card"><span class="st s-waiting">Waiting for reply</span><p>We messaged her. <b>Her turn</b> to answer.</p></div>' +
       '<div class="card"><span class="st s-booked">Booked</span><p>The call centre <b>booked</b> her.</p></div>' +
       '<div class="card"><span class="st s-noans">No answer</span><p>After <b>two tries</b>. If she sends the form again, she goes back to To call.</p></div>' +
       '</div><ul class="facts"><li><b>1 phone number = 1 request.</b> Sent twice? We keep the newest details and tag it, like "sent 2x".</li>' +
@@ -337,9 +351,9 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
       ]});
   }
   function draw() {
-    var b = base(), n = b.length, c = {todo: 0, called: 0, booked: 0, noans: 0};
+    var b = base(), n = b.length, c = {todo: 0, called: 0, convo: 0, waiting: 0, booked: 0, noans: 0};
     b.forEach(function (w) { c[w.status]++; });
-    $('#wlTiles').innerHTML = tile('todo', c.todo, 'To call', c.todo + ' of ' + n, true) + tile('called', c.called, 'Called', c.called + ' of ' + n, false) + tile('booked', c.booked, 'Booked', c.booked + ' of ' + n, false) + tile('noans', c.noans, 'No answer', c.noans + ' of ' + n, false) + tile('all', n, 'All requests', Q ? 'matching your search' : YEAR !== 'all' ? 'received in ' + YEAR : 'everyone who sent the form', false);
+    $('#wlTiles').innerHTML = tile('todo', c.todo, 'To call', c.todo + ' of ' + n, true) + tile('called', c.called, 'Called', c.called + ' of ' + n, false) + tile('convo', c.convo, 'Ongoing convo', c.convo + ' of ' + n, false) + tile('waiting', c.waiting, 'Waiting for reply', c.waiting + ' of ' + n, false) + tile('booked', c.booked, 'Booked', c.booked + ' of ' + n, false) + tile('noans', c.noans, 'No answer', c.noans + ' of ' + n, false) + tile('all', n, 'All requests', Q ? 'matching your search' : YEAR !== 'all' ? 'received in ' + YEAR : 'everyone who sent the form', false);
     var a = $('#wlAsof'); if (a) a.textContent = 'As of ' + fdtY(LOADED) + ' (Dubai time). Newest request received ' + (W.length ? fdtY(W[0].received_at) : 'none') + '.';
     $('#wlYears').innerHTML = years(); $('#wlYears').classList.toggle('one', $('#wlYears').querySelectorAll('button').length < 3);
     T.page = 0; T.draw(); det();
@@ -384,7 +398,7 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
       '<dt>Service</dt><dd>' + esc(w.service || 'Not said') + ' with ' + esc(w.stylist || 'any stylist') + '</dd><dt>Wants</dt><dd>' + esc(w.wants || 'Not said') + '</dd><dt>Notes</dt><dd>' + esc(w.notes || 'None') + '</dd>' +
       '<dt>Received</dt><dd>' + esc(fdtY(w.received_at)) + (w.times_sent > 1 ? ' (sent ' + w.times_sent + ' times, first on ' + esc(fdtY(w.first_at)) + ')' : '') + '</dd>' +
       '<dt>Last change</dt><dd>' + (w.status_by ? esc(STT[w.status] + ' by ' + w.status_by + ', ' + fdtY(w.status_at)) : 'Nobody has marked it yet') + '</dd></dl>' +
-      '<div class="acts"><button class="btn" type="button" data-do="called">Mark called</button><button class="btn pri" type="button" data-do="booked">Mark booked</button><button class="btn" type="button" data-do="noans">No answer</button><button class="btn" type="button" data-do="todo">Back to To call</button><span style="flex:1"></span><button class="btn" type="button" data-do="close">Close</button></div>' + notesBox(w) + '</section>';
+      '<div class="acts"><button class="btn" type="button" data-do="called">Mark called</button><button class="btn" type="button" data-do="convo">Ongoing convo</button><button class="btn" type="button" data-do="waiting">Waiting for reply</button><button class="btn pri" type="button" data-do="booked">Mark booked</button><button class="btn" type="button" data-do="noans">No answer</button><button class="btn" type="button" data-do="todo">Back to To call</button><span style="flex:1"></span><button class="btn" type="button" data-do="close">Close</button></div>' + notesBox(w) + '</section>';
   }
   async function setStatus(st, id) {
     try {

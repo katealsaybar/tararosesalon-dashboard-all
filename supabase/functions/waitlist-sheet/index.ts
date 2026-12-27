@@ -6,7 +6,7 @@
 // Nothing is written and nothing about a client is logged.
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 
-const STATUS: Record<string, string> = { todo: 'To call', called: 'Called', booked: 'Booked', noans: 'No answer' };
+const STATUS: Record<string, string> = { todo: 'To call', called: 'Called', convo: 'Ongoing convo', waiting: 'Waiting for reply', booked: 'Booked', noans: 'No answer' };
 
 const when = (ts: string | null) =>
   ts ? new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dubai', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(ts)) : '';
