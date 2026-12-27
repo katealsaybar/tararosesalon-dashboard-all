@@ -95,6 +95,12 @@ html.mx-embed #wlApp .btn.pri{background:var(--text);color:var(--bg);border-colo
 #wlApp .st.m-yes{background:var(--myes-bg);color:var(--myes)}
 #wlApp .st.m-unsure{background:var(--mun-bg);color:var(--mun)}
 #wlApp .st.m-no{background:var(--mno-bg);color:var(--mno)}
+/* Kate, 27 Dec 2026: an (i) beside each Client Book pill says why it reads that way. Hover or focus on a computer, tap on a phone. */
+#wlApp .ibw{display:inline-block;white-space:nowrap}
+#wlApp .ib{position:relative;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-left:6px;padding:0;border:1.5px solid currentColor;border-radius:50%;background:none;color:var(--muted);font:italic 700 13px/1 Georgia,serif;cursor:pointer;vertical-align:middle}
+#wlApp .ib::before{content:"";position:absolute;inset:-6px}
+@media (max-width:760px){#wlApp .ib::before{inset:-12px}}
+#wlApp .ibt{position:fixed;z-index:70;box-sizing:border-box;width:260px;max-width:calc(100vw - 16px);padding:10px 12px;border-radius:10px;background:#2D2E37;color:#fff;border:1px solid rgba(255,255,255,.18);box-shadow:0 8px 24px -8px rgba(0,0,0,.5);font-size:13px;line-height:1.45}
 #wlApp .mon{display:block;font-size:12px;color:var(--muted);margin-top:3px}
 #wlApp .cbl{display:block;font-size:13px;font-weight:600;color:inherit;text-underline-offset:3px}
 @media (max-width:760px){#wlApp .cbl{min-height:44px;line-height:44px}}
@@ -249,12 +255,37 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
   function mtText(w) { return MT[w.match] || 'Not read'; }
   function mtCell(w) {
     if (!MT[w.match]) return '-';
-    var h = '<span class="st m-' + w.match + '">' + MT[w.match] + '</span>';
+    var h = '<span class="ibw"><span class="st m-' + w.match + '">' + MT[w.match] + '</span><button type="button" class="ib" data-why="' + esc(mtWhy(w)) + '" aria-label="Why ' + MT[w.match] + ', ' + esc(w.name) + '">i</button></span>';
     if (w.match_on) h += '<small class="mon">same ' + esc(w.match_on) + '</small>';
     // The Client Book name arrives for Level 5 only; it opens her Client Book in its own window.
     if (w.cb_name) h += '<a class="cbl" href="/?view=clientbook&amp;cbq=' + encodeURIComponent(w.cb_phone || w.cb_name) + '" target="trsClientBook" rel="noopener">' + esc(w.cb_name) + '</a>';
     return h;
   }
+  // Kate, 27 Dec 2026: why the pill says what it says (the rules are in migrations/holiday_waitlist_match.sql).
+  function mtWhy(w) {
+    var same = w.match_on ? ' Same here: ' + w.match_on + '.' : '';
+    if (w.match === 'yes') return 'Matched: at least two of name, phone and email are the same as one client in Client Book.' + same;
+    if (w.match === 'unsure') return 'Check: only one thing points to a client in Client Book.' + same + ' Make sure it is the same person before you use that record.';
+    return 'Not found: no client in Client Book has this phone or email, and the name alone does not point to just one client.';
+  }
+  var TIP = null, TIPY = 0;
+  function tipOff() { if (!TIP) return; var x = $('#wlIbt'); if (x) x.remove(); TIP.removeAttribute('aria-describedby'); TIP = null; }
+  function tipOn(b) {
+    if (TIP === b) return; tipOff(); TIP = b; TIPY = b.getBoundingClientRect().top;
+    var x = document.createElement('div'); x.id = 'wlIbt'; x.className = 'ibt'; x.setAttribute('role', 'tooltip'); x.textContent = b.dataset.why; $('#wlApp').appendChild(x); b.setAttribute('aria-describedby', 'wlIbt');
+    var r = b.getBoundingClientRect(), vw = document.documentElement.clientWidth, below = r.bottom + 8;
+    x.style.left = Math.max(8, Math.min(vw - x.offsetWidth - 8, r.left + r.width / 2 - x.offsetWidth / 2)) + 'px';
+    x.style.top = (below + x.offsetHeight > window.innerHeight - 8 ? r.top - x.offsetHeight - 8 : below) + 'px';
+  }
+  function ibOf(e) { return e.target.closest && e.target.closest('.ib'); }
+  document.addEventListener('click', function (e) { var b = ibOf(e); if (b) tipOn(b); else if (!e.target.closest || !e.target.closest('.ibt')) tipOff(); });
+  document.addEventListener('pointerover', function (e) { if (e.pointerType !== 'mouse') return; var b = ibOf(e); if (b) tipOn(b); });
+  document.addEventListener('pointerout', function (e) { if (e.pointerType === 'mouse' && ibOf(e)) tipOff(); });
+  document.addEventListener('focusin', function (e) { var b = ibOf(e); if (b) tipOn(b); });
+  document.addEventListener('focusout', function (e) { if (ibOf(e)) tipOff(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') tipOff(); });
+  // A scroll that moves the (i) closes the note; one that leaves it where it is does not.
+  window.addEventListener('scroll', function () { if (TIP && Math.abs(TIP.getBoundingClientRect().top - TIPY) > 4) tipOff(); }, true);
   var AT = 0, VIA = '.namebtn';
   var NOTES = [], DRAFT = '', EDIT = null, RM = null;
   var W = [], FILT = 'all', Q = '', OPEN = null, T = null, LOADED = null, SHEET = null, YEAR = 'all', SALON = 'all', ORDER = 'new';
