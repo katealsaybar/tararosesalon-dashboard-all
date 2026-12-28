@@ -65,6 +65,9 @@ const LOGO = "https://trk-salon-os.com/assets/email-logo-tp.png";
 const PORTAL = "trk-salon-os.com/upload/";
 // The months whose payslip email also welcomes people and asks them to sign in (Kate, 30 Oct 2026: "for October 2026 send tho").
 const WELCOME_MONTHS = new Set(["2026-10"]);
+// The months whose email is the payslip only, for everyone: no target, win, tip, Podium place or branch totals (Kate, 28 Dec 2026: December goes out
+// before the month has ended, so those numbers would be unfinished).
+const PAYSLIP_ONLY_MONTHS = new Set(["2026-12"]);
 // The months whose payslip email also invites the person to the team (mirror) survey, with her own link (Kate, 1 Dec 2026). The link carries `?staff=<code>`,
 // the Tally hidden field `staff`, so each answer says who it came from and the Done / Pending tracker and the WhatsApp templates use the same value.
 // The code is the one on Kate's survey roster (the Tally Mirror Survey sheet). It is kept in the database (staff_survey_codes, joined to staff_phones by email) and the
@@ -412,6 +415,7 @@ Tara Rose Salons Accounts`;
 async function emailParts(p: Person, month: string): Promise<EmailParts> {
   const first = p.name.split(" ")[0], mon = label(month, { month: "long" }), welcome = WELCOME_MONTHS.has(month);
   const survey = SURVEY_MONTHS.has(month) ? await surveyLink(p) : null;
+  if (PAYSLIP_ONLY_MONTHS.has(month)) return plainParts({ first, mon, hasSlip: !!p.slip, role: p.role, welcome, survey });
   if (p.kind === "other") {
     const bs = branchesFor(p.role, p.position);
     const branch = bs.length ? branchParts(await branchPerfs(bs, month), mon) : null;
@@ -434,6 +438,7 @@ async function emailFor(p: Person, month: string) {
 function samplePreview(role: Role, month: string): EmailParts {
   const mon = label(month, { month: "long" }), welcome = WELCOME_MONTHS.has(month);
   const survey = SURVEY_MONTHS.has(month) ? `${SURVEY_URL}?staff=sample-name` : null;
+  if (PAYSLIP_ONLY_MONTHS.has(month)) return plainParts({ first: "Sample", mon, hasSlip: true, role, welcome, survey });
   if (role === "stylist" || role === "beautician") {
     const hair = role === "stylist";
     return stylistParts({
