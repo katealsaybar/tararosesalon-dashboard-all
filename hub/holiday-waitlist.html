@@ -240,7 +240,6 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
   <p class="sub">Clients who asked for a January booking while the salons are closed. Tap a name, ring her, then mark the result.</p>
   <div id="wlBody"><div class="msg">Loading the waiting list...</div></div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/auth.js"></script>
 <script src="/js/sheet-table.js"></script>
 <script>
@@ -305,6 +304,30 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
   if (EMB) { try { parent.addEventListener('scroll', embSync, {passive: true}); parent.addEventListener('resize', embSync); } catch (e) {} embSync(); }
 
   function sb() { return window.TRSAuth.client(); }
+  // Kate, 28 Dec 2026: "pa fix ako beh ang tagal mag load". This page used to fetch its own copy of the database library before it asked for anything, and if that
+  // copy was slow or failed on a phone it said Loading for good. Inside the dashboard it now uses the dashboard's own signed-in connection; opened by itself it
+  // fetches the same copy the dashboard uses. Every wait has a limit, then a Try again button.
+  var LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0', TRIES = 0;
+  function late(p, ms) { var h; return Promise.race([Promise.resolve(p), new Promise(function (ok, no) { h = setTimeout(function () { no(new Error('timed out')); }, ms); })]).finally(function () { clearTimeout(h); }); }
+  function lib() {
+    if (window.__trsSb || window.supabase) return Promise.resolve();
+    if (EMB) { try { var c = parent.TRSAuth && parent.TRSAuth.client(); if (c && c.auth && c.rpc) { window.__trsSb = c; return Promise.resolve(); } } catch (e) {} }
+    return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = LIB + (TRIES++ ? '?try=' + TRIES : ''); s.onload = ok; s.onerror = function () { s.remove(); no(new Error('library')); }; document.head.appendChild(s); });
+  }
+  function failed(e) {
+    var f = friendly(e.message);
+    $('#wlBody').innerHTML = '<div class="msg err">' + esc(f.t) + (f.k === 'err' ? '<br><button class="btn" type="button" id="wlRetry" style="margin-top:8px">Try again</button>' : '') + '</div>';
+  }
+  async function start() {
+    $('#wlBody').innerHTML = '<div class="msg">Loading the waiting list...</div>';
+    try {
+      await late(lib(), 15000);
+      // Signed in is enough here; the database decides who may read. Not TRSAuth.guard(): it lets in the dashboard list only, and would loop Reception and Call Centre.
+      var r = await late(sb().auth.getSession(), 10000);
+      if (!r.data.session) { location.replace('/?next=' + encodeURIComponent(location.pathname)); return; }
+    } catch (e) { failed(e); return; }
+    load(false);
+  }
   function friendly(m) {
     m = String(m || '');
     if (/Could not find the function|schema cache|does not exist/i.test(m)) return {k: 'off', t: 'The waiting list is not switched on yet. Nothing has been saved, so there is nothing to show. Tell Kate.'};
@@ -313,15 +336,16 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
   }
   async function load(keep) {
     try {
-      var r = await sb().rpc('waitlist_list');
+      // The three questions go out together; the notes and the sheet link never hold the list back for more than 6 seconds.
+      var side = function (n) { return late(sb().rpc(n), 6000).catch(function () { return {error: true}; }); };
+      var got = await Promise.all([late(sb().rpc('waitlist_list'), 15000), side('waitlist_notes'), side('waitlist_sheet_url')]), r = got[0], nt = got[1], u = got[2];
       if (r.error) throw new Error(r.error.message);
       W = Array.isArray(r.data) ? r.data : [];
       LOADED = new Date();
-      try { var nt = await sb().rpc('waitlist_notes'); if (!nt.error && Array.isArray(nt.data)) NOTES = nt.data; } catch (e3) {}
-      try { var u = await sb().rpc('waitlist_sheet_url'); SHEET = /^https:\/\/docs\.google\.com\//.test(u.data || '') ? u.data : null; } catch (e2) { SHEET = null; }
+      if (!nt.error && Array.isArray(nt.data)) NOTES = nt.data;
+      if (!u.error) SHEET = /^https:\/\/docs\.google\.com\//.test(u.data || '') ? u.data : null;
     } catch (e) {
-      var f = friendly(e.message);
-      $('#wlBody').innerHTML = '<div class="msg err">' + esc(f.t) + (f.k === 'err' ? '<br><button class="btn" type="button" id="wlRetry" style="margin-top:8px">Try again</button>' : '') + '</div>';
+      failed(e);
       return false;
     }
     if (keep && T) draw(); else shell();
@@ -495,7 +519,7 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
     if (t.dataset && t.dataset.year) { YEAR = t.dataset.year; draw(); return; }
     if (t.id === 'wlClear') { T.clear(); FILT = 'all'; YEAR = 'all'; SALON = 'all'; ORDER = 'new'; var sl = $('#wlSalon'); if (sl) sl.value = 'all'; var so = $('#wlOrder'); if (so) so.value = 'new'; Q = ''; var qi = $('#wlQ'); if (qi) qi.value = ''; draw(); return; }
     if (t.id === 'wlRefresh') { load(true).then(function (ok) { if (ok) toast('Refreshed'); }); return; }
-    if (t.id === 'wlRetry') { load(false); return; }
+    if (t.id === 'wlRetry') { start(); return; }
     if (t.id === 'wlCsv') csv();
     if (t.id === 'wlXlsx') xlsx();
   });
@@ -504,11 +528,7 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
   document.addEventListener('input', function (e) { if (e.target.id === 'wlQ') { Q = e.target.value; draw(); } else if (e.target.id === 'wlNote') DRAFT = e.target.value; });
   document.addEventListener('change', function (e) { if (e.target.id === 'wlSalon') { SALON = e.target.value; draw(); } else if (e.target.id === 'wlOrder') { ORDER = e.target.value; draw(); } });
   document.addEventListener('visibilitychange', function () { if (!document.hidden && LOADED && new Date() - LOADED > 120000) load(true); });
-  // Signed in is enough here; the database decides who may read. Not TRSAuth.guard(): it lets in the dashboard list only, and would loop Reception and Call Centre.
-  TRSAuth.client().auth.getSession().then(function (r) {
-    if (!r.data.session) { location.replace('/?next=' + encodeURIComponent(location.pathname)); return; }
-    load(false);
-  }, function () { load(false); });
+  start();
 })();
 </script>
 </body>
