@@ -115,6 +115,13 @@ html.mx-embed #wlApp .btn.pri{background:var(--text);color:var(--bg);border-colo
 /* Kate, 26 Dec 2026: inside the dashboard the frame is as tall as the whole page, so a sticky heading row has nothing to stick to. embSync() moves it down instead (--wl-pin). */
 html.mx-embed #wlApp .sx-wrap.sc{max-height:none}
 html.mx-embed #wlTbl thead th{transform:translateY(var(--wl-pin,0px))}
+/* Kate, 29 Dec 2026: opened by itself (Call Centre, who have no dashboard login) it looks like the dashboard view: full width, and the table runs down the
+   page instead of sitting in a short scrolling box. Here and in the dashboard the box still scrolls sideways, so the last column can be reached; embSync()
+   keeps the heading row at the top of the screen. */
+html:not(.mx-embed) #wlApp{max-width:none;padding-left:16px;padding-right:16px}
+html:not(.mx-embed) #wlApp .sx-wrap.sc{max-height:none}
+@media (min-width:761px){html #wlApp .sx-wrap{overflow-x:auto;overflow-y:hidden}html #wlTbl thead th{position:relative;top:auto;transform:translateY(var(--wl-pin,0px));z-index:3}}
+@media (max-width:760px){html:not(.mx-embed) #wlApp{padding-left:10px;padding-right:10px}}
 /* Kate, 26 Dec 2026: the Rows picker and the counting notes in the brand look, short enough to scan. */
 #wlApp .sx-pgr{position:relative;font-weight:600}
 #wlApp .sx-pgr select{-webkit-appearance:none;appearance:none;min-height:44px;border:1px solid var(--border);border-radius:999px;padding:0 36px 0 16px;background:var(--surface);color:var(--text);font-size:16px;font-weight:600;cursor:pointer}
@@ -338,11 +345,12 @@ html.mx-embed #wlApp .tabs{position:relative;bottom:auto;transform:translateY(va
   function toast(m) { var t = $('#wlToast'); if (!t) { t = document.createElement('div'); t.id = 'wlToast'; t.className = 'toast'; t.setAttribute('role', 'status'); $('#wlApp').appendChild(t); } t.textContent = m; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(function () { t.hidden = true; }, 2600); }
 
   var EMB = false; try { EMB = document.documentElement.classList.contains('mx-embed') && !!window.frameElement && parent !== window; } catch (e) {}
-  function embSync() { if (!EMB) return; try { var P = parent, bar = parseFloat(P.getComputedStyle(P.document.documentElement).getPropertyValue('--topbar-cond-h')) || parseFloat(P.getComputedStyle(P.document.body).getPropertyValue('--topbar-cond-h')) || 104, top = Math.max(0, bar - window.frameElement.getBoundingClientRect().top); document.documentElement.style.setProperty('--emb-top', top + 'px'); pinHead(top); pinTabs(P, top); } catch (e) {} }
+  function embSync() { if (!EMB) { pinHead(0); return; } try { var P = parent, bar = parseFloat(P.getComputedStyle(P.document.documentElement).getPropertyValue('--topbar-cond-h')) || parseFloat(P.getComputedStyle(P.document.body).getPropertyValue('--topbar-cond-h')) || 104, top = Math.max(0, bar - window.frameElement.getBoundingClientRect().top); document.documentElement.style.setProperty('--emb-top', top + 'px'); pinHead(top); pinTabs(P, top); } catch (e) {} }
   // The heading row follows the dashboard's top bar, and stops above the last row. On a phone there is no heading row (each request is a card).
   function pinHead(top) { var t = $('#wlTbl'), h = t && t.tHead; if (!h) return; var room = t.offsetHeight - h.offsetHeight * 2; t.style.setProperty('--wl-pin', (h.offsetHeight ? Math.max(0, Math.min(room, top - t.getBoundingClientRect().top)) : 0) + 'px'); }
   function pinTabs(P, top) { var b = $('#wlTabs'), t = $('#wlTbl'); if (!b || !t) return; var cur = parseFloat(b.style.getPropertyValue('--wl-tabs')) || 0, r = b.getBoundingClientRect(), seen = P.innerHeight - window.frameElement.getBoundingClientRect().top, up = Math.min(0, seen - (r.bottom - cur)), room = t.getBoundingClientRect().top + 90 - (r.top - cur); b.style.setProperty('--wl-tabs', Math.min(0, Math.max(up, room)) + 'px'); }
   if (EMB) { try { parent.addEventListener('scroll', embSync, {passive: true}); parent.addEventListener('resize', embSync); } catch (e) {} embSync(); }
+  else { addEventListener('scroll', embSync, {passive: true}); addEventListener('resize', embSync); }
 
   TAB = linkTab();
   function sb() { return window.TRSAuth.client(); }
@@ -360,6 +368,19 @@ html.mx-embed #wlApp .tabs{position:relative;bottom:auto;transform:translateY(va
     var f = friendly(e.message);
     $('#wlBody').innerHTML = '<div class="msg err">' + esc(f.t) + (f.k === 'err' ? '<br><button class="btn" type="button" id="wlRetry" style="margin-top:8px">Try again</button>' : '') + '</div>';
   }
+  // Kate, 29 Dec 2026: whoever has a dashboard login (reception up) sees the list inside the dashboard, not on this page by itself. Call Centre have none, so they
+  // stay here, and so does View as one of those staff views (the dashboard would only send it back). If the question cannot be answered, the page just loads.
+  async function toDashboard() {
+    if (window.top !== window || document.documentElement.classList.contains('mx-embed')) return false;
+    try {
+      var va = JSON.parse(localStorage.getItem('trs-viewas') || 'null');
+      if (va && va.level === 1 && va.dept && va.dept !== 'Front Desk') return false;
+      if (!(await late(TRSAuth.role(), 8000))) return false;
+      var q = new URLSearchParams(location.search).get('salon');
+      location.replace('/?view=waitlist' + (q ? '&salon=' + encodeURIComponent(q) : ''));
+      return true;
+    } catch (e) { return false; }
+  }
   async function start() {
     $('#wlBody').innerHTML = '<div class="msg">Loading the waiting list...</div>';
     try {
@@ -368,6 +389,7 @@ html.mx-embed #wlApp .tabs{position:relative;bottom:auto;transform:translateY(va
       var r = await late(sb().auth.getSession(), 10000);
       if (!r.data.session) { location.replace('/?next=' + encodeURIComponent(location.pathname + location.search)); return; }
     } catch (e) { failed(e); return; }
+    if (await toDashboard()) return;
     load(false);
   }
   function friendly(m) {
@@ -395,6 +417,11 @@ html.mx-embed #wlApp .tabs{position:relative;bottom:auto;transform:translateY(va
   }
 
   function viewingAs() { try { return !!localStorage.getItem('trs-viewas'); } catch (e) { return false; } }
+  // Kate, 29 Dec 2026: the same phone number is already one request; this catches the same client writing from another number (same email, or same full name).
+  function dupOf(w) {
+    var tidy = function (v) { return String(v || '').trim().toLowerCase().replace(/\s+/g, ' '); }, e = tidy(w.email), n = tidy(w.name);
+    return W.reduce(function (a, o) { if (o.id === w.id) return a; if (e && tidy(o.email) === e) a.push({name: o.name, phone: o.phone, by: 'email'}); else if (n.indexOf(' ') > 0 && tidy(o.name) === n) a.push({name: o.name, phone: o.phone, by: 'name'}); return a; }, []);
+  }
   function byId(id) { return W.filter(function (w) { return w.id === id; })[0]; }
   function match(w) { var q = Q.trim().toLowerCase(); return !q || (w.name + ' ' + w.phone + ' ' + (w.service || '') + ' ' + (w.salon || '')).toLowerCase().indexOf(q) >= 0; }
   // Kate, 26 Dec 2026: the year filter goes by the year the request was received, Dubai time.
@@ -427,7 +454,7 @@ html.mx-embed #wlApp .tabs{position:relative;bottom:auto;transform:translateY(va
       '<div class="card"><span class="st s-waiting">Waiting for reply</span><p>We messaged her. <b>Her turn</b> to answer.</p></div>' +
       '<div class="card"><span class="st s-booked">Booked</span><p>The call centre <b>booked</b> her.</p></div>' +
       '<div class="card"><span class="st s-noans">No answer</span><p>After <b>two tries</b>. If she sends the form again, she goes back to To call.</p></div>' +
-      '</div><ul class="facts"><li><b>1 phone number = 1 request.</b> Sent twice? We keep the newest details and tag it, like "sent 2x".</li>' +
+      '</div><ul class="facts"><li><b>1 phone number = 1 request.</b> Sent twice? We keep the newest details and tag it, like "sent 2x".</li><li><b>Possible duplicate</b>: another number, but the same email or full name. Check before calling twice.</li>' +
       '<li><b>Tiles</b> show their share, like "12 of 48".</li><li><b>Year, filter or search</b> changes the tiles and downloads too.</li><li><b>Tabs</b> at the bottom: the salon number she last messaged on WhatsApp, not the salon she picked. Checked every 30 minutes.</li><li><b>Times</b> are Dubai time.</li><li><b>Team notes:</b> add, edit or remove. Every change is kept with name and time.</li><li><b>Client Book:</b> <span class="st m-yes">Matched</span> two of name, phone, email agree. <span class="st m-unsure">Check</span> only one agrees. <span class="st m-no">Not found</span> none.</li></ul></details>';
     table(); draw();
   }
@@ -436,7 +463,7 @@ html.mx-embed #wlApp .tabs{position:relative;bottom:auto;transform:translateY(va
     T = TRSheet.table({id: 'waitlist', el: '#wlTbl', limit: 10, rows: rows,
       after: function (TT, rs) { TRSheet.pager('#wlPg', TT, rs, 'requests'); var c = $('#wlClear'); if (c) c.hidden = !(TT.active() || FILT !== 'all' || Q || YEAR !== 'all' || SALON !== 'all' || ORDER !== 'new'); embSync(); },
       cols: [
-        {k: 'name', l: 'Name', t: 'txt', raw: function (w) { return w.name; }, disp: function (w) { return w.name; }, cell: function (w) { return '<button type="button" class="namebtn" data-open="' + w.id + '">' + esc(w.name) + '</button>' + (w.times_sent > 1 ? ' <span class="st s-again" title="Sent the form ' + w.times_sent + ' times">sent ' + w.times_sent + 'x</span>' : ''); }},
+        {k: 'name', l: 'Name', t: 'txt', raw: function (w) { return w.name; }, disp: function (w) { return w.name; }, cell: function (w) { return '<button type="button" class="namebtn" data-open="' + w.id + '">' + esc(w.name) + '</button>' + (dupOf(w).length ? ' <span class="st s-again" title="Same ' + (dupOf(w)[0].by) + ' as ' + esc(dupOf(w).map(function (d) { return d.name + ', ' + d.phone; }).join('; ')) + '. Check before calling twice.">Possible duplicate</span>' : '') + (w.times_sent > 1 ? ' <span class="st s-again" title="Sent the form ' + w.times_sent + ' times">sent ' + w.times_sent + 'x</span>' : ''); }},
         tx('cb', 'Client Book', mtText, mtCell),
         {k: 'rec', l: 'Received', t: 'date', raw: function (w) { return isoD(new Date(w.received_at)); }, disp: function (w) { return fdt(w.received_at); }, cell: function (w) { return esc(fdt(w.received_at)); }},
         tx('ph', 'Phone', function (w) { return w.phone || ''; }, function (w) { return telLink(w.phone); }),
