@@ -240,11 +240,12 @@ html.mx-embed #wlApp .tabs{position:relative;bottom:auto;transform:translateY(va
 #wlApp .lm{display:block;font-size:12px;color:var(--muted)}
 @media (max-width:760px){#wlApp .tabs{order:0}#wlTbl td[data-l="Salon last messaged"]{grid-area:lm}#wlTbl td[data-l="Salon last messaged"] .lm{display:inline;margin-left:6px}}
 /* Kate, 29 Dec 2026: a long client message is cut to three lines so rows stay short; press the row (or More) to open it, again to close. */
-#wlApp .cn{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}
+#wlApp .cn{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
 #wlApp .cn.xo{display:block;-webkit-line-clamp:unset;overflow:visible}
-#wlApp .more{min-height:30px;border:0;background:none;padding:0;font-size:12.5px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#wlTbl td[data-l="Notes"] br{display:none}
+#wlApp .more{min-height:30px;border:0;background:none;padding:0 12px 0 0;margin-top:4px;font-size:12.5px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 #wlTbl tbody tr:has(.more){cursor:pointer}
-@media (min-width:761px){#wlTbl td[data-l="Notes"]{min-width:180px}}
+@media (min-width:761px){#wlTbl td[data-l="Notes"]{min-width:250px}}
 @media (max-width:760px){#wlApp .more{min-height:44px;padding-right:16px}}
 @media print{#wlApp .cn{display:block}#wlApp .more{display:none}#wlApp .tabs,#wlApp .bar,#wlApp .acts,#wlApp .tiles,#wlApp .sx-pg{display:none}}
 </style>
@@ -384,7 +385,7 @@ html.mx-embed #wlApp .tabs{position:relative;bottom:auto;transform:translateY(va
       W = Array.isArray(r.data) ? r.data : [];
       LOADED = new Date();
       if (!nt.error && Array.isArray(nt.data)) NOTES = nt.data;
-      if (!u.error) SHEET = /^https:\/\/docs\.google\.com\//.test(u.data || '') ? u.data : null;
+      if (!u.error) SHEET = /^https:\/\/docs\.google\.com\//.test(u.data || '') && !viewingAs() ? u.data : null;
     } catch (e) {
       failed(e);
       return false;
@@ -393,6 +394,7 @@ html.mx-embed #wlApp .tabs{position:relative;bottom:auto;transform:translateY(va
     return true;
   }
 
+  function viewingAs() { try { return !!localStorage.getItem('trs-viewas'); } catch (e) { return false; } }
   function byId(id) { return W.filter(function (w) { return w.id === id; })[0]; }
   function match(w) { var q = Q.trim().toLowerCase(); return !q || (w.name + ' ' + w.phone + ' ' + (w.service || '') + ' ' + (w.salon || '')).toLowerCase().indexOf(q) >= 0; }
   // Kate, 26 Dec 2026: the year filter goes by the year the request was received, Dubai time.
