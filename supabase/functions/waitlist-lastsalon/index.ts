@@ -1,6 +1,7 @@
 // Holiday waiting list: which of our WhatsApp numbers each client last messaged (Kate, 29 Dec 2026).
 // POST only, verify_jwt off: the check is the key in the x-key header against public.waitlist_settings 'lastsalon_token'.
-// It only READS respond.io (GET). It writes last_salon, last_msg_at and salon_checked on waitlist_requests, nothing else.
+// It only READS respond.io (GET). It writes last_salon, last_msg_at, also_salons and salon_checked on waitlist_requests, nothing else.
+// Once someone has handled a request (status no longer 'todo') her tab stays; another salon she writes to goes in also_salons (Kate, 29 Dec 2026).
 // Secret: RESPOND_TOKEN. Nothing about a client is logged or returned, only counts.
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 
@@ -32,21 +33,27 @@ function phone(raw: string) {
   return d.length >= 8 && d.length <= 15 ? '+' + d : null;
 }
 
-// Her newest incoming WhatsApp message on one of our numbers. Instagram, Facebook and web chat are not salon numbers, so they are passed over.
-async function lastSalon(raw: string): Promise<{ salon: string; at: string | null }> {
+// Her newest incoming WhatsApp message on one of our numbers, and every salon she wrote to since `since` (for "Also messaged").
+// Instagram, Facebook and web chat are not salon numbers, so they are passed over.
+async function lastSalon(raw: string, since: number): Promise<{ salon: string; at: string | null; recent: string[] }> {
+  const recent = new Set<string>();
+  let salon = 'none', at: string | null = null;
   const p = phone(raw);
   const c = p ? await rio('/contact/phone:' + encodeURIComponent(p)) : null;
-  if (!c?.id) return { salon: 'none', at: null };
+  if (!c?.id) return { salon, at, recent: [] };
   let cursor = '';
   for (let page = 0; page < 20; page++) {
     const r = await rio(`/contact/id:${c.id}/message/list?limit=50${cursor ? '&cursorId=' + cursor : ''}`);
     const items: any[] = r?.items || [];
-    const hit = items.filter((m) => m.traffic === 'incoming' && NUMBERS[m.channelId]).sort((a, b) => Number(b.messageId) - Number(a.messageId))[0];
-    if (hit) return { salon: NUMBERS[hit.channelId], at: new Date(Number(hit.messageId) / 1000).toISOString() };
+    const hits = items.filter((m) => m.traffic === 'incoming' && NUMBERS[m.channelId]).sort((a, b) => Number(b.messageId) - Number(a.messageId));
+    if (hits[0] && !at) { salon = NUMBERS[hits[0].channelId]; at = new Date(Number(hits[0].messageId) / 1000).toISOString(); }
+    for (const m of hits) if (Number(m.messageId) / 1000 >= since) recent.add(NUMBERS[m.channelId]);
+    // Newest first: once her latest is found and this page reaches back past `since`, there is nothing more to learn.
+    if (at && items.some((m) => Number(m.messageId) / 1000 < since)) break;
     cursor = String(r?.pagination?.next || '').split('cursorId=')[1]?.split('&')[0] || '';
     if (!cursor || !items.length) break;
   }
-  return { salon: 'none', at: null };
+  return { salon, at, recent: [...recent] };
 }
 
 Deno.serve(async (req) => {
@@ -58,7 +65,7 @@ Deno.serve(async (req) => {
 
   // Never-read first, then the ones read longest ago. Each is asked again after 30 minutes, so a new message moves her tab.
   const old = new Date(Date.now() - 30 * 60000).toISOString();
-  const { data, error } = await sb.from('waitlist_requests').select('id, phone').or(`salon_checked.is.null,salon_checked.lt.${old}`)
+  const { data, error } = await sb.from('waitlist_requests').select('id, phone, status, last_salon, first_at').or(`salon_checked.is.null,salon_checked.lt.${old}`)
     .order('salon_checked', { ascending: true, nullsFirst: true }).limit(200);
   if (error) return new Response('db', { status: 500 });
 
@@ -67,8 +74,14 @@ Deno.serve(async (req) => {
   for (const w of data || []) {
     if (Date.now() - start > 100000) break;
     try {
-      const x = await lastSalon(w.phone);
-      const u = await sb.from('waitlist_requests').update({ last_salon: x.salon, last_msg_at: x.at, salon_checked: new Date().toISOString() }).eq('id', w.id);
+      // "Also messaged" counts from two weeks before her first request, so a chat from long ago is not flagged.
+      const x = await lastSalon(w.phone, Date.parse(w.first_at) - 14 * 86400000);
+      const held = w.status !== 'todo' && !!w.last_salon && w.last_salon !== 'none';
+      const mine = held ? w.last_salon : x.salon;
+      const u = await sb.from('waitlist_requests').update({
+        ...(held ? {} : { last_salon: x.salon, last_msg_at: x.at }),
+        also_salons: x.recent.filter((k) => k !== mine).sort(), salon_checked: new Date().toISOString(),
+      }).eq('id', w.id);
       if (u.error) failed++; else done++;
     } catch (e) { failed++; console.error(String((e as Error).message)); }
   }
