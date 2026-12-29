@@ -245,7 +245,7 @@ html.mx-embed #wlApp .tabs{position:relative;bottom:auto;transform:translateY(va
 #wlTbl td[data-l="Notes"] br{display:none}
 #wlApp .more{min-height:30px;border:0;background:none;padding:0 12px 0 0;margin-top:4px;font-size:12.5px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 #wlTbl tbody tr:has(.more){cursor:pointer}
-@media (min-width:761px){#wlTbl td[data-l="Notes"]{min-width:250px}}
+@media (min-width:761px){#wlTbl td[data-l="Notes"]{min-width:200px}#wlTbl th,#wlTbl td{padding-left:5px;padding-right:5px}}
 @media (max-width:760px){#wlApp .more{min-height:44px;padding-right:16px}}
 @media print{#wlApp .cn{display:block}#wlApp .more{display:none}#wlApp .tabs,#wlApp .bar,#wlApp .acts,#wlApp .tiles,#wlApp .sx-pg{display:none}}
 </style>
@@ -474,7 +474,7 @@ html.mx-embed #wlApp .tabs{position:relative;bottom:auto;transform:translateY(va
   });
   function noteCell(w) {
     var ns = notesOf(w.id), any = NOTES.some(function (l) { return l.request_id === w.id; });
-    var long = String(w.notes || '').length > 90, open = !!XO[w.id];
+    var long = String(w.notes || '').length > 55, open = !!XO[w.id];
     return (w.notes ? '<span class="cn' + (open ? ' xo' : '') + '">' + esc(w.notes) + '</span>' + (long ? '<button type="button" class="more" data-more="' + w.id + '" aria-expanded="' + open + '">' + (open ? 'Less' : 'More') + '</button>' : '') : '') + ns.slice(-2).map(function (n) { return '<span class="tn">' + esc(n.body.length > 90 ? n.body.slice(0, 90) + '...' : n.body) + '<small>' + esc(n.by + ', ' + fdt(n.at)) + '</small></span>'; }).join('') +
       '<br><button type="button" class="nb" data-open="' + w.id + '" data-notes="1" aria-label="Team notes for ' + esc(w.name) + '">' + (any ? 'Notes and history (' + ns.length + ')' : '+ Add note') + '</button>';
   }
