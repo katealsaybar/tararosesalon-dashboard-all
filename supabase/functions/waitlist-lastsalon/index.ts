@@ -13,7 +13,8 @@ async function rio(path: string) {
     await sleep(250);
     const r = await fetch('https://api.respond.io/v2' + path, { headers: { Authorization: 'Bearer ' + TOK } });
     if (r.status === 429) { await sleep(2000); continue; }
-    if (r.status === 404) return null;
+    // 400: not a number respond.io accepts (a typing slip on the form), so there is no chat to find.
+    if (r.status === 404 || r.status === 400) return null;
     if (!r.ok) throw new Error('respond ' + r.status);
     return await r.json();
   }
@@ -27,6 +28,7 @@ function phone(raw: string) {
   if (d.startsWith('9710')) d = '971' + d.slice(4);
   if (d.length === 10 && d.startsWith('05')) d = '971' + d.slice(1);
   else if (d.length === 9 && d.startsWith('5')) d = '971' + d;
+  else if (d.length === 11 && d.startsWith('07')) d = '44' + d.slice(1);   // a UK mobile typed without +44
   return d.length >= 8 && d.length <= 15 ? '+' + d : null;
 }
 
