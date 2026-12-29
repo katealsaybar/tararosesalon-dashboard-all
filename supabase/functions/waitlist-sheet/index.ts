@@ -21,6 +21,9 @@ const cell = (v: unknown) => {
   return '"' + s.replace(/"/g, '""') + '"';
 };
 
+// Dates and phone numbers go as text, so Google keeps a leading 0 and a filtered tab does not show a date as a number.
+const asText = (v: unknown) => (v ? '\u2060' + v : '');
+
 const text = (status: number, body: string, type = 'text/plain') =>
   new Response(body, { status, headers: { 'Content-Type': type + '; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });
 
@@ -43,6 +46,6 @@ Deno.serve(async (req) => {
   if (error) return text(500, 'db');
 
   const head = ['Name', 'Received', 'Phone', 'Email', 'Preferred salon', 'Salon last messaged', 'Last message', 'Service', 'Stylist', 'Wants', 'Notes', 'Status', 'Changed by', 'Times sent'];
-  const rows = (data || []).map((w) => [w.name, when(w.received_at), w.phone, w.email, w.salon, LAST[w.last_salon] || 'Not read yet', when(w.last_msg_at), w.service, w.stylist, w.wants, w.notes, STATUS[w.status] || w.status, w.status_by, w.times_sent]);
+  const rows = (data || []).map((w) => [w.name, asText(when(w.received_at)), asText(w.phone), w.email, w.salon, LAST[w.last_salon] || 'Not read yet', asText(when(w.last_msg_at)), w.service, w.stylist, asText(w.wants), w.notes, STATUS[w.status] || w.status, w.status_by, w.times_sent]);
   return text(200, [head, ...rows].map((r) => r.map(cell).join(',')).join('\r\n'), 'text/csv');
 });
