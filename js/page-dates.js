@@ -149,7 +149,7 @@ window.TRS_PAGE_VERS = /*VERS*/{
   "targetcalc": "5c58e6ba31",
   "findstylist": "a6933463ac",
   "gifttracker": "dab148e763",
-  "waitlist": "931bb03fd2",
+  "waitlist": "a7a9f3519b",
   "deccheat": "994e3786e2",
   "phorestprices": "702b570979",
   "leagues": "1e0b151dd3",
