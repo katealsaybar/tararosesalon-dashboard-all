@@ -8,6 +8,9 @@ import { createClient } from 'jsr:@supabase/supabase-js@2';
 
 const STATUS: Record<string, string> = { todo: 'To call', called: 'Called', convo: 'Ongoing convo', waiting: 'Waiting for reply', booked: 'Booked', noans: 'No answer' };
 
+// Kate, 29 Dec 2026: one tab per salon number she last messaged. ?tab=SAA|KCA|MC|AQ|CC|none; no tab = everyone.
+const LAST: Record<string, string> = { SAA: 'Saadiyat', KCA: 'Khalifa City A', MC: 'Motor City', AQ: 'Al Quoz', CC: 'Call Centre', none: 'No chat yet' };
+
 const when = (ts: string | null) =>
   ts ? new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dubai', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(ts)) : '';
 
@@ -30,10 +33,16 @@ Deno.serve(async (req) => {
   if (se) return text(500, 'db');
   if (!key || !set || key !== set.value) return text(401, 'key');
 
-  const { data, error } = await sb.from('waitlist_requests').select('*').order('received_at', { ascending: false }).limit(5000);
+  const tab = new URL(req.url).searchParams.get('tab') || '';
+  if (tab && !LAST[tab]) return text(400, 'tab');
+
+  let q = sb.from('waitlist_requests').select('*').order('received_at', { ascending: false }).limit(5000);
+  // Not read yet sits with No chat yet, the same as the dashboard.
+  if (tab) q = tab === 'none' ? q.or('last_salon.is.null,last_salon.eq.none') : q.eq('last_salon', tab);
+  const { data, error } = await q;
   if (error) return text(500, 'db');
 
-  const head = ['Name', 'Received', 'Phone', 'Email', 'Salon', 'Service', 'Stylist', 'Wants', 'Notes', 'Status', 'Changed by', 'Times sent'];
-  const rows = (data || []).map((w) => [w.name, when(w.received_at), w.phone, w.email, w.salon, w.service, w.stylist, w.wants, w.notes, STATUS[w.status] || w.status, w.status_by, w.times_sent]);
+  const head = ['Name', 'Received', 'Phone', 'Email', 'Preferred salon', 'Salon last messaged', 'Last message', 'Service', 'Stylist', 'Wants', 'Notes', 'Status', 'Changed by', 'Times sent'];
+  const rows = (data || []).map((w) => [w.name, when(w.received_at), w.phone, w.email, w.salon, LAST[w.last_salon] || 'Not read yet', when(w.last_msg_at), w.service, w.stylist, w.wants, w.notes, STATUS[w.status] || w.status, w.status_by, w.times_sent]);
   return text(200, [head, ...rows].map((r) => r.map(cell).join(',')).join('\r\n'), 'text/csv');
 });

@@ -173,14 +173,14 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
   #wlApp .exp .btn{flex:1 1 40%}
   #wlApp .how{order:2}
   /* Kate, 26 Dec 2026: shorter cards. Salon and stylist share a line, the client note stops at two lines (the whole note is in the card that opens), and the note button sits beside Received. */
-  #wlTbl tbody tr{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:0;align-items:center;padding:8px 12px;grid-template-areas:"name st" "ph want" "salon sty" "svc svc" "note note" "cb cb" "rec rec" "by by"}
+  #wlTbl tbody tr{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:0;align-items:center;padding:8px 12px;grid-template-areas:"name st" "ph want" "salon sty" "lm lm" "svc svc" "note note" "cb cb" "rec rec" "by by"}
   #wlTbl td{width:auto;min-width:0;padding:0;font-size:14.5px;line-height:1.4}
   #wlTbl td:not([data-l]){grid-column:1/-1}
   #wlTbl td[data-l="Name"]{grid-area:name;font-size:17px}
   #wlTbl td[data-l="Status"]{grid-area:st;justify-self:end}
   #wlTbl td[data-l="Phone"]{grid-area:ph}
   #wlTbl td[data-l="Wants"]{grid-area:want;justify-self:end;font-weight:600}
-  #wlTbl td[data-l="Salon"]{grid-area:salon}
+  #wlTbl td[data-l="Preferred salon"]{grid-area:salon}
   #wlTbl td[data-l="Service"]{grid-area:svc}
   #wlTbl td[data-l="Stylist"]{grid-area:sty;justify-self:end;text-align:right}
   #wlTbl td[data-l="Notes"]{grid-area:note}
@@ -191,7 +191,7 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
   #wlTbl td .nb{position:absolute;right:12px;bottom:8px;margin:0}
   #wlTbl td[data-l="Changed by"]{grid-area:by;font-size:13px;color:var(--muted)}
   #wlTbl tbody tr:has(td[data-l="Changed by"]:not(:has(.nil))) td .nb{bottom:28px}
-  #wlTbl td[data-l="Name"]::before,#wlTbl td[data-l="Status"]::before,#wlTbl td[data-l="Phone"]::before,#wlTbl td[data-l="Salon"]::before,#wlTbl td[data-l="Service"]::before,#wlTbl td[data-l="Notes"]::before,#wlTbl td[data-l="Client Book"]::before{content:none}
+  #wlTbl td[data-l="Name"]::before,#wlTbl td[data-l="Status"]::before,#wlTbl td[data-l="Phone"]::before,#wlTbl td[data-l="Service"]::before,#wlTbl td[data-l="Notes"]::before,#wlTbl td[data-l="Client Book"]::before{content:none}
   #wlTbl td:has(.nil){display:none}
   #wlApp .mon{margin:0}
 }
@@ -231,7 +231,15 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
 @media (min-width:761px){#wlApp .how .grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (min-width:761px) and (max-width:1080px){#wlApp .tiles{grid-template-columns:repeat(4,minmax(0,1fr))}#wlApp .tiles .tile:last-child{grid-column:span 2}}
 @media (max-width:760px){#wlApp .tiles .tile:last-child{grid-column:1/-1}}
-@media print{#wlApp .bar,#wlApp .acts,#wlApp .tiles,#wlApp .sx-pg{display:none}}
+/* Kate, 29 Dec 2026: a tab per salon number she last messaged, along the bottom like a Google Sheet. */
+#wlApp .tabs{position:sticky;bottom:0;z-index:8;display:flex;gap:2px;overflow-x:auto;background:var(--surface2);border:1px solid var(--border);border-radius:10px;margin:8px 0 0;padding:0 6px env(safe-area-inset-bottom)}
+#wlApp .tab{flex:none;min-height:46px;border:0;border-top:3px solid transparent;background:none;padding:0 14px;font-weight:600;font-size:14px;color:var(--muted);white-space:nowrap;cursor:pointer}
+#wlApp .tab i{font-style:normal;font-size:12px;border:1px solid var(--border);border-radius:999px;padding:1px 8px;margin-left:8px}
+#wlApp .tab[aria-selected="true"]{background:var(--surface);color:var(--text);border-top-color:var(--ring)}
+html.mx-embed #wlApp .tabs{position:relative;bottom:auto;transform:translateY(var(--wl-tabs,0px))}
+#wlApp .lm{display:block;font-size:12px;color:var(--muted)}
+@media (max-width:760px){#wlApp .tabs{order:0}#wlTbl td[data-l="Salon last messaged"]{grid-area:lm}#wlTbl td[data-l="Salon last messaged"] .lm{display:inline;margin-left:6px}}
+@media print{#wlApp .tabs,#wlApp .bar,#wlApp .acts,#wlApp .tiles,#wlApp .sx-pg{display:none}}
 </style>
 </head>
 <body>
@@ -285,6 +293,11 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') tipOff(); });
   // A scroll that moves the (i) closes the note; one that leaves it where it is does not.
   window.addEventListener('scroll', function () { if (TIP && Math.abs(TIP.getBoundingClientRect().top - TIPY) > 4) tipOff(); }, true);
+  // Kate, 29 Dec 2026: the salon number she last messaged (the job waitlist-lastsalon reads it from respond.io). One tab each; not read yet sits with No chat yet.
+  var LS = {SAA: 'Saadiyat', KCA: 'Khalifa City A', MC: 'Motor City', AQ: 'Al Quoz', CC: 'Call Centre', none: 'No chat yet'}, TAB = 'all';
+  function lsKey(w) { return LS[w.last_salon] ? w.last_salon : 'none'; }
+  function lsText(w) { return w.last_salon ? LS[w.last_salon] : 'Not read yet'; }
+  function lsCell(w) { return '<b>' + esc(lsText(w)) + '</b>' + (w.last_msg_at ? '<span class="lm">' + esc(fdt(w.last_msg_at)) + '</span>' : ''); }
   var AT = 0, VIA = '.namebtn';
   var NOTES = [], DRAFT = '', EDIT = null, RM = null;
   var W = [], FILT = 'all', Q = '', OPEN = null, T = null, LOADED = null, SHEET = null, YEAR = 'all', SALON = 'all', ORDER = 'new';
@@ -298,9 +311,10 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
   function toast(m) { var t = $('#wlToast'); if (!t) { t = document.createElement('div'); t.id = 'wlToast'; t.className = 'toast'; t.setAttribute('role', 'status'); $('#wlApp').appendChild(t); } t.textContent = m; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(function () { t.hidden = true; }, 2600); }
 
   var EMB = false; try { EMB = document.documentElement.classList.contains('mx-embed') && !!window.frameElement && parent !== window; } catch (e) {}
-  function embSync() { if (!EMB) return; try { var P = parent, bar = parseFloat(P.getComputedStyle(P.document.documentElement).getPropertyValue('--topbar-cond-h')) || parseFloat(P.getComputedStyle(P.document.body).getPropertyValue('--topbar-cond-h')) || 104, top = Math.max(0, bar - window.frameElement.getBoundingClientRect().top); document.documentElement.style.setProperty('--emb-top', top + 'px'); pinHead(top); } catch (e) {} }
+  function embSync() { if (!EMB) return; try { var P = parent, bar = parseFloat(P.getComputedStyle(P.document.documentElement).getPropertyValue('--topbar-cond-h')) || parseFloat(P.getComputedStyle(P.document.body).getPropertyValue('--topbar-cond-h')) || 104, top = Math.max(0, bar - window.frameElement.getBoundingClientRect().top); document.documentElement.style.setProperty('--emb-top', top + 'px'); pinHead(top); pinTabs(P, top); } catch (e) {} }
   // The heading row follows the dashboard's top bar, and stops above the last row. On a phone there is no heading row (each request is a card).
   function pinHead(top) { var t = $('#wlTbl'), h = t && t.tHead; if (!h) return; var room = t.offsetHeight - h.offsetHeight * 2; t.style.setProperty('--wl-pin', (h.offsetHeight ? Math.max(0, Math.min(room, top - t.getBoundingClientRect().top)) : 0) + 'px'); }
+  function pinTabs(P, top) { var b = $('#wlTabs'), t = $('#wlTbl'); if (!b || !t) return; var cur = parseFloat(b.style.getPropertyValue('--wl-tabs')) || 0, r = b.getBoundingClientRect(), seen = P.innerHeight - window.frameElement.getBoundingClientRect().top, up = Math.min(0, seen - (r.bottom - cur)), room = t.getBoundingClientRect().top + 90 - (r.top - cur); b.style.setProperty('--wl-tabs', Math.min(0, Math.max(up, room)) + 'px'); }
   if (EMB) { try { parent.addEventListener('scroll', embSync, {passive: true}); parent.addEventListener('resize', embSync); } catch (e) {} embSync(); }
 
   function sb() { return window.TRSAuth.client(); }
@@ -356,7 +370,9 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
   function match(w) { var q = Q.trim().toLowerCase(); return !q || (w.name + ' ' + w.phone + ' ' + (w.service || '') + ' ' + (w.salon || '')).toLowerCase().indexOf(q) >= 0; }
   // Kate, 26 Dec 2026: the year filter goes by the year the request was received, Dubai time.
   function yearOf(w) { return String(dubai(new Date(w.received_at)).year); }
-  function base() { return W.filter(function (w) { return match(w) && (YEAR === 'all' || yearOf(w) === YEAR) && (SALON === 'all' || (w.salon || 'Not said') === SALON); }); }
+  function untabbed() { return W.filter(function (w) { return match(w) && (YEAR === 'all' || yearOf(w) === YEAR) && (SALON === 'all' || (w.salon || 'Not said') === SALON); }); }
+  function base() { return untabbed().filter(function (w) { return TAB === 'all' || lsKey(w) === TAB; }); }
+  function tabs() { var u = untabbed(); return ['all'].concat(Object.keys(LS)).map(function (k) { var n = k === 'all' ? u.length : u.filter(function (w) { return lsKey(w) === k; }).length; return '<button type="button" role="tab" class="tab" data-tab="' + k + '" aria-selected="' + (TAB === k) + '">' + (k === 'all' ? 'All' : LS[k]) + '<i>' + n0(n) + '</i></button>'; }).join(''); }
   // The phone's salon filter and sort (a computer uses the heading menus). The list arrives newest first.
   function salonOpts() { var s = []; W.forEach(function (w) { var n = w.salon || 'Not said'; if (s.indexOf(n) < 0) s.push(n); }); s.sort(); return ['all'].concat(s).map(function (n) { return '<option value="' + esc(n) + '"' + (SALON === n ? ' selected' : '') + '>' + (n === 'all' ? 'All salons' : esc(n)) + '</option>'; }).join(''); }
   function years() {
@@ -373,8 +389,8 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
     if (!W.length) { $('#wlBody').innerHTML = '<div class="msg">No requests yet. They appear here as soon as someone sends the Waitlist form on tararosesalon.com.' + (SHEET ? '<br>' + sheetBtn() : '') + '</div>'; return; }
     $('#wlBody').innerHTML = '<div class="headline"><p class="asof" id="wlAsof"></p><div class="years" id="wlYears" role="group" aria-label="Year received"></div></div><h2 class="sr">Requests by status</h2><div class="tiles" id="wlTiles"></div><div id="wlDet"></div>' +
       '<h2 class="sr">Waiting list</h2><div class="bar"><input class="inp" id="wlQ" type="search" placeholder="Search name, phone or service" aria-label="Search requests" value="' + esc(Q) + '"><div class="phf"><select id="wlSalon" aria-label="Salon">' + salonOpts() + '</select><select id="wlOrder" aria-label="Sort"><option value="new">Newest first</option><option value="want"' + (ORDER === 'want' ? ' selected' : '') + '>Wanted date first</option></select></div><button class="btn" type="button" id="wlClear" hidden>Clear all filters</button><span class="sp"></span>' +
-      '<div class="exp"><button class="btn" type="button" id="wlRefresh">Refresh</button>' + sheetBtn() + '<button class="btn" type="button" id="wlCsv">Download CSV</button><button class="btn" type="button" id="wlXlsx">Download XLSX</button></div></div>' +
-      '<div class="sx-box"><table id="wlTbl"></table></div><div class="sx-pg" id="wlPg"></div>' +
+      '<div class="exp"><button class="btn" type="button" id="wlRefresh">Refresh</button>' + sheetBtn() + (SHEET ? '<button class="btn" type="button" id="wlCsv">Download CSV</button><button class="btn" type="button" id="wlXlsx">Download XLSX</button>' : '') + '</div></div>' +
+      '<div class="sx-box"><table id="wlTbl"></table></div><div class="sx-pg" id="wlPg"></div><div class="tabs" id="wlTabs" role="tablist" aria-label="Salon number she last messaged"></div>' +
       '<details class="how" open><summary><h2>How this is counted</h2></summary><div class="grid">' +
       '<div class="card"><span class="st s-todo">To call</span><p>Nobody has marked her yet.</p></div>' +
       '<div class="card"><span class="st s-called">Called</span><p>We rang. Waiting for her to <b>confirm</b>.</p></div>' +
@@ -383,7 +399,7 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
       '<div class="card"><span class="st s-booked">Booked</span><p>The call centre <b>booked</b> her.</p></div>' +
       '<div class="card"><span class="st s-noans">No answer</span><p>After <b>two tries</b>. If she sends the form again, she goes back to To call.</p></div>' +
       '</div><ul class="facts"><li><b>1 phone number = 1 request.</b> Sent twice? We keep the newest details and tag it, like "sent 2x".</li>' +
-      '<li><b>Tiles</b> show their share, like "12 of 48".</li><li><b>Year, filter or search</b> changes the tiles and downloads too.</li><li><b>Times</b> are Dubai time.</li><li><b>Team notes:</b> add, edit or remove. Every change is kept with name and time.</li><li><b>Client Book:</b> <span class="st m-yes">Matched</span> two of name, phone, email agree. <span class="st m-unsure">Check</span> only one agrees. <span class="st m-no">Not found</span> none.</li></ul></details>';
+      '<li><b>Tiles</b> show their share, like "12 of 48".</li><li><b>Year, filter or search</b> changes the tiles and downloads too.</li><li><b>Tabs</b> at the bottom: the salon number she last messaged on WhatsApp, not the salon she picked. Checked every 30 minutes.</li><li><b>Times</b> are Dubai time.</li><li><b>Team notes:</b> add, edit or remove. Every change is kept with name and time.</li><li><b>Client Book:</b> <span class="st m-yes">Matched</span> two of name, phone, email agree. <span class="st m-unsure">Check</span> only one agrees. <span class="st m-no">Not found</span> none.</li></ul></details>';
     table(); draw();
   }
   function table() {
@@ -395,7 +411,8 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
         tx('cb', 'Client Book', mtText, mtCell),
         {k: 'rec', l: 'Received', t: 'date', raw: function (w) { return isoD(new Date(w.received_at)); }, disp: function (w) { return fdt(w.received_at); }, cell: function (w) { return esc(fdt(w.received_at)); }},
         tx('ph', 'Phone', function (w) { return w.phone || ''; }, function (w) { return telLink(w.phone); }),
-        tx('salon', 'Salon', function (w) { return w.salon || 'Not said'; }),
+        tx('salon', 'Preferred salon', function (w) { return w.salon || 'Not said'; }),
+        tx('last', 'Salon last messaged', lsText, lsCell),
         tx('svc', 'Service', function (w) { return w.service || 'Not said'; }),
         tx('sty', 'Stylist', function (w) { return w.stylist || 'Any'; }),
         tx('want', 'Wants', function (w) { return w.wants || 'Not said'; }),
@@ -411,6 +428,7 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
     $('#wlTiles').innerHTML = tile('todo', c.todo, 'To call', c.todo + ' of ' + n, true) + tile('called', c.called, 'Called', c.called + ' of ' + n, false) + tile('convo', c.convo, 'Ongoing convo', c.convo + ' of ' + n, false) + tile('waiting', c.waiting, 'Waiting for reply', c.waiting + ' of ' + n, false) + tile('booked', c.booked, 'Booked', c.booked + ' of ' + n, false) + tile('noans', c.noans, 'No answer', c.noans + ' of ' + n, false) + tile('all', n, 'All requests', Q ? 'matching your search' : YEAR !== 'all' ? 'received in ' + YEAR : 'everyone who sent the form', false);
     var a = $('#wlAsof'); if (a) a.textContent = 'As of ' + fdtY(LOADED) + ' (Dubai time). Newest request received ' + (W.length ? fdtY(W[0].received_at) : 'none') + '.';
     $('#wlYears').innerHTML = years(); $('#wlYears').classList.toggle('one', $('#wlYears').querySelectorAll('button').length < 3);
+    $('#wlTabs').innerHTML = tabs();
     T.page = 0; T.draw(); det();
   }
   // A note is every log row with the same note_id; the newest row is how it reads now.
@@ -449,7 +467,7 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
     var w = OPEN && byId(OPEN);
     if (!w) { el.innerHTML = ''; return; }
     el.innerHTML = '<section class="det" id="wlCard" aria-label="Request from ' + esc(w.name) + '"><h2>' + esc(w.name) + ' <span class="st s-' + w.status + '">' + STT[w.status] + '</span></h2>' +
-      '<dl><dt>Phone</dt><dd>' + (w.phone ? telLink(w.phone) : '') + '</dd><dt>Email</dt><dd>' + esc(w.email || 'None') + '</dd><dt>Salon</dt><dd>' + esc(w.salon || 'Not said') + '</dd>' +
+      '<dl><dt>Phone</dt><dd>' + (w.phone ? telLink(w.phone) : '') + '</dd><dt>Email</dt><dd>' + esc(w.email || 'None') + '</dd><dt>Preferred salon</dt><dd>' + esc(w.salon || 'Not said') + '</dd><dt>Salon last messaged</dt><dd>' + esc(lsText(w) + (w.last_msg_at ? ', ' + fdtY(w.last_msg_at) : '')) + '</dd>' +
       '<dt>Service</dt><dd>' + esc(w.service || 'Not said') + ' with ' + esc(w.stylist || 'any stylist') + '</dd><dt>Wants</dt><dd>' + esc(w.wants || 'Not said') + '</dd><dt>Notes</dt><dd>' + esc(w.notes || 'None') + '</dd>' +
       '<dt>Received</dt><dd>' + esc(fdtY(w.received_at)) + (w.times_sent > 1 ? ' (sent ' + w.times_sent + ' times, first on ' + esc(fdtY(w.first_at)) + ')' : '') + '</dd>' +
       '<dt>Last change</dt><dd>' + (w.status_by ? esc(STT[w.status] + ' by ' + w.status_by + ', ' + fdtY(w.status_at)) : 'Nobody has marked it yet') + '</dd></dl>' +
@@ -464,8 +482,8 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
   }
 
   // Downloads: exactly the rows on screen (the search, the tiles and the heading filters), in the order shown.
-  var HEAD = ['Name', 'Client Book', 'Received', 'Phone', 'Email', 'Salon', 'Service', 'Stylist', 'Wants', 'Notes', 'Status', 'Changed by', 'Times sent', 'Team notes'];
-  function table2d() { return [HEAD].concat(T.rows().map(function (w) { return [w.name, mtText(w) + (w.match_on ? ' (same ' + w.match_on + ')' : ''), fdtY(w.received_at), w.phone, w.email || '', w.salon || '', w.service || '', w.stylist || '', w.wants || '', w.notes || '', STT[w.status], w.status_by || '', w.times_sent, teamText(w)]; })); }
+  var HEAD = ['Name', 'Client Book', 'Received', 'Phone', 'Email', 'Preferred salon', 'Salon last messaged', 'Service', 'Stylist', 'Wants', 'Notes', 'Status', 'Changed by', 'Times sent', 'Team notes'];
+  function table2d() { return [HEAD].concat(T.rows().map(function (w) { return [w.name, mtText(w) + (w.match_on ? ' (same ' + w.match_on + ')' : ''), fdtY(w.received_at), w.phone, w.email || '', w.salon || '', lsText(w), w.service || '', w.stylist || '', w.wants || '', w.notes || '', STT[w.status], w.status_by || '', w.times_sent, teamText(w)]; })); }
   function fname(ext) { return 'holiday-waiting-list-' + isoD(new Date()) + '.' + ext; }
   function save(blob, name) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); }
   function csvq(v) { v = String(v == null ? '' : v); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
@@ -525,6 +543,7 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
   });
   // Kate, 26 Dec 2026: the status is changed from the table too, saved as soon as it is picked.
   document.addEventListener('change', function (e) { var st = e.target.dataset && e.target.dataset.st; if (st) { e.target.disabled = true; setStatus(e.target.value, +st); } });
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-tab]'); if (b) { TAB = b.dataset.tab; draw(); } });
   document.addEventListener('input', function (e) { if (e.target.id === 'wlQ') { Q = e.target.value; draw(); } else if (e.target.id === 'wlNote') DRAFT = e.target.value; });
   document.addEventListener('change', function (e) { if (e.target.id === 'wlSalon') { SALON = e.target.value; draw(); } else if (e.target.id === 'wlOrder') { ORDER = e.target.value; draw(); } });
   document.addEventListener('visibilitychange', function () { if (!document.hidden && LOADED && new Date() - LOADED > 120000) load(true); });
