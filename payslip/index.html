@@ -49,7 +49,7 @@
 <div class="ps-wrap">
   <header class="ps-head">
     <span class="kb-brand"><img class="kb-logo-light" src="/assets/mast-ink.png" alt="Tara Rose"><img class="kb-logo-dark" src="/assets/mast-paper.png" alt="Tara Rose"><span>Salons</span></span>
-    <div class="ps-titles"><h1>Your payslip</h1><p id="psName"></p></div>
+    <div class="ps-titles"><h1 id="psTitle">Your payslip</h1><p id="psName"></p></div>
     <a class="ps-save" id="psSave" hidden>Save PDF</a>
   </header>
   <main id="psMain"><p class="ps-msg">Opening your payslip…</p></main>
@@ -84,7 +84,8 @@
     }
   }
 
-  async function show(url, name) {
+  async function show(url, name, title) {
+    if (title) document.getElementById('psTitle').textContent = title;   // a coordinator opening a team member's
     if (shown) return;
     shown = true;
     try {
@@ -114,12 +115,12 @@
 
   window.addEventListener('message', function (e) {
     if (e.origin !== location.origin || !e.data || e.data.type !== 'payslip' || !e.data.url) return;
-    show(e.data.url, e.data.name);
+    show(e.data.url, e.data.name, e.data.title);
   });
   // Opened in the same tab (no new tab allowed): the button left the link here, once.
   var held = null;
   try { held = JSON.parse(sessionStorage.getItem('trs-payslip') || 'null'); sessionStorage.removeItem('trs-payslip'); } catch (e) {}
-  if (held && held.url) show(held.url, held.name);
+  if (held && held.url) show(held.url, held.name, held.title);
   else if (window.opener) {
     try { window.opener.postMessage({ type: 'payslip-ready' }, location.origin); } catch (e) {}
   } else say(GONE);

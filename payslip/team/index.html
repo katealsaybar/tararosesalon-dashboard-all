@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Team payslips · Tara Rose Salons</title>
+<!-- Kate, 29 Dec 2026: the salon coordinators open their own branch's assistant and reception payslips here, view only.
+     The page holds nothing: the payslips edge function reads the sign-in, answers only for that person's branch
+     (dashboard_users.payslip_site) and has no upload, delete or email for them. -->
+<script>
+  try { var t = localStorage.getItem('trs-theme'); if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+</script>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-96x96.png" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="/assets/favicon-96x96.png">
+<meta name="theme-color" content="#FAF7F0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#2D2E37" media="(prefers-color-scheme: dark)">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/hub/hub.css?v=137ef180">
+<link rel="stylesheet" href="/css/scrollbars.css?v=a903788b">
+<style>
+  body{background:var(--bg)}
+  .tp-wrap{max-width:720px;margin:0 auto;padding:16px 16px 48px}
+  .tp-head{display:flex;align-items:center;gap:16px;padding:6px 0 14px;border-bottom:1px solid var(--border)}
+  .tp-head .kb-brand img{width:110px}
+  .tp-titles{flex:1;min-width:0}
+  .tp-titles h1{font-family:'Playfair Display',Georgia,serif;font-weight:500;font-size:22px;margin:0;line-height:1.2}
+  .tp-titles p{margin:2px 0 0;font-size:12.5px;color:var(--muted2)}
+  .tp-back{display:inline-flex;align-items:center;min-height:44px;font-size:13px;color:var(--muted)}
+  .tp-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 4px}
+  .tp-bar label{font-size:13px;color:var(--muted)}
+  .tp-bar select{min-height:44px;font:inherit;font-size:16px;padding:0 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text)}
+  .tp-group{margin:18px 0 6px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted2);font-weight:600}
+  .tp-row{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--surface);border:1px solid var(--border);border-radius:12px;margin-bottom:8px}
+  .tp-who{flex:1;min-width:0}
+  .tp-name{font-weight:600;font-size:14.5px;overflow-wrap:anywhere}
+  .tp-role{font-size:12.5px;color:var(--muted2)}
+  .tp-view{flex:none;min-height:44px;min-width:92px;padding:0 18px;border:0;border-radius:999px;cursor:pointer;background:var(--accent-mint);color:#1A1A1A;font:600 14px Inter,sans-serif}
+  .tp-view[disabled]{opacity:.6;cursor:default}
+  .tp-none{flex:none;font-size:12.5px;color:var(--muted2)}
+  .tp-msg{padding:40px 4px;color:var(--muted);font-size:15px;line-height:1.55}
+  @media (max-width:560px){
+    .tp-head{flex-wrap:wrap;gap:6px 14px}
+    .tp-head .kb-brand img{width:92px}
+    .tp-titles h1{font-size:19px}
+    .tp-back{order:-1;flex-basis:100%}
+  }
+</style>
+</head>
+<body>
+<div class="tp-wrap">
+  <header class="tp-head">
+    <span class="kb-brand"><img class="kb-logo-light" src="/assets/mast-ink.png" alt="Tara Rose"><img class="kb-logo-dark" src="/assets/mast-paper.png" alt="Tara Rose"><span>Salons</span></span>
+    <div class="tp-titles"><h1>Team payslips</h1><p id="tpSub">View only</p></div>
+    <a class="tp-back" href="/?view=dashboard">← Dashboard</a>
+  </header>
+  <div class="tp-bar" id="tpBar" hidden>
+    <label for="tpMonth">Month</label>
+    <select id="tpMonth"></select>
+  </div>
+  <main id="tpMain"><p class="tp-msg">Loading…</p></main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/js/auth.js?v=3823f956"></script>
+<script src="/payslip/open.js?v=536d6352"></script>
+<script>
+(function () {
+  var main = document.getElementById('tpMain'), pick = document.getElementById('tpMonth');
+  var SITE = { KCA: 'Khalifa City A', SAA: 'Mamsha Al Saadiyat', MC: 'Motor City', AQ: 'Al Quoz' };
+  var seq = 0;
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function say(t) { main.innerHTML = '<p class="tp-msg">' + esc(t) + '</p>'; }
+
+  async function call(body) {
+    var s = (await TRSAuth.client().auth.getSession()).data.session;
+    var r = await fetch(TRSAuth.URL + '/functions/v1/payslips', {
+      method: 'POST',
+      headers: { apikey: TRSAuth.KEY, Authorization: 'Bearer ' + (s ? s.access_token : TRSAuth.KEY), 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    var d = await r.json().catch(function () { return {}; });
+    if (!r.ok) { var e = new Error(d.error || 'Something went wrong.'); e.status = r.status; throw e; }
+    return d;
+  }
+
+  // The month now and the 11 before it. Payslips are filed under the month they pay.
+  function fillMonths() {
+    var now = new Date(), html = '';
+    for (var i = 0; i < 12; i++) {
+      var d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      var v = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+      html += '<option value="' + v + '">' + d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) + '</option>';
+    }
+    pick.innerHTML = html;
+  }
+
+  function draw(d) {
+    document.getElementById('tpSub').textContent = (SITE[d.site] || d.site) + ' · assistants and reception · view only';
+    if (!d.staff.length) return say('Nobody is on your branch’s payslip list yet.');
+    var html = '';
+    [['ASST', 'Assistants'], ['REC', 'Reception']].forEach(function (g) {
+      var rows = d.staff.filter(function (s) { return s.grp === g[0]; });
+      if (!rows.length) return;
+      html += '<div class="tp-group">' + g[1] + '</div>' + rows.map(function (s) {
+        return '<div class="tp-row"><div class="tp-who"><div class="tp-name">' + esc(s.name) + '</div><div class="tp-role">' + esc(s.role) + '</div></div>' +
+          (s.has ? '<button type="button" class="tp-view" data-id="' + esc(s.id) + '">View</button>' : '<span class="tp-none">Not uploaded yet</span>') + '</div>';
+      }).join('');
+    });
+    main.innerHTML = html;
+  }
+
+  async function load(first) {
+    var my = ++seq;
+    say('Loading…');
+    try {
+      var d = await call({ action: 'team_list', month: pick.value });
+      if (my !== seq) return;
+      // First visit: this month's payslips may not be in yet, so open on the newest month that has one.
+      if (first && d.latest && d.latest !== pick.value && pick.querySelector('option[value="' + d.latest + '"]') && !d.staff.some(function (s) { return s.has; })) {
+        pick.value = d.latest; return load(false);
+      }
+      document.getElementById('tpBar').hidden = false;
+      draw(d);
+    } catch (e) {
+      if (my !== seq) return;
+      say(e.status === 403 ? 'This page is for the salon coordinators. Your sign-in has no branch payslips.' : 'Couldn’t load the payslips. Check the connection and reload the page.');
+    }
+  }
+
+  main.addEventListener('click', function (e) {
+    var b = e.target.closest('.tp-view');
+    if (!b) return;
+    var month = pick.value;
+    b.disabled = true; b.textContent = 'Opening…';
+    function back(t) { b.disabled = false; b.textContent = t || 'View'; }
+    openPayslipPage(async function () {
+      var d = await call({ action: 'team_url', month: month, staff_id: b.dataset.id });
+      back();
+      return d.exists ? { url: d.url, name: d.file_name, title: 'Payslip' } : null;
+    }, function () { back('Try again'); });
+  });
+  pick.addEventListener('change', function () { load(false); });
+
+  TRSAuth.guard('../../').then(function () { fillMonths(); load(true); });
+})();
+</script>
+<script src="/js/notifications.js?v=b9ee12e6"></script>
+</body>
+</html>

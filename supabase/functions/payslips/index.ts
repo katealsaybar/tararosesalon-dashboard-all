@@ -16,6 +16,8 @@
 //   mine    staff token (their performance-page token) + month → their own
 //           link, or { exists: false }. Used by the stylist page and by
 //           apps-script/monthly-performance-email.gs to attach the PDF.
+//   team_list  signed-in coordinator (bearer JWT) + month → her own branch's assistants and reception team, and who has a payslip
+//   team_url   signed-in coordinator + month + staff_id → 10-minute signed link, only for someone on that list
 //
 // Payroll tokens (perf_admins.role = 'payroll', the accounts / admin team) can
 // only do payslips; they never see performance numbers.
@@ -51,6 +53,22 @@ async function callerMayOpen(req: Request, staffId: string): Promise<boolean> {
   if (p?.email && p.email.toLowerCase() === email) return true;
   const { data: d } = await sb.from("dashboard_users").select("level, scope").eq("email", email).maybeSingle();
   return !!d && Number(d.level) >= 3 && !d.scope;
+}
+// The salon coordinators' view-only access (Kate, 29 Dec 2026): the branch in dashboard_users.payslip_site for the signed-in, confirmed email, or null.
+// Who gets it is set in the database only. There is no upload, delete or email on this path.
+async function coordinatorSite(req: Request): Promise<string | null> {
+  const jwt = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+  if (!jwt) return null;
+  const { data: u } = await sb.auth.getUser(jwt);
+  const email = u?.user?.email?.toLowerCase();
+  if (!email || !u?.user?.email_confirmed_at) return null;
+  const { data: d } = await sb.from("dashboard_users").select("payslip_site").eq("email", email).maybeSingle();
+  return d?.payslip_site || null;
+}
+// Support staff of one branch only: never stylists or beauticians (they are in perf_staff, which this does not read), Call Centre or other roles.
+const TEAM_ROLES = ["Assistant", "Receptionist", "Salon Coordinator"];
+async function team(site: string) {
+  return (await others()).filter((a) => a.site === site && TEAM_ROLES.includes(a.role));
 }
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
@@ -104,6 +122,31 @@ Deno.serve(async (req) => {
       const { data: p } = await sb.from("payslips").select("path, file_name, uploaded_at").eq("staff_id", s.id).eq("month", monthDate(month)).maybeSingle();
       if (!p) return json({ exists: false });
       return json({ exists: true, url: await signed(p.path), file_name: p.file_name, uploaded_at: p.uploaded_at });
+    }
+
+    // ── a salon coordinator, her own branch, view only ──
+    if (action === "team_list" || action === "team_url") {
+      const site = await coordinatorSite(req);
+      if (!site) return json({ error: "not_a_coordinator" }, 403);
+      const people = await team(site);
+      const ids = people.map((p) => p.id);
+      if (action === "team_url") {
+        const person = people.find((p) => p.id === String(body.staff_id || ""));
+        if (!person) return json({ error: "not_on_your_team" }, 403);
+        const { data: p } = await sb.from("payslips").select("path, file_name").eq("staff_id", person.id).eq("month", monthDate(month)).maybeSingle();
+        if (!p) return json({ exists: false });
+        return json({ exists: true, url: await signed(p.path), file_name: p.file_name });
+      }
+      const [{ data: slips, error: e1 }, { data: last, error: e2 }] = await Promise.all([
+        sb.from("payslips").select("staff_id").eq("month", monthDate(month)).in("staff_id", ids),
+        sb.from("payslips").select("month").in("staff_id", ids).order("month", { ascending: false }).limit(1),
+      ]);
+      if (e1 || e2) throw e1 || e2;
+      const has = new Set((slips || []).map((p) => p.staff_id));
+      return json({
+        site, month, latest: last?.[0]?.month?.slice(0, 7) || null,
+        staff: people.map((p) => ({ id: p.id, name: p.name, grp: p.grp, role: p.role, has: has.has(p.id) })),
+      });
     }
 
     // ── everything else needs a payroll or leader token ──

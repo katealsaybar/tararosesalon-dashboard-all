@@ -20,7 +20,7 @@
   function sameTab(getLink, onFail) {
     Promise.resolve().then(getLink).then(function (l) {
       if (!l || !l.url) { onFail(null); return; }
-      try { sessionStorage.setItem('trs-payslip', JSON.stringify({ url: l.url, name: l.name })); }
+      try { sessionStorage.setItem('trs-payslip', JSON.stringify({ url: l.url, name: l.name, title: l.title })); }
       catch (e) { onFail(e); return; }
       location.href = '/payslip/';
     }, onFail);
@@ -30,7 +30,7 @@
     var w = window.open('/payslip/', '_blank');
     if (!w) { sameTab(getLink, onFail); return; }
     var link = null, ready = false;
-    function send() { if (link && ready) w.postMessage({ type: 'payslip', url: link.url, name: link.name }, location.origin); }
+    function send() { if (link && ready) w.postMessage({ type: 'payslip', url: link.url, name: link.name, title: link.title }, location.origin); }
     // The page says "ready" on load (and again on a reload); each time it gets the link.
     window.addEventListener('message', function (e) {
       if (e.source !== w || e.origin !== location.origin || !e.data || e.data.type !== 'payslip-ready') return;
