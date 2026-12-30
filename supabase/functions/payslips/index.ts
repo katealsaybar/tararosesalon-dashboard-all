@@ -56,14 +56,17 @@ async function callerMayOpen(req: Request, staffId: string): Promise<boolean> {
 }
 // The salon coordinators' view-only access (Kate, 29 Dec 2026): the branch in dashboard_users.payslip_site for the signed-in, confirmed email, or null.
 // Who gets it is set in the database only. There is no upload, delete or email on this path.
-async function coordinatorSite(req: Request): Promise<string | null> {
+// The owner may name any branch, to see what its coordinator sees (Kate, 30 Dec 2026).
+const SITES = ["AQ", "KCA", "MC", "SAA"];
+async function coordinatorSite(req: Request, asked: string): Promise<{ site: string; owner: boolean } | null> {
   const jwt = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
   if (!jwt) return null;
   const { data: u } = await sb.auth.getUser(jwt);
   const email = u?.user?.email?.toLowerCase();
   if (!email || !u?.user?.email_confirmed_at) return null;
-  const { data: d } = await sb.from("dashboard_users").select("payslip_site").eq("email", email).maybeSingle();
-  return d?.payslip_site || null;
+  const { data: d } = await sb.from("dashboard_users").select("role, payslip_site").eq("email", email).maybeSingle();
+  if (d?.role === "owner") return { site: SITES.includes(asked) ? asked : "AQ", owner: true };
+  return d?.payslip_site ? { site: d.payslip_site, owner: false } : null;
 }
 // One branch only: its stylists and beauticians (perf_staff), then its assistants and reception team (Kate, 30 Dec 2026). Not Call Centre or other roles.
 const TEAM_ROLES = ["Assistant", "Receptionist", "Salon Coordinator"];
@@ -134,8 +137,9 @@ Deno.serve(async (req) => {
 
     // ── a salon coordinator, her own branch, view only ──
     if (action === "team_list" || action === "team_url") {
-      const site = await coordinatorSite(req);
-      if (!site) return json({ error: "not_a_coordinator" }, 403);
+      const who = await coordinatorSite(req, String(body.site || ""));
+      if (!who) return json({ error: "not_a_coordinator" }, 403);
+      const { site, owner } = who;
       const people = await team(site);
       const ids = people.map((p) => p.id);
       if (action === "team_url") {
@@ -152,7 +156,7 @@ Deno.serve(async (req) => {
       if (e1 || e2) throw e1 || e2;
       const has = new Set((slips || []).map((p) => p.staff_id));
       return json({
-        site, month, latest: last?.[0]?.month?.slice(0, 7) || null,
+        site, owner, month, latest: last?.[0]?.month?.slice(0, 7) || null,
         staff: people.map((p) => ({ id: p.id, name: p.name, grp: p.grp, role: p.role, has: has.has(p.id) })),
       });
     }

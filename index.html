@@ -5701,7 +5701,7 @@ async function enterDashboard(role, meAsk){
   if (TRS_SCOPE) TRS_PAGES.forEach(p => { if (!trsPageOpen(p.id, TRS_LEVEL, TRS_EXTRA)) return; const n = document.querySelector(`#sidebar .nav-sub[onclick*="showView('${p.id}'"]`); if (n && n.dataset.scopeHid) { n.style.display = ''; delete n.dataset.scopeHid; } });
   // Kate, 3 Nov 2026: the Under construction / Hidden tags in the menu (page-status.js; the status itself loads with trsAccessLoad above).
   if (typeof trsStatusNav === 'function') trsStatusNav();
-  if (!viewAs) { try { TRS_PAYSLIP_SITE = (await sb.rpc('my_payslip_site')).data || null; } catch (e) {} }
+  if (!viewAs) { try { TRS_PAYSLIP_SITE = role === 'owner' ? 'all' : (await sb.rpc('my_payslip_site')).data || null; } catch (e) {} }
   tidyNav();
   if (window.trsHome) trsHome.wireMenu();
   {
