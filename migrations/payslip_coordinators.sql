@@ -1,4 +1,4 @@
--- Salon coordinators: view-only payslips of their own branch's assistants and reception team (Kate, 29 Dec 2026).
+-- Salon coordinators: view-only payslips of their own branch (Kate, 29 Dec 2026; stylists and beauticians added 30 Dec).
 -- payslip_site names the branch for one sign-in; null (everyone else) means no access by this path. The payslips edge function reads it
 -- (actions team_list and team_url) and offers no upload, delete or email there. No names or emails in this file: the repo is public.
 -- Set it per person:  update public.dashboard_users set payslip_site = 'AQ' where email = '...';

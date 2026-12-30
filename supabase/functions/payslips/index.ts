@@ -16,7 +16,7 @@
 //   mine    staff token (their performance-page token) + month → their own
 //           link, or { exists: false }. Used by the stylist page and by
 //           apps-script/monthly-performance-email.gs to attach the PDF.
-//   team_list  signed-in coordinator (bearer JWT) + month → her own branch's assistants and reception team, and who has a payslip
+//   team_list  signed-in coordinator (bearer JWT) + month → her own branch's stylists, beauticians, assistants and reception team, and who has a payslip
 //   team_url   signed-in coordinator + month + staff_id → 10-minute signed link, only for someone on that list
 //
 // Payroll tokens (perf_admins.role = 'payroll', the accounts / admin team) can
@@ -65,10 +65,18 @@ async function coordinatorSite(req: Request): Promise<string | null> {
   const { data: d } = await sb.from("dashboard_users").select("payslip_site").eq("email", email).maybeSingle();
   return d?.payslip_site || null;
 }
-// Support staff of one branch only: never stylists or beauticians (they are in perf_staff, which this does not read), Call Centre or other roles.
+// One branch only: its stylists and beauticians (perf_staff), then its assistants and reception team (Kate, 30 Dec 2026). Not Call Centre or other roles.
 const TEAM_ROLES = ["Assistant", "Receptionist", "Salon Coordinator"];
 async function team(site: string) {
-  return (await others()).filter((a) => a.site === site && TEAM_ROLES.includes(a.role));
+  const [{ data: staff, error }, support] = await Promise.all([
+    sb.from("perf_staff").select("id, display_name, dept, level").eq("active", true).eq("branch", site).order("display_name"),
+    others(),
+  ]);
+  if (error) throw error;
+  return [
+    ...(staff || []).map((s) => ({ id: s.id, name: s.display_name, grp: s.dept === "Beauty" ? "BEAUTY" : "HAIR", role: s.level || (s.dept === "Beauty" ? "Beautician" : "Stylist") })),
+    ...support.filter((a) => a.site === site && TEAM_ROLES.includes(a.role)).map((a) => ({ id: a.id, name: a.name, grp: a.grp, role: a.role })),
+  ];
 }
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });

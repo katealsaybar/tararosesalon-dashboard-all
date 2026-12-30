@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Team payslips · Tara Rose Salons</title>
-<!-- Kate, 29 Dec 2026: the salon coordinators open their own branch's assistant and reception payslips here, view only.
+<!-- Kate, 29 Dec 2026: the salon coordinators open their own branch's payslips here (stylists, beauticians, assistants, reception), view only.
      The page holds nothing: the payslips edge function reads the sign-in, answers only for that person's branch
      (dashboard_users.payslip_site) and has no upload, delete or email for them. -->
 <script>
@@ -96,10 +96,10 @@
   }
 
   function draw(d) {
-    document.getElementById('tpSub').textContent = (SITE[d.site] || d.site) + ' · assistants and reception · view only';
+    document.getElementById('tpSub').textContent = (SITE[d.site] || d.site) + ' · your branch · view only';
     if (!d.staff.length) return say('Nobody is on your branch’s payslip list yet.');
     var html = '';
-    [['ASST', 'Assistants'], ['REC', 'Reception']].forEach(function (g) {
+    [['HAIR', 'Stylists'], ['BEAUTY', 'Beauticians'], ['ASST', 'Assistants'], ['REC', 'Reception']].forEach(function (g) {
       var rows = d.staff.filter(function (s) { return s.grp === g[0]; });
       if (!rows.length) return;
       html += '<div class="tp-group">' + g[1] + '</div>' + rows.map(function (s) {
