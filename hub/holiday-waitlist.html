@@ -121,6 +121,8 @@ html.mx-embed #wlTbl thead th{transform:translateY(var(--wl-pin,0px))}
 html:not(.mx-embed) #wlApp{max-width:none;padding-left:16px;padding-right:16px}
 html:not(.mx-embed) #wlApp .sx-wrap.sc{max-height:none}
 @media (min-width:761px){html #wlApp .sx-wrap{overflow-x:auto;overflow-y:hidden}html #wlTbl thead th{position:relative;top:auto;transform:translateY(var(--wl-pin,0px));z-index:3}}
+/* Kate, 31 Dec 2026: the Name heading stays above the names scrolling under it, and stays on the left with them when the table is scrolled sideways. */
+@media (min-width:761px){html #wlTbl thead th.fc{position:sticky;left:0;z-index:6}}
 @media (max-width:760px){html:not(.mx-embed) #wlApp{padding-left:10px;padding-right:10px}}
 /* Kate, 26 Dec 2026: the Rows picker and the counting notes in the brand look, short enough to scan. */
 #wlApp .sx-pgr{position:relative;font-weight:600}
