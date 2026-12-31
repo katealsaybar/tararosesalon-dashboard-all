@@ -47,7 +47,11 @@ html.mx-embed #wlApp h1,html.mx-embed #wlApp .sub{display:none}
 #wlApp .tiles{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin:0 0 14px;padding:6px 6px 0}
 #wlApp .tile{display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:80px;text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 14px;cursor:pointer;
   transition:transform .15s,box-shadow .15s,border-color .15s}
-#wlApp .tile b{font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
+#wlApp .tile b{font-family:'Playfair Display',Georgia,serif;font-weight:600;font-size:28px;line-height:1.15;font-variant-numeric:lining-nums tabular-nums;align-self:flex-start;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+/* Kate, 31 Dec 2026: a number opens its clients. A 0 has nobody behind it, so it stays plain. */
+#wlApp .tile[aria-disabled="true"]{cursor:default}
+#wlApp .tile[aria-disabled="true"] b{text-decoration:none}
+#wlApp #wlQ{scroll-margin-top:130px}
 #wlApp .tile span{font-size:13px;color:var(--muted);font-weight:600}
 #wlApp .tile small{font-size:12px;color:var(--muted)}
 #wlApp .tile[aria-pressed="true"]{border-color:var(--ring);box-shadow:0 0 0 2px var(--ring)}
@@ -173,7 +177,7 @@ html.mx-embed #wlApp .toast{bottom:auto;top:calc(var(--emb-top,0px) + 14px)}
   #wlApp .tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 8px}
   #wlApp .tiles .tile:last-child{grid-column:span 2}
   #wlApp .tile{min-height:60px;padding:6px 10px;gap:0}
-  #wlApp .tile b{font-size:21px}
+  #wlApp .tile b{font-size:22px}
   #wlApp .inp{flex:none;max-width:none;width:100%;min-height:44px;margin:0 0 8px}
   #wlApp .phf{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px}
   #wlApp .phf select{min-width:0;min-height:44px;border:1px solid var(--border);border-radius:999px;padding:0 14px;background:var(--surface);color:var(--text);font:600 16px 'Inter',system-ui,sans-serif}
@@ -438,7 +442,7 @@ html.mx-embed #wlApp .tabs{position:relative;bottom:auto;transform:translateY(va
     return '<span>Year received</span>' + ['all'].concat(ys).map(function (y) { return '<button type="button" data-year="' + y + '" aria-pressed="' + (YEAR === y) + '">' + (y === 'all' ? 'All years' : y) + '</button>'; }).join('');
   }
   function rows() { var r = base().filter(function (w) { return FILT === 'all' || w.status === FILT; }); if (ORDER === 'want') r.sort(function (a, b) { return String(a.wants || '9').localeCompare(String(b.wants || '9')); }); return r; }
-  function tile(k, n, label, of, hot) { return '<button type="button" class="tile' + (hot && n ? ' hot' : '') + '" data-f="' + k + '" aria-pressed="' + (FILT === k) + '"><b>' + n0(n) + '</b><span>' + label + '</span><small>' + of + '</small></button>'; }
+  function tile(k, n, label, of, hot) { return '<button type="button" class="tile' + (hot && n ? ' hot' : '') + '" data-f="' + k + '" aria-pressed="' + (FILT === k) + '"' + (n || FILT === k ? '' : ' aria-disabled="true"') + '><b>' + n0(n) + '</b><span>' + label + '</span><small>' + of + '</small></button>'; }
 
   // Kate, 22 Dec 2026: the Google Sheet that fills itself from this list (migrations/holiday_waitlist_sheet.sql). No address, no button.
   function sheetBtn() { return SHEET ? '<a class="btn" href="' + esc(SHEET) + '" target="_blank" rel="noopener">Google Sheets</a>' : ''; }
@@ -593,7 +597,7 @@ html.mx-embed #wlApp .tabs{position:relative;bottom:auto;transform:translateY(va
 
   document.addEventListener('click', function (e) {
     var t = e.target, f = t.closest && t.closest('[data-f]');
-    if (f) { FILT = FILT === f.dataset.f && f.dataset.f !== 'all' ? 'all' : f.dataset.f; draw(); return; }
+    if (f) { if (f.getAttribute('aria-disabled')) return; FILT = FILT === f.dataset.f && f.dataset.f !== 'all' ? 'all' : f.dataset.f; draw(); var l = $('#wlQ'); if (l) l.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'}); return; }
     var o = t.closest && t.closest('[data-open]');
     if (o) { var tr = o.closest('tr'); if (tr) { AT = Array.prototype.indexOf.call(tr.parentNode.children, tr); VIA = o.dataset.notes ? '.nb' : '.namebtn'; } if (OPEN !== +o.dataset.open) { DRAFT = ''; EDIT = null; RM = null; } OPEN = +o.dataset.open; det(); embSync(); var c = $('#wlCard'), box = c && $('.tns', c); if (c) (o.dataset.notes && box ? box : c).scrollIntoView({behavior: 'smooth', block: o.dataset.notes ? 'center' : 'start'}); if (o.dataset.notes && box) $('#wlNote').focus({preventScroll: true}); return; }
     if (t.id === 'wlNoteSave') { if (DRAFT.trim()) { t.disabled = true; saveNote(EDIT, DRAFT, false); } return; }
