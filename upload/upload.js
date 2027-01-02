@@ -466,6 +466,7 @@ function showPortal() {
   // newest date per table and puts a notice up when a Backfill Progress card
   // has fallen behind the table it was drawn from (Kate, 4 Sep 2026).
   if (typeof startUploadWatch === 'function') startUploadWatch();
+  if (typeof hcRun === 'function') hcRun();
 }
 
 // Signs out of Google for the whole site (dashboard too) and lands on its sign-in.

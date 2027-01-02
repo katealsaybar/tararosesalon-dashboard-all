@@ -14,7 +14,7 @@
 <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
 <script>pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";</script>
 <script src="parser.js?v=224e1aeb"></script>
-<script src="upload.js?v=9bdf802a"></script>
+<script src="upload.js?v=20735b94"></script>
 <!-- Signed-in people on the dashboard list only (auth.js, 25 Sep 2026); anyone else goes to the dashboard's sign-in and comes back. -->
 <script src="../js/auth.js?v=3823f956"></script>
 <script src="../js/why-wall.js?v=9cbdcbd9"></script>
@@ -116,6 +116,7 @@ function upViewOnly() {
 <script src="payslips.js?v=cfbc3a9f"></script>
 <!-- Last: reads the table names and progress refreshers the three tab files above declare. -->
 <script src="data-watch.js?v=94e1d202"></script>
+<script src="health.js?v=2b5fe26a"></script>
 
 <!-- Same two faces as the main dashboard: Inter for everything, Playfair for the
      serif titles. The portal used to load DM Sans + Cormorant Garamond, which is
@@ -675,6 +676,25 @@ input:focus,select:focus{outline:none;border-color:var(--accent)}
 .seg-pane.active{display:block}
 
 /* TODAY STRIP — is today's data in yet, without scrolling for it. */
+/* ── Data check card (health.js) ── */
+.hc{background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);margin-bottom:18px}
+.hc summary{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;min-height:48px;padding:6px 20px;cursor:pointer;list-style:none;border-radius:16px}
+.hc summary::-webkit-details-marker{display:none}
+.hc-title{font-family:'Playfair Display',serif;font-size:17px}
+.hc-title::before{content:'▸';display:inline-block;width:18px;color:var(--muted)}
+.hc[open] .hc-title::before{content:'▾'}
+.hc-count{font-size:13px;font-weight:600;padding:4px 12px;border-radius:999px;border:1px solid var(--border2)}
+.hc[data-state="warn"] .hc-count{border-color:var(--amber,#d99a2b);background:color-mix(in srgb,var(--amber,#d99a2b) 18%,transparent)}
+.hc[data-state="error"] .hc-count{border-color:var(--red,#d65a5a)}
+.hc-body{padding:0 20px 16px}
+.hc-note,.hc-empty{font-size:13px;color:var(--muted);margin:0 0 12px}
+.hc-list{display:grid;gap:8px;max-height:360px;overflow:auto;padding:4px}
+.hc-row{display:grid;gap:2px;text-align:left;width:100%;min-height:44px;padding:10px 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface2);color:var(--text);font:inherit;font-size:13px;cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s}
+.hc-row strong{font-size:14px}
+@media (hover:hover){.hc-row:hover,.hc-row:focus-visible{transform:translateY(-3px);border-color:var(--text);box-shadow:0 8px 20px -10px var(--text)}}
+@media (prefers-reduced-motion:reduce){.hc-row{transition:none}.hc-row:hover{transform:none}}
+.hc-again{margin-top:10px;min-height:44px;padding:0 18px;border:1px solid var(--border2);border-radius:999px;background:transparent;color:var(--text);font:inherit;font-size:13px;cursor:pointer}
+.role-payroll .hc{display:none}
 .today-strip{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px 20px;box-shadow:var(--shadow);margin-bottom:18px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 .today-date{font-family:'Playfair Display',serif;font-size:17px;font-weight:500;white-space:nowrap}
 .today-date span{display:block;font-family:'Inter',sans-serif;font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted2);font-weight:500;margin-top:2px}
@@ -979,6 +999,16 @@ input:focus,select:focus{outline:none;border-color:var(--accent)}
       <button class="tab-btn" data-tab="roster" onclick="switchTab(event, 'roster')">Team Roster</button>
     </div>
     <div class="view-only-note" id="viewOnlyNote">View only. You can upload and change payslips here; the other tabs are for reading.</div>
+
+    <!-- Data check (health.js): days in the last 90 that are missing a report, or whose reports do not agree. -->
+    <details class="hc" id="healthCard" data-state="loading">
+      <summary><span class="hc-title">Data check</span><span class="hc-count">Checking…</span></summary>
+      <div class="hc-body">
+        <p class="hc-note">Last 90 days, up to yesterday. Compares Financial Totals, Staff Daily and Sales Transactions for each branch. Closed days are skipped. It cannot tell if all three were downloaded too early on the same day.</p>
+        <div class="hc-list"></div>
+        <button type="button" class="hc-again" onclick="hcRun()">Check again</button>
+      </div>
+    </details>
 
     <div class="tab-content" id="tab-ops">
   <div class="why-host" data-why="ops"></div>
