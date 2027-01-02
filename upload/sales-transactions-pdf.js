@@ -55,6 +55,8 @@ const STX_COL_CLIENT = 388;
 // transform[5] reconstructs the same left-to-right, top-to-bottom order
 // pdfplumber's rotation-aware extract_words() gives the Python parser.
 const STX_ROW_TOL = 2;
+// A money value and a payment fragment that pdf.js returned as one text item.
+const STX_FUSED_TOTAL_PAY = /^(-?[\d,]*\d\.\d{2})\s+([A-Z]+\(-?[\d,]*\d\.\d{2}\).*)$/;
 
 async function stxExtractRows(file){
   const buf = await file.arrayBuffer();
@@ -65,8 +67,15 @@ async function stxExtractRows(file){
     const content = await page.getTextContent();
     content.items.forEach(it => {
       const text = (it.str || '').trim();
+      if (!text) return;
       // Row key offset by page so a sort walks page 1 fully before page 2.
-      if (text) items.push({ row: it.transform[4] + p * 10000, x: it.transform[5], text });
+      const row = it.transform[4] + p * 10000, x = it.transform[5];
+      // A long split payment leaves no gap after the Total column, and pdf.js then hands both over as one item
+      // ("420.00 A(200.00),CC(220.00)", Saadiyat 12 Dec 2026, sale 69080). Left joined, the Total is not read as
+      // money and the whole line is dropped, so take the two apart here.
+      const fused = text.match(STX_FUSED_TOTAL_PAY);
+      if (fused) items.push({ row, x, text: fused[1] }, { row, x: x + 0.1, text: fused[2] });
+      else items.push({ row, x, text });
     });
   }
   const sorted = items.slice().sort((a, b) => (a.row - b.row) || (a.x - b.x));
@@ -278,11 +287,20 @@ function stxParseRows(rows, branchCode){
   // Structural check #2: each sale's payment fragments should sum to that
   // sale's own line total(s) — confirms the split is trustworthy before it
   // gets apportioned across staff.
-  const saleTotals = {};
-  transactions.forEach(r => { saleTotals[r.saleId] = (saleTotals[r.saleId] || 0) + r.total; });
+  // One exception: a sale settled wholly by voucher can print as a discount with a 0.00 total (Saadiyat 12 Dec 2026,
+  // sale 69068: V(150.00),V(100.00) against a 250.00 discount). It passes only when every fragment is a voucher and
+  // together they equal the sale's discount.
+  const saleTotals = {}, saleDiscounts = {};
+  transactions.forEach(r => {
+    saleTotals[r.saleId] = (saleTotals[r.saleId] || 0) + r.total;
+    saleDiscounts[r.saleId] = (saleDiscounts[r.saleId] || 0) + r.discount;
+  });
   Object.keys(paymentBySale).forEach(saleId => {
-    const fragSum = stxParsePaymentFragments(paymentBySale[saleId]).reduce((s, [, amt]) => s + amt, 0);
-    if (Math.abs(fragSum - (saleTotals[saleId] || 0)) > 0.02){
+    const frags = stxParsePaymentFragments(paymentBySale[saleId]);
+    const fragSum = frags.reduce((s, [, amt]) => s + amt, 0);
+    const voucherAsDiscount = Math.abs(saleTotals[saleId] || 0) <= 0.02 && frags.length > 0 &&
+      frags.every(([code]) => code === 'V') && Math.abs(fragSum - (saleDiscounts[saleId] || 0)) <= 0.02;
+    if (!voucherAsDiscount && Math.abs(fragSum - (saleTotals[saleId] || 0)) > 0.02){
       fails.push(`sale ${saleId}: payment fragments sum to ${fragSum.toFixed(2)} but its items total ${(saleTotals[saleId] || 0).toFixed(2)}`);
     }
   });
